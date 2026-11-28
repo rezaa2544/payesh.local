@@ -30,6 +30,38 @@ final class SqliteEngine implements DataEngine {
   final String Function() _now;
   int _writes = 0;
   int _reads = 0;
+  int _revision = 0;
+
+  @override
+  int get dataRevision => _revision;
+
+  /// Decoded rows per collection, in primary-key order — the «already read»
+  /// copy of the local database. The school's data lives on this device, so
+  /// re-reading a page must not pay SQLite + JSON decoding again for data
+  /// that has not changed: [list] serves slices of this cache and every
+  /// write drops only the collections it touched. Rows are never mutated
+  /// in place anywhere in the app (writes build fresh maps), so sharing the
+  /// decoded rows is safe; the returned list itself is always a copy.
+  final Map<String, List<EngineRow>> _cache = {};
+
+  void _bump(Set<String> collections) {
+    _revision++;
+    for (final c in collections) {
+      _cache.remove(c);
+    }
+  }
+
+  List<EngineRow> _collectionRows(String collection) {
+    final hit = _cache[collection];
+    if (hit != null) return hit;
+    final rows = _rows(
+      _db.select(
+        'SELECT * FROM rows WHERE collection = ? ORDER BY k',
+        [collection],
+      ),
+    );
+    return _cache[collection] = rows;
+  }
 
   Database get database => _db;
 
@@ -150,6 +182,7 @@ final class SqliteEngine implements DataEngine {
     final at = updatedAt ?? _now();
     _writes++;
     _tx(() => _write(collection, id, data, version, refFields, at));
+    _bump({collection});
     return EngineRow(
       collection: collection,
       id: id,
@@ -165,6 +198,7 @@ final class SqliteEngine implements DataEngine {
     if (rows.isEmpty) return 0;
     _writes += rows.length;
     final now = _now();
+    _bump({for (final r in rows) r.collection});
     _tx(() {
       for (final r in rows) {
         _write(
@@ -200,6 +234,7 @@ final class SqliteEngine implements DataEngine {
   @override
   Future<void> del(String collection, int id) async {
     _writes++;
+    _bump({collection});
     _db.execute('DELETE FROM rows WHERE k = ?', [
       EngineRow.keyOf(collection, id),
     ]);
@@ -207,6 +242,8 @@ final class SqliteEngine implements DataEngine {
 
   @override
   Future<void> clear() async {
+    _revision++;
+    _cache.clear();
     _tx(() {
       _db.execute('DELETE FROM ref_keys');
       _db.execute('DELETE FROM rows');
@@ -216,6 +253,13 @@ final class SqliteEngine implements DataEngine {
   @override
   Future<EngineRow?> get(String collection, int id) async {
     _reads++;
+    final cached = _cache[collection];
+    if (cached != null) {
+      for (final r in cached) {
+        if (r.id == id) return r;
+      }
+      return null;
+    }
     final rs = _db.select('SELECT * FROM rows WHERE k = ?', [
       EngineRow.keyOf(collection, id),
     ]);
@@ -240,12 +284,10 @@ final class SqliteEngine implements DataEngine {
     int offset = 0,
   }) async {
     _reads++;
-    return _rows(
-      _db.select(
-        'SELECT * FROM rows WHERE collection = ? ORDER BY k LIMIT ? OFFSET ?',
-        [collection, limit, offset],
-      ),
-    );
+    final all = _collectionRows(collection);
+    if (offset >= all.length) return const [];
+    final end = offset + limit > all.length ? all.length : offset + limit;
+    return List<EngineRow>.of(all.sublist(offset, end));
   }
 
   @override

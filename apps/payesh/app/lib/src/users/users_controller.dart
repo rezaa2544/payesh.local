@@ -78,8 +78,45 @@ class UsersController extends SchoolController {
     emit();
   }
 
+  /// This page's read is a pure function of the database (filters are
+  /// applied in memory afterwards), so an unchanged re-read may be skipped.
+  @override
+  bool get cacheRead => true;
+
+  /// Cross-visit memo: leaving «کاربران» and coming back used to rebuild the
+  /// whole directory (1177 users, search keys, follow-up scan) from scratch
+  /// on every single visit, although nothing had changed. The last built
+  /// state is kept per engine + user + data revision; a revisit with the
+  /// same revision restores it instantly, and any write or synced change
+  /// (which bumps the revision) rebuilds it for real.
+  static Object? _memoEngine;
+  static int _memoRev = -1;
+  static String _memoRole = '';
+  static int _memoUid = -1;
+  static _UsersMemo? _memo;
+
   @override
   Future<void> read(SchoolRecords db) async {
+    final rev = db.engine.dataRevision;
+    final memo = _memo;
+    if (memo != null &&
+        identical(_memoEngine, db.engine) &&
+        _memoRev == rev &&
+        _memoRole == role &&
+        _memoUid == uid) {
+      memo.restoreInto(this);
+      return;
+    }
+    final built = await _readAll(db);
+    _memoEngine = db.engine;
+    _memoRev = db.engine.dataRevision;
+    _memoRole = role;
+    _memoUid = uid;
+    _memo = _UsersMemo.of(this);
+    return built;
+  }
+
+  Future<void> _readAll(SchoolRecords db) async {
     final dir = UserDirectory(db);
     // row 201: every user is read once; search / role / پایه / رشته filter this list in
     // memory (a keystroke used to read the whole database again — letters lagged on the PC)
@@ -474,5 +511,92 @@ class RecordController extends SchoolController {
   @override
   Future<void> read(SchoolRecords db) async {
     record = await UserDirectory(db).myRecord();
+  }
+}
+
+
+/// Snapshot of everything [UsersController.read] builds, so a revisit can
+/// restore the page without touching the database again.
+final class _UsersMemo {
+  const _UsersMemo({
+    required this.every,
+    required this.keys,
+    required this.users,
+    required this.classes,
+    required this.total,
+    required this.followups,
+    required this.followupIssues,
+    required this.definedGrades,
+    required this.definedBranches,
+    required this.showBranch,
+    required this.fieldSchool,
+    required this.classRows,
+    required this.subjects,
+    required this.studentRows,
+    required this.gradeOptions,
+    required this.branchOptions,
+    required this.defGrades,
+    required this.defBranches,
+  });
+
+  factory _UsersMemo.of(UsersController c) => _UsersMemo(
+    every: c._every,
+    keys: c._keys,
+    users: c.users,
+    classes: c.classes,
+    total: c.total,
+    followups: c.followups,
+    followupIssues: c.followupIssues,
+    definedGrades: c.definedGrades,
+    definedBranches: c.definedBranches,
+    showBranch: c.showBranch,
+    fieldSchool: c.fieldSchool,
+    classRows: c.classRows,
+    subjects: c.subjects,
+    studentRows: c.studentRows,
+    gradeOptions: c.gradeOptions,
+    branchOptions: c.branchOptions,
+    defGrades: c._defGrades,
+    defBranches: c._defBranches,
+  );
+
+  final List<SchoolUser> every;
+  final List<(String, String, String)> keys;
+  final List<SchoolUser> users;
+  final List<(int, String)> classes;
+  final int total;
+  final int followups;
+  final int followupIssues;
+  final List<String> definedGrades;
+  final List<String> definedBranches;
+  final bool showBranch;
+  final bool fieldSchool;
+  final List<(int, String, String, String)> classRows;
+  final List<(int, String)> subjects;
+  final List<(int, String)> studentRows;
+  final List<String> gradeOptions;
+  final List<String> branchOptions;
+  final Set<String> defGrades;
+  final Set<String> defBranches;
+
+  void restoreInto(UsersController c) {
+    c._every = every;
+    c._keys = keys;
+    c.users = users;
+    c.classes = classes;
+    c.total = total;
+    c.followups = followups;
+    c.followupIssues = followupIssues;
+    c.definedGrades = definedGrades;
+    c.definedBranches = definedBranches;
+    c.showBranch = showBranch;
+    c.fieldSchool = fieldSchool;
+    c.classRows = classRows;
+    c.subjects = subjects;
+    c.studentRows = studentRows;
+    c.gradeOptions = gradeOptions;
+    c.branchOptions = branchOptions;
+    c._defGrades = defGrades;
+    c._defBranches = defBranches;
   }
 }

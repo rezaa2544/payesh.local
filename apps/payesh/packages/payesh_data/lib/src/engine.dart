@@ -118,6 +118,13 @@ abstract interface class DataEngine {
   });
   Future<EngineStats> stats();
   void close();
+
+  /// Monotonic counter bumped by every write (put/putMany/del/clear).
+  /// Readers use it as a cheap «did anything change since I last read?»
+  /// stamp: local data does not change unless a write went through this
+  /// engine, so an unchanged stamp means a re-read would return the same
+  /// rows — pages skip the re-read and open instantly.
+  int get dataRevision;
 }
 
 final RegExp _refField = RegExp(r'_id$|^id$');
