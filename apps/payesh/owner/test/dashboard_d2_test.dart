@@ -203,7 +203,10 @@ void main() {
       find.textContaining('علت دقیق از راه دور معلوم نیست'),
       findsOneWidget,
     );
-    expect(find.textContaining('هیچ گزارشی از سیستم این مدرسه'), findsOneWidget);
+    expect(
+      find.textContaining('هیچ گزارشی از سیستم این مدرسه'),
+      findsOneWidget,
+    );
   });
 
   testWidgets('KPI cards with no reports say so instead of zero health', (
