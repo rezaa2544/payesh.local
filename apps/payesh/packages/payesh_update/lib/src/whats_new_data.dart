@@ -5,6 +5,10 @@
 import 'whats_new.dart';
 
 const List<ReleaseNote> kReleaseNotes = [
+  ReleaseNote('0.9.87', [
+    NoteItem('این نسخه برای مدرسه تغییری ندارد؛ فقط پنل مالک به‌روز شده است.', {NoteAudience.school, NoteAudience.web}),
+    NoteItem('داشبورد پنل مالک کامل‌تر شد: با لمس کارت «سلامت سرورها» فهرست همهٔ مدارس با وضعیت و علت قطعی هرکدام باز می‌شود (از جمله این‌که آخرین گزارش کی رسیده و محتمل‌ترین دلیل قطع چیست). «بار لحظه‌ای» و «مسیر دیتابیس» حالا کنار هم‌اند و کارت مسیر هر سه مسیر (سرور مرکزی، دیتابیس، سیستم‌های کمکی) را با وضعیت و دلیل قطع یا کنار بودنشان نشان می‌دهد. برای «پایش زندهٔ زیرساخت» هم دکمهٔ روشن/خاموش آمده است؛ خاموش که باشد هیچ سنجشی از دیتابیس و سرورها انجام نمی‌شود.', {NoteAudience.owner}),
+  ]),
   ReleaseNote('0.9.86', [
     NoteItem('ثبت نمره کامل‌تر شد: برای غیبت در امتحان کافی است در خانهٔ نمره «غ» (غیبت غیرموجه، با نمرهٔ صفر) یا «م» (غیبت موجه، بدون نمره تا امتحان دوباره) بنویسید. نوبت تازهٔ «شهریور» هم اضافه شد: فقط دانش‌آموزانی که نمرهٔ پایانی یک درس را زیر ۱۰ گرفته‌اند (تجدیدی) در آن فهرست می‌آیند و نمرهٔ شهریور جای نمرهٔ پایانی را در کارنامه می‌گیرد. مدیر فهرست همهٔ تجدیدی‌های مدرسه را یک‌جا می‌بیند.', {NoteAudience.school, NoteAudience.web}),
     NoteItem('مدیر می‌تواند نمرهٔ «پایانی» یک درس را «امتحان نهایی کشوری» علامت بزند. این نمره‌ها را فقط مدیر ثبت یا ویرایش می‌کند و در کارنامه کنار نمره نوشته می‌شود «نهایی کشوری». کارنامه حالا «تجدیدی»، «قبول در شهریور»، «مردود» و «غ» را هم کنار نمرهٔ هر درس نشان می‌دهد.', {NoteAudience.school, NoteAudience.web}),
@@ -77,14 +81,6 @@ const List<ReleaseNote> kReleaseNotes = [
     NoteItem('هنرستان و دبیرستان (رشته‌محور) دیگر «کلاس» ندارند — همه‌جا «پایه» و «رشته» نوشته می‌شود و «کلاس» فقط برای محل برگزاری است: عنوان صفحهٔ «پایه‌ها، رشته‌ها و محل برگزاری»، جزئیات رشته («پایه: ۳» به‌جای «کلاس: ۳»)، فرم کاربر (بدون جعبهٔ کلاس)، حضور و غیاب، نمره، گزارش‌ها، برنامهٔ هفتگی، ورود از اکسل، پیگیری، سلامت داده‌ها و آمار سیستم. مدرسهٔ کلاس‌محور (ابتدایی و متوسطه اول) مثل قبل با کلاس کار می‌کند.', {NoteAudience.school}),
     NoteItem('حذف یک پایه یا رشته در مدرسهٔ رشته‌محور همهٔ دانش‌آموزانی را که زیر آن شمرده می‌شوند در نظر می‌گیرد (نه فقط دانش‌آموزانِ یک کلاس)؛ حذف یک گروهِ پایه و رشته دانش‌آموزانش را با همان پایه و رشته نگه می‌دارد و بی‌دلیل به «پیگیری» نمی‌فرستد.', {NoteAudience.school}),
     NoteItem('ردیف ۲۰۴: sameGrade/sameBranch/gradeKey/rosterStudent/studentGradeOf/studentBranchOf؛ ClassesView.noGrade/noBranch و LookupRow.others؛ LookupDetail.students=List<LookupStudent> و unassignedDetail؛ ClassDetail.members؛ Dashboard.fieldBased/cohorts؛ SchoolStructure.from و engineFieldBased؛ DataHealth.fieldCheck؛ _matcher/_studentsOf در lookupUsage/deleteLookup؛ deleteClass رشته‌محور؛ ImportResult.fieldBased؛ اپ: schoolFieldBased/classesPageLabel، LookupStudents (def-filter، def-students-table)، UnassignedPage؛ وب: gradeKey/stuPlace/isFieldSchoolNow و unassignedHtml؛ impGradeLevel بلندترین واژه اول. آزمون‌ها: counts_204، row204.', {NoteAudience.web}),
-    NoteItem('پنل مالک تغییری ندارد.', {NoteAudience.owner}),
-  ]),
-  ReleaseNote('0.9.72', [
-    NoteItem('«✏️ اصلاح» در «پیگیری» هر تغییری را همان لحظه ذخیره می‌کند: اگر از سه ایراد یک نفر دو تا را اصلاح کنید و پنجره را ببندید، آن دو اصلاح می‌مانند و در فهرست «✓ اصلاح‌های قبلی ذخیره شده است؛ ۱ مورد مانده» نوشته می‌شود. ردیف فقط با «ذخیره» (تأیید نهایی) از پیگیری بیرون می‌رود. کد ملی‌ای که اکسل صفر اولش را انداخته بود (مثل 441659330) خودکار درست می‌شود.', {NoteAudience.school}),
-    NoteItem('گزینهٔ تازهٔ «ثبت موقت در لیست» در فرم اصلاحِ دانش‌آموزی که هنوز در سامانه نیست: دانش‌آموز با همان اطلاعات درستش در فهرست کاربران و کلاس ثبت می‌شود (مقدارهای نادرست ثبت نمی‌شوند) و ردیفش با نشان «ثبت موقت — در فهرست کلاس» در پیگیری می‌ماند تا اطلاعاتش کامل شود.', {NoteAudience.school}),
-    NoteItem('«مشخصات کامل» دیگر نام خانوادگی را دو بار نشان نمی‌دهد: «نام» فقط نام کوچک است (آرتین) و «نام خانوادگی» جداست (رحمانی)؛ با ذخیره، نام کامل از این دو ساخته می‌شود.', {NoteAudience.school}),
-    NoteItem('«مشخصات کامل» حالا همهٔ اطلاعات کاربر را دارد: برای دانش‌آموز پایه، رشته و کلاس (از فهرست)، معدل، درس‌های افتاده، تحت پوشش، شناسنامه، خواهر و برادر، و بخش‌های جدای پدر، مادر و سرپرست و نشانی؛ هر ستون دیگری هم که از اکسل آمده زیر «سایر اطلاعات» دیده و ویرایش می‌شود. پروندهٔ دانش‌آموز هم همهٔ این‌ها را نشان می‌دهد، و پایه/رشته‌ای که در فهرست مدرسه نیست در فرم ویرایش خالی نمی‌شود.', {NoteAudience.school}),
-    NoteItem('ردیف ۲۰۳: splitName/joinName و saveFull(first_name/last_name/class_id)؛ profileSections/profileLabel/profileHidden و detailRows کامل؛ nidChecksumOk/nidRestoreZeros (ورود و _nid)؛ Followup.saveDraft (draft/fixed/temp_user_id) و importFieldOk؛ UserDirectory.addTemporary؛ UserFormPage.onDraft/onTemp (ذخیرهٔ خودکار با تأخیر و هنگام بستن) و SchoolForm.actions/footer؛ عنوان بخش در فرم دوستونه یک سطر کامل می‌گیرد؛ وب: actUserFull با first_name/last_name و پایه. آزمون‌ها: followup_draft_203، row203.', {NoteAudience.web}),
     NoteItem('پنل مالک تغییری ندارد.', {NoteAudience.owner}),
   ]),
 ];
