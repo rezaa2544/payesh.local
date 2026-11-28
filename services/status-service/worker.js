@@ -105,6 +105,20 @@ const s3put = async (env, cfg, key, text) => {
   if (!r.ok) throw new Error('s3_put_' + r.status);
 };
 const s3del = async (env, cfg, key) => { await s3(env, cfg, 'DELETE', key).catch(() => {}); };
+/* ردیف ۲۱۱ (e2e واقعی): S3/آروان در هر <Contents> بین Key و Size فیلدهای LastModified/ETag دارد؛
+   الگوی قدیمی «Key بلافاصله Size» روی صندوقچهٔ واقعی هیچ کلیدی نمی‌یافت ⇒ صف همیشه خالی دیده می‌شد.
+   هر بلوک جدا خوانده می‌شود، ترتیب فیلدها مهم نیست و موجودیت‌های XML باز می‌شوند. */
+const xmlText = (t) => String(t).replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/&quot;/g, '"').replace(/&apos;/g, "'").replace(/&amp;/g, '&');
+function parseListXml(xml) {
+  const out = [];
+  for (const m of String(xml).matchAll(/<Contents>([\s\S]*?)<\/Contents>/g)) {
+    const k = m[1].match(/<Key>([^<]*)<\/Key>/);
+    if (!k) continue;
+    const z = m[1].match(/<Size>(\d+)<\/Size>/);
+    out.push({ key: xmlText(k[1]), size: z ? Number(z[1]) : 0 });
+  }
+  return out;
+}
 async function s3list(env, cfg, prefix) {
   const keys = [];
   let token = '';
@@ -130,11 +144,11 @@ async function s3list(env, cfg, prefix) {
     cfg.endpoint = saved;
     if (!r.ok) throw new Error('s3_list_' + r.status);
     const xml = await r.text();
-    for (const m of xml.matchAll(/<Contents><Key>([^<]+)<\/Key><Size>(\d+)<\/Size>/g)) keys.push({ key: m[1], size: Number(m[2]) });
+    keys.push(...parseListXml(xml));
     const trunc = /<IsTruncated>true<\/IsTruncated>/.test(xml);
     const nt = xml.match(/<NextContinuationToken>([^<]+)<\/NextContinuationToken>/);
     if (!trunc || !nt) break;
-    token = nt[1];
+    token = xmlText(nt[1]);
   }
   return keys;
 }
@@ -210,7 +224,7 @@ async function executorTick(env) {
   const now = Date.now();
   const P = cfg.prefix;
   await writePlain(env, cfg, `${P}helpers/${HELPER_ID}.json`, 'payesh-helper', now, {
-    v: 2, helper_id: HELPER_ID, host: 'cloudflare-worker', app: 'payesh-status', version: 'dp-1',
+    v: 2, helper_id: HELPER_ID, host: 'cloudflare-worker', app: 'payesh-status', version: 'dp-2',
     slots: 1, paused: false, kinds: KINDS, caps: KINDS, cls: 'cloudflare', capacity: 1,
     cpu_cap: null, region: 'cf', contract: '2', school_id: null, at: now, done: counters.done, failed: counters.failed,
     /* ردیف ۲۱۳: cron هر دقیقه ⇒ خواندن بعدی سر دقیقهٔ بعد */

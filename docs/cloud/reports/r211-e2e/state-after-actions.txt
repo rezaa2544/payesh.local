@@ -1,0 +1,9 @@
+helper ac00000000000001 actions 2026-11-28T22:16:01.045Z caps=storage.usage,object.verify,endpoint.check,bucket.gc,backup.verify,update.build poll_ms=900000 ver=dp-2
+helper cf00000000000001 cloudflare 2026-11-28T22:16:28.105Z caps=storage.usage,object.verify,endpoint.check,bucket.gc poll_ms= ver=dp-1
+lease 1795904077614-9ad1f6c2788f8aed ac00000000000001 until=2026-11-28T22:17:04.454Z
+lease 1795904095483-a23d95a7fa8d14f4 ac00000000000001 until=2026-11-28T22:17:08.601Z
+req 1795898449739-640461d8926f7808 endpoint.check class= from=school-server deadline=2026-11-28T20:50:49.739Z school=
+req 1795904077614-9ad1f6c2788f8aed storage.usage class=internal from=school-server deadline=2026-11-28T22:59:37.614Z school=
+req 1795904095483-a23d95a7fa8d14f4 endpoint.check class=internal from=school-server deadline=2026-11-28T22:59:55.483Z school=
+res 1795904077614-9ad1f6c2788f8aed ac00000000000001 ok=true err=null finished=2026-11-28T22:16:07.258Z result={"objects":5,"bytes":2872,"groups":{"(root)":{"objects":5,"bytes":2872}},"truncated":false}
+res 1795904095483-a23d95a7fa8d14f4 ac00000000000001 ok=true err=null finished=2026-11-28T22:16:12.185Z result={"reachable":true,"status":200,"ms":667}

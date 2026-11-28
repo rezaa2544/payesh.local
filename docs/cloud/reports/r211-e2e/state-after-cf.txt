@@ -1,0 +1,19 @@
+helper ac00000000000001 actions 2026-11-28T22:16:01.045Z caps=storage.usage,object.verify,endpoint.check,bucket.gc,backup.verify,update.build poll_ms=900000 ver=dp-2
+helper cf00000000000001 cloudflare 2026-11-28T22:22:27.624Z caps=storage.usage,object.verify,endpoint.check,bucket.gc poll_ms=60000 ver=dp-2
+lease 1795904077614-9ad1f6c2788f8aed ac00000000000001 until=2026-11-28T22:17:04.454Z
+lease 1795904095483-a23d95a7fa8d14f4 ac00000000000001 until=2026-11-28T22:17:08.601Z
+lease 1795904416359-56e12a5cb766583a cf00000000000001 until=2026-11-28T22:22:29.440Z
+lease 1795904423966-abe514493372384a cf00000000000001 until=2026-11-28T22:22:32.810Z
+req 1795898449739-640461d8926f7808 endpoint.check class= from=school-server deadline=2026-11-28T20:50:49.739Z school=
+req 1795904077614-9ad1f6c2788f8aed storage.usage class=internal from=school-server deadline=2026-11-28T22:59:37.614Z school=
+req 1795904095483-a23d95a7fa8d14f4 endpoint.check class=internal from=school-server deadline=2026-11-28T22:59:55.483Z school=
+req 1795904416359-56e12a5cb766583a storage.usage class=internal from=school-server deadline=2026-11-28T23:05:16.359Z school=
+req 1795904423966-abe514493372384a endpoint.check class=internal from=school-server deadline=2026-11-28T23:05:23.966Z school=
+res 1795904077614-9ad1f6c2788f8aed ac00000000000001 ok=true err=null finished=2026-11-28T22:16:07.258Z result={"objects":5,"bytes":2872,"groups":{"(root)":{"objects":5,"bytes":2872}},"truncated":false}
+res 1795904095483-a23d95a7fa8d14f4 ac00000000000001 ok=true err=null finished=2026-11-28T22:16:12.185Z result={"reachable":true,"status":200,"ms":667}
+res 1795904416359-56e12a5cb766583a cf00000000000001 ok=true err=null finished=2026-11-28T22:21:32.032Z result={"objects":5,"bytes":2954,"groups":{"(root)":{"objects":5,"bytes":2954}},"truncated":false}
+res 1795904423966-abe514493372384a cf00000000000001 ok=true err=null finished=2026-11-28T22:21:35.633Z result={"reachable":true,"status":200,"ms":594}
+SECOND-POLL {"claimed":0,"done":0,"failed":0,"skipped":5} runLocal_calls=0
+RES 1795904416359-56e12a5cb766583a by=cf00000000000001 idem=r211-1795904416359-56e12a5cb766583a
+RES 1795904423966-abe514493372384a by=cf00000000000001 idem=r211-1795904423966-abe514493372384a
+QUEUE {"pending":0,"leased":4,"done":4,"stuck":0,"at":1795904564538}

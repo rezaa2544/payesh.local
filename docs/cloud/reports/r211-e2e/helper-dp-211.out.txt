@@ -1,0 +1,12 @@
+ok   DP-205 vectors: presence/job defaults + seal v2 roundtrip
+ok   DP-208 catalog + canLease data classes
+ok   DP-209 school token: issue/verify/cross-school
+ok   DP-209 revocation: revoked school token is rejected
+ok   DP-205 pickExecutor prefers capable/fresh
+ok   DP-210 adaptive polling backoff
+ok   DP-211 e2e: actions executor leases + completes a real queue job
+ok   DP-211 kill mid-job: expired lease is reclaimed, no double-apply
+ok   DP-211 no executor => local fallback still works (golden rule)
+ok   DP-211 real SIGKILL mid-job: dead process holds lease, reclaimed after expiry, single result
+ok   DP-206/211 Cloudflare Worker: real S3 list XML, Node<->WebCrypto boxes, expired lease reclaimed
+HELPER-DP-211-OK checks=11

@@ -114,7 +114,108 @@ async function check(name, fn) {
       const r = await hj.runJob(cfg, 'storage.usage', {}, { busy: true, now: clock, sleep: async () => {}, policy: { v: 1, helpers: false, off: [], at: Date.now() } });
       assert.strictEqual(r.by, 'local'); assert.strictEqual(r.ok, true);
     });
+
+    /* ردیف ۲۱۱ — کشتن واقعی پردازه: executor در پردازهٔ جدا کار را lease می‌کند و وسط اجرا SIGKILL می‌خورد */
+    await check('DP-211 real SIGKILL mid-job: dead process holds lease, reclaimed after expiry, single result', async () => {
+      const { spawn } = require('node:child_process');
+      const t0 = Date.now(); const id = hj.newJobId(t0);
+      await s3mem.put(cfg, cfg.prefix + hj.DIR.req + id + '.json', JSON.stringify(hj.seal(cfg.secret, hj.K.request, t0,
+        JSON.stringify({ v: 2, job_id: id, kind: 'storage.usage', params: { prefix: 'payesh/' }, from: 'test', created_at: t0, deadline_at: t0 + 600000, priority: 'high', data_class: 'internal', idempotency_key: 'idem-' + id }))));
+      const child = spawn(process.execPath, ['-e', `
+        const ex = require(${JSON.stringify(path.join(ROOT, 'server', 'helper-executor.js'))});
+        const s3mem = require(${JSON.stringify(path.join(ROOT, 'server', 's3mem.js'))});
+        const cfg = s3mem.normalize(JSON.parse(process.env.DP_CFG));
+        const me = { id: 'de00000000000211', cls: 'owner', caps: ['storage.usage'], capacity: 1 };
+        ex.pollOnce(cfg, me, { maxJobs: 1, settleMs: 1, sleep: async () => {},
+          runLocal: async () => { process.stdout.write('LEASED\\n'); await new Promise(() => {}); } });
+      `], { env: Object.assign({}, process.env, { DP_CFG: JSON.stringify(S.cfg) }), stdio: ['ignore', 'pipe', 'pipe'] });
+      let out = '';
+      await new Promise((resolve, reject) => {
+        const to = setTimeout(() => reject(new Error('child never leased: ' + out)), 20000);
+        child.stdout.on('data', (b) => { out += b; if (out.includes('LEASED')) { clearTimeout(to); resolve(); } });
+        child.on('exit', (c) => { clearTimeout(to); reject(new Error('child exited early ' + c + ' ' + out)); });
+      });
+      child.removeAllListeners('exit');
+      const gone = new Promise((r) => child.on('exit', (code, sig) => r(sig)));
+      child.kill('SIGKILL');
+      assert.strictEqual(await gone, 'SIGKILL');
+      const leaseKey = cfg.prefix + hj.DIR.lease + id + '.json', resKey = cfg.prefix + hj.DIR.res + id + '.json';
+      const held = hj.open(cfg.secret, hj.K.lease, JSON.parse(await s3mem.get(cfg, leaseKey))).plain;
+      assert.strictEqual(held.helper_id, 'de00000000000211');
+      let resBefore = null; try { resBefore = await s3mem.get(cfg, resKey); } catch (e) { resBefore = null; }
+      assert.ok(!resBefore, 'killed executor must not have written a result');
+      const me = { id: 'cf00000000000211', cls: 'cloudflare', caps: ['storage.usage'], capacity: 1 };
+      const early = await executor.pollOnce(cfg, me, { maxJobs: 5, settleMs: 1, sleep: async () => {} });
+      assert.strictEqual(early.claimed, 0, 'live lease must block others before expiry');
+      let runs = 0;
+      const later = () => Date.now() + executor.LEASE_MS + 1000;
+      const r1 = await executor.pollOnce(cfg, me, { maxJobs: 5, now: later, settleMs: 1, sleep: async () => {},
+        runLocal: (c, k, p, o) => { runs++; return hj.runLocal(c, k, p, o); } });
+      assert.strictEqual(r1.done, 1); assert.strictEqual(runs, 1);
+      const res = hj.open(cfg.secret, hj.K.result, JSON.parse(await s3mem.get(cfg, resKey))).plain;
+      assert.strictEqual(res.helper_id, me.id); assert.strictEqual(res.ok, true); assert.strictEqual(res.idempotency_key, 'idem-' + id);
+      const r2 = await executor.pollOnce(cfg, me, { maxJobs: 5, now: later, settleMs: 1, sleep: async () => {},
+        runLocal: () => { runs++; return {}; } });
+      assert.strictEqual(r2.done, 0); assert.strictEqual(runs, 1, 'finished job must never run again');
+    });
   } finally { await S.close(); }
+
+  /* ردیف ۲۱۱ — Worker کلادفلر (services/status-service/worker.js) روی XML با ترتیب واقعی S3/آروان
+     (Key, LastModified, ETag, Size, StorageClass). پیش از این اصلاح، Worker روی صندوقچهٔ واقعی صف را خالی می‌دید. */
+  await check('DP-206/211 Cloudflare Worker: real S3 list XML, Node<->WebCrypto boxes, expired lease reclaimed', async () => {
+    const os = require('node:os');
+    const tmp = path.join(fs.mkdtempSync(path.join(os.tmpdir(), 'dp211-')), 'worker.mjs');
+    fs.copyFileSync(path.join(ROOT, 'services', 'status-service', 'worker.js'), tmp);
+    const worker = (await import(require('node:url').pathToFileURL(tmp).href)).default;
+    const SECRET = 'sk-worker-211';
+    const store = new Map();
+    const xmlEsc = (t) => String(t).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+    const realFetch = globalThis.fetch;
+    globalThis.fetch = async (input, init = {}) => {
+      const u = new URL(input instanceof Request ? input.url : String(input));
+      if (u.host !== 's3.test') return realFetch(input, init);
+      const parts = u.pathname.split('/').slice(2).map(decodeURIComponent); const key = parts.join('/');
+      const m = (init.method || 'GET').toUpperCase();
+      if (m === 'GET' && u.searchParams.get('list-type') === '2') {
+        const pre = u.searchParams.get('prefix') || '';
+        const ks = [...store.keys()].filter((k) => k.startsWith(pre)).sort();
+        const body = '<?xml version="1.0" encoding="UTF-8"?><ListBucketResult><Name>b</Name><Prefix>' + xmlEsc(pre) + '</Prefix><KeyCount>' + ks.length + '</KeyCount><IsTruncated>false</IsTruncated>' +
+          ks.map((k) => '<Contents><Key>' + xmlEsc(k) + '</Key><LastModified>2026-11-28T00:00:00.000Z</LastModified><ETag>&quot;x&quot;</ETag><Size>' + Buffer.byteLength(store.get(k)) + '</Size><StorageClass>STANDARD</StorageClass></Contents>').join('') + '</ListBucketResult>';
+        return new Response(body, { status: 200 });
+      }
+      if (m === 'GET') return store.has(key) ? new Response(store.get(key), { status: 200 }) : new Response('', { status: 404 });
+      if (m === 'PUT') { store.set(key, String(init.body || '')); return new Response('', { status: 200 }); }
+      if (m === 'DELETE') { store.delete(key); return new Response('', { status: 204 }); }
+      return new Response('', { status: 405 });
+    };
+    try {
+      const env = { HELPER_S3_ENDPOINT: 'https://s3.test', HELPER_S3_BUCKET: 'b', HELPER_S3_ACCESS_KEY: 'ak', HELPER_S3_SECRET_KEY: 'sk', HELPER_BOX_SECRET: SECRET };
+      const put = (k, kind, at, plain) => store.set(k, JSON.stringify(hj.seal(SECRET, kind, at, JSON.stringify(plain))));
+      const t0 = Date.now();
+      const idA = hj.newJobId(t0), idB = hj.newJobId(t0 + 1), idC = hj.newJobId(t0 + 2);
+      put('payesh/jobs/req/' + idA + '.json', hj.K.request, t0, { v: 2, job_id: idA, kind: 'storage.usage', params: {}, from: 'test', created_at: t0, deadline_at: t0 + 600000, data_class: 'internal', idempotency_key: 'A' });
+      put('payesh/jobs/req/' + idB + '.json', hj.K.request, t0, { v: 1, job_id: idB, kind: 'storage.usage', params: {}, from: 'test', created_at: t0, deadline_at: t0 + 600000 });
+      put('payesh/jobs/lease/' + idB + '.json', hj.K.lease, t0, { v: 1, job_id: idB, helper_id: 'dead000000000001', token: '00', until: t0 - 1000 });
+      put('payesh/jobs/req/' + idC + '.json', hj.K.request, t0, { v: 2, job_id: idC, kind: 'storage.usage', params: {}, from: 'test', created_at: t0, deadline_at: t0 + 600000, data_class: 'school-content', school_id: 'school-01' });
+      store.set('payesh/schools/a&b/1.bin', 'x'.repeat(7));
+      const st0 = await (await worker.fetch(new Request('https://w.test/api/status'), env)).json();
+      assert.strictEqual(st0.helpers.queue.pending, 3, 'worker must see the real queue: ' + JSON.stringify(st0.helpers));
+      const waits = [];
+      await worker.scheduled({}, env, { waitUntil: (p) => waits.push(p) });
+      await Promise.all(waits);
+      const open = (k, kind) => hj.open(SECRET, kind, JSON.parse(store.get(k))).plain;
+      const pres = open('payesh/helpers/cf00000000000001.json', hj.K.presence);
+      assert.strictEqual(pres.cls, 'cloudflare'); assert.strictEqual(pres.poll_ms, 60000);
+      const rA = open('payesh/jobs/res/' + idA + '.json', hj.K.result), rB = open('payesh/jobs/res/' + idB + '.json', hj.K.result);
+      assert.strictEqual(rA.ok, true); assert.strictEqual(rA.helper_id, 'cf00000000000001'); assert.strictEqual(rA.idempotency_key, 'A');
+      assert.ok(rA.result.objects >= 1 && rA.result.groups['schools'], JSON.stringify(rA.result));
+      assert.strictEqual(rB.ok, true, 'expired lease of a dead executor is reclaimed');
+      assert.ok(!store.has('payesh/jobs/res/' + idC + '.json'), 'school-content never leased by Cloudflare');
+      const before = store.get('payesh/jobs/res/' + idA + '.json');
+      const w2 = []; await worker.scheduled({}, env, { waitUntil: (p) => w2.push(p) }); await Promise.all(w2);
+      assert.strictEqual(store.get('payesh/jobs/res/' + idA + '.json'), before, 'second tick must not re-apply');
+    } finally { globalThis.fetch = realFetch; }
+  });
 
   console.log(failures.length ? 'HELPER-DP-211-FAIL failures=' + failures.length : 'HELPER-DP-211-OK checks=' + checks);
   process.exit(failures.length ? 1 : 0);

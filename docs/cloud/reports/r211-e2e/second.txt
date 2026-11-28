@@ -1,0 +1,4 @@
+SECOND-POLL {"claimed":0,"done":0,"failed":0,"skipped":3} runLocal_calls=0
+RES 1795904077614-9ad1f6c2788f8aed by=ac00000000000001 idem=r211-1795904077614-9ad1f6c2788f8aed
+RES 1795904095483-a23d95a7fa8d14f4 by=ac00000000000001 idem=r211-1795904095483-a23d95a7fa8d14f4
+QUEUE {"pending":0,"leased":2,"done":2,"stuck":0,"at":1795904237067}
