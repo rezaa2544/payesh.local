@@ -235,7 +235,7 @@ function canWriteRow(scope, collection, row, existing) {
     if (di) return { ok: false, error: di };
   }
   /* ردیف ۱۹۷ Q08/Q09: شکل نمرهٔ پودمانی/توصیفی/عددی (همان server/grade-scheme.js) */
-  if (collection === 'grades' && row && row !== existing && (row.score !== undefined || row.kind !== undefined)) {
+  if (collection === 'grades' && row && row !== existing && (row.score !== undefined || row.kind !== undefined || row.absent !== undefined || row.exam !== undefined)) {
     const gi = gradeScheme.gradeIssue(row);
     if (gi) return { ok: false, error: gi };
   }
@@ -259,6 +259,11 @@ function canWriteRow(scope, collection, row, existing) {
     if (ni) return { ok: false, error: ni };
   }
   if (!scope || scope.all) return { ok: true };
+  /* ردیف ۱۹۷ (Q13 / F40): نمرهٔ امتحان نهایی کشوری فقط با مدیر (آینهٔ policy) */
+  if (collection === 'grades' && row && row !== existing &&
+      (String(row.exam || '') === 'national' || (existing && String(existing.exam || '') === 'national'))) {
+    return { ok: false, error: 'national_readonly' };
+  }
   if ((scope.grantWrite || []).includes(collection)) {
     if (collection === 'attendance' && row && row.status != null &&
         !policy.ATT_STATUS.includes(String(row.status))) return { ok: false, error: 'bad_status' };

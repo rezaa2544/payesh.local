@@ -294,6 +294,33 @@ void main() {
         find.byKey(const Key('csn-text')),
         'علاقه به ریاضی، معدل خوب',
       );
+      // row 197 Q13 (F39): the six weighted parts of the guidance score
+      final total = find.byKey(const Key('csn-score-total'));
+      final form = find
+          .ancestor(
+            of: find.byKey(const Key('csn-text')),
+            matching: find.byType(Scrollable),
+          )
+          .first;
+      await tester.scrollUntilVisible(total, 200, scrollable: form);
+      expect(tester.widget<Text>(total).data, contains('هر شش بخش'));
+      for (final (k, v) in [
+        ('academic', '۸۰'),
+        ('tests', '70'),
+        ('counselor', '90'),
+        ('student', '100'),
+        ('teachers', '80'),
+        ('parents', '60'),
+      ]) {
+        await tester.scrollUntilVisible(
+          find.byKey(Key('csn-score-$k')),
+          -200,
+          scrollable: form,
+        );
+        await tester.enterText(find.byKey(Key('csn-score-$k')), v);
+        await tester.pump();
+      }
+      expect(tester.widget<Text>(total).data, contains('۷۹ از ۱۰۰'));
       await tapKey(tester, 'csn-save');
       await settle(tester);
       final notes = await tester.runAsync(
@@ -303,6 +330,8 @@ void main() {
       expect(notes.single.data['track'], 'ریاضی و فیزیک');
       expect(notes.single.data['student_id'], 21);
       expect(notes.single.data['author_id'], 10);
+      expect((notes.single.data['scores']! as Map).length, 6);
+      expect(textIn(tester, 'cs-notes'), contains('امتیاز هدایت: ۷۹ از ۱۰۰'));
       expect(
         textIn(tester, 'cs-notes'),
         contains('رشتهٔ پیشنهادی: ریاضی و فیزیک'),

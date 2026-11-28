@@ -48,6 +48,88 @@ const List<String> guidanceTracks = [
   'فنی‌وحرفه‌ای',
   'کاردانش',
 ];
+
+/// Row 197 Q13 (F39) — server/parent-msgs.js `GUIDANCE_WEIGHTS`: the score of a track (out of
+/// 100) by آیین‌نامهٔ هدایت تحصیلی (شورای عالی آموزش و پرورش، جلسهٔ ۹۲۷): عملکرد تحصیلی ۳۵،
+/// آزمون‌های رغبت و استعداد ۳۰، نظر مشاور ۱۰، علاقهٔ دانش‌آموز ۱۰، نظر دبیران ۱۰، نظر اولیا ۵.
+/// Each part is stored as a percent (0..100) in the guidance note's `scores`.
+const Map<String, int> guidanceWeights = {
+  'academic': 35,
+  'tests': 30,
+  'counselor': 10,
+  'student': 10,
+  'teachers': 10,
+  'parents': 5,
+};
+const Map<String, String> guidancePartFa = {
+  'academic': 'عملکرد تحصیلی (هفتم، هشتم، نهم×۳)',
+  'tests': 'آزمون‌های رغبت و استعداد',
+  'counselor': 'نظر مشاور',
+  'student': 'علاقهٔ دانش‌آموز',
+  'teachers': 'نظر دبیران',
+  'parents': 'نظر اولیا',
+};
+
+num? _pct(Object? v) {
+  if (v == null) return null;
+  if (v is num) return v;
+  final t = '$v'.trim();
+  if (t.isEmpty) return null;
+  return num.tryParse(
+        t
+            .replaceAllMapped(
+              RegExp('[۰-۹]'),
+              (m) => '${m[0]!.codeUnitAt(0) - 0x06F0}',
+            )
+            .replaceAll('٫', '.'),
+      ) ??
+      double.nan;
+}
+
+/// server `guidanceIssue` — '' when [scores] is null or every part is 0..100.
+String guidanceIssue(Object? scores) {
+  if (scores == null) return '';
+  if (scores is! Map) return 'bad_guidance';
+  for (final k in scores.keys) {
+    if (!guidanceWeights.containsKey(k)) return 'bad_guidance';
+  }
+  for (final k in guidanceWeights.keys) {
+    final v = _pct(scores[k]);
+    if (v == null) continue;
+    if (v.isNaN || v < 0 || v > 100) return 'bad_guidance';
+  }
+  return '';
+}
+
+/// server `guidanceTotal` — the weighted score out of 100 (2 decimals), only when all six
+/// parts are given.
+num? guidanceTotal(Object? scores) {
+  if (scores is! Map || guidanceIssue(scores).isNotEmpty) return null;
+  num t = 0;
+  for (final e in guidanceWeights.entries) {
+    final v = _pct(scores[e.key]);
+    if (v == null) return null;
+    t += v * e.value / 100;
+  }
+  final r = (t * 100).round() / 100;
+  return r == r.truncateToDouble() ? r.toInt() : r;
+}
+
+/// server `guidanceAcademic` — the academic part (0..100) from the grade 7/8/9 averages
+/// (0..20, null = not known) weighted 1/1/3.
+num? guidanceAcademic(num? avg7, num? avg8, num? avg9) {
+  final parts = [
+    if (avg7 != null) (avg7, 1),
+    if (avg8 != null) (avg8, 1),
+    if (avg9 != null) (avg9, 3),
+  ];
+  if (parts.isEmpty) return null;
+  final w = parts.fold<int>(0, (a, p) => a + p.$2);
+  final avg = parts.fold<num>(0, (a, p) => a + p.$1 * p.$2) / w;
+  final r = (avg / 20 * 100 * 100).round() / 100;
+  return r == r.truncateToDouble() ? r.toInt() : r;
+}
+
 const int msgTextMax = 1000;
 const int msgReplyMax = 1000;
 const int noteTextMax = 2000;
@@ -67,6 +149,7 @@ const Map<String, String> msgIssueFa = {
   'msg_answered': 'این پیام پاسخ گرفته و دیگر ویرایش نمی‌شود',
   'msg_fixed': 'متن، دانش‌آموز و گیرندهٔ پیام عوض نمی‌شود',
   'bad_track': 'رشتهٔ پیشنهادی را از فهرست انتخاب کنید',
+  'bad_guidance': 'امتیاز هر بخش هدایت تحصیلی عددی بین ۰ تا ۱۰۰ است',
   'out_of_scope': 'این مورد در محدودهٔ شما نیست',
   'not_allowed': 'این کار برای نقش شما مجاز نیست',
 };
@@ -137,7 +220,8 @@ String noteIssue(Map<String, Object?> row) {
   if (k == 'guidance' && !guidanceTracks.contains(_s(row['track']))) {
     return 'bad_track';
   }
-  return '';
+  if (row['scores'] != null && k != 'guidance') return 'bad_guidance';
+  return guidanceIssue(row['scores']);
 }
 
 /// server/parent-msgs.js `isRecipient` (the manager answers every thread).
@@ -434,6 +518,15 @@ final class CounselNote {
   String get date => _s(row.data['date']);
   String get text => _s(row.data['text'] ?? row.data['note']);
   String get track => _s(row.data['track']);
+
+  /// Row 197 F39: the guidance parts (percent) and their weighted total, if recorded.
+  Map<String, Object?> get scores => switch (row.data['scores']) {
+    final Map<Object?, Object?> m => {
+      for (final e in m.entries) '${e.key}': e.value,
+    },
+    _ => const {},
+  };
+  num? get total => guidanceTotal(row.data['scores']);
 }
 
 /// One student in the counselor's list.
@@ -500,13 +593,21 @@ final class CounselorDesk {
     String text = '',
     String track = '',
     String date = '',
+    Map<String, Object?>? scores,
   }) async {
     if (!isCounselor) throw _fail('not_allowed', db.role);
+    final sc = scores == null
+        ? null
+        : {
+            for (final e in scores.entries)
+              if ('${e.value ?? ''}'.trim().isNotEmpty) e.key: e.value,
+          };
     final row = <String, Object?>{
       'student_id': studentId,
       'kind': kind,
       'text': text.trim(),
       if (kind == 'guidance') 'track': track.trim(),
+      if (sc != null && sc.isNotEmpty) 'scores': sc,
       'date': date.trim().isEmpty ? db.today() : date.trim(),
       'author_id': db.uid,
       'school_id': 1,

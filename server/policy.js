@@ -474,9 +474,14 @@ function canWriteRow(store, user, role, collection, row, existing) {
     if (ai) return { ok: false, error: ai };
   }
   /* ردیف ۱۹۷ Q08/Q09: شکل نمرهٔ پودمانی/توصیفی/عددی برای همهٔ نقش‌ها (مدیر هم) */
-  if (collection === 'grades' && row && row !== existing && (row.score !== undefined || row.kind !== undefined)) {
+  if (collection === 'grades' && row && row !== existing && (row.score !== undefined || row.kind !== undefined || row.absent !== undefined || row.exam !== undefined)) {
     const gi = gradeScheme.gradeIssue(row);
     if (gi) return { ok: false, error: gi };
+  }
+  /* ردیف ۱۹۷ (Q13 / F40): نمرهٔ امتحان نهایی کشوری را فقط مدیر (از کارنامهٔ رسمی) ثبت/اصلاح می‌کند */
+  if (collection === 'grades' && role !== 'manager' && row && row !== existing &&
+      (String(row.exam || '') === 'national' || (existing && String(existing.exam || '') === 'national'))) {
+    return { ok: false, error: 'national_readonly' };
   }
   /* ردیف ۱۹۷ (Q07): شکل ردیف + «اثر واقعی» نوع مدرسه — شهریه فقط غیرانتفاعی، هیئت امنا فقط دولتی */
   if (collection === 'contributions' && row && row.amount !== undefined) {

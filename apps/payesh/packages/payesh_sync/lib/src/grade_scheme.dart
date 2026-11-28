@@ -81,6 +81,82 @@ num moduleScore(int competency, num continuous) {
   return v == v.truncateToDouble() ? v.toInt() : v;
 }
 
+// Row 197 Q13 (F40, F39) — the same as server/grade-scheme.js:
+//   * `absent`: 'unexcused' («غ», غیبت غیرموجه در امتحان — مادهٔ ۷۳ آیین‌نامهٔ متوسطه) ⇒ score 0;
+//     'excused' (غیبت موجه) ⇒ no score until the make-up exam; numeric rows only.
+//   * `exam`: 'internal' | 'national' (امتحان نهایی کشوری) — national only on «پایانی», numeric
+//     rows only, and written by the manager alone (server: national_readonly).
+//   * «شهریور»: the retake session of a course whose «پایانی» is below 10 ([courseOutcome]).
+
+/// `absent` values of a grade row.
+const List<String> examAbsentKinds = ['unexcused', 'excused'];
+
+/// `exam` values of a grade row.
+const List<String> examKinds = ['internal', 'national'];
+
+const String finalTerm = 'پایانی';
+const String retakeTerm = 'شهریور';
+const num passMark = 10;
+
+/// The result of a numeric course from its «پایانی» and «شهریور» scores (null = none yet).
+enum CourseStatus {
+  pending(''),
+  pass('قبول'),
+  retake('تجدیدی'),
+  passRetake('قبول در شهریور'),
+  failed('مردود');
+
+  const CourseStatus(this.labelFa);
+  final String labelFa;
+}
+
+/// Same as server `courseOutcome`: below 10 at «پایانی» ⇒ retake (تجدیدی); a «شهریور» score
+/// replaces the final one.
+({CourseStatus status, num? score}) courseOutcome(
+  num? finalScore,
+  num? retake,
+) {
+  if (finalScore == null) return (status: CourseStatus.pending, score: null);
+  if (finalScore >= passMark) {
+    return (status: CourseStatus.pass, score: finalScore);
+  }
+  if (retake == null) return (status: CourseStatus.retake, score: finalScore);
+  return retake >= passMark
+      ? (status: CourseStatus.passRetake, score: retake)
+      : (status: CourseStatus.failed, score: retake);
+}
+
+String _latinTerm(Object? t) => SchoolRecords.str(t).trim().replaceAllMapped(
+  RegExp('[۰-۹]'),
+  (m) => '${m[0]!.codeUnitAt(0) - 0x06F0}',
+);
+
+String? _absentIssue(Map<String, Object?> row, String kind, bool empty) {
+  final a = SchoolRecords.str(row['absent']).trim();
+  if (a.isEmpty) return null;
+  if (!examAbsentKinds.contains(a)) return 'bad_absent';
+  if (kind == 'descriptive' || kind == 'module') return 'bad_absent';
+  if (a == 'unexcused') {
+    final s = row['score'];
+    final v = s is num ? s : num.tryParse('${s ?? ''}'.trim());
+    return v == 0 ? null : 'bad_absent';
+  }
+  return empty ? null : 'bad_absent';
+}
+
+String? _examIssue(Map<String, Object?> row, String kind) {
+  final e = SchoolRecords.str(row['exam']).trim();
+  if (e.isEmpty) return null;
+  if (!examKinds.contains(e)) return 'bad_exam';
+  if (e == 'national' && _latinTerm(row['term']) != finalTerm) {
+    return 'bad_exam';
+  }
+  if (e == 'national' && (kind == 'descriptive' || kind == 'module')) {
+    return 'bad_exam';
+  }
+  return null;
+}
+
 /// Same rules as server `gradeIssue` (null = fine): a modular grade row has `competency` 1..3,
 /// `continuous` 0..5 in steps of 0.5 and `score` = competency × 5 + continuous; a descriptive
 /// row has one of [descriptiveLevels] and no score; a numeric score is 0..20.
@@ -88,6 +164,11 @@ String? gradeRowIssue(Map<String, Object?> row) {
   final kind = SchoolRecords.str(row['kind']);
   final score = row['score'];
   num? n(Object? v) => v is num ? v : num.tryParse('${v ?? ''}'.trim());
+  final empty = score == null || '$score'.trim().isEmpty;
+  final ai = _absentIssue(row, kind, empty);
+  if (ai != null) return ai;
+  final ei = _examIssue(row, kind);
+  if (ei != null) return ei;
   if (kind == 'descriptive') {
     if (!descriptiveLevels.contains(SchoolRecords.str(row['level']))) {
       return 'bad_level';
@@ -119,6 +200,10 @@ String gradeIssueFa(String code) => switch (code) {
   'bad_level' => 'ارزشیابی توصیفی فقط یکی از «خیلی خوب، خوب، قابل قبول، نیاز به تلاش بیشتر» است',
   'bad_module' => 'نمرهٔ پودمان: شایستگی ۱ تا ۳ و مستمر ۰ تا ۵ (گام ۰٫۵) — نمره = شایستگی × ۵ + مستمر',
   'bad_score' => 'نمره باید بین ۰ تا ۲۰ باشد',
+  'bad_absent' => 'غیبت در امتحان: «غ» (غیرموجه) یعنی نمرهٔ صفر و «موجه» بی‌نمره است — فقط در نمرهٔ عددی',
+  'bad_exam' => 'امتحان نهایی کشوری فقط برای نوبت «پایانی» و نمرهٔ عددی است',
+  'national_readonly' =>
+    'نمرهٔ امتحان نهایی کشوری را فقط مدیر ثبت یا ویرایش می‌کند',
   _ => 'نمرهٔ نامعتبر',
 };
 
@@ -186,7 +271,43 @@ String gradeValueText(Map<String, Object?> row) {
     final l = SchoolRecords.str(row['level']);
     return l.isEmpty ? '—' : l;
   }
+  final a = SchoolRecords.str(row['absent']);
+  if (a == 'unexcused') return 'غ (۰)';
+  if (a == 'excused') return 'موجه';
   final s = row['score'];
   if (s == null || '$s'.trim().isEmpty) return '—';
   return _faNum('$s').replaceAll('.', '٫');
+}
+
+/// Row 197 Q13 (F39/F40): the «پایانی» and «شهریور» picture of one numeric course from its
+/// grade rows — a national (کشوری) final wins over the school one; an excused absence is no
+/// score.
+({num? finalScore, num? national, num? retake, CourseStatus status, num? score})
+courseFinalOf(Iterable<Map<String, Object?>> rows) {
+  num? n(Map<String, Object?>? g) {
+    final s = g?['score'];
+    if (s == null || '$s'.trim().isEmpty) return null;
+    return s is num ? s : num.tryParse('$s'.trim());
+  }
+
+  final finals = [
+    for (final g in rows)
+      if (_latinTerm(g['term']) == finalTerm &&
+          SchoolRecords.str(g['kind']) != 'descriptive' &&
+          SchoolRecords.str(g['kind']) != 'module')
+        g,
+  ];
+  final nat = finals.where((g) => g['exam'] == 'national').firstOrNull;
+  final fin = nat ?? finals.where((g) => g['absent'] != 'excused').firstOrNull;
+  final ret = rows
+      .where((g) => _latinTerm(g['term']) == retakeTerm && n(g) != null)
+      .firstOrNull;
+  final o = courseOutcome(n(fin), n(ret));
+  return (
+    finalScore: n(fin),
+    national: n(nat),
+    retake: n(ret),
+    status: o.status,
+    score: o.score,
+  );
 }

@@ -1491,39 +1491,93 @@ class _CloudScreenState extends State<CloudScreen> {
               ],
             ),
           ),
-          WebCard(
-            key: Key('cld-cors-card'),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.stretch,
-              children: [
-                Text('CORS — اجازهٔ مرورگر', style: Web.b),
-                SizedBox(height: 6),
-                Text.rich(
-                  TextSpan(
-                    style: _note,
-                    children: [
+          _Advanced(
+            prefix: 'cld',
+            children: [
+              WebCard(
+                key: Key('cld-cors-card'),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: [
+                    Text('CORS — اجازهٔ مرورگر', style: Web.b),
+                    SizedBox(height: 6),
+                    Text.rich(
                       TextSpan(
-                        text: 'گوشی‌ها مستقیم با صندوقچه حرف می‌زنند، پس صندوقچه باید به مرورگر اجازه بدهد. دکمهٔ ',
+                        style: _note,
+                        children: [
+                          TextSpan(
+                            text: 'گوشی‌ها مستقیم با صندوقچه حرف می‌زنند، پس صندوقچه باید به مرورگر اجازه بدهد. دکمهٔ ',
+                          ),
+                          TextSpan(
+                            text: '«تنظیم خودکار CORS»',
+                            style: TextStyle(fontWeight: FontWeight.w700),
+                          ),
+                          TextSpan(
+                            text:
+                                ' همین کار را از داخل برنامه انجام می‌دهد؛ لازم نیست در پنل دنبالش بگردید. '
+                                'اگر کلید اجازهٔ مدیریت صندوقچه را نداشت، باید در پنل '
+                                '(فضای ابری ← صندوقچه ← عملیات ← تنظیمات CORS) دستی یک قانون با * و متدهای GET, PUT, DELETE, HEAD بسازید.',
+                          ),
+                        ],
                       ),
-                      TextSpan(
-                        text: '«تنظیم خودکار CORS»',
-                        style: TextStyle(fontWeight: FontWeight.w700),
-                      ),
-                      TextSpan(
-                        text:
-                            ' همین کار را از داخل برنامه انجام می‌دهد؛ لازم نیست در پنل دنبالش بگردید. '
-                            'اگر کلید اجازهٔ مدیریت صندوقچه را نداشت، باید در پنل '
-                            '(فضای ابری ← صندوقچه ← عملیات ← تنظیمات CORS) دستی یک قانون با * و متدهای GET, PUT, DELETE, HEAD بسازید.',
-                      ),
-                    ],
-                  ),
+                    ),
+                  ],
                 ),
-              ],
-            ),
+              ),
+            ],
           ),
         ],
       );
     },
+  );
+}
+
+/// Row 197 (Q13 / F14): web `advancedBox` — the very technical cards (tunnel/Tailscale,
+/// offline outbox, CORS) sit behind «⚙️ تنظیمات پیشرفته (فنی)», closed by default; the
+/// open state survives controller rebuilds (it lives in this state). Children are only
+/// built when open, so nothing technical is on the screen (or in semantics) until asked.
+class _Advanced extends StatefulWidget {
+  const _Advanced({required this.prefix, required this.children});
+  final String prefix;
+  final List<Widget> children;
+  @override
+  State<_Advanced> createState() => _AdvancedState();
+}
+
+class _AdvancedState extends State<_Advanced> {
+  bool open = false;
+  @override
+  Widget build(BuildContext context) => WebCard(
+    key: Key('${widget.prefix}-adv-box'),
+    child: Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        Semantics(
+          button: true,
+          expanded: open,
+          child: InkWell(
+            key: Key('${widget.prefix}-adv'),
+            onTap: () => setState(() => open = !open),
+            child: Padding(
+              padding: const EdgeInsets.symmetric(vertical: 4),
+              child: Row(
+                children: [
+                  Expanded(
+                    child: Text('⚙️ تنظیمات پیشرفته (فنی)', style: Web.b),
+                  ),
+                  Icon(open ? Icons.expand_less : Icons.expand_more),
+                ],
+              ),
+            ),
+          ),
+        ),
+        Text(
+          'معمولاً لازم نیست؛ فقط اگر پشتیبانی یا راهنما گفت باز کنید.',
+          style: Web.small,
+        ),
+        if (open) ...[const SizedBox(height: 6), ...widget.children],
+      ],
+    ),
   );
 }
 
@@ -2521,7 +2575,7 @@ class _NetworkScreenState extends State<NetworkScreen> {
               Padding(
                 padding: const EdgeInsets.only(top: 8),
                 child: Text(
-                  'تونل پاسخ نداد (${tun.error.isEmpty ? 'نامشخص' : tun.error}) — Tailscale Funnel روی سیستم روشن است؟',
+                  'این آدرس از اینترنت باز نشد — سیستم مدرسه روشن و به اینترنت وصل باشد. (جزئیات فنی در «تنظیمات پیشرفته» پایین صفحه${tun.error.isEmpty ? '' : ': ${tun.error}'}.)',
                   key: const Key('net-url-fail'),
                   style: _note.copyWith(color: Web.deleteInk),
                 ),
@@ -2566,7 +2620,6 @@ class _NetworkScreenState extends State<NetworkScreen> {
             _qr(pub, 'net-pub-qr'),
           ),
         ),
-      _publicCard(n),
       WebCard(
         key: const Key('net-lan-card'),
         child: Column(
@@ -2641,45 +2694,51 @@ class _NetworkScreenState extends State<NetworkScreen> {
           ],
         ),
       ),
-      WebCard(
-        key: const Key('net-outbox'),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          children: [
-            _head(
-              '📥 صندوقچهٔ آفلاین',
-              n.outboxPending > 0
-                  ? const WebBadge(
-                      'در انتظار اعمال',
-                      key: Key('net-outbox-state'),
-                      tone: WebTone.amber,
-                    )
-                  : const WebBadge(
-                      'خالی',
-                      key: Key('net-outbox-state'),
-                      tone: WebTone.green,
-                    ),
-            ),
-            Padding(
-              padding: EdgeInsets.only(top: 6),
-              child: Text(
-                'وقتی بعضی دستگاه‌ها خاموش‌اند، ثبت‌هایشان این‌جا می‌ماند و اولین دستگاهی که روشن شود (مدرسه، خانه یا گوشیِ کادر) خودکار اعمالشان می‌کند — لازم نیست کسی کاری کند.',
-                style: _note,
-              ),
-            ),
-            Padding(
-              padding: const EdgeInsets.only(top: 8),
-              child: Align(
-                alignment: AlignmentDirectional.centerStart,
-                child: WebBtn(
-                  'بررسی و اعمال اکنون',
-                  key: const Key('net-outbox-sync'),
-                  onPressed: c.busy ? null : c.outboxSync,
+      _Advanced(
+        prefix: 'net',
+        children: [
+          _publicCard(n),
+          WebCard(
+            key: const Key('net-outbox'),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                _head(
+                  '📥 صندوقچهٔ آفلاین',
+                  n.outboxPending > 0
+                      ? const WebBadge(
+                          'در انتظار اعمال',
+                          key: Key('net-outbox-state'),
+                          tone: WebTone.amber,
+                        )
+                      : const WebBadge(
+                          'خالی',
+                          key: Key('net-outbox-state'),
+                          tone: WebTone.green,
+                        ),
                 ),
-              ),
+                Padding(
+                  padding: EdgeInsets.only(top: 6),
+                  child: Text(
+                    'وقتی بعضی دستگاه‌ها خاموش‌اند، ثبت‌هایشان این‌جا می‌ماند و اولین دستگاهی که روشن شود (مدرسه، خانه یا گوشیِ کادر) خودکار اعمالشان می‌کند — لازم نیست کسی کاری کند.',
+                    style: _note,
+                  ),
+                ),
+                Padding(
+                  padding: const EdgeInsets.only(top: 8),
+                  child: Align(
+                    alignment: AlignmentDirectional.centerStart,
+                    child: WebBtn(
+                      'بررسی و اعمال اکنون',
+                      key: const Key('net-outbox-sync'),
+                      onPressed: c.busy ? null : c.outboxSync,
+                    ),
+                  ),
+                ),
+              ],
             ),
-          ],
-        ),
+          ),
+        ],
       ),
     ];
   }

@@ -410,6 +410,15 @@ abstract interface class ServerAdminApi {
   Future<int> outboxCheck({bool drain = false});
 }
 
+/// Row 197 (Q13 / F13): an older server (PORT=0) published «http://192.168.56.1:0» — a
+/// port-0 or port-less address is never shown as a LAN address.
+bool usableLanUrl(String u) {
+  final x = Uri.tryParse(u.trim());
+  if (x == null || !x.hasScheme || x.host.isEmpty) return false;
+  if (x.scheme != 'http' && x.scheme != 'https') return false;
+  return x.hasPort ? x.port > 0 : true;
+}
+
 /// Row 172: web `S.network` (`GET /api/admin/network`).
 final class NetworkState {
   const NetworkState({
@@ -425,7 +434,7 @@ final class NetworkState {
     lanUrls: [
       for (final u
           in (j['lan_urls'] is List ? j['lan_urls'] as List : const []))
-        '$u',
+        if (usableLanUrl('$u')) '$u',
     ],
     probe: TunnelProbe.fromJson(_map(j['tunnel'])),
     public: PublicAccess.fromJson(_map(j['public'])),

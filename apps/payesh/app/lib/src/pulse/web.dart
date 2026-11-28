@@ -1583,18 +1583,23 @@ class WebField extends StatelessWidget {
       crossAxisAlignment: CrossAxisAlignment.stretch,
       mainAxisSize: MainAxisSize.min,
       children: [
-        Padding(
-          padding: const EdgeInsets.only(bottom: 5),
-          child: Text(
-            label,
-            style: TextStyle(
-              fontSize: 13,
-              fontWeight: FontWeight.w700,
-              color: Web.ink,
+        // Row 197 (Q13 / F5): the visible caption was a sibling Text, so the field itself
+        // (EditText / the select) had no name for TalkBack. The control now carries the
+        // caption as its label (web `<label>` wrapping the input); the caption is not read twice.
+        ExcludeSemantics(
+          child: Padding(
+            padding: const EdgeInsets.only(bottom: 5),
+            child: Text(
+              label,
+              style: TextStyle(
+                fontSize: 13,
+                fontWeight: FontWeight.w700,
+                color: Web.ink,
+              ),
             ),
           ),
         ),
-        child,
+        Semantics(label: label, child: child),
       ],
     ),
   );

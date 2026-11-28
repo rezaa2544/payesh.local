@@ -19,6 +19,12 @@
      F05  cloud mirror (server/scope.js, no existing row on put): parent must stamp itself; the
           recipient must stamp replied_by; NEG «open» from a recipient, a teacher scheduling
      F06  contributions: the parent pulls the rows of their own child only
+     F11  Q13 / F39 guidance score (آیین‌نامهٔ هدایت تحصیلی، جلسهٔ ۹۲۷): weights 35/30/10/10/10/5,
+          total only with all six parts, academic part from the 7th/8th/9th averages (1/1/3);
+          the counselor saves scores; NEG a part over 100, an unknown part, scores on a session
+     F12  web: the note form's six parts are saved as `scores`; the list shows «امتیاز هدایت»;
+          NEG 120٪ is refused; web twins (guidanceIssue / guidanceTotal / noteIssue) = server
+     F13  Dart twin: family_counsel.dart carries the same weights, parts and code
    ═══════════════════════════════════════════════════════════════════ */
 const fs = require('fs');
 const os = require('os');
@@ -224,7 +230,7 @@ function web(role, user, extra) {
   const win = dom.window;
   const strip = f => fs.readFileSync(path.join(ROOT, f), 'utf8').replace(/^'use strict';?\s*/m, '');
   win.eval(strip('client/lib/xlsx.js') + '\n;\n' + strip('client/pages.js') + '\n;\n' + strip('client/import.js') + '\n;\n' + strip('client/app.js')
-    + '\n;window.__t = { S, PAGES, list, byId, actPmsgAdd, actPmsgReply, actCnoteAdd, pmsgIssue, cnoteIssue, PMSG_TO, PMSG_KINDS, PMSG_STATUSES, CNOTE_KINDS, GUIDANCE_TRACKS, PMSG_LIMITS, navConfig };');
+    + '\n;window.__t = { S, PAGES, list, byId, guidanceIssue, guidanceTotal, GUIDANCE_WEIGHTS, actPmsgAdd, actPmsgReply, actCnoteAdd, pmsgIssue, cnoteIssue, PMSG_TO, PMSG_KINDS, PMSG_STATUSES, CNOTE_KINDS, GUIDANCE_TRACKS, PMSG_LIMITS, navConfig };');
   const T = win.__t;
   T.S.user = user; T.S.role = role; T.S.session = 'x';
   const m = (rows) => new Map(rows.map(r => [r.id, r]));
@@ -390,6 +396,62 @@ check('F10', 'web twins equal the server: issue codes, constants, nav, authz', (
     assert(can('counselor', 'cnote-add') && !can('teacher', 'cnote-add') && !can('parent', 'cnote-add'), 'cnote-add');
   }
   return `${vectors.length} msg + ${nv.length} note vectors equal; nav; authz`;
+});
+
+check('F11', 'Q13 / F39 guidance score: weights, total, academic part; server accepts/refuses', () => {
+  assert(J(pm.GUIDANCE_WEIGHTS) === J({ academic: 35, tests: 30, counselor: 10, student: 10, teachers: 10, parents: 5 }), 'weights');
+  assert(Object.values(pm.GUIDANCE_WEIGHTS).reduce((a, b) => a + b, 0) === 100, 'sum 100');
+  const full = { academic: 80, tests: 70, counselor: 90, student: 100, teachers: 80, parents: 60 };
+  assert(pm.guidanceTotal(full) === 79, 'total ' + pm.guidanceTotal(full));
+  assert(pm.guidanceTotal({ academic: '۸۰', tests: '۷۰', counselor: 90, student: 100, teachers: 80, parents: 60 }) === 79, 'Persian digits');
+  assert(pm.guidanceTotal({ academic: 80 }) === null, 'partial → null');
+  assert(pm.guidanceTotal(Object.assign({}, full, { parents: 101 })) === null, 'bad → null');
+  assert(pm.guidanceAcademic(16, 18, 17) === 85 && pm.guidanceAcademic(null, null, 20) === 100 && pm.guidanceAcademic() === null, 'academic');
+  assert(pm.guidanceIssue(null) === '' && pm.guidanceIssue({ academic: 50 }) === '' && pm.guidanceIssue({ iq: 50 }) === 'bad_guidance'
+    && pm.guidanceIssue([1]) === 'bad_guidance' && pm.guidanceIssue({ tests: -1 }) === 'bad_guidance' && pm.guidanceIssue({ tests: 'x' }) === 'bad_guidance', 'issue');
+  const ok = put1(counselor.id, 'counselor_notes', { student_id: kid.id, kind: 'guidance', date: today, track: 'ریاضی و فیزیک', text: 'برگهٔ ۶', scores: full });
+  assert(ok.applied.length === 1, 'scores saved ' + J(ok));
+  assert(err(put1(counselor.id, 'counselor_notes', { student_id: kid.id, kind: 'guidance', track: 'ریاضی و فیزیک', scores: { academic: 120 } })) === 'bad_guidance', 'NEG 120');
+  assert(err(put1(counselor.id, 'counselor_notes', { student_id: kid.id, kind: 'guidance', track: 'ریاضی و فیزیک', scores: { luck: 10 } })) === 'bad_guidance', 'NEG part');
+  assert(err(put1(counselor.id, 'counselor_notes', { student_id: kid.id, kind: 'session', text: 'x', scores: { academic: 10 } })) === 'bad_guidance', 'NEG session scores');
+  const all = { all: true, role: 'manager' };
+  assert(scope.canWriteRow(all, 'counselor_notes', { student_id: 5, kind: 'guidance', track: 'علوم انسانی', scores: { tests: 300 } }).error === 'bad_guidance', 'cloud mirror');
+  return '79 / 85 / null; saved; 4 NEG (local + cloud)';
+});
+
+check('F12', 'web guidance score: form → scores, total shown, NEG 120٪, twins = server', async () => {
+  const w = web('counselor', { id: 9, name: 'مشاور', role: 'counselor' });
+  const g = (o) => Object.fromEntries(Object.entries(o).map(([k, v]) => ['g_' + k, String(v)]));
+  w.T.actCnoteAdd(5);
+  await submitForm(w, 'form[data-form="cnote"]', Object.assign({ kind: 'guidance', track: 'علوم تجربی', text: 'x' }, g({ academic: 120 })));
+  assert(!w.T.list('counselor_notes').length, 'NEG 120');
+  w.T.actCnoteAdd(5);
+  assert(w.doc.querySelectorAll('[data-guidance-scores] input').length === 6, 'six parts');
+  await submitForm(w, 'form[data-form="cnote"]', Object.assign({ kind: 'guidance', track: 'علوم تجربی', text: 'برگهٔ ۶' },
+    g({ academic: '۸۰', tests: 70, counselor: 90, student: 100, teachers: 80, parents: 60 })));
+  const n = w.T.list('counselor_notes');
+  assert(n.length === 1 && n[0].scores && Object.keys(n[0].scores).length === 6 && pm.noteIssue(n[0]) === '', 'saved ' + J(n));
+  w.doc.getElementById('app').innerHTML = w.T.PAGES.cstudent(['5']);
+  const t = w.doc.querySelector(`[data-cnote-row="${n[0].id}"] [data-guidance-total]`);
+  assert(t && t.textContent.includes('۷۹'), 'total listed ' + (t && t.textContent));
+  assert(J(w.T.GUIDANCE_WEIGHTS) === J(pm.GUIDANCE_WEIGHTS), 'weights twin');
+  const vs = [null, { academic: 50 }, { iq: 1 }, { tests: 101 }, { tests: '۹۰' }, { academic: 80, tests: 70, counselor: 90, student: 100, teachers: 80, parents: 60 }];
+  for (const v of vs) {
+    assert(w.T.guidanceIssue(v) === pm.guidanceIssue(v), 'issue ' + J(v));
+    assert(w.T.guidanceTotal(v) === pm.guidanceTotal(v), 'total ' + J(v));
+  }
+  for (const v of [{ student_id: 5, kind: 'session', text: 'a', scores: { tests: 1 } }, { student_id: 5, kind: 'guidance', track: 'کاردانش', scores: { tests: 200 } },
+    { student_id: 5, kind: 'guidance', track: 'کاردانش', scores: { tests: 20 } }]) {
+    assert(w.T.cnoteIssue(Object.assign({}, v)) === pm.noteIssue(Object.assign({}, v)), 'noteIssue ' + J(v));
+  }
+  return 'NEG 120; 6 parts saved; «۷۹» listed; twins equal';
+});
+
+check('F13', 'Dart twin carries the same weights and code', () => {
+  const d = fs.readFileSync(path.join(ROOT, 'apps/payesh/packages/payesh_sync/lib/src/family_counsel.dart'), 'utf8');
+  for (const [k, v] of Object.entries(pm.GUIDANCE_WEIGHTS)) assert(new RegExp(`'${k}': ${v},`).test(d), 'Dart weight ' + k);
+  assert(d.includes("'bad_guidance'") && /scores: scores/.test(fs.readFileSync(path.join(ROOT, 'apps/payesh/app/lib/src/counselor/family_counsel_screens.dart'), 'utf8')), 'Dart code + screen');
+  return '6 weights + bad_guidance';
 });
 
 module.exports = { check, assert, J, ROOT };

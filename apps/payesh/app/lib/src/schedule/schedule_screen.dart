@@ -180,11 +180,20 @@ class ScheduleScreen extends StatefulWidget {
 
 class _ScheduleScreenState extends State<ScheduleScreen> {
   ScheduleController get c => widget.controller;
+  final _dayScroll = ScrollController();
+  final _dayTick = ValueNotifier<int>(0);
 
   @override
   void initState() {
     super.initState();
     c.load();
+  }
+
+  @override
+  void dispose() {
+    _dayScroll.dispose();
+    _dayTick.dispose();
+    super.dispose();
   }
 
   Future<void> _open(Widget page) async {
@@ -404,7 +413,7 @@ class _ScheduleScreenState extends State<ScheduleScreen> {
         child: Center(child: child),
       ),
     );
-    Widget cell(int d, Bell b) {
+    Widget cell(int d, Bell b, {bool fit = false}) {
       final p = b.order.toInt();
       final s = v.at(d, p);
       final tap = v.canEdit && !c.busy ? () => _openSlot(v, d, p) : null;
@@ -444,9 +453,30 @@ class _ScheduleScreenState extends State<ScheduleScreen> {
         key: Key('sch-cell-$d-$p'),
         empty: s == null,
         onTap: tap,
-        child: content,
+        /* گوشی (F18): ردیف‌ها هم‌قدند؛ محتوای بلندتر کوچک می‌شود، بیرون نمی‌زند */
+        child: fit ? FittedBox(fit: BoxFit.scaleDown, child: content) : content,
       );
     }
+
+    Widget bellHead(Bell b) => head(
+      Column(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          WebBadge('زنگ ${_fa(b.order.toInt())}', tone: WebTone.purple),
+          if (b.start.isNotEmpty) ...[
+            const SizedBox(height: 2),
+            Directionality(
+              textDirection: TextDirection.ltr,
+              child: Text(
+                '${b.start}${b.end.isEmpty ? '' : ' – ${b.end}'}',
+                style: Web.small,
+                textAlign: TextAlign.center,
+              ),
+            ),
+          ],
+        ],
+      ),
+    );
 
     final rows = <Widget>[
       WebEqualRow(
@@ -462,28 +492,7 @@ class _ScheduleScreenState extends State<ScheduleScreen> {
         WebEqualRow(
           gap: 6,
           firstWidth: 74,
-          children: [
-            head(
-              Column(
-                mainAxisSize: MainAxisSize.min,
-                children: [
-                  WebBadge('زنگ ${_fa(b.order.toInt())}', tone: WebTone.purple),
-                  if (b.start.isNotEmpty) ...[
-                    const SizedBox(height: 2),
-                    Directionality(
-                      textDirection: TextDirection.ltr,
-                      child: Text(
-                        '${b.start}${b.end.isEmpty ? '' : ' – ${b.end}'}',
-                        style: Web.small,
-                        textAlign: TextAlign.center,
-                      ),
-                    ),
-                  ],
-                ],
-              ),
-            ),
-            for (final d in v.days) cell(d, b),
-          ],
+          children: [bellHead(b), for (final d in v.days) cell(d, b)],
         ),
     ];
     final grid = Column(
@@ -500,10 +509,137 @@ class _ScheduleScreenState extends State<ScheduleScreen> {
     return LayoutBuilder(
       builder: (context, box) => box.maxWidth >= minW
           ? grid
-          : SingleChildScrollView(
-              scrollDirection: Axis.horizontal,
-              child: SizedBox(width: minW, child: grid),
+          : _narrowGrid(v, head, bellHead, (d, b) => cell(d, b, fit: true)),
+    );
+  }
+
+  /// ردیف ۱۹۷ (Q13 / F9، F18): روی گوشی جدول جا نمی‌شود — ستون «زنگ» ثابت می‌ماند و فقط
+  /// ستون‌های روز افقی می‌روند (پیش‌تر ستون زنگ هم با کشیدن می‌رفت)، و بالای جدول فلش
+  /// «روز قبل / روز بعد» با نام روزهای دیده‌شده هست (پیش‌تر هیچ نشانه‌ای از روزهای دیگر نبود).
+  static const double _ttCol = 112, _ttGap = 6, _ttBell = 74;
+  static const double _ttHead = 34, _ttRow = 100;
+
+  Widget _narrowGrid(
+    TimetableView v,
+    Widget Function(Widget) head,
+    Widget Function(Bell) bellHead,
+    Widget Function(int, Bell) cell,
+  ) {
+    const step = _ttCol + _ttGap;
+    Widget fixedRow(Widget child) => SizedBox(height: _ttRow, child: child);
+    final bells = Column(
+      key: const Key('sch-bell-col'),
+      children: [
+        const SizedBox(height: _ttHead),
+        for (final b in v.periods) ...[
+          const SizedBox(height: _ttGap),
+          fixedRow(FittedBox(fit: BoxFit.scaleDown, child: bellHead(b))),
+        ],
+      ],
+    );
+    Widget dayRow(double height, Widget Function(int d) of) => SizedBox(
+      height: height,
+      child: Row(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          for (final d in v.days)
+            Padding(
+              padding: const EdgeInsetsDirectional.only(start: _ttGap),
+              child: SizedBox(width: _ttCol, child: of(d)),
             ),
+        ],
+      ),
+    );
+    final days = Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        dayRow(
+          _ttHead,
+          (d) =>
+              head(Text(schedDayFa[d], style: Web.b.copyWith(fontSize: 12.5))),
+        ),
+        for (final b in v.periods) ...[
+          const SizedBox(height: _ttGap),
+          dayRow(_ttRow, (d) => cell(d, b)),
+        ],
+      ],
+    );
+    final total = v.days.length;
+    return Column(
+      key: const Key('sch-grid'),
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        ListenableBuilder(
+          listenable: Listenable.merge([_dayScroll, _dayTick]),
+          builder: (context, _) {
+            final pos = _dayScroll.hasClients ? _dayScroll.position : null;
+            if (pos == null || !pos.hasContentDimensions) {
+              /* first frame: the scroller is not attached yet — rebuild once it is */
+              WidgetsBinding.instance.addPostFrameCallback((_) {
+                if (mounted) _dayTick.value++;
+              });
+            }
+            final ok = pos != null && pos.hasContentDimensions;
+            final off = ok ? pos.pixels : 0.0;
+            final max = ok ? pos.maxScrollExtent : 0.0;
+            final view = ok ? pos.viewportDimension : step * 2;
+            final first = (off / step).round().clamp(0, total - 1);
+            final shown = math.max(1, (view / step).floor());
+            final last = math.min(total - 1, first + shown - 1);
+            void go(int dir) {
+              if (!_dayScroll.hasClients) return;
+              final p = _dayScroll.position;
+              _dayScroll.animateTo(
+                (p.pixels + dir * step).clamp(0.0, p.maxScrollExtent),
+                duration: const Duration(milliseconds: 220),
+                curve: Curves.easeOut,
+              );
+            }
+
+            return Row(
+              children: [
+                IconButton(
+                  key: const Key('sch-day-prev'),
+                  tooltip: 'روز قبل',
+                  icon: const Icon(Icons.arrow_back),
+                  onPressed: ok && off > 0.5 ? () => go(-1) : null,
+                ),
+                Expanded(
+                  child: Text(
+                    first == last
+                        ? schedDayFa[v.days[first]]
+                        : '${schedDayFa[v.days[first]]} تا ${schedDayFa[v.days[last]]}'
+                              ' — ${_fa(total)} روز؛ برای روزهای دیگر بکشید یا فلش بزنید',
+                    key: const Key('sch-day-range'),
+                    style: Web.small,
+                    textAlign: TextAlign.center,
+                  ),
+                ),
+                IconButton(
+                  key: const Key('sch-day-next'),
+                  tooltip: 'روز بعد',
+                  icon: const Icon(Icons.arrow_forward),
+                  onPressed: ok && off < max - 0.5 ? () => go(1) : null,
+                ),
+              ],
+            );
+          },
+        ),
+        Row(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            SizedBox(width: _ttBell, child: bells),
+            Expanded(
+              child: SingleChildScrollView(
+                key: const Key('sch-day-scroll'),
+                controller: _dayScroll,
+                scrollDirection: Axis.horizontal,
+                child: days,
+              ),
+            ),
+          ],
+        ),
+      ],
     );
   }
 
@@ -696,6 +832,7 @@ class _ScheduleScreenState extends State<ScheduleScreen> {
                           constraints: const BoxConstraints(maxWidth: 260),
                           child: FieldBox(
                             width: kFieldText,
+                            label: 'نمای من',
                             child: DropdownButtonFormField<int>(
                               key: const Key('sch-home'),
                               initialValue: c.homeClass ?? 0,
@@ -1166,7 +1303,8 @@ class _SlotFormPageState extends State<SlotFormPage> {
       prefix: 'slot',
       title: editing
           ? 'ویرایش زنگ'
-          : 'افزودن درس — ${schedDayFa[widget.day]} زنگ ${_fa(widget.period)}',
+          /* ردیف ۱۹۷ (Q13 / F10): عنوان همراهِ «روز» و «زنگِ» انتخاب‌شده عوض می‌شود (مثل وب) */
+          : 'افزودن درس — ${schedDayFa[day]} زنگ ${_fa(period)}',
       controller: c,
       submitLabel: 'ذخیرهٔ زنگ',
       onSubmit: () async {

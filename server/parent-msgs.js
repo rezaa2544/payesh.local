@@ -30,6 +30,50 @@ const NOTE_KINDS = ['session', 'guidance'];
 /* رشته‌های هدایت تحصیلی پایهٔ نهم (نظری، فنی‌وحرفه‌ای، کاردانش) */
 const GUIDANCE_TRACKS = ['ریاضی و فیزیک', 'علوم تجربی', 'علوم انسانی', 'علوم و معارف اسلامی', 'فنی‌وحرفه‌ای', 'کاردانش'];
 const LIMITS = { text: 1000, reply: 1000, note: 2000 };
+/* ردیف ۱۹۷ (Q13 / F39) — هدایت تحصیلی پایهٔ نهم (آیین‌نامهٔ هدایت تحصیلی، شورای عالی آموزش و پرورش،
+   جلسهٔ ۹۲۷): برای هر رشته ۱۰۰ امتیاز = عملکرد تحصیلی ۳۵ + آزمون‌های مشاوره‌ای (رغبت و توانایی) ۳۰ +
+   نظر مشاور ۱۰ + علاقهٔ دانش‌آموز ۱۰ + نظر دبیران ۱۰ + نظر اولیا ۵. هر مؤلفه از ۰ تا ۱۰۰ (درصد)
+   ثبت می‌شود و جمع وزنی امتیاز آن رشته است؛ عملکرد تحصیلی = میانگین وزنی نمره‌ها (هفتم ۱، هشتم ۱،
+   نهم ۳) ÷ ۲۰ × ۱۰۰. */
+const GUIDANCE_WEIGHTS = Object.freeze({ academic: 35, tests: 30, counselor: 10, student: 10, teachers: 10, parents: 5 });
+const GUIDANCE_PARTS = Object.freeze(Object.keys(GUIDANCE_WEIGHTS));
+
+function pct(v) {
+  if (v == null || String(v).trim() === '') return null;
+  const n = Number(String(v).replace(/[۰-۹]/g, d => String(d.charCodeAt(0) - 0x06F0)).replace('٫', '.'));
+  return isFinite(n) ? n : NaN;
+}
+/* '' = درست (scores تهی هم درست است: یادداشت هدایت بدون امتیاز) */
+function guidanceIssue(scores) {
+  if (scores == null) return '';
+  if (typeof scores !== 'object' || Array.isArray(scores)) return 'bad_guidance';
+  for (const k of Object.keys(scores)) if (!GUIDANCE_PARTS.includes(k)) return 'bad_guidance';
+  for (const k of GUIDANCE_PARTS) {
+    const v = pct(scores[k]);
+    if (v == null) continue;
+    if (Number.isNaN(v) || v < 0 || v > 100) return 'bad_guidance';
+  }
+  return '';
+}
+/* امتیاز رشته از ۱۰۰ (دو رقم اعشار) — فقط وقتی هر شش مؤلفه ثبت شده؛ وگرنه null */
+function guidanceTotal(scores) {
+  if (!scores || guidanceIssue(scores)) return null;
+  let t = 0;
+  for (const k of GUIDANCE_PARTS) {
+    const v = pct(scores[k]);
+    if (v == null) return null;
+    t += v * GUIDANCE_WEIGHTS[k] / 100;
+  }
+  return Math.round(t * 100) / 100;
+}
+/* عملکرد تحصیلی (۰ تا ۱۰۰) از میانگین هفتم/هشتم/نهم (هر کدام ۰ تا ۲۰ یا null) با ضریب ۱/۱/۳ */
+function guidanceAcademic(avg7, avg8, avg9) {
+  const parts = [[avg7, 1], [avg8, 1], [avg9, 3]].filter(([v]) => v != null && v !== '' && isFinite(Number(v)));
+  if (!parts.length) return null;
+  const w = parts.reduce((a, [, k]) => a + k, 0);
+  const avg = parts.reduce((a, [v, k]) => a + Number(v) * k, 0) / w;
+  return Math.round(avg / 20 * 100 * 100) / 100;
+}
 
 const str = (v) => (v == null ? '' : String(v)).trim();
 const isDate = (v) => typeof v === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(v) && Number.isFinite(Date.parse(v + 'T00:00:00Z'));
@@ -101,10 +145,14 @@ function noteIssue(row) {
   if (!t && k === 'session') return 'text_required';
   if (t.length > LIMITS.note) return 'text_too_long';
   if (k === 'guidance' && !GUIDANCE_TRACKS.includes(str(row.track))) return 'bad_track';
+  if (row.scores != null && k !== 'guidance') return 'bad_guidance';
+  const gi = guidanceIssue(row.scores);
+  if (gi) return gi;
   return '';
 }
 
 module.exports = {
   MSG_TO, MSG_KINDS, MSG_STATUSES, REPLY_FIELDS, FIXED_FIELDS, NOTE_KINDS, GUIDANCE_TRACKS, LIMITS,
   msgIssue, parentMsgIssue, fixedChanged, isRecipient, noteIssue,
+  GUIDANCE_WEIGHTS, GUIDANCE_PARTS, guidanceIssue, guidanceTotal, guidanceAcademic,
 };

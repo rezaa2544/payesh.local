@@ -640,6 +640,10 @@ void main() {
       expect(find.text('شبکه و دسترسی'), findsWidgets);
       expect(badgeOf(tester, 'net-url-state'), 'تنظیم نشده');
       expect(find.byKey(const Key('net-qr-card')), findsNothing);
+      // row 197 F14: the technical cards are behind «تنظیمات پیشرفته», closed by default
+      expect(find.byKey(const Key('net-public')), findsNothing);
+      expect(find.byKey(const Key('net-outbox')), findsNothing);
+      await tapKey(tester, 'net-adv');
       expect(badgeOf(tester, 'net-public-state'), 'خاموش');
       expect(textOf(tester, 'net-lan-0'), 'http://192.168.1.5:8080');
       expect(find.byKey(const Key('net-lan-qr')), findsOneWidget);
@@ -691,6 +695,7 @@ void main() {
       'NEG offline → calm empty card, no dead buttons', (tester) async {
     final admin = FakeAdmin()..tsInstalled = false;
     await open(tester, 'network', admin: admin);
+    await tapKey(tester, 'net-adv');
     expect(badgeOf(tester, 'net-public-state'), 'ابزاری نصب نیست');
     expect(find.byKey(const Key('net-ts-step-1')), findsOneWidget);
     expect(find.byKey(const Key('net-tunnel-login')), findsOneWidget);
@@ -714,6 +719,37 @@ void main() {
     expect(find.byKey(const Key('net-url-card')), findsNothing);
     expect(find.byKey(const Key('cld-retry')), findsOneWidget);
   });
+
+  testWidgets(
+    'W12-W04e row 197 Q13 F14: «تنظیمات پیشرفته» hides tunnel/outbox (network) and CORS (cloud); '
+    'open stays open across a refresh; closes again; NEG everyday cards stay outside',
+    (tester) async {
+      final admin = FakeAdmin()..pending = 1;
+      await open(tester, 'network', admin: admin);
+      // everyday cards are visible without opening anything
+      expect(find.byKey(const Key('net-url-card')), findsOneWidget);
+      expect(find.byKey(const Key('net-lan-card')), findsOneWidget);
+      expect(find.byKey(const Key('net-adv-box')), findsOneWidget);
+      expect(find.text('⚙️ تنظیمات پیشرفته (فنی)'), findsOneWidget);
+      expect(find.byKey(const Key('net-public')), findsNothing);
+      expect(find.byKey(const Key('net-outbox-sync')), findsNothing);
+      expect(find.textContaining('Tailscale'), findsNothing);
+      await tapKey(tester, 'net-adv');
+      expect(find.byKey(const Key('net-public')), findsOneWidget);
+      expect(find.byKey(const Key('net-outbox')), findsOneWidget);
+      await tapKey(tester, 'net-refresh');
+      expect(find.byKey(const Key('net-public')), findsOneWidget);
+      await tapKey(tester, 'net-adv');
+      expect(find.byKey(const Key('net-public')), findsNothing);
+      await tester.pumpWidget(const SizedBox());
+      await open(tester, 'cloud');
+      expect(find.byKey(const Key('cld-card')), findsOneWidget);
+      expect(find.byKey(const Key('cld-phone-card')), findsOneWidget);
+      expect(find.byKey(const Key('cld-cors-card')), findsNothing);
+      await tapKey(tester, 'cld-adv');
+      expect(find.byKey(const Key('cld-cors-card')), findsOneWidget);
+    },
+  );
 
   testWidgets(
     'W12-W05 data health: findings by severity, safe fix (asks first) queued, '

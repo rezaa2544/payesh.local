@@ -7,6 +7,7 @@ import 'package:payesh_core/payesh_core.dart';
 import 'package:payesh_secure/payesh_secure.dart' show SecureStore;
 
 import 'le_trust.dart';
+import 'server_admin.dart' show usableLanUrl;
 import 'school_access.dart' show SchoolSession, toPersianDigits;
 
 /// Row 127 — the school's OWN server on the local network (no cloud Gateway).
@@ -570,7 +571,10 @@ final class LanAccessClient implements LanAccessApi {
       if (l is List) {
         urls = [
           for (final u in l)
-            if (u is String && LanServerRules.parse(u) != null) u,
+            if (u is String &&
+                usableLanUrl(u) &&
+                LanServerRules.parse(u) != null)
+              u,
         ];
       }
     } on LanAccessFailure {

@@ -159,11 +159,20 @@ const double kFieldFilter = 170;
 /// Puts [child] (a text field) in a box at most [width] wide, at the start of the line
 /// (right in Persian). Multi-line text keeps the full width — pass no [FieldBox] there.
 class FieldBox extends StatelessWidget {
-  const FieldBox({super.key, this.width = kFieldText, required this.child});
+  const FieldBox({
+    super.key,
+    this.width = kFieldText,
+    this.label,
+    required this.child,
+  });
 
   /// Widest the field gets.
   final double width;
   final Widget child;
+
+  /// Row 197 (Q13 / F5): the name a screen reader says for a field whose caption is not
+  /// part of the field itself (a row title, a column value next to it).
+  final String? label;
 
   /// The standard width for a one-line field: digits or text.
   static double standard({bool digits = false}) =>
@@ -176,7 +185,7 @@ class FieldBox extends StatelessWidget {
     widthFactor: 1,
     child: ConstrainedBox(
       constraints: BoxConstraints(maxWidth: width),
-      child: child,
+      child: label == null ? child : Semantics(label: label, child: child),
     ),
   );
 }

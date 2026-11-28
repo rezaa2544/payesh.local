@@ -1027,6 +1027,7 @@ class _ReportsScreenState extends State<ReportsScreen> {
                         width: 240,
                         child: FieldBox(
                           width: kFieldText,
+                          label: c.field ? 'پایه / رشته' : 'کلاس',
                           child: DropdownButtonFormField<int>(
                             key: const Key('rep-class'),
                             initialValue: c.classId,

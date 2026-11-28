@@ -823,6 +823,7 @@ class _ImportScreenState extends State<ImportScreen> {
                     ),
                     FieldBox(
                       width: kFieldDigits,
+                      label: 'ستون ${i + 1} — چه اطلاعاتی است؟',
                       child: DropdownButtonFormField<String>(
                         key: Key('imp-map-$i'),
                         initialValue: s.map[i],
@@ -1146,6 +1147,7 @@ class _ImportScreenState extends State<ImportScreen> {
                         const SizedBox(width: 6),
                         FieldBox(
                           width: kFieldTiny,
+                          label: 'ظرفیت ${x.name}',
                           child: TextField(
                             key: Key('imp-cap-in-${x.id}'),
                             controller: caps.putIfAbsent(

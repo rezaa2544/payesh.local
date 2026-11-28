@@ -220,6 +220,38 @@ class _GradesScreenState extends State<GradesScreen> {
                   ],
                 ),
               ),
+              // Row 197 Q13 (F40/F39): national exam (manager) and the retake roster
+              if (c.scheme == GradeScheme.numeric)
+                Padding(
+                  padding: const EdgeInsets.only(bottom: 8),
+                  child: Text(
+                    'غیبت غیرموجه در امتحان: «غ» (نمرهٔ صفر) · غیبت موجه: «م»',
+                    key: const Key('grd-absent-hint'),
+                    style: Web.small.copyWith(color: Web.muted),
+                  ),
+                ),
+              if (c.canMarkNational)
+                CheckboxListTile(
+                  key: const Key('grd-national'),
+                  value: c.nationalShown,
+                  dense: true,
+                  contentPadding: EdgeInsets.zero,
+                  controlAffinity: ListTileControlAffinity.leading,
+                  onChanged: c.busy ? null : (v) => c.setNational(v ?? false),
+                  title: Text(
+                    'نمرهٔ امتحان نهایی کشوری است (از کارنامهٔ رسمی؛ فقط مدیر)',
+                    style: Web.small,
+                  ),
+                ),
+              if (c.term == GradeTerm.retake && c.scheme == GradeScheme.numeric)
+                Padding(
+                  padding: const EdgeInsets.only(bottom: 8),
+                  child: Text(
+                    'فقط دانش‌آموزانی که نمرهٔ پایانی این درس را زیر ۱۰ گرفته‌اند (تجدیدی) — نمرهٔ شهریور جای پایانی را می‌گیرد.',
+                    key: const Key('grd-retake-hint'),
+                    style: Web.small,
+                  ),
+                ),
               if (s == null)
                 Text(
                   'درسی تعریف نشده است',
@@ -228,7 +260,9 @@ class _GradesScreenState extends State<GradesScreen> {
                 )
               else if (c.sheet.isEmpty)
                 Text(
-                  c.field
+                  c.term == GradeTerm.retake
+                      ? 'در این درس دانش‌آموز تجدیدی نیست.'
+                      : c.field
                       ? 'دانش‌آموزی در این پایه و رشته نیست.'
                       : 'دانش‌آموزی در این کلاس نیست.',
                   key: const Key('grd-empty'),
@@ -263,13 +297,15 @@ class _GradesScreenState extends State<GradesScreen> {
                           Align(
                             alignment: AlignmentDirectional.centerStart,
                             child: WebBadge(
-                              e.state.labelFa,
+                              e.national ? 'نهایی کشوری' : e.state.labelFa,
                               key: Key('grd-state-${e.studentId}'),
-                              tone: switch (e.state) {
-                                GradeState.approved => WebTone.green,
-                                GradeState.pending => WebTone.amber,
-                                GradeState.fresh => WebTone.none,
-                              },
+                              tone: e.national
+                                  ? WebTone.purple
+                                  : switch (e.state) {
+                                      GradeState.approved => WebTone.green,
+                                      GradeState.pending => WebTone.amber,
+                                      GradeState.fresh => WebTone.none,
+                                    },
                             ),
                           ),
                         ],
@@ -439,7 +475,7 @@ class _GradesScreenState extends State<GradesScreen> {
       T? value,
       List<(T, String)> items,
       ValueChanged<T?> onChanged,
-    ) => Expanded(
+    ) => _SelSlot(
       child: WebField(
         label: label,
         bottom: 0,
@@ -466,23 +502,61 @@ class _GradesScreenState extends State<GradesScreen> {
         ),
       ),
     );
-    const gap = SizedBox(width: 9.6);
-    return Row(
-      crossAxisAlignment: CrossAxisAlignment.end,
-      children: [
-        select<int>(
-          'grd-class',
-          c.field ? 'پایه / رشته' : 'کلاس',
-          _selClass ?? c.open?.id,
-          [for (final k in c.classes) (k.id, k.name)],
-          (v) => setState(() => _selClass = v),
-        ),
-        gap,
-        select<int>('grd-subject', 'درس', _selSubject ?? c.subject?.id, [
-          for (final x in c.subjects) (x.id, x.name),
-        ], (v) => setState(() => _selSubject = v)),
-        gap,
-        Builder(
+    // Row 197 (Q13 / F17): on a phone the three selects + «نمایش» shared one row (~80px each)
+    // and cut «ریاضی» to «ریا», «نوبت اول» to «نو» — below 560px they stack, full width.
+    return LayoutBuilder(
+      builder: (context, box) {
+        final narrow = box.maxWidth < 560;
+        final kids = _selectKids(select);
+        if (!narrow) {
+          return Row(
+            key: const Key('grd-selects'),
+            crossAxisAlignment: CrossAxisAlignment.end,
+            children: [
+              for (final (i, k) in kids.indexed) ...[
+                if (i > 0) const SizedBox(width: 9.6),
+                k is _SelSlot ? Expanded(child: k.child) : k,
+              ],
+            ],
+          );
+        }
+        return Column(
+          key: const Key('grd-selects-narrow'),
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            for (final (i, k) in kids.indexed) ...[
+              if (i > 0) const SizedBox(height: 8),
+              k is _SelSlot ? k.child : k,
+            ],
+          ],
+        );
+      },
+    );
+  }
+
+  List<Widget> _selectKids(
+    Widget Function<T>(
+      String key,
+      String label,
+      T? value,
+      List<(T, String)> items,
+      ValueChanged<T?> onChanged,
+    )
+    select,
+  ) {
+    return [
+      select<int>(
+        'grd-class',
+        c.field ? 'پایه / رشته' : 'کلاس',
+        _selClass ?? c.open?.id,
+        [for (final k in c.classes) (k.id, k.name)],
+        (v) => setState(() => _selClass = v),
+      ),
+      select<int>('grd-subject', 'درس', _selSubject ?? c.subject?.id, [
+        for (final x in c.subjects) (x.id, x.name),
+      ], (v) => setState(() => _selSubject = v)),
+      _SelSlot(
+        child: Builder(
           builder: (_) {
             // row 197 Q08: a competency subject is assessed per «پودمان ۱ تا ۵»
             final sid = _selSubject ?? c.subject?.id;
@@ -490,24 +564,31 @@ class _GradesScreenState extends State<GradesScreen> {
             final scheme = sub.isEmpty ? GradeScheme.numeric : sub.first.scheme;
             final terms = GradeTerm.of(scheme);
             final pick = _selTerm ?? c.term;
-            return select<GradeTerm>(
+            return (select<GradeTerm>(
               'grd-term',
               scheme == GradeScheme.modular ? 'پودمان' : 'نوبت',
               terms.contains(pick) ? pick : terms.first,
               [for (final t in terms) (t, t.wire)],
               (v) => setState(() => _selTerm = v),
-            );
+            ) as _SelSlot).child;
           },
         ),
-        gap,
-        WebBtn(
-          'نمایش',
-          key: const Key('grd-show'),
-          onPressed: c.busy ? null : _show,
-        ),
-      ],
-    );
+      ),
+      WebBtn(
+        'نمایش',
+        key: const Key('grd-show'),
+        onPressed: c.busy ? null : _show,
+      ),
+    ];
   }
+}
+
+/// Row 197 F17: a select that is `Expanded` in the wide row and full width when stacked.
+class _SelSlot extends StatelessWidget {
+  const _SelSlot({required this.child});
+  final Widget child;
+  @override
+  Widget build(BuildContext context) => child;
 }
 
 /// `<input class="input ltr" style="padding:.3rem" inputmode="decimal" placeholder="—">`.
@@ -572,8 +653,10 @@ class _GradeFieldState extends State<_GradeField> {
               widget.continuous ? 'grd-m-${e.studentId}' : 'grd-${e.studentId}',
             ),
             controller: text,
-            enabled: !widget.c.busy,
-            keyboardType: const TextInputType.numberWithOptions(decimal: true),
+            // Row 197 Q13 (F40): a national score is the manager's alone
+            enabled:
+                !widget.c.busy && !(e.national && !widget.c.canEditNational),
+            keyboardType: TextInputType.text,
             style: TextStyle(fontSize: 15, color: Web.ink),
             decoration: d.copyWith(
               hintText: '—',

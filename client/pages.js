@@ -828,7 +828,51 @@ PAGES.attendance = (params) => {
 const DESC_LEVELS = ['خیلی خوب', 'خوب', 'قابل قبول', 'نیاز به تلاش بیشتر'];
 const COMPETENCY_FA = { 1: 'عدم احراز شایستگی', 2: 'احراز شایستگی', 3: 'بالاتر از حد انتظار' };
 const MODULE_TERMS = ['پودمان ۱', 'پودمان ۲', 'پودمان ۳', 'پودمان ۴', 'پودمان ۵'];
-const NUMERIC_TERMS = ['نوبت اول', 'نوبت دوم', 'پایانی'];
+const NUMERIC_TERMS = ['نوبت اول', 'نوبت دوم', 'پایانی', 'شهریور'];
+/* ردیف ۱۹۷ (Q13 / F40، F39) — همتای server/grade-scheme.js: «غ» غیبت غیرموجه در امتحان = صفر،
+   «م» غیبت موجه (بی‌نمره تا امتحان دوباره)؛ exam: national = امتحان نهایی کشوری (فقط مدیر، فقط
+   «پایانی»)؛ پایانی زیر ۱۰ = تجدیدی ⇒ «شهریور»؛ شهریور جای پایانی را می‌گیرد. */
+const FINAL_TERM = 'پایانی';
+const RETAKE_TERM = 'شهریور';
+const PASS_MARK = 10;
+function courseOutcome(finalScore, retakeScore) {
+  const f = finalScore == null || finalScore === '' ? null : Number(finalScore);
+  const r = retakeScore == null || retakeScore === '' ? null : Number(retakeScore);
+  if (f == null || !isFinite(f)) return { status: 'pending', score: null };
+  if (f >= PASS_MARK) return { status: 'pass', score: f };
+  if (r == null || !isFinite(r)) return { status: 'retake', score: f };
+  return r >= PASS_MARK ? { status: 'pass_retake', score: r } : { status: 'failed', score: r };
+}
+/* نمرهٔ پایانیِ یک درس (نهایی کشوری بر داخلی مقدم است) و شهریور، از ردیف‌های همان درس */
+function courseFinalOf(gs) {
+  const num = (g) => (g && g.score != null && String(g.score) !== '' ? Number(g.score) : null);
+  const finals = gs.filter(g => String(g.term) === FINAL_TERM && g.kind !== 'descriptive' && g.kind !== 'module');
+  const nat = finals.find(g => g.exam === 'national');
+  const fin = nat || finals.find(g => g.absent !== 'excused') || null;
+  const ret = gs.find(g => String(g.term) === RETAKE_TERM && num(g) != null) || null;
+  return { final: num(fin), national: nat ? num(nat) : null, retake: ret ? num(ret) : null, outcome: courseOutcome(num(fin), ret ? num(ret) : null) };
+}
+const OUTCOME_FA = { retake: 'تجدیدی', pass_retake: 'قبول در شهریور', failed: 'مردود' };
+/* دانش‌آموز×درس‌های تجدیدی (پایانی زیر ۱۰ و هنوز بی‌شهریور) — برای «شهریور» و کارت مدیر */
+function retakeRows(classId, subjectId) {
+  const by = new Map();
+  for (const g of list('grades')) {
+    if (classId != null && Number(g.class_id) !== Number(classId)) continue;
+    if (subjectId != null && Number(g.subject_id) !== Number(subjectId)) continue;
+    const k = g.student_id + ':' + g.subject_id;
+    if (!by.has(k)) by.set(k, []);
+    by.get(k).push(g);
+  }
+  const out = [];
+  by.forEach((gs, k) => {
+    const c = courseFinalOf(gs);
+    if (c.outcome.status === 'retake' || c.outcome.status === 'pass_retake' || c.outcome.status === 'failed') {
+      const [sid, sub] = k.split(':').map(Number);
+      out.push({ student_id: sid, subject_id: sub, class_id: Number(gs[0].class_id), final: c.final, retake: c.retake, status: c.outcome.status });
+    }
+  });
+  return out;
+}
 function gradeSchemeOf(subject) {
   const school = byId('schools', 1) || {};
   const lv = String(school.level || '');
@@ -856,6 +900,8 @@ function avgOfGrades(gs) {
 }
 function gradeValueText(g) {
   if (g && g.kind === 'descriptive') return g.level || '—';
+  if (g && g.absent === 'unexcused') return 'غ (۰)';
+  if (g && g.absent === 'excused') return 'موجه';
   return g && g.score != null && String(g.score) !== '' ? fa(g.score) : '—';
 }
 /* نتیجهٔ درس پودمانی یک دانش‌آموز از ۵ پودمان */
@@ -872,6 +918,18 @@ function moduleResultOf(classId, subjectId, sid) {
     : 'در حال ارزشیابی (' + fa(5 - missing.length) + ' از ۵ پودمان)';
   return { scores, failed, missing, passed, average, label };
 }
+/* ردیف ۱۹۷ (Q13 / F39): «تجدیدی‌های شهریور» برای مدیر — همهٔ مدرسه */
+function retakeCard() {
+  const rows = retakeRows(null, null);
+  if (!rows.length) return '';
+  const waiting = rows.filter(r => r.status === 'retake').length;
+  return card(`<div class="row between"><b>تجدیدی‌ها (امتحان شهریور)</b>${badge(fa(waiting) + ' منتظر شهریور', waiting ? 'amber' : 'green')}</div>
+    <div class="table-wrap" data-retake style="margin-top:8px"><table><thead><tr><th>دانش‌آموز</th><th>درس</th><th>پایانی</th><th>شهریور</th><th>نتیجه</th></tr></thead><tbody>
+    ${rows.map(r => `<tr><td>${esc((byId('users', r.student_id) || {}).name || '—')}</td><td>${esc((byId('subjects', r.subject_id) || {}).name || '—')}</td>
+      <td>${r.final == null ? '—' : fa(r.final)}</td><td>${r.retake == null ? '—' : fa(r.retake)}</td><td>${esc(OUTCOME_FA[r.status] || '')}</td></tr>`).join('')}
+    </tbody></table></div>
+    <div class="small muted" style="margin-top:6px">نمرهٔ شهریور را در «ثبت نمره» با نوبت «شهریور» وارد کنید.</div>`);
+}
 PAGES.grades = (params) => {
   if (S.role === 'teacher' || S.role === 'manager') {
     const classes = sortBy(S.role === 'manager' ? list('classes') :
@@ -887,7 +945,10 @@ PAGES.grades = (params) => {
     const scheme = gradeSchemeOf(byId('subjects', sel.subject) || {});
     const terms = scheme === 'modular' ? MODULE_TERMS : NUMERIC_TERMS;
     if (!terms.includes(sel.term)) sel.term = terms[0];
-    const roster = sortBy(list('users').filter(u => u.role === 'student' && Number(u.class_id) === Number(sel.class) && u.active !== false), 'name');
+    const retakeOnly = scheme === 'numeric' && sel.term === RETAKE_TERM;
+    const retakeIds = retakeOnly ? new Set(retakeRows(sel.class, sel.subject).map(r => Number(r.student_id))) : null;
+    const roster = sortBy(list('users').filter(u => u.role === 'student' && Number(u.class_id) === Number(sel.class) && u.active !== false
+      && (!retakeIds || retakeIds.has(Number(u.id)))), 'name');
     const subject = byId('subjects', sel.subject) || {};
     const existing = new Map(list('grades')
       .filter(g => Number(g.class_id) === Number(sel.class) && Number(g.subject_id) === Number(sel.subject) && String(g.term) === String(sel.term))
@@ -900,13 +961,18 @@ PAGES.grades = (params) => {
       if (!e) return '';
       if (scheme === 'descriptive') return e.level || '';
       if (scheme === 'modular') return e.competency != null ? e.competency : '';
+      if (e.absent === 'unexcused') return 'غ';
+      if (e.absent === 'excused') return 'م';
       return e.practical_score != null ? e.practical_score : e.score;
     };
     const isWorkshop = !!subject.workshop;
-    const stateBadge = (e) => e ? badge(e.status === 'approved' ? 'تأییدشده' : 'در انتظار', e.status === 'approved' ? 'green' : 'amber') : badge('جدید', '');
+    const stateBadge = (e) => e && e.exam === 'national' ? badge('نهایی کشوری', 'purple')
+      : e ? badge(e.status === 'approved' ? 'تأییدشده' : 'در انتظار', e.status === 'approved' ? 'green' : 'amber') : badge('جدید', '');
     const scale = scheme === 'modular' ? 'ارزشیابی پودمانی — شایستگی (۱ تا ۳) × ۵ + مستمر (۰ تا ۵)، قبولی هر پودمان ۱۲'
       : scheme === 'descriptive' ? 'ارزشیابی کیفی‌ـ‌توصیفی (ابتدایی)'
-      : isWorkshop ? 'درس کارگاهی — نمرهٔ عملی' : 'نمره از ۲۰';
+      : (isWorkshop ? 'درس کارگاهی — نمرهٔ عملی' : 'نمره از ۲۰') + ' · غیبت غیرموجه در امتحان: «غ» (نمرهٔ صفر) · غیبت موجه: «م»';
+    const national = scheme === 'numeric' && sel.term === FINAL_TERM;
+    const natChecked = national && [...existing.values()].some(g => g.exam === 'national');
     const sheet = scheme === 'modular'
       ? `<div class="table-wrap"><table data-grade-modular><thead><tr><th>دانش‌آموز</th><th style="width:170px">شایستگی</th><th style="width:90px">مستمر (۰–۵)</th><th>نمرهٔ پودمان</th><th>نتیجهٔ درس</th><th style="width:90px">وضعیت</th></tr></thead><tbody>
         ${roster.map(s => {
@@ -927,7 +993,7 @@ PAGES.grades = (params) => {
           const e = existing.get(s.id);
           const field = scheme === 'descriptive'
             ? `<select class="input" style="padding:.3rem" data-grade="${s.id}"><option value="">—</option>${DESC_LEVELS.map(l => `<option ${valOf(s.id) === l ? 'selected' : ''}>${l}</option>`).join('')}</select>`
-            : `<input class="input ltr" style="padding:.3rem" inputmode="decimal" data-grade="${s.id}" value="${esc(valOf(s.id))}" placeholder="—">`;
+            : `<input class="input ltr" style="padding:.3rem" data-grade="${s.id}" value="${esc(valOf(s.id))}" placeholder="—" aria-label="نمرهٔ ${esc(s.name)}"${e && e.exam === 'national' && S.role !== 'manager' ? ' disabled title="نمرهٔ امتحان نهایی کشوری فقط با مدیر است"' : ''}>`;
           return `<tr><td>${esc(s.name)}</td>
             <td>${field}</td>
             <td>${stateBadge(e)}</td></tr>`;
@@ -936,7 +1002,7 @@ PAGES.grades = (params) => {
 
     return `${pageHead('ثبت نمره', subject.name || 'یک درس را انتخاب کنید')}
     <div class="card tight">
-      <div class="row">
+      <div class="row grade-pick">
         <label class="field grow" style="margin:0"><span>پایه / رشته</span>
           <select class="input" id="g-class">${classes.map(c => `<option value="${c.id}" ${Number(c.id) === Number(sel.class) ? 'selected' : ''}>${esc(c.name)}</option>`).join('')}</select></label>
         <label class="field grow" style="margin:0"><span>درس</span>
@@ -948,10 +1014,13 @@ PAGES.grades = (params) => {
     </div>
     ${card(`<div class="row between" style="margin-bottom:8px"><b>${esc(subject.name || '')}</b>
         <span class="small muted">${scale}</span></div>
+      ${national && S.role === 'manager' ? `<label class="small" style="display:flex;gap:6px;align-items:center;margin-bottom:8px"><input type="checkbox" id="g-national" ${natChecked ? 'checked' : ''}> نمرهٔ <b>امتحان نهایی کشوری</b> است (از کارنامهٔ رسمی؛ جدا از نمرهٔ داخلی و فقط با مدیر)</label>` : ''}
+      ${retakeOnly ? '<div class="small muted" style="margin-bottom:8px">فقط دانش‌آموزانی که نمرهٔ پایانی این درس را زیر ۱۰ گرفته‌اند (تجدیدی) — نمرهٔ شهریور جای پایانی را می‌گیرد.</div>' : ''}
       ${roster.length ? `${sheet}
       <button class="btn primary block" style="margin-top:12px" data-act="grade-save">${scheme === 'descriptive' ? 'ثبت ارزشیابی' : 'ثبت نمرات'}</button>` :
-        '<div class="muted small">دانش‌آموزی در این کلاس نیست.</div>'}
-    `)}`;
+        `<div class="muted small">${retakeOnly ? 'در این درس دانش‌آموز تجدیدی نیست.' : 'دانش‌آموزی در این کلاس نیست.'}</div>`}
+    `)}
+    ${S.role === 'manager' ? retakeCard() : ''}`;
   }
   return pageHead('نمرات') + empty('دسترسی ندارید.');
 };
@@ -1836,7 +1905,39 @@ const PMSG_ISSUE_FA = {
   bad_status: 'این وضعیت مجاز نیست',
   appt_required: 'برای تعیین وقت، روز ملاقات را انتخاب کنید',
   bad_track: 'رشتهٔ پیشنهادی را از فهرست انتخاب کنید',
+  bad_guidance: 'امتیاز هر بخش هدایت تحصیلی عددی بین ۰ تا ۱۰۰ است',
 };
+/* ردیف ۱۹۷ (Q13 / F39) — همتای server/parent-msgs.js: امتیاز رشته از ۱۰۰ طبق آیین‌نامهٔ هدایت
+   تحصیلی (شورای عالی آموزش و پرورش، جلسهٔ ۹۲۷): عملکرد تحصیلی ۳۵، آزمون‌های رغبت و استعداد ۳۰،
+   نظر مشاور ۱۰، علاقهٔ دانش‌آموز ۱۰، نظر دبیران ۱۰، نظر اولیا ۵ — هر بخش درصد (۰ تا ۱۰۰). */
+const GUIDANCE_WEIGHTS = { academic: 35, tests: 30, counselor: 10, student: 10, teachers: 10, parents: 5 };
+const GUIDANCE_PART_FA = { academic: 'عملکرد تحصیلی (هفتم، هشتم، نهم×۳)', tests: 'آزمون‌های رغبت و استعداد', counselor: 'نظر مشاور',
+  student: 'علاقهٔ دانش‌آموز', teachers: 'نظر دبیران', parents: 'نظر اولیا' };
+function _gPct(v) {
+  if (v == null || String(v).trim() === '') return null;
+  const n = Number(String(v).replace(/[۰-۹]/g, d => String(d.charCodeAt(0) - 0x06F0)).replace('٫', '.'));
+  return isFinite(n) ? n : NaN;
+}
+function guidanceIssue(scores) {
+  if (scores == null) return '';
+  if (typeof scores !== 'object' || Array.isArray(scores)) return 'bad_guidance';
+  for (const k of Object.keys(scores)) if (!(k in GUIDANCE_WEIGHTS)) return 'bad_guidance';
+  for (const k of Object.keys(GUIDANCE_WEIGHTS)) {
+    const v = _gPct(scores[k]);
+    if (v != null && (Number.isNaN(v) || v < 0 || v > 100)) return 'bad_guidance';
+  }
+  return '';
+}
+function guidanceTotal(scores) {
+  if (!scores || guidanceIssue(scores)) return null;
+  let t = 0;
+  for (const k of Object.keys(GUIDANCE_WEIGHTS)) {
+    const v = _gPct(scores[k]);
+    if (v == null) return null;
+    t += v * GUIDANCE_WEIGHTS[k] / 100;
+  }
+  return Math.round(t * 100) / 100;
+}
 const _pmStr = v => (v == null ? '' : String(v)).trim();
 const _pmIsDate = v => /^\d{4}-\d{2}-\d{2}$/.test(String(v || '')) && !!leaveIsoOk(v);
 const _pmPos = v => v != null && /^\d{1,15}$/.test(String(v)) && Number(v) > 0;
@@ -1869,7 +1970,8 @@ function cnoteIssue(row) {
   if (!t && k === 'session') return 'text_required';
   if (t.length > PMSG_LIMITS.note) return 'text_too_long';
   if (k === 'guidance' && !GUIDANCE_TRACKS.includes(_pmStr(row.track))) return 'bad_track';
-  return '';
+  if (row.scores != null && k !== 'guidance') return 'bad_guidance';
+  return guidanceIssue(row.scores);
 }
 function pmsgRecipient(row) {
   const me = Number(S.user && S.user.id);
@@ -1972,7 +2074,7 @@ PAGES.cstudent = (params) => {
       <div class="row" style="gap:6px"><button class="btn sm" data-act="pmsg-add" data-id="${k.id}">📅 وقت برای اولیا</button>
       <button class="btn sm primary" data-act="cnote-add" data-id="${k.id}">+ یادداشت</button></div></div>
     ${notes.length ? `<div class="list" style="margin-top:8px">${notes.map(x => `<div class="item" data-cnote-row="${x.id}"><div class="grow">
-      <div class="t">${esc(CNOTE_KIND_FA[x.kind || 'session'] || '')}${x.track ? ' · رشتهٔ پیشنهادی: <b>' + esc(x.track) + '</b>' : ''}</div>
+      <div class="t">${esc(CNOTE_KIND_FA[x.kind || 'session'] || '')}${x.track ? ' · رشتهٔ پیشنهادی: <b>' + esc(x.track) + '</b>' : ''}${guidanceTotal(x.scores) != null ? ' · <span data-guidance-total>امتیاز هدایت: <b>' + fa(guidanceTotal(x.scores)) + '</b> از ۱۰۰</span>' : ''}</div>
       <div class="small" style="white-space:pre-wrap">${esc(x.text || x.note || '')}</div></div>${badge(jdate(x.date || ''), '')}</div>`).join('')}</div>`
       : '<div class="small muted" style="margin-top:8px">یادداشتی ثبت نشده.</div>'}`, 'tight') : ''}`;
 };
@@ -2030,6 +2132,9 @@ function actCnoteAdd(pick) {
       ${CNOTE_KINDS.map(t => `<option value="${t}">${esc(CNOTE_KIND_FA[t])}</option>`).join('')}</select></label>
     <label class="field"><span>رشتهٔ پیشنهادی (برای هدایت تحصیلی)</span><select class="input" name="track">
       <option value="">—</option>${GUIDANCE_TRACKS.map(t => `<option value="${esc(t)}">${esc(t)}</option>`).join('')}</select></label>
+    <details data-guidance-scores><summary class="small">امتیاز رشته (هدایت تحصیلی، اختیاری — هر بخش ٪)</summary>
+      ${Object.keys(GUIDANCE_WEIGHTS).map(g => `<label class="field"><span>${esc(GUIDANCE_PART_FA[g])} — وزن ${fa(GUIDANCE_WEIGHTS[g])}</span><input class="input ltr" name="g_${g}" inputmode="decimal" placeholder="۰ تا ۱۰۰"></label>`).join('')}
+      <div class="small muted">امتیاز = Σ (درصد هر بخش × وزن) ÷ ۱۰۰ — وقتی هر شش بخش پر شود.</div></details>
     <label class="field"><span>روز</span>${jalaliDateControl('date', todayISO(), {})}</label>
     <label class="field"><span>شرح</span><textarea class="input" name="text" maxlength="${PMSG_LIMITS.note}"></textarea></label>
     <button class="btn primary block">ثبت</button></form>`);
@@ -2278,8 +2383,17 @@ function reportCardOf(grades) {
   }
   return [...by.keys()].sort((a, b) => (a < b ? -1 : a > b ? 1 : 0)).map(subject => {
     const gs = by.get(subject);
-    const num = meanOrNull(gs.map(gradeAvgScore));
-    return { subject, num, value: num != null ? fa1(num) : gradeValueText(gs[gs.length - 1]) };
+    /* ردیف ۱۹۷ (Q13 / F39، F40): شهریور در میانگین نمی‌آید — جای پایانی را می‌گیرد؛ «غ»، تجدیدی،
+       قبول در شهریور / مردود و نمرهٔ نهایی کشوری کنار نمره نوشته می‌شوند */
+    const c = courseFinalOf(gs);
+    let num = meanOrNull(gs.filter(g => String(g.term) !== RETAKE_TERM).map(gradeAvgScore));
+    if (c.outcome.status === 'pass_retake' || c.outcome.status === 'failed') num = c.outcome.score;
+    const notes = [];
+    if (c.national != null) notes.push('نهایی کشوری ' + fa1(c.national));
+    if (OUTCOME_FA[c.outcome.status]) notes.push(OUTCOME_FA[c.outcome.status]);
+    if (gs.some(g => g.absent === 'unexcused')) notes.push('غ');
+    const base = num != null ? fa1(num) : gradeValueText(gs[gs.length - 1]);
+    return { subject, num, status: c.outcome.status, value: notes.length ? base + ' · ' + notes.join(' · ') : base };
   });
 }
 
@@ -2375,6 +2489,16 @@ function publicAccessCard(n) {
     <div class="small muted" style="margin-top:10px">🔒 با فعال شدن آدرس عمومی، سرور از اینترنت دیده می‌شود: رمز عبور همهٔ کاربران را جدی بگیرید و دستگاه‌های ناشناس را از «دستگاه‌ها» باطل کنید.</div>`);
 }
 
+/* ردیف ۱۹۷ (Q13 / F14): صفحه‌های بسیار فنی (تونل/Tailscale، صندوقچهٔ آفلاین، CORS) برای مدیر مدرسه
+   پشت «تنظیمات پیشرفته» — بسته به‌طور پیش‌فرض؛ کارهای روزمره (آدرس، QR، شبکهٔ محلی) بیرون می‌مانند. */
+function advancedBox(id, inner) {
+  const open = S.advOpen && S.advOpen[id] ? ' open' : '';
+  return `<details class="card adv-box" data-adv="${esc(id)}"${open} style="margin-top:12px">
+    <summary style="cursor:pointer;font-weight:600">⚙️ تنظیمات پیشرفته (فنی)</summary>
+    <div class="small muted" style="margin:6px 0 4px">معمولاً لازم نیست؛ فقط اگر پشتیبانی یا راهنما گفت باز کنید.</div>
+    ${inner}</details>`;
+}
+
 PAGES.network = () => {
   if (S.role !== 'manager') return pageHead('شبکه') + empty('دسترسی ندارید.');
   const pub = S.server.publicUrl || '';
@@ -2392,7 +2516,7 @@ PAGES.network = () => {
       <button class="btn primary block" style="margin-top:8px">ذخیرهٔ آدرس</button>
     </form>
     ${tun.reachable ? `<div class="small muted" style="margin-top:8px">آخرین بررسی: ${esc(tun.latency_ms != null ? fa(tun.latency_ms) + ' میلی‌ثانیه' : '—')}${tun.same_server === false ? ' · ⚠ پاسخ از سرور دیگری آمد' : ''}</div>`
-      : (tun.configured ? `<div class="small muted" style="margin-top:8px;color:var(--red,#b91c1c)">تونل پاسخ نداد (${esc(tun.error || 'نامشخص')}) — Tailscale Funnel روی سیستم روشن است؟</div>` : '')}
+      : (tun.configured ? `<div class="small muted" style="margin-top:8px;color:var(--red,#b91c1c)">این آدرس از اینترنت باز نشد — سیستم مدرسه روشن و به اینترنت وصل باشد. (جزئیات فنی در «تنظیمات پیشرفته» پایین صفحه.)</div>` : '')}
   `)}
   ${pub ? card(`<div class="row between" style="align-items:flex-start">
       <div><b>کد QR برای نصب سریع</b>
@@ -2402,7 +2526,6 @@ PAGES.network = () => {
       </div>
       <img alt="QR" src="/api/qr?text=${encodeURIComponent(pub)}&scale=6" style="width:150px;height:150px;border-radius:10px;background:#fff;padding:6px">
     </div>`) : ''}
-  ${publicAccessCard(n)}
   ${card(`<div class="row between" style="align-items:flex-start">
       <div><b>آدرس‌های شبکهٔ محلی</b>
         <div class="small muted" style="margin-top:6px">
@@ -2417,9 +2540,9 @@ PAGES.network = () => {
       ${(n.lan_urls || []).length ? `<img alt="QR" src="/api/qr?text=${encodeURIComponent(n.lan_urls[0])}&scale=6" style="width:150px;height:150px;border-radius:10px;background:#fff;padding:6px">` : ''}
     </div>
     ${(n.lan_urls || []).length ? `<div class="small muted" style="margin-top:6px">گوشی داخل مدرسه: این کد را با دوربین گوشی اسکن کنید — بدون تایپ هیچ آدرسی باز می‌شود.</div>` : ''}`)}
-  ${card(`<div class="row between"><b>📥 صندوقچهٔ آفلاین</b>${(S.outbox && S.outbox.pending) ? badge('در انتظار اعمال', 'amber') : badge('خالی', 'green')}</div>
+  ${advancedBox('network', publicAccessCard(n) + card(`<div class="row between"><b>📥 صندوقچهٔ آفلاین</b>${(S.outbox && S.outbox.pending) ? badge('در انتظار اعمال', 'amber') : badge('خالی', 'green')}</div>
     <div class="small muted" style="margin-top:6px">وقتی بعضی دستگاه‌ها خاموش‌اند، ثبت‌هایشان این‌جا می‌ماند و اولین دستگاهی که روشن شود (مدرسه، خانه یا گوشیِ کادر) خودکار اعمالشان می‌کند — لازم نیست کسی کاری کند.</div>
-    <div class="row" style="margin-top:8px"><button class="btn sm" data-act="outbox-sync">بررسی و اعمال اکنون</button></div>`)}
+    <div class="row" style="margin-top:8px"><button class="btn sm" data-act="outbox-sync">بررسی و اعمال اکنون</button></div>`))}
 
   `;
 };
@@ -2722,14 +2845,14 @@ PAGES.cloud = () => {
     </div>
     <div id="cloud-phone-out" class="small" style="margin-top:10px">${S.phoneCheck ? phoneCheckHtml(S.phoneCheck) : ''}</div>`)}
 
-  ${card(`<b>CORS — اجازهٔ مرورگر</b>
+  ${advancedBox('cloud', card(`<b>CORS — اجازهٔ مرورگر</b>
     <div class="small muted" style="margin-top:6px;line-height:1.9">
       گوشی‌ها مستقیم با صندوقچه حرف می‌زنند، پس صندوقچه باید به مرورگر اجازه بدهد.
       دکمهٔ <b>«تنظیم خودکار CORS»</b> همین کار را از داخل برنامه انجام می‌دهد؛ لازم نیست در پنل دنبالش بگردید.
       اگر کلید اجازهٔ مدیریت صندوقچه را نداشت، باید در پنل
       (فضای ابری ← صندوقچه ← عملیات ← تنظیمات CORS) دستی یک قانون با
       <span class="ltr">*</span> و متدهای <span class="ltr">GET, PUT, DELETE, HEAD</span> بسازید.
-    </div>`)}`;
+    </div>`))}`;
 };
 
 /* نتیجهٔ «بررسی دسترسی گوشی» به زبان ساده */
@@ -2907,10 +3030,15 @@ async function actGradeSave() {
       row = Object.assign(base, { kind: 'module', competency: c, continuous: m, score: c * 5 + m });
     } else {
       if (!raw) continue;
-      const score = Number(raw);
-      if (isNaN(score) || score < 0 || score > 20) { toast('نمرهٔ نامعتبر برای یکی از دانش‌آموزان', 'err'); continue; }
-      if (ex && Number(ex.score) === score) continue;
-      row = Object.assign(base, { kind: subject.workshop ? 'practical' : 'midterm', score });
+      /* ردیف ۱۹۷ (Q13 / F40): «غ» = غیبت غیرموجه در امتحان (صفر)، «م»/«موجه» = غیبت موجه (بی‌نمره) */
+      if (ex && ex.exam === 'national' && S.role !== 'manager') continue;
+      const absent = /^غ(یبت)?$/.test(raw) ? 'unexcused' : /^(م|موجه)$/.test(raw) ? 'excused' : '';
+      const score = absent === 'unexcused' ? 0 : absent === 'excused' ? null : Number(raw.replace('٫', '.').replace('/', '.'));
+      if (!absent && (isNaN(score) || score < 0 || score > 20)) { toast('نمرهٔ نامعتبر برای یکی از دانش‌آموزان (عدد ۰ تا ۲۰، «غ» یا «م»)', 'err'); continue; }
+      const natEl = document.getElementById('g-national');
+      const exam = S.role === 'manager' && sel.term === FINAL_TERM && natEl ? (natEl.checked ? 'national' : '') : (ex && ex.exam) || '';
+      if (ex && (ex.score == null ? null : Number(ex.score)) === score && String(ex.absent || '') === absent && String(ex.exam || '') === exam) continue;
+      row = Object.assign(base, { kind: subject.workshop ? 'practical' : 'midterm', score, absent, exam });
       if (subject.workshop) row.practical_score = score;
     }
     putLocal('grades', row);

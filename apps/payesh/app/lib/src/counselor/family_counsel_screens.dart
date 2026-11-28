@@ -540,11 +540,16 @@ class CstudentController extends SchoolController {
     required String kind,
     required String text,
     String track = '',
+    Map<String, Object?>? scores,
   }) async =>
       await run(
-        (db) => CounselorDesk(
-          db,
-        ).addNote(studentId: studentId, kind: kind, text: text, track: track),
+        (db) => CounselorDesk(db).addNote(
+          studentId: studentId,
+          kind: kind,
+          text: text,
+          track: track,
+          scores: scores,
+        ),
         form: true,
       ) !=
       null;
@@ -718,6 +723,9 @@ class _CstudentScreenState extends State<CstudentScreen> {
                         title: [
                           noteKindFa[n.kind] ?? '',
                           if (n.track.isNotEmpty) 'رشتهٔ پیشنهادی: ${n.track}',
+                          // Row 197 Q13 (F39): the weighted guidance score
+                          if (n.total != null)
+                            'امتیاز هدایت: ${Web.fa('${n.total}'.replaceAll('.', '٫'))} از ۱۰۰',
                         ].join(' · '),
                         titleTrailing: [
                           WebBadge(
@@ -751,9 +759,22 @@ class _CnoteFormState extends State<CnoteForm> {
   String? track;
   final text = TextEditingController();
 
+  /// Row 197 Q13 (F39): the six parts of the guidance score (percent each).
+  final parts = {
+    for (final k in guidanceWeights.keys) k: TextEditingController(),
+  };
+
+  Map<String, Object?> get _scores => {
+    for (final e in parts.entries)
+      if (e.value.text.trim().isNotEmpty) e.key: e.value.text.trim(),
+  };
+
   @override
   void dispose() {
     text.dispose();
+    for (final p in parts.values) {
+      p.dispose();
+    }
     super.dispose();
   }
 
@@ -762,6 +783,7 @@ class _CnoteFormState extends State<CnoteForm> {
       kind: kind,
       text: text.text,
       track: kind == 'guidance' ? (track ?? '') : '',
+      scores: kind == 'guidance' && _scores.isNotEmpty ? _scores : null,
     );
     if (ok && mounted) Navigator.pop(context);
   }
@@ -821,6 +843,35 @@ class _CnoteFormState extends State<CnoteForm> {
               decoration: _dec('شرح'),
             ),
           ),
+          if (kind == 'guidance') ...[
+            for (final e in guidanceWeights.entries)
+              FieldBox(
+                width: kFieldText,
+                child: TextField(
+                  key: Key('csn-score-${e.key}'),
+                  controller: parts[e.key],
+                  keyboardType: const TextInputType.numberWithOptions(
+                    decimal: true,
+                  ),
+                  decoration: _dec(
+                    '${guidancePartFa[e.key]} — ٪ (وزن ${Web.fa('${e.value}')})',
+                  ),
+                  onChanged: (_) => setState(() {}),
+                ),
+              ),
+            Text(
+              switch (guidanceTotal(_scores)) {
+                final num t =>
+                  'امتیاز این رشته: ${Web.fa('$t'.replaceAll('.', '٫'))} از ۱۰۰',
+                null =>
+                  guidanceIssue(_scores).isNotEmpty
+                      ? 'هر بخش عددی از ۰ تا ۱۰۰ است'
+                      : 'امتیاز رشته وقتی هر شش بخش پر شود حساب می‌شود (آیین‌نامهٔ هدایت تحصیلی: ۳۵ + ۳۰ + ۱۰ + ۱۰ + ۱۰ + ۵)',
+              },
+              key: const Key('csn-score-total'),
+              style: Web.small,
+            ),
+          ],
         ],
       ),
     );

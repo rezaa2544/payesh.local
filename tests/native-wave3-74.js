@@ -86,15 +86,18 @@ function nw3Semantics(s) {
   const b = code(s.book);
   const fn = webSave(s);
   // range + empty skip + unchanged skip
-  assert(/if \(isNaN\(score\) \|\| score < 0 \|\| score > 20\)/.test(fn), 'web range changed — re-check parity');
+  /* ردیف ۱۹۷ Q13 (F40): «غ» / «م» (غیبت در امتحان) پیش از سنجش بازه */
+  assert(/if \(!absent && \(isNaN\(score\) \|\| score < 0 \|\| score > 20\)\)/.test(fn), 'web range changed — re-check parity');
+  assert(/const absent = \/\^غ\(یبت\)\?\$\/\.test\(raw\) \? 'unexcused' : \/\^\(م\|موجه\)\$\/\.test\(raw\) \? 'excused' : '';/.test(fn)
+    && /RegExp\(r'\^غ\(یبت\)\?\$'\)[\s\S]*?'unexcused'[\s\S]*?RegExp\(r'\^\(م\|موجه\)\$'\)[\s\S]*?'excused'/.test(b), 'absent words «غ» / «م» differ between web and Dart');
   assert(/if \(v < 0 \|\| v > 20\) throw GradeFailure\(GradeError\.badScore, studentId\);/.test(b), 'Dart range must be 0..20');
   assert(/static final RegExp _score = RegExp\(r'\^\\d\{1,3\}\(\\\.\\d\{1,3\}\)\?\$'\);/.test(b), 'Dart score must be a plain decimal (no hex / exponent)');
-  assert(/if \(!raw\) continue;/.test(fn) && /if \(score == null\) continue;/.test(b), 'empty field must be skipped on both');
-  assert(/if \(ex && Number\(ex\.score\) === score\) continue;/.test(fn), 'web unchanged rule changed');
-  assert(/if \(e\.score != null && e\.score! == score\) \{\s*unchanged\+\+;\s*continue;/.test(b), 'Dart must skip unchanged scores');
+  assert(/if \(!raw\) continue;/.test(fn) && /if \(score == null && absent\.isEmpty\) continue;/.test(b), 'empty field must be skipped on both');
+  assert(/if \(ex && \(ex\.score == null \? null : Number\(ex\.score\)\) === score && String\(ex\.absent \|\| ''\) === absent && String\(ex\.exam \|\| ''\) === exam\) continue;/.test(fn), 'web unchanged rule changed');
+  assert(/if \(e\.score == score && e\.absent == absent && e\.exam == exam\) \{\s*unchanged\+\+;\s*continue;/.test(b), 'Dart must skip unchanged scores');
   // record shape
   const row = /const base = \{([\s\S]*?)\};/.exec(fn);
-  const num = /row = Object\.assign\(base, \{ (kind: subject\.workshop \? 'practical' : 'midterm', score) \}\);/.exec(fn);
+  const num = /row = Object\.assign\(base, \{ (kind: subject\.workshop \? 'practical' : 'midterm', score, absent, exam) \}\);/.exec(fn);
   assert(row && num, 'web grade row missing');
   /* `key: value` and shorthand `key` entries (values here contain no commas) */
   const keysOf = (t) => t.split(',').map(x => /^\s*([a-z_]+)\s*(?::|$)/.exec(x)).filter(Boolean).map(m => m[1]);
@@ -171,7 +174,7 @@ function nw3DataPath(s) {
   assert(/grades: flags\.ships\(NativeWave\.grades\) \? attendance : null,/.test(s.main), 'main: grades only when the wave ships, on the attendance data path');
   const b = code(s.book);
   assert(!/HttpClient|Transport|GatewaySync|\/api\//.test(b), 'GradeBook must not talk to the network');
-  const iParse = b.indexOf('parseScore(raw, studentId: e.studentId)'), iCap = b.indexOf('outbox.config.capacity');
+  const iParse = b.indexOf('parseScore(raw0, studentId: e.studentId)'), iCap = b.indexOf('outbox.config.capacity');
   const iLoop = b.indexOf('for (final (e, fields, id) in plan)'), iEnq = b.indexOf('outbox.enqueue(');
   assert(iParse > 0 && iCap > iParse && iLoop > iCap && iEnq > iLoop, 'every score and the queue room must be checked before the first write');
   const iNot = b.indexOf('GradeError.notInClass');
@@ -234,11 +237,11 @@ class AnchorError extends Error {}
 const mut = (s, k, from, to) => { if (!s[k].includes(from)) throw new AnchorError('mutant anchor missing in ' + k + ': ' + from.slice(0, 50)); return Object.assign({}, s, { [k]: s[k].replace(from, to) }); };
 const MUTANTS = [
   ['M1 Dart term drifts from the web', s => nw3Terms(mut(s, 'book', "second('نوبت دوم')", "second('نوبت ۲')"))],
-  ['M2 web gains a term the client lacks', s => nw3Terms(mut(s, 'pages', "const NUMERIC_TERMS = ['نوبت اول', 'نوبت دوم', 'پایانی'];", "const NUMERIC_TERMS = ['نوبت اول', 'نوبت دوم', 'پایانی', 'تابستان'];"))],
+  ['M2 web gains a term the client lacks', s => nw3Terms(mut(s, 'pages', "const NUMERIC_TERMS = ['نوبت اول', 'نوبت دوم', 'پایانی', 'شهریور'];", "const NUMERIC_TERMS = ['نوبت اول', 'نوبت دوم', 'پایانی', 'شهریور', 'تابستان'];"))],
   ['M3 review label drifts from the web badge', s => nw3Terms(mut(s, 'book', "approved('تأییدشده')", "approved('تایید شده')"))],
   ['M4 range widened to 25', s => nw3Semantics(mut(s, 'book', 'if (v < 0 || v > 20) throw', 'if (v < 0 || v > 25) throw'))],
   ['M5 lenient parse (hex / exponent)', s => nw3Semantics(mut(s, 'book', "RegExp(r'^\\d{1,3}(\\.\\d{1,3})?$')", "RegExp(r'^[\\dxe.]+$')"))],
-  ['M6 unchanged scores rewritten', s => nw3Semantics(mut(s, 'book', 'if (e.score != null && e.score! == score) {', 'if (false) {'))],
+  ['M6 unchanged scores rewritten', s => nw3Semantics(mut(s, 'book', 'if (e.score == score && e.absent == absent && e.exam == exam) {', 'if (false) {'))],
   ['M7 teacher writes approved', s => nw3Semantics(mut(s, 'book', "String get writeStatus => role == 'manager' ? 'approved' : 'pending';", "String get writeStatus => 'approved';"))],
   ['M8 record gains a field the web does not send', s => nw3Semantics(mut(s, 'book', "        'status': writeStatus,\n", "        'status': writeStatus,\n        'device': 'native',\n"))],
   ['M9 kind drifts from the web', s => nw3Semantics(mut(s, 'book', "'kind': subject.workshop ? 'practical' : 'midterm',", "'kind': subject.workshop ? 'practical' : 'written',"))],

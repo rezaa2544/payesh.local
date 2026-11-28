@@ -277,6 +277,13 @@ tr:last-child td{border-bottom:0}
 .tt-cell[data-act]{cursor:pointer}
 .tt-cell[data-act]:hover{background:var(--soft);border-color:var(--primary)}
 .tt-cell.tt-empty{border-style:dashed;background:transparent}
+/* ردیف ۱۹۷ (Q13 / F18، F9): روی گوشی ستون «زنگ» هنگام کشیدن افقی ثابت می‌ماند؛ راهنمای کشیدن فقط روی صفحهٔ باریک */
+.timetable .tt-period,.timetable .tt-corner{position:sticky;inset-inline-start:0;z-index:1;background:var(--card)}
+.tt-swipe{display:none}
+/* ردیف ۱۹۷ (Q13 / F17): انتخابگرهای «ثبت نمره» روی گوشی بریده می‌شدند («ریا»، «نو») — حداقل پهنا ⇒ می‌شکنند */
+.grade-pick > .field{min-width:9.5rem}
+@media (max-width:560px){ .grade-pick > .field{flex-basis:100%} .grade-pick > .btn{width:100%} }
+@media (max-width:760px){ .tt-swipe{display:block} }
 @media print{ .timetable{min-width:0} .tt-cell{min-height:0} }
 
 /* کارت پیوند چاپی */

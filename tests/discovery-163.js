@@ -129,7 +129,7 @@ check('DS-07', 'index.js starts the publisher, PAYESH_DISCOVERY=0 turns it off',
   return 'wired';
 });
 
-check('DS-08', 'row 186: VPN interfaces (tun0 10.10.1.1, Lantern, WireGuard, Tailscale) are never published; virtual adapters come after Wi-Fi/Ethernet', async () => {
+check('DS-08', 'row 186: VPN interfaces (tun0 10.10.1.1, Lantern, WireGuard, Tailscale) are never published; virtual adapters are hidden next to Wi-Fi/Ethernet (197 F13)', async () => {
   const { pickLanUrls } = require(path.join(ROOT, 'server/config.js'));
   const v4 = (address, internal = false) => ({ family: 'IPv4', address, internal });
   const urls = pickLanUrls({
@@ -144,8 +144,27 @@ check('DS-08', 'row 186: VPN interfaces (tun0 10.10.1.1, Lantern, WireGuard, Tai
   }, 8080);
   assert(urls[0] === 'http://192.168.1.101:8080', JSON.stringify(urls));
   assert(!urls.some(u => /10\.10\.1\.|100\.106|10\.8\.0/.test(u)), 'vpn published: ' + JSON.stringify(urls));
-  assert(urls.length === 3 && urls.includes('http://172.19.240.1:8080') && urls.includes('http://192.168.56.1:8080'), JSON.stringify(urls));
+  /* ردیف ۱۹۷ (Q13 / F13): کارت مجازی (WSL/VirtualBox) با وجود Wi-Fi دیگر منتشر نمی‌شود */
+  assert(urls.length === 1, 'virtual adapters shown next to Wi-Fi: ' + JSON.stringify(urls));
   return urls.join(' ');
+});
+
+check('DS-09', 'row 197 Q13 F13: never «:0» (PORT=0 → the bound port); a virtual adapter only when no real one; NEG bad ports → none', async () => {
+  const { pickLanUrls } = require(path.join(ROOT, 'server/config.js'));
+  const v4 = (address) => ({ family: 'IPv4', address, internal: false });
+  const both = { 'Wi-Fi': [v4('192.168.1.101')], 'VirtualBox Host-Only Network': [v4('192.168.56.1')] };
+  for (const bad of [0, '0', -1, 70000, NaN, null, undefined, 'x']) {
+    const u = pickLanUrls(both, bad);
+    assert(Array.isArray(u) && u.length === 0, 'port ' + bad + ' → ' + JSON.stringify(u));
+  }
+  assert(JSON.stringify(pickLanUrls(both, 53111)) === '["http://192.168.1.101:53111"]', 'real only');
+  const onlyVirt = pickLanUrls({ 'VirtualBox Host-Only Network': [v4('192.168.56.1')] }, 8080);
+  assert(JSON.stringify(onlyVirt) === '["http://192.168.56.1:8080"]', 'fallback: ' + JSON.stringify(onlyVirt));
+  /* index.js: every published LAN list uses the live (bound) port */
+  const src = fs.readFileSync(path.join(ROOT, 'server/index.js'), 'utf8');
+  assert(!/cfg\.lanUrls\(PORT\)/.test(src) && (src.match(/cfg\.lanUrls\(livePort\(\)\)/g) || []).length >= 6, 'lanUrls not on the live port');
+  assert(/function livePort\(\)[\s\S]{0,200}server\.address\(\)/.test(src), 'livePort reads server.address()');
+  return '8 bad ports → [], Wi-Fi only, VirtualBox only as fallback, 6 call sites on the live port';
 });
 
 (async () => {

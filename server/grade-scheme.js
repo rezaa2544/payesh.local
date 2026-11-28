@@ -33,11 +33,59 @@ function num(v) {
   return Number(t);
 }
 
-/* null = درست؛ وگرنه کد خطا (bad_score / bad_module / bad_level) */
+/* ═══ ردیف ۱۹۷ (Q13 / F40) — غیبت در امتحان و امتحان نهایی کشوری ═══
+   • «غ» (absent: unexcused) — غیبت غیرموجه در امتحان = نمرهٔ صفر (آیین‌نامهٔ متوسطه)؛ ردیف همان
+     score = 0 را دارد تا در میانگین صفر حساب شود.
+   • «موجه» (absent: excused) — غیبت موجه: هنوز نمره‌ای نیست (امتحان در فرصت دیگر)؛ score تهی.
+   • exam: national — نمرهٔ امتحان نهایی کشوری (پایه‌های یازدهم/دوازدهم) فقط روی «پایانی» و جدا از
+     نمرهٔ داخلی؛ فقط مدیر ثبت می‌کند (از کارنامهٔ رسمی)، دبیر نه می‌نویسد نه تغییر می‌دهد.
+   ═══ ردیف ۱۹۷ (Q13 / F39) — تجدیدی شهریور ═══
+   درسِ عددی با نمرهٔ «پایانی» کمتر از ۱۰ «تجدیدی» است و در «شهریور» دوباره امتحان می‌دهد؛ نمرهٔ
+   شهریور جای پایانی را می‌گیرد (≥ ۱۰ «قبول در شهریور»، وگرنه «مردود»). */
+const EXAM_ABSENT = Object.freeze(['unexcused', 'excused']);
+const EXAM_KINDS = Object.freeze(['internal', 'national']);
+const FINAL_TERM = 'پایانی';
+const RETAKE_TERM = 'شهریور';
+const PASS_MARK = 10;
+
+function absentIssue(row, kind, empty) {
+  const a = row.absent == null ? '' : String(row.absent).trim();
+  if (!a) return null;
+  if (!EXAM_ABSENT.includes(a)) return 'bad_absent';
+  if (kind === 'descriptive' || kind === 'module') return 'bad_absent';
+  if (a === 'unexcused') return num(row.score) === 0 ? null : 'bad_absent';
+  return empty ? null : 'bad_absent';
+}
+
+function examIssue(row) {
+  const e = row.exam == null ? '' : String(row.exam).trim();
+  if (!e) return null;
+  if (!EXAM_KINDS.includes(e)) return 'bad_exam';
+  if (e === 'national' && latin(row.term) !== FINAL_TERM) return 'bad_exam';
+  if (e === 'national' && (row.kind === 'descriptive' || row.kind === 'module')) return 'bad_exam';
+  return null;
+}
+
+/* نتیجهٔ یک درس عددی از نمرهٔ پایانی و شهریور (هر دو عدد یا null):
+   pending (هنوز پایانی نیست) | pass | retake (تجدیدی، منتظر شهریور) | pass_retake | failed */
+function courseOutcome(finalScore, retakeScore) {
+  const f = finalScore == null || finalScore === '' ? null : Number(finalScore);
+  const r = retakeScore == null || retakeScore === '' ? null : Number(retakeScore);
+  if (f == null || !isFinite(f)) return { status: 'pending', score: null };
+  if (f >= PASS_MARK) return { status: 'pass', score: f };
+  if (r == null || !isFinite(r)) return { status: 'retake', score: f };
+  return r >= PASS_MARK ? { status: 'pass_retake', score: r } : { status: 'failed', score: r };
+}
+
+/* null = درست؛ وگرنه کد خطا (bad_score / bad_module / bad_level / bad_absent / bad_exam) */
 function gradeIssue(row) {
   if (!row || typeof row !== 'object') return null;
   const kind = row.kind == null ? '' : String(row.kind);
   const empty = row.score == null || String(row.score).trim() === '';
+  const ai = absentIssue(row, kind, empty);
+  if (ai) return ai;
+  const ei = examIssue(row);
+  if (ei) return ei;
   if (kind === 'descriptive') {
     if (!DESCRIPTIVE_LEVELS.includes(String(row.level == null ? '' : row.level))) return 'bad_level';
     if (!empty) return 'bad_level';
@@ -73,4 +121,7 @@ function moduleResult(scores) {
   return { scores: list, failed, missing, passed, average };
 }
 
-module.exports = { DESCRIPTIVE_LEVELS, MODULE_PASS, MODULE_COUNT, moduleOfTerm, gradeIssue, moduleResult };
+module.exports = {
+  DESCRIPTIVE_LEVELS, MODULE_PASS, MODULE_COUNT, moduleOfTerm, gradeIssue, moduleResult,
+  EXAM_ABSENT, EXAM_KINDS, FINAL_TERM, RETAKE_TERM, PASS_MARK, courseOutcome,
+};

@@ -58,6 +58,13 @@ const PORT = Number(process.env.PORT || process.env.SERVER_PORT || 8080);
 const HOST = process.env.HOST || '0.0.0.0';
 /* ردیف ۱۶۵: درگاه ورودی عمومی — فقط روی 127.0.0.1 و فقط برای تونل‌ها (تونل‌ها).
    هر درخواستی که از این درگاه بیاید «از بیرون» است، حتی اگر نشانی‌اش 127.0.0.1 باشد. */
+/* ردیف ۱۹۷ (Q13 / F13): با PORT=0 سیستم‌عامل درگاه می‌دهد — نشانی‌های شبکه با درگاهِ واقعی */
+function livePort() {
+  try {
+    const a = server.address(); /* پیش از تعریف/گوش‌دادن ⇒ خطا یا null ⇒ همان PORT */
+    return (a && typeof a === 'object' && a.port) || PORT;
+  } catch (e) { return PORT; }
+}
 const TUNNEL_PORT = Number(process.env.PAYESH_TUNNEL_PORT || (PORT + 11));
 /* سروری که فقط روی خود رایانه گوش می‌دهد (آزمون‌ها، HOST=127.0.0.1) تونل عمومی نمی‌سازد */
 const INGRESS_ON = !!process.env.PAYESH_TUNNEL_PORT || !/^(127\.|::1$|localhost$)/.test(HOST);
@@ -592,7 +599,7 @@ async function api(req, res, url, ip) {
     return json({
       ok: true,
       public_url: cfg.publicUrl(store) || null,
-      lan_urls: cfg.lanUrls(PORT),
+      lan_urls: cfg.lanUrls(livePort()),
       port: PORT,
       instance: cfg.instanceId(store),
     });
@@ -600,7 +607,7 @@ async function api(req, res, url, ip) {
 
   /* QR برای آدرس نصب/پیوند — بدون وابستگی خارجی */
   if (p === '/api/qr' && m === 'GET') {
-    const text = String(q.get('text') || cfg.publicUrl(store) || (cfg.lanUrls(PORT)[0] || '')).slice(0, 300);
+    const text = String(q.get('text') || cfg.publicUrl(store) || (cfg.lanUrls(livePort())[0] || '')).slice(0, 300);
     if (!text) return json({ ok: false, error: 'empty_text' }, 400);
     const scale = Math.max(2, Math.min(16, Number(q.get('scale') || 8)));
     try {
@@ -1251,7 +1258,7 @@ async function api(req, res, url, ip) {
     return json({
       ok: true,
       public_url: cfg.publicUrl(store) || null,
-      lan_urls: cfg.lanUrls(PORT),
+      lan_urls: cfg.lanUrls(livePort()),
       port: PORT,
       instance: cfg.instanceId(store),
       tunnel: await cfg.tunnelStatus(store, { force: q.get('force') === '1' }),
@@ -2419,7 +2426,7 @@ const baseHandler = async (req, res) => {
         store,
         self: () => require('./discovery').entryOf({
           instance: cfg.instanceId(store), school: (store.get('schools', 1) || {}).name || null,
-          lanUrls: cfg.lanUrls(PORT), publicUrl: cfg.publicUrl(store) || null, publicUrls: tunnel.publicUrls(store), version: RUNNING_VERSION,
+          lanUrls: cfg.lanUrls(livePort()), publicUrl: cfg.publicUrl(store) || null, publicUrls: tunnel.publicUrls(store), version: RUNNING_VERSION,
         }),
         bucketDoc: () => require('./discovery').lastDoc(),
         selfUrl: () => cfg.publicUrl(store) || null,
@@ -2651,7 +2658,7 @@ if (process.env.PAYESH_CLOUD_AUTO !== '0') {
     require('./discovery').start(store, () => ({
       instance: cfg.instanceId(store),
       school: (store.get('schools', 1) || {}).name || null,
-      lanUrls: cfg.lanUrls(PORT),
+      lanUrls: cfg.lanUrls(livePort()),
       publicUrl: cfg.publicUrl(store) || null,
       publicUrls: tunnel.publicUrls(store),
       version: RUNNING_VERSION,
@@ -2710,7 +2717,7 @@ function scheduleRestart(reason) {
 
 function lanAddresses() {
   // ردیف ۱۸۶: همان گزینشِ نشانی‌های منتشرشده (بی کارت VPN، کارت واقعی اول)
-  return cfg.lanUrls(PORT).map(u => new URL(u).hostname);
+  return cfg.lanUrls(livePort()).map(u => new URL(u).hostname);
 }
 
 let listenTries = 0;

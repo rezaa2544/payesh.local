@@ -53,7 +53,13 @@ function instanceId(store) {
    بعد از کارت واقعی (Wi-Fi/Ethernet) می‌آیند. */
 const VPN_IFACE = /^(tun|utun|tap|wg|ppp|ipsec)\d*$|lantern|tailscale|zerotier|wireguard|openvpn|tap-windows|wintun|v2ray|clash|outline|psiphon|nekoray|hiddify/i;
 const VIRTUAL_IFACE = /vethernet|virtualbox|vmware|vmnet|hyper-v|docker|br-|virbr|wsl|loopback|npcap/i;
+/* ردیف ۱۹۷ (Q13 / F13): درگاه صفر («http://192.168.56.1:0» وقتی سرور با PORT=0 روی درگاه
+   تصادفی بالا می‌آید) هرگز نشانی نیست — فراخوان درگاهِ واقعیِ گوش‌داده را می‌دهد؛ و کارت مجازی
+   (VirtualBox/WSL/Hyper-V…) از گوشی در دسترس نیست ⇒ وقتی کارت واقعی هست اصلاً نمایش داده نمی‌شود
+   (فقط اگر هیچ کارت واقعی نباشد، به‌عنوان آخرین چاره). */
 function pickLanUrls(ifaces, port) {
+  port = Number(port);
+  if (!Number.isInteger(port) || port <= 0 || port > 65535) return [];
   const real = [], virt = [];
   for (const name of Object.keys(ifaces || {})) {
     if (VPN_IFACE.test(name)) continue;
@@ -63,7 +69,7 @@ function pickLanUrls(ifaces, port) {
       (VIRTUAL_IFACE.test(name) ? virt : real).push(`http://${addr.address}:${port}`);
     }
   }
-  return [...real, ...virt];
+  return real.length ? real : virt;
 }
 function lanUrls(port) {
   return pickLanUrls(os.networkInterfaces(), port);

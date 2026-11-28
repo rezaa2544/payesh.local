@@ -464,6 +464,7 @@ class _FollowupScreenState extends State<FollowupScreen> {
     constraints: BoxConstraints(minWidth: minWidth, maxWidth: minWidth + 40),
     child: FieldBox(
       width: kFieldText,
+      label: empty.replaceAll('—', '').trim(),
       child: DropdownButtonFormField<String>(
         key: key,
         initialValue: value,

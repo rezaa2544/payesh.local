@@ -25,6 +25,8 @@ enum GradeTerm {
   first('نوبت اول'),
   second('نوبت دوم'),
   finalTerm('پایانی'),
+  // row 197 Q13 (F39): the retake session of a course below 10 at «پایانی» (تجدیدی)
+  retake('شهریور'),
   // row 197 Q08: the five modules of a competency subject (ارزشیابی پودمانی)
   module1('پودمان ۱'),
   module2('پودمان ۲'),
@@ -43,7 +45,7 @@ enum GradeTerm {
   /// The terms of a scheme: five modules for a modular subject, the نوبت‌ها otherwise.
   static List<GradeTerm> of(GradeScheme scheme) => scheme == GradeScheme.modular
       ? const [module1, module2, module3, module4, module5]
-      : const [first, second, finalTerm];
+      : const [first, second, finalTerm, retake];
 
   static GradeTerm? fromWire(Object? v) {
     for (final t in values) {
@@ -72,6 +74,7 @@ enum GradeError {
   badScore,
   badLevel,
   badModule,
+  nationalReadonly,
   wrongTerm;
 
   String get messageFa => switch (this) {
@@ -82,6 +85,7 @@ enum GradeError {
     GradeError.badScore => 'نمرهٔ نامعتبر برای یکی از دانش‌آموزان',
     GradeError.badLevel => gradeIssueFa('bad_level'),
     GradeError.badModule => gradeIssueFa('bad_module'),
+    GradeError.nationalReadonly => gradeIssueFa('national_readonly'),
     GradeError.wrongTerm =>
       'درس پودمانی با «پودمان ۱ تا ۵» ارزشیابی می‌شود و درس دیگر با نوبت',
   };
@@ -128,8 +132,17 @@ final class GradeEntry {
     this.competency,
     this.continuous,
     this.level,
+    this.absent = '',
+    this.exam = '',
   });
   final int studentId;
+
+  /// Row 197 Q13 (F40): 'unexcused' («غ», score 0) / 'excused' (موجه, no score) / ''.
+  final String absent;
+
+  /// Row 197 Q13 (F40): 'national' (امتحان نهایی کشوری — manager only) / 'internal' / ''.
+  final String exam;
+  bool get national => exam == 'national';
   final String name;
 
   /// Modular grade: competency 1..3 and continuous 0..5 (score = competency × 5 + continuous).
@@ -423,10 +436,30 @@ final class GradeBook {
       final prev = existing[sid];
       if (prev == null || g.id < prev.id) existing[sid] = g;
     }
+    // Row 197 Q13 (F39): «شهریور» lists only the students below 10 at «پایانی» (تجدیدی)
+    Set<int>? retakers;
+    if (term == GradeTerm.retake) {
+      final by = <int, List<Map<String, Object?>>>{};
+      for (final g in await engine.byRef(collection, 'class_id', classId)) {
+        final sid = _int(g.data['student_id']);
+        if (sid == null || _int(g.data['subject_id']) != subjectId) continue;
+        (by[sid] ??= []).add(g.data);
+      }
+      retakers = {
+        for (final e in by.entries)
+          if (const {
+            CourseStatus.retake,
+            CourseStatus.passRetake,
+            CourseStatus.failed,
+          }.contains(courseFinalOf(e.value).status))
+            e.key,
+      };
+    }
     final out = <GradeEntry>[];
     for (final u in await engine.byRef('users', 'class_id', classId)) {
       if (u.data['role'] != 'student') continue;
       if (u.data['active'] == false || u.data['deleted'] == true) continue;
+      if (retakers != null && !retakers.contains(u.id)) continue;
       final ex = existing[u.id];
       out.add(
         GradeEntry(
@@ -442,6 +475,8 @@ final class GradeBook {
           level: ex == null || '${ex.data['level'] ?? ''}'.isEmpty
               ? null
               : '${ex.data['level']}',
+          absent: ex == null ? '' : '${ex.data['absent'] ?? ''}',
+          exam: ex == null ? '' : '${ex.data['exam'] ?? ''}',
           state: ex == null
               ? GradeState.fresh
               : ex.data['status'] == 'approved'
@@ -472,8 +507,13 @@ final class GradeBook {
     required GradeTerm term,
     required Map<int, String> inputs,
     Map<int, String> continuous = const {},
+    bool? national,
   }) async {
     final subject = await _requireSubject(subjectId);
+    // Row 197 Q13 (F40): only the manager marks a «پایانی» sheet as the national exam
+    final nat = role == 'manager' && term == GradeTerm.finalTerm
+        ? national
+        : null;
     if ((subject.scheme == GradeScheme.modular) != (term.module != null)) {
       throw GradeFailure(GradeError.wrongTerm, term.wire);
     }
@@ -495,10 +535,36 @@ final class GradeBook {
       final Map<String, Object?> fields;
       switch (subject.scheme) {
         case GradeScheme.numeric:
-          if (raw == null) continue;
-          final score = parseScore(raw, studentId: e.studentId);
-          if (score == null) continue;
-          if (e.score != null && e.score! == score) {
+          // a «نهایی کشوری» toggle alone re-saves the stored scores of the sheet
+          final stored = e.absent == 'unexcused'
+              ? 'غ'
+              : e.absent == 'excused'
+              ? 'م'
+              : (e.score == null ? null : '${e.score}');
+          final raw0 =
+              raw ??
+              (nat != null && e.exam != (nat ? 'national' : '')
+                  ? stored
+                  : null);
+          if (raw0 == null) continue;
+          // Row 197 Q13 (F40): «غ» = غیبت غیرموجه در امتحان (0), «م» / «موجه» = excused
+          final t = raw0.trim();
+          final absent = RegExp(r'^غ(یبت)?$').hasMatch(t)
+              ? 'unexcused'
+              : RegExp(r'^(م|موجه)$').hasMatch(t)
+              ? 'excused'
+              : '';
+          final score = absent == 'unexcused'
+              ? 0
+              : absent == 'excused'
+              ? null
+              : parseScore(raw0, studentId: e.studentId);
+          if (score == null && absent.isEmpty) continue;
+          if (e.national && role != 'manager') {
+            throw GradeFailure(GradeError.nationalReadonly, e.studentId);
+          }
+          final exam = nat == null ? e.exam : (nat ? 'national' : '');
+          if (e.score == score && e.absent == absent && e.exam == exam) {
             unchanged++;
             continue;
           }
@@ -506,6 +572,8 @@ final class GradeBook {
             'kind': subject.workshop ? 'practical' : 'midterm',
             'score': score,
             if (subject.workshop) 'practical_score': score,
+            if (absent.isNotEmpty || e.absent.isNotEmpty) 'absent': absent,
+            if (exam.isNotEmpty || e.exam.isNotEmpty) 'exam': exam,
           };
         case GradeScheme.descriptive:
           if (raw == null || raw.trim().isEmpty) continue;

@@ -272,8 +272,8 @@ function schedPage() {
       <select class="input" style="max-width:260px" data-set="homepick"><option value="">تدریس من</option>${homeCls.map(c => `<option value="${esc(c.id)}" ${Number(c.id) === homePick ? 'selected' : ''}>سرپرستی: ${esc(c.name)}</option>`).join('')}</select></div></div>` : '';
   if (isMgr && !selectedGrade) return head + cohortPicker + card(`<div class="muted small">برای چیدن برنامه، ابتدا پایه و رشته را در بخش «کلاس‌ها» تعریف کنید.</div><a class="btn primary" href="#/classes" style="margin-top:8px">تعریف پایه و رشته</a>`);
 
-  const grid = `<div class="card"><div class="table-wrap"><div class="timetable" style="grid-template-columns:74px repeat(${displayedDays.length},minmax(112px,1fr))">
-    <div class="tt-head"></div>${displayedDays.map(d => `<div class="tt-head"><b>${SCHED_DAY_FA[d]}</b></div>`).join('')}
+  const grid = `<div class="card">${displayedDays.length > 2 ? `<div class="small muted tt-swipe" style="margin-bottom:6px">↔️ ${fa(displayedDays.length)} روز — برای دیدن روزهای دیگر جدول را افقی بکشید؛ ستون زنگ ثابت می‌ماند.</div>` : ''}<div class="table-wrap"><div class="timetable" style="grid-template-columns:74px repeat(${displayedDays.length},minmax(112px,1fr))">
+    <div class="tt-head tt-corner"></div>${displayedDays.map(d => `<div class="tt-head"><b>${SCHED_DAY_FA[d]}</b></div>`).join('')}
     ${periods.map(p => `<div class="tt-head tt-period"><span class="badge purple">زنگ ${fa(p)}</span>${(schedBellOf(p) && schedBellOf(p).start) ? `<span class="small muted ltr">${esc(schedTime(schedBellOf(p).start) || schedBellOf(p).start)}${schedBellOf(p).end ? ' – ' + esc(schedTime(schedBellOf(p).end) || schedBellOf(p).end) : ''}</span>` : ''}</div>
       ${displayedDays.map(d => { const r = cellOf(d, p); if (r) {
         const sub = subsToday[Number(r.id)]; const room = r.room || schedName('classes', r.room_id);

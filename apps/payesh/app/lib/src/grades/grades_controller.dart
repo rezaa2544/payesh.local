@@ -59,6 +59,28 @@ class GradesController extends ChangeNotifier {
 
   GradeScheme get scheme => subject?.scheme ?? GradeScheme.numeric;
 
+  /// Row 197 Q13 (F40): the manager's «امتحان نهایی کشوری» mark of a «پایانی» sheet (null =
+  /// untouched — what is stored stays).
+  bool? national;
+
+  /// The «نهایی کشوری» box is offered: manager, numeric subject, «پایانی».
+  bool get canMarkNational =>
+      (_book?.role ?? role) == 'manager' &&
+      scheme == GradeScheme.numeric &&
+      term == GradeTerm.finalTerm;
+
+  /// A national score can be edited (manager only).
+  bool get canEditNational => (_book?.role ?? role) == 'manager';
+
+  /// The box as shown: the toggle, else whether the sheet already holds national scores.
+  bool get nationalShown => national ?? sheet.any((e) => e.national);
+
+  void setNational(bool v) {
+    national = v;
+    notice = null;
+    _emit();
+  }
+
   /// Student whose field was refused by the last save (highlighted on the sheet).
   int? invalid;
 
@@ -67,7 +89,12 @@ class GradesController extends ChangeNotifier {
 
   /// What is stored for the main field of [e] in the current scheme.
   String storedOf(GradeEntry e) => switch (scheme) {
-    GradeScheme.numeric => e.score == null ? '' : '${e.score}',
+    GradeScheme.numeric =>
+      e.absent == 'unexcused'
+          ? 'غ'
+          : e.absent == 'excused'
+          ? 'م'
+          : (e.score == null ? '' : '${e.score}'),
     GradeScheme.descriptive => e.level ?? '',
     GradeScheme.modular => e.competency == null ? '' : '${e.competency}',
   };
@@ -167,6 +194,7 @@ class GradesController extends ChangeNotifier {
   Future<void> openClass(AttendanceClass c) => _select(() async {
     open = c;
     draft.clear();
+    national = null;
     draftCont.clear();
     subject = await _book!.defaultSubject(c.id);
   });
@@ -178,18 +206,21 @@ class GradesController extends ChangeNotifier {
         subject = s ?? await _book!.defaultSubject(c.id);
         term = t;
         draft.clear();
+        national = null;
         draftCont.clear();
       });
 
   Future<void> chooseSubject(GradeSubject s) => _select(() async {
     subject = s;
     draft.clear();
+    national = null;
     draftCont.clear();
   });
 
   Future<void> chooseTerm(GradeTerm t) => _select(() async {
     term = t;
     draft.clear();
+    national = null;
     draftCont.clear();
   });
 
@@ -197,6 +228,7 @@ class GradesController extends ChangeNotifier {
     open = null;
     sheet = const [];
     draft.clear();
+    national = null;
     draftCont.clear();
     error = null;
     invalid = null;
@@ -237,9 +269,11 @@ class GradesController extends ChangeNotifier {
         term: term,
         inputs: Map.of(draft),
         continuous: Map.of(draftCont),
+        national: canMarkNational ? national : null,
       );
       draft.clear();
       draftCont.clear();
+      national = null;
       notice = res.messageFa;
       if (res.written > 0) source.queued();
       await _loadSheet();
@@ -249,6 +283,7 @@ class GradesController extends ChangeNotifier {
             GradeError.badScore,
             GradeError.badLevel,
             GradeError.badModule,
+            GradeError.nationalReadonly,
           }.contains(e.kind) &&
           e.detail is int) {
         invalid = e.detail! as int;

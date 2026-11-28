@@ -4,6 +4,7 @@
 import 'dart:io';
 
 import 'package:flutter/material.dart';
+import 'package:flutter/rendering.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:payesh_app/src/app.dart';
 import 'package:payesh_app/src/attendance/attendance_controller.dart';
@@ -466,10 +467,8 @@ void main() {
       final f = tester.widget<TextField>(find.byKey(const Key('grd-21')));
       // web input: placeholder «—», no visible label
       expect(f.decoration!.hintText, '—');
-      expect(
-        f.keyboardType,
-        const TextInputType.numberWithOptions(decimal: true),
-      );
+      // row 197 Q13 (F40): a text keyboard — «غ» / «م» are typed in the score field
+      expect(f.keyboardType, TextInputType.text);
       expect(fieldLabel(tester, 21), contains('نمره'));
       expect(stateOf(tester, 21), 'جدید');
       expect(find.bySemanticsLabel(RegExp('نمره')), findsWidgets);
@@ -545,5 +544,138 @@ void main() {
       await src.dispose();
       c.dispose();
     });
+  });
+
+  // Row 197 (Q13 / F17): on a phone the class / subject / term selects were squeezed into one
+  // row and cut «ریاضی» to «ریا», «نوبت اول» to «نو».
+  testWidgets(
+    'G3-F17 phone: the selects stack full width — «ریاضی» and «نوبت اول» fit; '
+    '«نمایش» still opens the pick',
+    (tester) async {
+      await boot(tester, tall: false);
+      tester.view.physicalSize = const Size(390, 2400);
+      tester.view.devicePixelRatio = 1;
+      addTearDown(tester.view.reset);
+      await tester.pumpAndSettle();
+      await openClass5(tester);
+      expect(find.byKey(const Key('grd-selects-narrow')), findsOneWidget);
+      expect(find.byKey(const Key('grd-selects')), findsNothing);
+      for (final k in ['grd-class', 'grd-subject', 'grd-term']) {
+        expect(
+          tester.getSize(find.byKey(Key(k))).width,
+          greaterThan(250),
+          reason: '$k full width',
+        );
+      }
+      await pick(tester, 'grd-subject', 'ریاضی');
+      for (final (k, t) in [
+        ('grd-subject', 'ریاضی'),
+        ('grd-term', 'نوبت اول'),
+      ]) {
+        final label = find.descendant(
+          of: find.byKey(Key(k)),
+          matching: find.text(t),
+        );
+        expect(label, findsOneWidget, reason: k);
+        final para = tester.renderObject<RenderParagraph>(label);
+        expect(para.didExceedMaxLines, isFalse, reason: '$k «$t» not cut');
+        expect(
+          para.size.width,
+          greaterThanOrEqualTo(
+            para.getMaxIntrinsicWidth(double.infinity) - 0.5,
+          ),
+          reason: '$k «$t» fully laid out',
+        );
+      }
+      expect(tester.takeException(), isNull);
+      // «نمایش» still works from the stacked layout (the chosen subject opens)
+      await tapKey(tester, 'grd-show');
+      expect(textOf(tester, 'grd-subject-name'), 'ریاضی');
+    },
+  );
+
+  testWidgets(
+    'G3-F40 teacher: «غ» / «م», a national score is read only, «شهریور» lists the retake students',
+    (tester) async {
+      final (_, src) = await boot(tester);
+      await tester.runAsync(() async {
+        await src.engine.put('grades', 601, {
+          'id': 601,
+          'student_id': 23,
+          'class_id': 5,
+          'subject_id': 41,
+          'term': 'پایانی',
+          'kind': 'midterm',
+          'score': 8,
+          'exam': 'national',
+          'status': 'approved',
+        });
+      });
+      await openClass5(tester);
+      expect(find.byKey(const Key('grd-absent-hint')), findsOneWidget);
+      await type(tester, 21, 'غ');
+      await type(tester, 22, 'م');
+      await tapKey(tester, 'grd-save');
+      final ops = {
+        for (final o in src.outbox.list()) o.payload!['student_id']: o.payload!,
+      };
+      expect((ops[21]!['absent'], ops[21]!['score']), ('unexcused', 0));
+      expect((ops[22]!['absent'], ops[22]!['score']), ('excused', null));
+      expect(fieldOf(tester, 21), 'غ');
+      expect(fieldOf(tester, 22), 'م');
+      // «پایانی»: the national row is the manager's
+      await pick(tester, 'grd-term', 'پایانی');
+      await tapKey(tester, 'grd-show');
+      expect(find.byKey(const Key('grd-national')), findsNothing);
+      expect(stateOf(tester, 23), 'نهایی کشوری');
+      expect(
+        tester.widget<TextField>(find.byKey(const Key('grd-23'))).enabled,
+        isFalse,
+      );
+      expect(
+        tester.widget<TextField>(find.byKey(const Key('grd-21'))).enabled,
+        isTrue,
+      );
+      // «شهریور»: only the student below 10 at «پایانی»
+      await pick(tester, 'grd-term', 'شهریور');
+      await tapKey(tester, 'grd-show');
+      expect(find.byKey(const Key('grd-retake-hint')), findsOneWidget);
+      expect(find.byKey(const Key('grd-23')), findsOneWidget);
+      expect(find.byKey(const Key('grd-21')), findsNothing);
+      expect(tester.takeException(), isNull);
+    },
+  );
+
+  testWidgets('G3-F40 manager: the «نهایی کشوری» mark of a «پایانی» sheet', (
+    tester,
+  ) async {
+    final (_, src) = await boot(tester, role: 'manager');
+    final c = GradesController(source: src, role: 'manager', uid: 10);
+    addTearDown(c.dispose);
+    await tester.runAsync(c.load);
+    expect(c.canMarkNational, isFalse, reason: 'only on «پایانی»');
+    await tester.runAsync(
+      () => c.show(c.classes.first, c.subject, GradeTerm.finalTerm),
+    );
+    expect(c.canMarkNational, isTrue);
+    expect(c.nationalShown, isFalse);
+    c.edit(22, '16');
+    c.setNational(true);
+    await tester.runAsync(c.save);
+    final p = src.outbox.list().single.payload!;
+    expect((p['exam'], p['score'], p['status']), ('national', 16, 'approved'));
+    expect(c.nationalShown, isTrue);
+    expect(c.national, isNull, reason: 'the toggle is consumed by the save');
+    final t = GradesController(source: src, role: 'teacher', uid: 10);
+    addTearDown(t.dispose);
+    await tester.runAsync(t.load);
+    await tester.runAsync(
+      () => t.show(t.classes.first, t.subject, GradeTerm.finalTerm),
+    );
+    expect((t.canMarkNational, t.canEditNational), (false, false));
+    t.edit(22, '20');
+    await tester.runAsync(t.save);
+    expect(t.error, contains('فقط مدیر'));
+    expect(src.outbox.list().length, 1);
   });
 }

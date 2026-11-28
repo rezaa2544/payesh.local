@@ -506,4 +506,105 @@ void main() {
     expect(find.byKey(const Key('sch-bells')), findsNothing);
     expect(find.byKey(const Key('sch-gen')), findsNothing);
   });
+
+  // Row 197 (Q13 / F9, F18): on a phone the bell column stays put while only the day columns
+  // scroll, and arrows + the visible day range say that more days exist.
+  testWidgets(
+    'W9-W12 phone grid (F9/F18): fixed bell column, day arrows + range; '
+    'NEG first day: no «روز قبل»; back at the start the Saturday cell is tappable',
+    (tester) async {
+      tester.view.physicalSize = const Size(390, 2600);
+      tester.view.devicePixelRatio = 1;
+      addTearDown(tester.view.reset);
+      await bootSchool(tester, role: 'manager', seed: seed);
+      await openPage(tester, 'schedule');
+      final prev = find.byKey(const Key('sch-day-prev'));
+      final next = find.byKey(const Key('sch-day-next'));
+      expect(prev, findsOneWidget);
+      expect(next, findsOneWidget);
+      expect(find.byKey(const Key('sch-bell-col')), findsOneWidget);
+      expect(
+        tester.widget<IconButton>(prev).onPressed,
+        isNull,
+        reason: 'at the first day',
+      );
+      expect(tester.widget<IconButton>(next).onPressed, isNotNull);
+      String range() =>
+          tester.widget<Text>(find.byKey(const Key('sch-day-range'))).data!;
+      expect(range(), startsWith('شنبه تا '));
+      expect(range(), contains('۵ روز'));
+      final bell = find.descendant(
+        of: find.byKey(const Key('sch-bell-col')),
+        matching: find.text('زنگ ۱'),
+      );
+      final bellAt = tester.getTopLeft(bell);
+      final sat = find.descendant(
+        of: find.byKey(const Key('sch-day-scroll')),
+        matching: find.text('شنبه'),
+      );
+      final satAt = tester.getTopLeft(sat);
+      await tester.ensureVisible(next);
+      await tester.tap(next);
+      await tester.pumpAndSettle();
+      expect(
+        tester.getTopLeft(bell),
+        bellAt,
+        reason: 'F18: the bell column does not move',
+      );
+      expect(tester.getTopLeft(sat), isNot(satAt), reason: 'days scrolled');
+      expect(range(), startsWith('یک‌شنبه تا '));
+      expect(tester.widget<IconButton>(prev).onPressed, isNotNull);
+      // drag the days back: still the same fixed bell column
+      await tester.drag(
+        find.byKey(const Key('sch-day-scroll')),
+        const Offset(-600, 0),
+      );
+      await tester.pumpAndSettle();
+      await tester.drag(
+        find.byKey(const Key('sch-day-scroll')),
+        const Offset(600, 0),
+      );
+      await tester.pumpAndSettle();
+      expect(tester.getTopLeft(bell), bellAt);
+      // back to the first day with the arrow: the Saturday cell is tappable again
+      for (
+        var i = 0;
+        i < 6 && tester.widget<IconButton>(prev).onPressed != null;
+        i++
+      ) {
+        await tester.tap(prev);
+        await tester.pumpAndSettle();
+      }
+      expect(range(), startsWith('شنبه تا '));
+      expect(tester.widget<IconButton>(next).onPressed, isNotNull);
+      expect(
+        find.byKey(const Key('sch-cell-0-1')).hitTestable(),
+        findsOneWidget,
+      );
+    },
+  );
+
+  // Row 197 (Q13 / F10): the add-slot title follows the chosen day and bell.
+  testWidgets(
+    'W9-W13 add-slot title (F10) follows «روز» and «زنگ»; NEG editing keeps «ویرایش زنگ»',
+    (tester) async {
+      await openSchedule(tester);
+      // F9/F18 on the desktop too: the timetable card sits in a masonry column narrower than
+      // the 640px grid, so it gets the same fixed bell column + day arrows
+      expect(find.byKey(const Key('sch-bell-col')), findsOneWidget);
+      await tapKey(tester, 'sch-cell-1-2');
+      expect(find.text('افزودن درس — یک‌شنبه زنگ ۲'), findsOneWidget);
+      await choose(tester, 'slot-f-day', 'سه‌شنبه');
+      expect(find.text('افزودن درس — سه‌شنبه زنگ ۲'), findsOneWidget);
+      expect(find.text('افزودن درس — یک‌شنبه زنگ ۲'), findsNothing);
+      await choose(tester, 'slot-f-period', 'زنگ ۳ (درس)');
+      expect(find.text('افزودن درس — سه‌شنبه زنگ ۳'), findsOneWidget);
+      await tester.pumpWidget(const SizedBox());
+      await openSchedule(tester);
+      await tapKey(tester, 'sch-cell-0-1');
+      expect(find.text('ویرایش زنگ'), findsWidgets);
+      await choose(tester, 'slot-f-day', 'دوشنبه');
+      expect(find.textContaining('افزودن درس'), findsNothing);
+    },
+  );
 }

@@ -19,6 +19,17 @@
           mobile; ordinary decimals are untouched
      G09  negative controls: a wrong score with the right competency, continuous 2.3, an
           unknown level and a module row with a نوبت term are all refused
+     G10  Q13 / F40 server: «غ» (absent unexcused) only with score 0, excused only without a score,
+          neither on module/descriptive; exam internal|national, national only on «پایانی»
+     G11  F40 national scores belong to the manager: a teacher can neither write nor edit a
+          national row (national_readonly) — local policy and cloud scope; the manager can
+     G12  F39 courseOutcome: pending / pass / retake (تجدیدی) / pass_retake / failed; a «شهریور»
+          row is a normal numeric row
+     G13  web: «غ» saves absent=unexcused score 0, «م» absent=excused score null; the manager's
+          «نهایی کشوری» box marks the «پایانی» sheet; a teacher's field on a national row is
+          disabled; «شهریور» lists only the retake students; the report card writes
+          «تجدیدی» / «قبول در شهریور» / «نهایی کشوری» / «غ» and the retake replaces the final
+     G14  contract enum + Dart twin (grade_scheme.dart / grades.dart) carry the same codes/terms
    ═══════════════════════════════════════════════════════════════════ */
 const fs = require('fs');
 const os = require('os');
@@ -106,7 +117,7 @@ function web(school, subjects) {
   const win = dom.window;
   const strip = f => fs.readFileSync(path.join(ROOT, f), 'utf8').replace(/^'use strict';?\s*/m, '');
   win.eval(strip('client/lib/xlsx.js') + '\n;\n' + strip('client/pages.js') + '\n;\n' + strip('client/import.js') + '\n;\n' + strip('client/app.js')
-    + '\n;window.__t = { S, PAGES, list, putLocal, actGradeSave, gradeSchemeOf, moduleResultOf, subjectFormHtml, impPickMobile, classReportTable };');
+    + '\n;window.__t = { S, PAGES, list, putLocal, actGradeSave, reportCardOf, retakeRows, courseOutcome, gradeSchemeOf, moduleResultOf, subjectFormHtml, impPickMobile, classReportTable };');
   const T = win.__t;
   T.S.user = { id: 1, name: 'مدیر', role: 'manager' };
   T.S.role = 'manager'; T.S.session = 'x'; T.S.route = 'grades';
@@ -223,6 +234,112 @@ check('G09', 'negative controls', () => {
     op(desc({ level: 'متوسط' })), op(mod({ term: 'نوبت دوم' }))]);
   assert(r.applied.length === 0 && r.rejected.length === 4, J(r));
   return '4/4 refused';
+});
+
+const num = (extra) => Object.assign({ student_id: s1.id, class_id: 10, subject_id: 8, term: 'پایانی', kind: 'midterm', score: 15, status: 'approved' }, extra || {});
+st.insert('subjects', { name: 'ریاضی' }, { id: 8 });
+const tch = st.insert('users', { name: 'دبیر ریاضی', role: 'teacher', active: true });
+st.insert('schedule', { class_id: 10, teacher_id: tch.id, subject_id: 8, weekday: 0, period: 1 });
+
+check('G10', 'F40 server: absent «غ»/موجه and exam internal|national', () => {
+  assert(gs.gradeIssue(num({ absent: 'unexcused', score: 0 })) === null, '«غ» 0');
+  assert(gs.gradeIssue(num({ absent: 'unexcused', score: 12 })) === 'bad_absent', '«غ» with a score');
+  assert(gs.gradeIssue(num({ absent: 'unexcused', score: null })) === 'bad_absent', '«غ» empty');
+  assert(gs.gradeIssue(num({ absent: 'excused', score: null })) === null && gs.gradeIssue(num({ absent: 'excused', score: 9 })) === 'bad_absent', 'excused');
+  assert(gs.gradeIssue(num({ absent: 'sick', score: null })) === 'bad_absent', 'unknown');
+  assert(gs.gradeIssue(mod({ absent: 'excused' })) === 'bad_absent' && gs.gradeIssue(desc({ absent: 'excused' })) === 'bad_absent', 'not on module/descriptive');
+  assert(gs.gradeIssue(num({ exam: 'national' })) === null && gs.gradeIssue(num({ exam: 'internal', term: 'نوبت اول' })) === null, 'exam ok');
+  assert(gs.gradeIssue(num({ exam: 'national', term: 'نوبت اول' })) === 'bad_exam' && gs.gradeIssue(num({ exam: 'kanoon' })) === 'bad_exam', 'exam bad');
+  assert(gs.gradeIssue(num({ absent: '', exam: '' })) === null, 'empty strings are «none»');
+  const r = push([op(num({ absent: 'unexcused', score: 0, term: 'نوبت اول' })), op(num({ absent: 'unexcused', score: 5, term: 'نوبت دوم' })), op(num({ exam: 'national', term: 'نوبت دوم' }))]);
+  assert(r.applied.length === 1 && r.rejected.map(x => x.error).join() === 'bad_absent,bad_exam', J(r));
+  assert(scope.canWriteRow({ all: true, role: 'manager' }, 'grades', num({ absent: 'excused', score: 12 })).error === 'bad_absent', 'cloud');
+  return '«غ»=0, موجه=empty, national only پایانی; local + cloud';
+});
+
+check('G11', 'F40 national scores are the manager\'s alone', () => {
+  const asT = (ops) => sync.push(st, actor(tch.id), { ops });
+  const t1 = asT([op(num({ score: 14, status: 'pending' }))]);
+  assert(t1.applied.length === 1, 'teacher writes an internal final ' + J(t1));
+  const t2 = asT([op(num({ score: 14, status: 'pending', exam: 'national', student_id: s1.id, term: 'پایانی' }))]);
+  assert(t2.rejected.length === 1 && t2.rejected[0].error === 'national_readonly', 'teacher national ' + J(t2));
+  const m = push([op(num({ score: 16, exam: 'national' }))]);
+  assert(m.applied.length === 1, 'manager national ' + J(m));
+  const id = m.applied[0].id;
+  const row = st.get('grades', id);
+  const t3 = asT([{ uid: 'g197-edit-nat', collection: 'grades', type: 'put', id, base_version: row._version, data: { score: 18, status: 'pending' } }]);
+  assert(t3.rejected.length === 1 && t3.rejected[0].error === 'national_readonly', 'teacher edits national ' + J(t3));
+  const sc = { all: false, role: 'teacher', classes: [10], grantWrite: ['grades'] };
+  assert(scope.canWriteRow(sc, 'grades', num({ exam: 'national' })).error === 'national_readonly', 'cloud teacher');
+  assert(scope.canWriteRow(sc, 'grades', { score: 1 }, num({ exam: 'national' })).error === 'national_readonly', 'cloud teacher edit');
+  assert(scope.canWriteRow({ all: true, role: 'manager' }, 'grades', num({ exam: 'national' })).ok, 'cloud manager');
+  return 'teacher internal ok; national ×3 refused; manager ok';
+});
+
+check('G12', 'F39 courseOutcome (تجدیدی شهریور)', () => {
+  const o = (f, r) => gs.courseOutcome(f, r).status;
+  assert(o(null, null) === 'pending' && o(12, null) === 'pass' && o(10, null) === 'pass' && o(8, null) === 'retake', 'base');
+  assert(J(gs.courseOutcome(8, 11)) === J({ status: 'pass_retake', score: 11 }) && J(gs.courseOutcome(8, 7)) === J({ status: 'failed', score: 7 }), 'retake');
+  assert(gs.RETAKE_TERM === 'شهریور' && gs.FINAL_TERM === 'پایانی' && gs.PASS_MARK === 10, 'constants');
+  assert(gs.gradeIssue(num({ term: 'شهریور', score: 11 })) === null, 'شهریور row');
+  return 'pending/pass/retake/pass_retake/failed';
+});
+
+check('G13', 'web: «غ»/«م», national box, retake roster, report card', async () => {
+  const w = web({ level: 'متوسطه دوم', school_type: 'governmental' }, [{ id: 8, name: 'ریاضی' }]);
+  w.T.S.gradeSel = { class: 10, subject: 8, term: 'پایانی' };
+  let d = html(w, w.T.PAGES.grades([]));
+  assert(d.querySelector('#g-national'), 'manager sees the national box');
+  assert([...d.querySelectorAll('#g-term option')].some(o => o.textContent === 'شهریور'), 'شهریور term');
+  d.querySelector('[data-grade="5"]').value = 'غ';
+  d.querySelector('[data-grade="6"]').value = '۸';
+  d.querySelector('#g-national').checked = true;
+  await w.T.actGradeSave();
+  let rows = w.T.list('grades');
+  const a = rows.find(g => Number(g.student_id) === 5), b = rows.find(g => Number(g.student_id) === 6);
+  assert(a && a.absent === 'unexcused' && a.score === 0 && a.exam === 'national', J(a));
+  assert(b && b.score === 8 && b.exam === 'national' && gs.gradeIssue(b) === null && gs.gradeIssue(a) === null, J(b));
+  d = html(w, w.T.PAGES.grades([]));
+  assert(d.querySelector('[data-grade="5"]').value === 'غ' && /نهایی کشوری/.test(d.body.textContent), 'shown back');
+  /* retake roster: both below 10 (0 and 8) */
+  assert(w.T.retakeRows(10, 8).length === 2 && d.querySelector('[data-retake]'), 'manager retake card');
+  w.T.S.gradeSel = { class: 10, subject: 8, term: 'شهریور' };
+  d = html(w, w.T.PAGES.grades([]));
+  assert(d.querySelectorAll('[data-grade]').length === 2, 'retake roster');
+  d.querySelector('[data-grade="6"]').value = '12';
+  d.querySelector('[data-grade="5"]').value = 'م';
+  await w.T.actGradeSave();
+  rows = w.T.list('grades').filter(g => g.term === 'شهریور');
+  const ex = rows.find(g => Number(g.student_id) === 5);
+  assert(rows.length === 2 && ex.absent === 'excused' && ex.score == null && !ex.exam && gs.gradeIssue(ex) === null, J(rows));
+  /* report card */
+  const rc6 = w.T.reportCardOf(w.T.list('grades').filter(g => Number(g.student_id) === 6))[0];
+  assert(rc6.num === 12 && rc6.status === 'pass_retake' && /قبول در شهریور/.test(rc6.value) && /نهایی کشوری/.test(rc6.value), J(rc6));
+  const rc5 = w.T.reportCardOf(w.T.list('grades').filter(g => Number(g.student_id) === 5))[0];
+  assert(rc5.status === 'retake' && /تجدیدی/.test(rc5.value) && /غ/.test(rc5.value), J(rc5));
+  /* teacher: national field disabled; save skips it */
+  w.T.S.role = 'teacher'; w.T.S.user = { id: 2, name: 'دبیر', role: 'teacher' };
+  w.T.S.data.users.set(2, w.T.S.user);
+  w.T.S.data.schedule.set(1, { id: 1, class_id: 10, teacher_id: 2, subject_id: 8, weekday: 0, period: 1 });
+  w.T.S.gradeSel = { class: 10, subject: 8, term: 'پایانی' };
+  d = html(w, w.T.PAGES.grades([]));
+  assert(!d.querySelector('#g-national') && d.querySelector('[data-grade="6"]').disabled, 'teacher read-only national');
+  d.querySelector('[data-grade="6"]').value = '20';
+  const before = J(w.T.list('grades'));
+  await w.T.actGradeSave();
+  assert(J(w.T.list('grades')) === before, 'teacher cannot change a national score');
+  return '«غ»→0, «م»→null, national, retake roster 2, report card pass_retake/retake, teacher NEG';
+});
+
+check('G14', 'contract enum + Dart twin', () => {
+  const schema = fs.readFileSync(path.join(ROOT, 'docs/cloud/contracts/sync-v1.schema.json'), 'utf8');
+  for (const c of ['bad_absent', 'bad_exam', 'national_readonly']) assert(schema.includes(`"${c}"`), 'contract ' + c);
+  const dart = fs.readFileSync(path.join(ROOT, 'apps/payesh/packages/payesh_sync/lib/src/grade_scheme.dart'), 'utf8');
+  for (const c of ['bad_absent', 'bad_exam', 'national_readonly', 'unexcused', 'excused', 'national', 'internal']) assert(dart.includes(`'${c}'`), 'Dart ' + c);
+  assert(dart.includes("'شهریور'") && dart.includes("'پایانی'") && /passMark = 10/.test(dart), 'Dart terms');
+  const book = fs.readFileSync(path.join(ROOT, 'apps/payesh/packages/payesh_sync/lib/src/grades.dart'), 'utf8');
+  assert(book.includes("retake('شهریور')") && book.includes('nationalReadonly'), 'Dart grade book');
+  return 'contract 3 codes; Dart 7 codes + terms';
 });
 
 (async () => {

@@ -884,17 +884,38 @@ final class UserDirectory {
       final n = subjects[SchoolRecords.asInt(g.data['subject_id'])] ?? '';
       (bySubject[n.isEmpty ? '—' : n] ??= []).add(g.data);
     }
+    // Row 197 Q13 (F39/F40): «شهریور» replaces «پایانی» instead of joining the average; the
+    // national score, «تجدیدی» / «قبول در شهریور» / «مردود» and «غ» are written beside it.
+    String cardValue(List<Map<String, Object?>> rows) {
+      final c = courseFinalOf(rows);
+      num? avg = averageOf([
+        for (final g in rows)
+          if (SchoolRecords.str(g['term']).trim() != retakeTerm)
+            averageScore(g),
+      ]);
+      if (c.status == CourseStatus.passRetake ||
+          c.status == CourseStatus.failed) {
+        avg = c.score;
+      }
+      final notes = [
+        if (c.national != null) 'نهایی کشوری ${_fa1(c.national!.toDouble())}',
+        if (c.status == CourseStatus.retake ||
+            c.status == CourseStatus.passRetake ||
+            c.status == CourseStatus.failed)
+          c.status.labelFa,
+        if (rows.any((g) => g['absent'] == 'unexcused')) 'غ',
+      ];
+      final base = avg == null
+          ? gradeValueText(rows.last)
+          : _fa1(avg.toDouble());
+      return notes.isEmpty ? base : '$base · ${notes.join(' · ')}';
+    }
+
     final reportCard = <(String, String)>[
       for (final e
           in (bySubject.entries.toList()
             ..sort((a, b) => a.key.compareTo(b.key))))
-        (
-          e.key,
-          switch (averageOf([for (final g in e.value) averageScore(g)])) {
-            final double a => _fa1(a),
-            null => gradeValueText(e.value.last),
-          },
-        ),
+        (e.key, cardValue(e.value)),
     ];
     final classId = SchoolRecords.asInt(me.data['class_id']);
     final cls = classId == null
