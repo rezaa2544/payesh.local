@@ -1,6 +1,6 @@
 {
   "name": "payesh-local",
-  "version": "0.9.88",
+  "version": "0.9.89",
   "private": true,
   "description": "پایش-لوکال — سامانهٔ مدیریت مدرسه، درون‌مدرسه‌ای و آفلاین (Node + SQLite)",
   "type": "commonjs",

@@ -49,6 +49,7 @@
 - `npm test` ⇒ **۱۸۳ موفق · ۰ ناموفق** (rc=0).
 - `tests/helper-jobs-130.js` ⇒ `HELPER-JOBS-130-OK checks=12` · `tests/helper-idle-213.js` ⇒ `HELPER-IDLE-213-OK checks=11` · `tests/helper-dp-211.js` ⇒ `HELPER-DP-211-OK checks=11`.
 - Dart: `helper_v2_test.dart` ⇒ ۷/۷ (rc=0).
+- همهٔ اسکریپت‌های node که در workflowهای CI صدا زده می‌شوند (`ci-node-tests-6a0c4e3c`) ⇒ **۴۵/۴۵ سبز** (rc=0)؛ انتشار ۰٫۹٫۸۸: `EVIDENCE-SHA-89-OK files=700 failures=0`، CI روی `48efb169` سبز.
 
 ### نکته‌های باز (رفع‌نشده، فقط ثبت)
 - شمارندهٔ `pending` در `/api/status` ابری فایل‌های `req` تمام‌شده را هم می‌شمارد (فقط نمایشی).
