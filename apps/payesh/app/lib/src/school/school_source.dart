@@ -65,6 +65,21 @@ abstract class SchoolController extends ChangeNotifier {
   /// Reads the page data from [db] (called by [load] and after every write).
   Future<void> read(SchoolRecords db);
 
+  /// Data revision the last successful [read] was built from. The local
+  /// database only changes through its engine, so while the revision is
+  /// unchanged a re-read would rebuild the very same page — [load] skips it
+  /// and the page opens instantly (the owner's data is on this device; it
+  /// must never be «loaded again» just because a page was revisited or a
+  /// sync cycle changed nothing).
+  int? _readStamp;
+
+  /// Whether [read] is a pure function of the database (true) or also of
+  /// mutable selector fields — class/date/cohort picks that call [load] to
+  /// recompute the view (false, the default). Only pure readers may skip
+  /// an unchanged re-read; selector-driven pages still recompute, but now
+  /// from the engine's in-memory cache instead of SQLite + JSON decoding.
+  bool get cacheRead => false;
+
   void emit() {
     if (!_disposed) notifyListeners();
   }
@@ -79,8 +94,13 @@ abstract class SchoolController extends ChangeNotifier {
       final d = db ??= await source.recordsFor(role: role, uid: uid);
       if (d == null) {
         error = 'پایگاه محلی هنوز آماده نیست';
+      } else if (cacheRead &&
+          _readStamp != null &&
+          _readStamp == d.engine.dataRevision) {
+        // nothing changed since this page was read — keep it as it is
       } else {
         await read(d);
+        _readStamp = d.engine.dataRevision;
       }
     } on RecordFailure catch (e) {
       error = e.messageFa;
@@ -138,6 +158,7 @@ abstract class SchoolController extends ChangeNotifier {
       notice = res.messageFa;
       if (res.queued) source.queued();
       await read(d);
+      _readStamp = d.engine.dataRevision;
     } on RecordFailure catch (e) {
       fail = e.messageFa;
     } on SyncFailure catch (e) {
