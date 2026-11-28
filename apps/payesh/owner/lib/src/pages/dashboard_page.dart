@@ -88,7 +88,9 @@ class _DashboardPageState extends OwnerPageState<DashboardPage> {
                   final cols = box.maxWidth >= 900 ? 4 : 2;
                   final w = (box.maxWidth - 12 * (cols - 1)) / cols;
                   final tiles =
-                      _ov?.kpis() ??
+                      _ov?.kpis(
+                        onHealthTap: () => showServersHealth(context, _ov!),
+                      ) ??
                       [
                         for (final i in _items)
                           StatTile(
@@ -185,10 +187,33 @@ class _DashboardPageState extends OwnerPageState<DashboardPage> {
         if (d2) content,
         ?pair,
         // ردیف ۱۵۳: بار لحظه‌ای و مسیر بار (پیش‌نیاز حالت‌های معماری)
+        // خواستهٔ مالک: دو ستون — راست «بار لحظه‌ای»، چپ «مسیر دیتابیس» (در باریک زیر هم)
         if (hero != null)
           hero
         else if (router != null)
-          LoadCard(router: router),
+          LayoutBuilder(
+            key: const Key('dash-load-route'),
+            builder: (context, box) {
+              final load = LoadCard(router: router);
+              final route = RouteStatusCard(router: router);
+              if (box.maxWidth >= 900) {
+                return IntrinsicHeight(
+                  child: Row(
+                    crossAxisAlignment: CrossAxisAlignment.stretch,
+                    children: [
+                      Expanded(child: load),
+                      const SizedBox(width: 16),
+                      Expanded(child: route),
+                    ],
+                  ),
+                );
+              }
+              return Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [load, const SizedBox(height: 16), route],
+              );
+            },
+          ),
         if (monitor != null)
           LiveInfraPanel(
             monitor: monitor,

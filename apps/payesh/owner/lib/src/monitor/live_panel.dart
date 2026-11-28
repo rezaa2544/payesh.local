@@ -51,7 +51,7 @@ class _LiveInfraPanelState extends State<LiveInfraPanel> {
 
   Future<void> _loadInfra() async {
     final api = widget.api;
-    if (api == null) return;
+    if (api == null || !widget.monitor.liveEnabled) return;
     final r = await api.infra();
     if (!mounted || !r.ok || r.body == null) return;
     widget.monitor.setInfra(r.body!);
@@ -95,18 +95,49 @@ class _LiveInfraPanelState extends State<LiveInfraPanel> {
         children: [
           Row(
             children: [
-              Text(
-                'پایش زنده زیرساخت',
-                style: Theme.of(context).textTheme.titleMedium
-                    ?.copyWith(fontWeight: FontWeight.w700),
+              Expanded(
+                child: Row(
+                  children: [
+                    Flexible(
+                      child: Text(
+                        'پایش زنده زیرساخت',
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        style: Theme.of(context).textTheme.titleMedium
+                            ?.copyWith(fontWeight: FontWeight.w700),
+                      ),
+                    ),
+                    const SizedBox(width: 8),
+                    _LivePulse(
+                      on: widget.monitor.running && widget.monitor.liveEnabled,
+                      beat: widget.monitor.beats,
+                    ),
+                  ],
+                ),
               ),
-              const SizedBox(width: 8),
-              _LivePulse(
-                on: widget.monitor.running,
-                beat: widget.monitor.beats,
+              Text(
+                widget.monitor.liveEnabled ? 'روشن' : 'خاموش',
+                style: TextStyle(fontSize: 12.5, color: tk.muted),
+              ),
+              Switch(
+                key: const Key('live-monitor-switch'),
+                value: widget.monitor.liveEnabled,
+                onChanged: (on) {
+                  widget.monitor.setLiveEnabled(on);
+                  if (on) unawaited(_loadInfra());
+                },
               ),
             ],
           ),
+          if (!widget.monitor.liveEnabled)
+            Padding(
+              padding: const EdgeInsets.only(bottom: PayeshTokens.space2),
+              child: Text(
+                'پایش زنده خاموش است؛ هیچ سنجشی از دیتابیس و سرورها انجام نمی‌شود تا وقتی دوباره روشنش کنید.',
+                key: const Key('live-monitor-off-note'),
+                style: TextStyle(fontSize: 12.5, color: tk.muted),
+              ),
+            ),
           const SizedBox(height: PayeshTokens.space2),
           if (items.isEmpty && widget.side == null)
             Text(

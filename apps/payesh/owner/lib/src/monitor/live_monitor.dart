@@ -26,6 +26,9 @@ import '../power/activity.dart';
 /// کلید ظرفیت دیتابیس (بایت) در انبار امن دستگاه.
 const String dbCapacityKey = 'owner.monitor.db-capacity';
 
+/// کلید روشن/خاموش بودن «پایش زنده» (انتخاب مالک، روی همین دستگاه می‌ماند).
+const String liveEnabledKey = 'owner.monitor.live-enabled';
+
 /// خروجی یک بار خواندن /metrics (قالب متنی Prometheus).
 final class MetricsScrape {
   const MetricsScrape({
@@ -244,6 +247,59 @@ class LiveMonitor extends ChangeNotifier {
 
   bool get running => _timer != null;
 
+  /// دکمهٔ «پایش زنده» روی داشبورد: خاموش ⇒ هیچ سنجشی (نه دیتابیس، نه
+  /// سرویس‌ها) انجام نمی‌شود تا وقتی مالک دوباره روشنش کند. پیش‌فرض روشن است.
+  bool liveEnabled = true;
+  bool _livePrefLoaded = false;
+
+  /// روشن/خاموش کردن پایش زنده؛ انتخاب روی همین دستگاه ذخیره می‌شود.
+  void setLiveEnabled(bool on) {
+    liveEnabled = on;
+    final store = db?.store;
+    if (store != null) {
+      unawaited(() async {
+        try {
+          await store.write(liveEnabledKey, on ? '1' : '0');
+        } on SecureStoreException {
+          // فقط تا بستن برنامه
+        }
+      }());
+    }
+    if (!on) {
+      _timer?.cancel();
+      _timer = null;
+    } else if (_users > 0 && !_disposed) {
+      attachTimer();
+      unawaited(probeNow());
+    }
+    _changed();
+  }
+
+  void attachTimer() {
+    _timer ??= PacedTimer.periodic(
+      tickEvery,
+      tick,
+      idleEvery: tickEvery * 10,
+      activity: _activity,
+    );
+  }
+
+  Future<void> _loadLivePref() async {
+    if (_livePrefLoaded) return;
+    _livePrefLoaded = true;
+    try {
+      final v = await db?.store?.read(liveEnabledKey);
+      if (v == '0' && liveEnabled) {
+        liveEnabled = false;
+        _timer?.cancel();
+        _timer = null;
+        _changed();
+      }
+    } on SecureStoreException {
+      // پیش‌فرض: روشن
+    }
+  }
+
   /// شمارهٔ ضربان (هر [tick] یکی) برای نشان «زنده».
   int get beats => _beats;
   int _beats = 0;
@@ -258,13 +314,10 @@ class LiveMonitor extends ChangeNotifier {
 
   void attach() {
     if (_users++ == 0 && !_disposed) {
+      unawaited(_loadLivePref());
+      if (!liveEnabled) return;
       // ردیف ۱۷۷: پنجرهٔ پنهان ⇒ خاموش؛ بیکار ⇒ هر ۱۰ ثانیه یک ضربان
-      _timer = PacedTimer.periodic(
-        tickEvery,
-        tick,
-        idleEvery: tickEvery * 10,
-        activity: _activity,
-      );
+      attachTimer();
       unawaited(probeNow());
     }
   }
@@ -326,6 +379,7 @@ class LiveMonitor extends ChangeNotifier {
 
   /// هر ثانیه: ترافیک لحظه‌ای از شمارنده‌ها؛ هر [probeEvery] سنجش تأخیر؛ هر [capacityEvery] ظرفیت.
   void tick() {
+    if (!liveEnabled) return;
     _beats++;
     final now = _now();
     if (db != null) {
@@ -365,7 +419,7 @@ class LiveMonitor extends ChangeNotifier {
 
   /// سنجش فوری همه (لمس کارت هم همین را صدا می‌زند).
   Future<void> probeNow() {
-    if (_disposed) return Future.value();
+    if (_disposed || !liveEnabled) return Future.value();
     return _probing ??= _probe().whenComplete(() => _probing = null);
   }
 

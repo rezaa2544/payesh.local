@@ -20,6 +20,9 @@ typedef OverviewSchool = ({
   int? users,
   String state,
   String label,
+
+  /// علت همین وضعیت به زبان ساده (برای فهرست «سلامت سرورها»).
+  String reason,
   String? version,
   bool attention,
   bool trial,
@@ -144,25 +147,46 @@ final class OwnerOverview {
         }
       }
       final isTrial = trial && !paid;
-      final String state, label;
+      final String state, label, reason;
       if (!on) {
-        (state, label) = (SchoolState.inactive, 'غیرفعال');
+        (state, label, reason) = (
+          SchoolState.inactive,
+          'غیرفعال',
+          'این مدرسه در پنل غیرفعال شده است؛ تا وقتی دوباره فعال نشود گزارش‌هایش در سلامت سرورها شمرده نمی‌شود.',
+        );
       } else if (a == null || at == null) {
-        (state, label) = (SchoolState.none, 'هنوز وصل نشده');
+        (state, label, reason) = (
+          SchoolState.none,
+          'هنوز وصل نشده',
+          'تا امروز هیچ گزارشی از سیستم این مدرسه نرسیده است؛ یا نصب و اتصال اول هنوز کامل نشده، یا برنامه روی سیستم مدرسه هنوز اجرا نشده است.',
+        );
       } else if (silent! >= OwnerOverview.fresh) {
-        (state, label) = (SchoolState.offline, 'آفلاین · ${agoFa(silent)}');
+        (state, label, reason) = (
+          SchoolState.offline,
+          'آفلاین · ${agoFa(silent)}',
+          'آخرین گزارش ${agoFa(silent)} پیش رسیده و از آن موقع گزارش تازه‌ای نیامده است. علت دقیق از راه دور معلوم نیست؛ معمولاً یعنی سیستم مدرسه خاموش است، برنامه بسته است یا اینترنت مدرسه قطع است.',
+        );
       } else if (newest != null &&
           ver != null &&
           ver.isNotEmpty &&
           _cmpVersion(ver, newest) < 0) {
-        (state, label) = (SchoolState.outdated, 'به‌روزرسانی معوق');
+        (state, label, reason) = (
+          SchoolState.outdated,
+          'به‌روزرسانی معوق',
+          'مدرسه وصل است ولی نسخهٔ برنامه‌اش (${faDigits(ver)}) از تازه‌ترین نسخه (${faDigits(newest)}) عقب است؛ به‌روزرسانی روی سیستم مدرسه انجام نشده است.',
+        );
       } else if (isTrial) {
-        (state, label) = (
+        (state, label, reason) = (
           SchoolState.trial,
           days == null ? 'آزمایشی' : 'آزمایشی · ${faNumber(days)} روز',
+          'مدرسه وصل و سالم است؛ اشتراکش هنوز آزمایشی است و اشتراک پرداختی ندارد.',
         );
       } else {
-        (state, label) = (SchoolState.online, 'آنلاین');
+        (state, label, reason) = (
+          SchoolState.online,
+          'آنلاین',
+          'گزارش تازه در چند دقیقهٔ اخیر رسیده است؛ مشکلی دیده نمی‌شود.',
+        );
       }
       String place() {
         for (final k in const ['county', 'province', 'district']) {
@@ -179,6 +203,7 @@ final class OwnerOverview {
         users: n,
         state: state,
         label: label,
+        reason: reason,
         version: ver == null || ver.isEmpty ? null : ver,
         attention: const {
           SchoolState.inactive,
@@ -212,8 +237,8 @@ final class OwnerOverview {
     );
   }
 
-  /// The four KPI cards as drawn.
-  List<Widget> kpis() {
+  /// The four KPI cards as drawn. لمس «سلامت سرورها» ⇒ [onHealthTap].
+  List<Widget> kpis({VoidCallback? onHealthTap}) {
     final delta = revenuePrev > 0
         ? ((revenueMonth - revenuePrev) * 100 / revenuePrev).round()
         : null;
@@ -258,18 +283,132 @@ final class OwnerOverview {
             ? PayeshTone.success
             : PayeshTone.neutral,
       ),
-      StatTile(
+      InkWell(
         key: const Key('metric-health'),
-        label: 'سلامت سرورها',
-        value: hostsOnline,
-        display: health == null ? '—' : pct(health),
-        icon: Icons.dns_outlined,
-        sub: reporting == 0
-            ? 'سروری گزارش نداده'
-            : '${faNumber(hostsOnline)} از ${faNumber(reporting)} سرور وصل',
-        subTone: PayeshTone.neutral,
+        onTap: onHealthTap,
+        borderRadius: BorderRadius.circular(12),
+        child: StatTile(
+          label: 'سلامت سرورها',
+          value: hostsOnline,
+          display: health == null ? '—' : pct(health),
+          icon: Icons.dns_outlined,
+          sub: reporting == 0
+              ? 'سروری گزارش نداده · برای فهرست لمس کنید'
+              : '${faNumber(hostsOnline)} از ${faNumber(reporting)} سرور وصل · برای فهرست لمس کنید',
+          subTone: PayeshTone.neutral,
+        ),
       ),
     ];
+  }
+}
+
+/// فهرست همهٔ سرورها (مدارس) با وضعیت و علت قطعی هرکدام — از لمس کارت «سلامت سرورها».
+Future<void> showServersHealth(BuildContext context, OwnerOverview overview) =>
+    showDialog<void>(
+      context: context,
+      builder: (ctx) => AlertDialog(
+        key: const Key('servers-health-dialog'),
+        title: const Text('سلامت سرورها'),
+        content: SizedBox(
+          width: 560,
+          child: SingleChildScrollView(
+            child: ServersHealthList(overview: overview),
+          ),
+        ),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.of(ctx).pop(),
+            child: const Text('بستن'),
+          ),
+        ],
+      ),
+    );
+
+/// فهرست همهٔ سرورها: اول قطع‌ها و نیازمند توجه، بعد بقیه؛ برای هرکدام علت وضعیت.
+class ServersHealthList extends StatelessWidget {
+  const ServersHealthList({super.key, required this.overview});
+  final OwnerOverview overview;
+
+  @override
+  Widget build(BuildContext context) {
+    final tk = context.tokens;
+    final rows = [...overview.schools]
+      ..sort((a, b) {
+        int rank(OverviewSchool s) => s.attention
+            ? 0
+            : s.state == SchoolState.outdated
+            ? 1
+            : 2;
+        final r = rank(a).compareTo(rank(b));
+        return r != 0 ? r : a.name.compareTo(b.name);
+      });
+    if (rows.isEmpty) {
+      return const Text('هنوز مدرسه‌ای ثبت نشده است.');
+    }
+    return Column(
+      key: const Key('servers-health-list'),
+      mainAxisSize: MainAxisSize.min,
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        Text(
+          '${faNumber(overview.hostsOnline)} از ${faNumber(overview.reporting)} سرور '
+          'در ${faNumber(OwnerOverview.fresh.inMinutes)} دقیقهٔ اخیر گزارش داده‌اند؛ '
+          'فهرست همهٔ مدارس:',
+          style: TextStyle(fontSize: 12.5, color: tk.muted),
+        ),
+        const SizedBox(height: 8),
+        for (final s in rows)
+          Container(
+            key: Key('server-health-${s.id}'),
+            padding: const EdgeInsets.symmetric(vertical: 10),
+            decoration: BoxDecoration(
+              border: Border(bottom: BorderSide(color: tk.line)),
+            ),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Row(
+                  children: [
+                    Expanded(
+                      child: Text(
+                        s.name.isEmpty ? '—' : s.name,
+                        style: const TextStyle(
+                          fontSize: 13.5,
+                          fontWeight: FontWeight.w700,
+                        ),
+                      ),
+                    ),
+                    StatusBadge(
+                      s.label,
+                      tone: switch (s.state) {
+                        SchoolState.online => PayeshTone.success,
+                        SchoolState.trial => PayeshTone.info,
+                        SchoolState.outdated => PayeshTone.warning,
+                        SchoolState.offline ||
+                        SchoolState.inactive => PayeshTone.danger,
+                        _ => PayeshTone.neutral,
+                      },
+                    ),
+                  ],
+                ),
+                const SizedBox(height: 4),
+                Text(
+                  s.reason,
+                  style: TextStyle(fontSize: 12.5, color: tk.muted),
+                ),
+                if (s.place.isNotEmpty || s.version != null)
+                  Text(
+                    [
+                      if (s.place.isNotEmpty) s.place,
+                      if (s.version != null) 'نسخه ${faDigits(s.version!)}',
+                    ].join(' · '),
+                    style: TextStyle(fontSize: 11.5, color: tk.muted),
+                  ),
+              ],
+            ),
+          ),
+      ],
+    );
   }
 }
 

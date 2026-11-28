@@ -58,6 +58,195 @@ class RouteChainView extends StatelessWidget {
   }
 }
 
+/// کارت «مسیر دیتابیس» (کنار «بار لحظه‌ای»): هر سه مسیر ممکن، وضعیت هرکدام و
+/// علت قطع/کنار بودن هر مسیر — نه فقط زنجیرهٔ فعلی.
+class RouteStatusCard extends StatelessWidget {
+  const RouteStatusCard({super.key, required this.router});
+  final LoadRouter router;
+
+  ({String label, PayeshTone tone, String why}) _status(String tier) {
+    final st = router.state;
+    final inChain = st.chain.contains(tier);
+    final idx = st.chain.indexOf(tier);
+    final isActive = inChain && idx <= st.level;
+    final stats = switch (tier) {
+      RouteTiers.db => router.db,
+      RouteTiers.external => router.external,
+      _ => null,
+    };
+    if (tier == RouteTiers.external && router.external == null) {
+      return (
+        label: 'تنظیم نشده',
+        tone: PayeshTone.neutral,
+        why: router.policy().mode == ArchModes.external
+            ? 'حالت معماری روی «سرور مرکزی» است ولی نشانی سرور مرکزی ثبت نشده یا پاسخش هنوز نرسیده؛ مسیر از دیتابیس می‌رود.'
+            : 'در حالت معماری فعلی سرور مرکزی در زنجیره نیست؛ فقط وقتی حالت روی «سرور مرکزی» باشد وارد مسیر می‌شود.',
+      );
+    }
+    if (tier == RouteTiers.external && router.external?.ok == false) {
+      return (
+        label: 'قطع',
+        tone: PayeshTone.danger,
+        why:
+            'سرور مرکزی در آخرین بررسی پاسخ نداد؛ مسیر به پلهٔ بعد (دیتابیس) رفته است. ${routeReasonFa(st.reason)}',
+      );
+    }
+    if (!inChain) {
+      return (
+        label: 'خارج از زنجیره',
+        tone: PayeshTone.neutral,
+        why: tier == RouteTiers.helpers
+            ? 'حالت معماری روی «فقط دیتابیس» است؛ سیستم‌های کمکی در این حالت هیچ پردازشی نمی‌گیرند.'
+            : 'در حالت معماری فعلی این مسیر در زنجیره نیست.',
+      );
+    }
+    if (tier == RouteTiers.helpers && (router.helpers ?? 1) == 0 && !isActive) {
+      return (
+        label: 'کمکی روشن نیست',
+        tone: PayeshTone.warning,
+        why: 'الان هیچ سیستم کمکی روشنی نیست؛ اگر دیتابیس زیر بار برود کمکی برای آمدن ندارد. از کارت «پردازش کمکی» همین سیستم را روشن کنید یا سیستم کمکی دیگری را باز کنید.',
+      );
+    }
+    if (stats != null && tierStressed(stats, router.thresholds)) {
+      return (
+        label: 'زیر بار',
+        tone: PayeshTone.warning,
+        why:
+            'زمان پاسخ یا نرخ خطای این مسیر از حد گذشته است. ${routeReasonFa(st.reason)}',
+      );
+    }
+    if (isActive && idx == 0) {
+      return (
+        label: 'مسیر اصلی',
+        tone: PayeshTone.success,
+        why: tier == RouteTiers.helpers
+            ? 'الان مسیر اصلی است و پردازش‌ها روی سیستم‌های کمکی می‌رود.'
+            : 'الان همهٔ پردازش‌ها از این مسیر می‌رود و مشکلی دیده نمی‌شود.',
+      );
+    }
+    if (isActive) {
+      return (
+        label: 'در حال کمک',
+        tone: PayeshTone.warning,
+        why:
+            'مسیر اصلی زیر بار رفت و این مسیر به کمک آمده است. ${routeReasonFa(st.reason)}',
+      );
+    }
+    return (
+      label: 'آماده',
+      tone: PayeshTone.neutral,
+      why: 'در زنجیره هست ولی فعلاً لازم نشده؛ اگر مسیر اصلی زیر بار برود خودکار به کمک می‌آید.',
+    );
+  }
+
+  @override
+  Widget build(BuildContext context) => ListenableBuilder(
+    listenable: router,
+    builder: (context, _) {
+      final tk = context.tokens;
+      final t = Theme.of(context).textTheme;
+      final st = router.state;
+      // اول مسیرهای زنجیرهٔ فعلی به همان ترتیب، بعد بقیهٔ مسیرها.
+      final tiers = [
+        ...st.chain,
+        for (final tier in const [
+          RouteTiers.external,
+          RouteTiers.db,
+          RouteTiers.helpers,
+        ])
+          if (!st.chain.contains(tier)) tier,
+      ];
+      return Card(
+        key: const Key('route-status-card'),
+        child: Padding(
+          padding: const EdgeInsets.all(PayeshTokens.space4),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              Row(
+                children: [
+                  Icon(Icons.route_outlined, color: tk.primary),
+                  const SizedBox(width: 6),
+                  Expanded(child: Text('مسیر دیتابیس', style: t.titleMedium)),
+                  StatusBadge(
+                    archModeTitles[router.policy().mode] ?? '',
+                    key: const Key('route-status-mode'),
+                    tone: PayeshTone.info,
+                  ),
+                ],
+              ),
+              const SizedBox(height: 6),
+              Text(
+                routeReasonFa(st.reason),
+                key: const Key('route-status-reason'),
+                style: t.bodySmall?.copyWith(color: tk.muted),
+              ),
+              for (final tier in tiers) ...[
+                const SizedBox(height: 10),
+                Builder(
+                  builder: (context) {
+                    final s = _status(tier);
+                    final stats = switch (tier) {
+                      RouteTiers.db => router.db,
+                      RouteTiers.external => router.external,
+                      _ => null,
+                    };
+                    return Container(
+                      key: Key('route-status-$tier'),
+                      padding: const EdgeInsets.all(PayeshTokens.space3),
+                      decoration: BoxDecoration(
+                        border: Border.all(color: tk.line),
+                        borderRadius: BorderRadius.circular(
+                          PayeshTokens.radiusSmall,
+                        ),
+                      ),
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Row(
+                            children: [
+                              Expanded(
+                                child: Text(
+                                  routeTierTitles[tier] ?? tier,
+                                  style: t.bodyMedium?.copyWith(
+                                    fontWeight: FontWeight.w700,
+                                  ),
+                                ),
+                              ),
+                              StatusBadge(s.label, tone: s.tone),
+                            ],
+                          ),
+                          const SizedBox(height: 4),
+                          Text(
+                            s.why,
+                            style: t.bodySmall?.copyWith(color: tk.muted),
+                          ),
+                          if (stats != null && stats.n > 0)
+                            Text(
+                              'p95: ${_ms(stats.p95)} · میانگین: ${_ms(stats.avg)} · خطا: ${_pct(stats.err)}',
+                              style: t.bodySmall?.copyWith(color: tk.muted),
+                            ),
+                          if (tier == RouteTiers.helpers &&
+                              router.helpers != null)
+                            Text(
+                              '${faNumber(router.helpers!)} سیستم کمکی روشن',
+                              style: t.bodySmall?.copyWith(color: tk.muted),
+                            ),
+                        ],
+                      ),
+                    );
+                  },
+                ),
+              ],
+            ],
+          ),
+        ),
+      );
+    },
+  );
+}
+
 /// کارت «حالت معماری» بالای صفحهٔ «زیرساخت».
 class ArchCard extends StatefulWidget {
   const ArchCard({

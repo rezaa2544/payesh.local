@@ -133,6 +133,27 @@ payesh_disk_free_pct 60 1700000000
       m.dispose();
     });
 
+    test('پایش خاموش (دکمهٔ داشبورد) ⇒ هیچ سنجشی انجام نمی‌شود', () async {
+      final m = LiveMonitor(
+        db: DbSource(
+          settings: () async => settings,
+          transport: FakeBucket(() => t0).transport,
+          store: FakeSecureStore(),
+        ),
+        now: () => t0,
+      );
+      m.setLiveEnabled(false);
+      expect(m.liveEnabled, isFalse);
+      await m.probeNow();
+      m.tick();
+      expect(m.items.single.up, isNull);
+      expect(m.beats, 0);
+      m.setLiveEnabled(true);
+      await m.probeNow();
+      expect(m.items.single.up, isTrue);
+      m.dispose();
+    });
+
     test('تنظیم نشده ⇒ خاکستری بدون سنجش', () async {
       final m = LiveMonitor(
         db: DbSource(

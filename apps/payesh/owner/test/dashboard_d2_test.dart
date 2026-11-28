@@ -112,6 +112,10 @@ void main() {
       ],
       ['s3', 's4', 's5', 's6'],
     );
+    expect(by['s3']!.reason, contains('آخرین گزارش'));
+    expect(by['s5']!.reason, contains('هیچ گزارشی'));
+    expect(by['s6']!.reason, contains('غیرفعال شده'));
+    expect(by['s1']!.reason, contains('مشکلی دیده نمی‌شود'));
     expect(ov.activeSchools, 5);
     expect(ov.totalSchools, 6);
     expect(ov.newThisMonth, 1);
@@ -158,7 +162,48 @@ void main() {
     );
     expect(find.text('میلیون تومان · +۲۵٪'), findsOneWidget);
     expect(find.text('۷۵٪'), findsOneWidget, reason: '3 of 4 hosts fresh');
-    expect(find.text('۳ از ۴ سرور وصل'), findsOneWidget);
+    expect(find.text('۳ از ۴ سرور وصل · برای فهرست لمس کنید'), findsOneWidget);
+  });
+
+  testWidgets('لمس «سلامت سرورها»: فهرست همهٔ سرورها با علت قطعی', (
+    tester,
+  ) async {
+    final ov = OwnerOverview.of(view(), now);
+    await _pump(
+      tester,
+      Builder(
+        builder: (ctx) => Wrap(
+          children: [
+            for (final k in ov.kpis(
+              onHealthTap: () => showServersHealth(ctx, ov),
+            ))
+              SizedBox(width: 300, child: k),
+          ],
+        ),
+      ),
+    );
+    await tester.tap(find.byKey(const Key('metric-health')));
+    await tester.pumpAndSettle();
+    expect(find.byKey(const Key('servers-health-dialog')), findsOneWidget);
+    expect(find.byKey(const Key('server-health-s3')), findsOneWidget);
+    expect(
+      find.textContaining('علت دقیق از راه دور معلوم نیست'),
+      findsOneWidget,
+    );
+  });
+
+  testWidgets('فهرست سلامت: همهٔ مدارس با وضعیت و علت', (tester) async {
+    final ov = OwnerOverview.of(view(), now);
+    await _pump(tester, ServersHealthList(overview: ov));
+    expect(find.byKey(const Key('servers-health-list')), findsOneWidget);
+    for (final id in ['s1', 's2', 's3', 's4', 's5', 's6']) {
+      expect(find.byKey(Key('server-health-$id')), findsOneWidget, reason: id);
+    }
+    expect(
+      find.textContaining('علت دقیق از راه دور معلوم نیست'),
+      findsOneWidget,
+    );
+    expect(find.textContaining('هیچ گزارشی از سیستم این مدرسه'), findsOneWidget);
   });
 
   testWidgets('KPI cards with no reports say so instead of zero health', (
@@ -170,7 +215,10 @@ void main() {
     );
     await _pump(tester, Column(children: ov.kpis()), dark: true);
     expect(find.text('—'), findsOneWidget);
-    expect(find.text('سروری گزارش نداده'), findsOneWidget);
+    expect(
+      find.text('سروری گزارش نداده · برای فهرست لمس کنید'),
+      findsOneWidget,
+    );
     expect(find.text('هنوز گزارشی نرسیده'), findsOneWidget);
   });
 

@@ -361,5 +361,30 @@ void main() {
       router.dispose();
       NetMeter.reset();
     });
+
+    testWidgets('کارت «مسیر دیتابیس»: هر سه مسیر با وضعیت و علت', (
+      tester,
+    ) async {
+      NetMeter.reset();
+      final clock = DateTime.now();
+      final router = LoadRouter(
+        policy: () => (mode: ArchModes.helpers, external: ''),
+        now: () => clock,
+      );
+      await tester.runAsync(router.tick);
+      await pump(tester, RouteStatusCard(router: router));
+      expect(find.byKey(const Key('route-status-card')), findsOneWidget);
+      expect(find.text('مسیر دیتابیس'), findsOneWidget);
+      for (final tier in ['db', 'helpers', 'external']) {
+        expect(
+          find.byKey(Key('route-status-$tier')),
+          findsOneWidget,
+          reason: tier,
+        );
+      }
+      expect(find.textContaining('سرور مرکزی در زنجیره نیست'), findsOneWidget);
+      router.dispose();
+      NetMeter.reset();
+    });
   });
 }
