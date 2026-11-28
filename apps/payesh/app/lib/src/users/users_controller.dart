@@ -514,7 +514,6 @@ class RecordController extends SchoolController {
   }
 }
 
-
 /// Snapshot of everything [UsersController.read] builds, so a revisit can
 /// restore the page without touching the database again.
 final class _UsersMemo {

@@ -55,10 +55,9 @@ final class SqliteEngine implements DataEngine {
     final hit = _cache[collection];
     if (hit != null) return hit;
     final rows = _rows(
-      _db.select(
-        'SELECT * FROM rows WHERE collection = ? ORDER BY k',
-        [collection],
-      ),
+      _db.select('SELECT * FROM rows WHERE collection = ? ORDER BY k', [
+        collection,
+      ]),
     );
     return _cache[collection] = rows;
   }

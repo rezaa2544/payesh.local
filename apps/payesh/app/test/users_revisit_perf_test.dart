@@ -66,28 +66,26 @@ void main() {
     third.dispose();
   });
 
-  test('engine cache: a second full read serves memory, writes refresh it',
-      () async {
-    final e = SqliteEngine.inMemory();
-    await e.putMany([
-      for (var i = 0; i < 50; i++)
-        RowInput(
-          collection: 'users',
-          id: i,
-          data: {'id': i, 'name': 'u$i'},
-        ),
-    ]);
-    final a = await e.list('users', limit: 500);
-    expect(a.length, 50);
-    final rev = e.dataRevision;
-    await e.put('users', 999, {'id': 999, 'name': 'new'});
-    expect(e.dataRevision, greaterThan(rev));
-    final b = await e.list('users', limit: 500);
-    expect(b.length, 51);
-    expect(b.any((r) => r.id == 999), isTrue);
-    await e.del('users', 999);
-    final c = await e.list('users', limit: 500);
-    expect(c.length, 50);
-    e.close();
-  });
+  test(
+    'engine cache: a second full read serves memory, writes refresh it',
+    () async {
+      final e = SqliteEngine.inMemory();
+      await e.putMany([
+        for (var i = 0; i < 50; i++)
+          RowInput(collection: 'users', id: i, data: {'id': i, 'name': 'u$i'}),
+      ]);
+      final a = await e.list('users', limit: 500);
+      expect(a.length, 50);
+      final rev = e.dataRevision;
+      await e.put('users', 999, {'id': 999, 'name': 'new'});
+      expect(e.dataRevision, greaterThan(rev));
+      final b = await e.list('users', limit: 500);
+      expect(b.length, 51);
+      expect(b.any((r) => r.id == 999), isTrue);
+      await e.del('users', 999);
+      final c = await e.list('users', limit: 500);
+      expect(c.length, 50);
+      e.close();
+    },
+  );
 }
