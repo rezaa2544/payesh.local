@@ -1,6 +1,6 @@
 {
   "version": "0.9.102",
-  "built_at": "2026-11-29T22:15:52.610Z",
+  "built_at": "2026-11-29T23:07:14.071Z",
   "notes": [
     "وضعیت آنلاین بودن مدارس حالا در همهٔ پنل‌ها یکی و به‌روز است: گزارش زندهٔ هر مدرسه سریع‌تر می‌رسد و مدرسهٔ خاموش دیگر آنلاین نشان داده نمی‌شود؛ تغییرات هم با تأخیر کمتر در پنل دیده می‌شوند."
   ],
@@ -325,6 +325,12 @@
       "kind": "server",
       "sha256": "123a68bfa8d5ad95433f0718680e4c60c0703be9db719a3acdd3f50941e04ae4",
       "size": 7157
+    },
+    {
+      "path": "server/federation.js",
+      "kind": "server",
+      "sha256": "94c553824a06fb0f26076c5062ef35c375edde08e58586b1e9b70c2e2c99a37b",
+      "size": 10607
     },
     {
       "path": "server/field-crypto.js",
@@ -659,9 +665,9 @@
   ],
   "counts": {
     "client": 34,
-    "server": 74
+    "server": 75
   },
   "client_size": 1687234,
-  "server_size": 1211785,
-  "total_size": 2899019
+  "server_size": 1222392,
+  "total_size": 2909626
 }
