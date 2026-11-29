@@ -86,7 +86,7 @@ function nwPatterns(s) {
 }
 
 function nwEndpoints(s) {
-  const used = [...s.dart.matchAll(/resolve\('(\/api\/[^']+)'\)/g)].map(m => m[1]).sort();
+  const used = [...s.dart.matchAll(/resolvePath\([A-Za-z_.][\w.]*, '(\/api\/[^']+)'\)/g)].map(m => m[1]).sort();
   const want = ENDPOINTS.map(e => e[1]).sort();
   assert(JSON.stringify(used) === JSON.stringify(want), 'Dart endpoints ' + used.join(',') + ' ≠ ' + want.join(','));
   for (const [method, p] of ENDPOINTS) {
@@ -108,7 +108,7 @@ function nwEndpoints(s) {
     assert(req, p + ': openapi required list missing');
     const spec = req[1].split(',').map(x => x.trim()).sort();
     assert(JSON.stringify(spec) === JSON.stringify([...fields].sort()), p + ': openapi required ' + spec.join(','));
-    const call = s.dart.slice(s.dart.indexOf("resolve('" + p + "')"));
+    const call = s.dart.slice(s.dart.indexOf("'" + p + "'"));
     const body = call.slice(0, call.indexOf('}'));
     const sent = [...body.matchAll(/'([a-z_]+)':/g)].map(m => m[1]).sort();
     assert(JSON.stringify(sent) === JSON.stringify([...fields].sort()), p + ': Dart sends ' + sent.join(','));
@@ -237,7 +237,7 @@ const mut = (s, k, from, to) => { if (!s[k].includes(from)) throw new AnchorErro
 const MUTANTS = [
   ['M1 Dart school pattern drifts', s => nwPatterns(mut(s, 'dart', "r'^[a-z0-9][a-z0-9-]{2,39}$'", "r'^[a-z0-9][a-z0-9_-]{1,39}$'"))],
   ['M2 server code pattern drifts', s => nwPatterns(mut(s, 'server', 'const CODE_RE = /^[A-Z2-7]{32}$/;', 'const CODE_RE = /^[A-Z2-7]{26}$/;'))],
-  ['M3 Dart calls an endpoint not in the contract', s => nwEndpoints(mut(s, 'dart', "resolve('/api/gw/v1/session/refresh')", "resolve('/api/gw/v1/session/renew')"))],
+  ['M3 Dart calls an endpoint not in the contract', s => nwEndpoints(mut(s, 'dart', "'/api/gw/v1/session/refresh'", "'/api/gw/v1/session/renew'"))],
   ['M4 Dart sends deviceId instead of device_id', s => nwEndpoints(mut(s, 'dart', "'device_id': deviceId,\n    }, rejected: SchoolAccessError.activationRejected", "'deviceId': deviceId,\n    }, rejected: SchoolAccessError.activationRejected"))],
   ['M5 error kind with an English message', s => nwErrors(mut(s, 'dart', "offline => 'اتصال اینترنت برقرار نیست — اتصال را بررسی کنید'", "offline => 'network error'"))],
   ['M6 token written to the secure store', s => nwSecurity(mut(s, 'ctrl', '      await accounts.save(saved);\n      _saved = saved;', '      await accounts.save(saved);\n      await accounts.store.write(SecureKeys.sessionToken, a.session.token);\n      _saved = saved;'))],

@@ -38,6 +38,7 @@ final class SchoolServerEntry {
     this.school,
     this.publicUrl,
     this.publicUrls = const [],
+    this.relayUrl,
   });
   final String instance;
   final String? school;
@@ -47,6 +48,11 @@ final class SchoolServerEntry {
   /// Row 165 — all public addresses of this server, best first (`public_urls`; [publicUrl] is the
   /// first). Https only, no path.
   final List<Uri> publicUrls;
+
+  /// D-53 — the always-on Cloudflare relay of this school (`relay` in the list, e.g.
+  /// `https://payesh-relay.…workers.dev/s/<instance>/`). Full-path base (trailing slash).
+  /// Tried LAST, after every LAN and public address — the stable address of last resort.
+  final Uri? relayUrl;
   final DateTime at;
 
   /// Parses one row; null when it is not usable (no instance, no time, no address).
@@ -79,8 +85,20 @@ final class SchoolServerEntry {
       final u = https(p);
       if (u != null && !pubs.contains(u) && pubs.length < 4) pubs.add(u);
     }
+    Uri? relay;
+    final rr = raw['relay'];
+    if (rr is String && rr.isNotEmpty) {
+      final u = Uri.tryParse(rr);
+      const idRe = r'^[A-Za-z0-9_-]{1,64}$';
+      final m = u == null ? null : RegExp(r'^/s/([A-Za-z0-9_-]{1,64})/?$').firstMatch(u.path);
+      if (u != null && u.scheme == 'https' && u.host.isNotEmpty &&
+          u.userInfo.isEmpty && m != null && RegExp(idRe).hasMatch(m.group(1)!)) {
+        relay = Uri(scheme: 'https', host: u.host.toLowerCase(), port: u.port,
+            path: '/s/${m.group(1)}/');
+      }
+    }
     final pub = pubs.isEmpty ? null : pubs.first;
-    if (lan.isEmpty && pub == null) return null;
+    if (lan.isEmpty && pub == null && relay == null) return null;
     final s = raw['school'];
     return SchoolServerEntry(
       instance: id,
@@ -88,6 +106,7 @@ final class SchoolServerEntry {
       lan: lan,
       publicUrl: pub,
       publicUrls: pubs,
+      relayUrl: relay,
       at: at,
     );
   }
@@ -249,7 +268,8 @@ final class SchoolDirectoryClient implements SchoolDirectoryApi {
   ];
 
   /// The owner's central server first (reachable from any internet), then LAN addresses of every
-  /// server (fast, inside the school), then the servers' own public addresses.
+  /// server (fast, inside the school), then the servers' own public addresses, and finally each
+  /// server's Cloudflare relay (D-53 — always-on stable address of last resort).
   static List<Uri> candidatesOf(List<SchoolServerEntry> list, {Uri? central}) {
     final seen = <String>{};
     final out = <Uri>[];
@@ -265,6 +285,11 @@ final class SchoolDirectoryClient implements SchoolDirectoryApi {
     for (final e in list) {
       e.publicUrls.forEach(add);
     }
+    /* D-53: نشانی ثابت رله — آخرین راه اتصال، فقط وقتی بقیه نرسند */
+    for (final e in list) {
+      final r = e.relayUrl;
+      if (r != null) add(r);
+    }
     return out;
   }
 
@@ -279,7 +304,9 @@ final class SchoolDirectoryClient implements SchoolDirectoryApi {
     final want = instance.trim().toLowerCase();
     if (want.isEmpty) return const [];
     for (final e in list) {
-      if (e.instance.toLowerCase() == want) return [...e.lan, ...e.publicUrls];
+      if (e.instance.toLowerCase() == want) {
+        return [...e.lan, ...e.publicUrls, if (e.relayUrl != null) e.relayUrl!];
+      }
     }
     return const [];
   }

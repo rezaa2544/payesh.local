@@ -3,3 +3,4 @@
 library;
 
 export 'src/net/dns_fallback.dart';
+export 'src/net/resolve.dart';

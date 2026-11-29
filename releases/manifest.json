@@ -1,18 +1,18 @@
 {
-  "version": "0.9.98",
-  "built_at": "2026-11-29T12:01:45.160Z",
+  "version": "0.9.99",
+  "built_at": "2026-11-29T15:55:25.507Z",
   "notes": [
-    "بررسی به‌روزرسانی روی اینترنت ضعیف یا فیلترشده دیگر دقیقه‌ها روی «در حال بررسی» نمی‌ماند: حداکثر در ۳۰ ثانیه یا نسخهٔ تازه پیدا می‌شود (اول از سرور مدرسه) یا پیام روشن می‌آید و می‌توانید دوباره لمس کنید."
+    "راه تازهٔ اتصال در «بدترین شرایط»: یک نشانی ثابت و همیشه‌روشن؛ وقتی همهٔ مسیرهای عادی بسته باشند، برنامه باز هم به سرور مدرسه می‌رسد — بدون نصب یا تنظیم چیزی روی گوشی یا ویندوز."
   ],
   "shell": {
-    "android": "0.9.98"
+    "android": "0.9.99"
   },
   "files": [
     {
       "path": "client/app.js",
       "kind": "client",
-      "sha256": "fc19e7ca80936f190dc8786115ecec09b500ad7a2643fd368187310e47ab011e",
-      "size": 256197
+      "sha256": "da3fec96a0bdc4130bcf3cf72878bf343102e2ab48314a8e45d00091f2db2f97",
+      "size": 254896
     },
     {
       "path": "client/authz.js",
@@ -221,7 +221,7 @@
     {
       "path": "package.json",
       "kind": "server",
-      "sha256": "d5ad5ce500102cb0bd0c7cd3176c3e8308eba16865f064474fb17f2b3322e775",
+      "sha256": "441833c8ee667efcc469155e7c2b5190ca61bebc61f605eebce1029097f92208",
       "size": 8627
     },
     {
@@ -253,6 +253,12 @@
       "kind": "server",
       "sha256": "fb866b6f77565c02a3bd2215511bd7d3badab68ce8a3897b967d29475a587b1a",
       "size": 38840
+    },
+    {
+      "path": "server/cf-relay.js",
+      "kind": "server",
+      "sha256": "b5198f3d62d23b1a640064ea89f77dd326923309f14075c3c721fe633f51b335",
+      "size": 11336
     },
     {
       "path": "server/cloud-control.js",
@@ -305,8 +311,8 @@
     {
       "path": "server/discovery.js",
       "kind": "server",
-      "sha256": "99584ebd3177b3e7a553d85598bfcd5d593eef2a93bb365a50c51f75d2801247",
-      "size": 11337
+      "sha256": "0725ea372652cfb84553f0640ccdb8639701759544d6792e3cc098bca2610794",
+      "size": 11881
     },
     {
       "path": "server/events.js",
@@ -377,8 +383,8 @@
     {
       "path": "server/index.js",
       "kind": "server",
-      "sha256": "2624a2b5431fcdaf02ebebfb26cf82f166f075abbcad5075f26ebc168d22cd92",
-      "size": 164695
+      "sha256": "1b487a4e8466eb67a0cc9aaf518236ef35bc7f7f0dc5ea2b304aa3b1947e0ed3",
+      "size": 164859
     },
     {
       "path": "server/kill-switch.js",
@@ -479,8 +485,8 @@
     {
       "path": "server/rendezvous.js",
       "kind": "server",
-      "sha256": "48dc62e7ae6b0997f3f04b842a2561639a87b3f825fc9d52286f92b8a330340d",
-      "size": 15594
+      "sha256": "17d07e0691960136cecf48df29758a0e56c653b02c7df58043b1c450a834e3f8",
+      "size": 16136
     },
     {
       "path": "server/replica-policy.js",
@@ -599,8 +605,8 @@
     {
       "path": "server/tunnel.js",
       "kind": "server",
-      "sha256": "5266b5272f744cf7481f84efb987b310c7f8ab1a80052f57bd61a802a78a762f",
-      "size": 21958
+      "sha256": "15e314eb379ae57fd62b4f26bb92d6c24914186ff80a599144c02c0aaf58da14",
+      "size": 24319
     },
     {
       "path": "server/update-relay.js",
@@ -647,9 +653,9 @@
   ],
   "counts": {
     "client": 34,
-    "server": 72
+    "server": 73
   },
-  "client_size": 1690446,
-  "server_size": 1179573,
-  "total_size": 2870019
+  "client_size": 1689145,
+  "server_size": 1194520,
+  "total_size": 2883665
 }

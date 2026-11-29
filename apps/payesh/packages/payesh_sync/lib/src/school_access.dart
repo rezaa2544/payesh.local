@@ -7,6 +7,7 @@ import 'package:payesh_core/payesh_core.dart';
 import 'package:payesh_secure/payesh_secure.dart';
 
 import 'pinning.dart';
+import 'package:payesh_core/net.dart';
 
 /// School login / select of the native client (row 74, wave 1) over the existing Gateway
 /// contract — nothing here is a new protocol:
@@ -316,8 +317,7 @@ final class SchoolAccessClient implements SchoolAccessApi {
     if (!SchoolAccessRules.school.hasMatch(code)) {
       throw const SchoolAccessFailure(SchoolAccessError.badSchoolCode);
     }
-    final uri = directory
-        .resolve('/api/dir/v1/resolve')
+    final uri = resolvePath(directory, '/api/dir/v1/resolve')
         .replace(queryParameters: {'school_code': code});
     final Map<String, Object?> j;
     try {
@@ -366,7 +366,7 @@ final class SchoolAccessClient implements SchoolAccessApi {
       throw const SchoolAccessFailure(SchoolAccessError.badActivationCode);
     }
     _checkDevice(deviceId);
-    final j = await _send('POST', cell.resolve('/api/gw/v1/session/activate'), {
+    final j = await _send('POST', resolvePath(cell, '/api/gw/v1/session/activate'), {
       'school': s,
       'code': c,
       'device_id': deviceId,
@@ -387,7 +387,7 @@ final class SchoolAccessClient implements SchoolAccessApi {
   }) async {
     final s = _checkSchool(school);
     _checkDevice(deviceId);
-    final j = await _send('POST', cell.resolve('/api/gw/v1/session/refresh'), {
+    final j = await _send('POST', resolvePath(cell, '/api/gw/v1/session/refresh'), {
       'school': s,
       'device_id': deviceId,
       'device_secret': deviceSecret,

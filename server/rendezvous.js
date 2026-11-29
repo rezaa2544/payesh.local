@@ -56,6 +56,15 @@ const centralOrigin = (u) => {
 const isPrivateLan = (u) => {
   try { return /^(10\.|192\.168\.|172\.(1[6-9]|2\d|3[01])\.)/.test(new URL(u).hostname); } catch (e) { return false; }
 };
+/* نشانی رلهٔ پایدار (مسیر /s/<id> روی payesh-relay) — فقط https و همان قالب */
+const relayUrl = (u) => {
+  try {
+    const x = new URL(String(u));
+    if (x.protocol !== 'https:' || x.username || x.password) return null;
+    if (!/^\/s\/[A-Za-z0-9_-]{1,64}\/?$/.test(x.pathname)) return null;
+    return x.origin + x.pathname.replace(/\/+$/, '');
+  } catch (e) { return null; }
+};
 
 /** ردیف معتبر (همان قاعدهٔ discovery.entryOf) یا null. */
 function cleanEntry(raw, now = Date.now()) {
@@ -68,13 +77,15 @@ function cleanEntry(raw, now = Date.now()) {
     try { const x = new URL(u); return x.protocol === 'http:' || x.protocol === 'https:' ? x.origin : null; } catch (e) { return null; }
   }).filter(Boolean))].slice(0, 8);
   const pubs = [...new Set([...(Array.isArray(raw.public_urls) ? raw.public_urls : []), raw.public_url].map(httpsOrigin).filter(Boolean))].slice(0, 4);
-  if (!lan.length && !pubs.length) return null;
+  const relay = relayUrl(raw.relay);
+  if (!lan.length && !pubs.length && !relay) return null;
   return {
     instance,
     school: typeof raw.school === 'string' && raw.school ? raw.school.slice(0, 120) : null,
     lan,
     public_url: pubs[0] || null,
     public_urls: pubs,
+    relay,
     version: typeof raw.version === 'string' ? raw.version.slice(0, 20) : null,
     at: new Date(at).toISOString(),
   };
@@ -156,13 +167,13 @@ function mergedDoc(store, { self = null, bucketDoc = null, selfUrl = null, now =
   return doc;
 }
 
-/** همهٔ نشانی‌های یک سرور (شبکهٔ محلی، بعد عمومی) از آنچه این سرور می‌داند. */
+/** همهٔ نشانی‌های یک سرور (عمومی، شبکهٔ محلی، و نهایتاً رلهٔ پایدار) از آنچه این سرور می‌داند. */
 function addressesOf(instance, { bucketDoc = null, self = null } = {}) {
   const want = String(instance || '').trim();
   if (!want) return [];
   const doc = mergedDoc(null, { bucketDoc, self });
   const e = doc.servers.find(s => s.instance === want);
-  return e ? [...e.public_urls, ...e.lan] : [];
+  return e ? [...e.public_urls, ...e.lan, ...(e.relay ? [e.relay] : [])] : [];
 }
 
 /** اعلام رسیده را می‌سنجد و نگه می‌دارد. خروجی {status, body}. */

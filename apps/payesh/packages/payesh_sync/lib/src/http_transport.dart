@@ -9,6 +9,7 @@ import 'le_trust.dart';
 import 'outbox.dart';
 import 'pinning.dart';
 import 'transport.dart';
+import 'package:payesh_core/net.dart';
 
 /// Sync v1 over HTTPS with `dart:io` — no WebView, no browser stack.
 ///
@@ -45,8 +46,7 @@ final class HttpSyncTransport implements SyncTransport {
     required int sinceId,
     List<String>? collections,
   }) async {
-    final uri = baseUri
-        .resolve('/api/v1/pull')
+    final uri = resolvePath(baseUri, '/api/v1/pull')
         .replace(
           queryParameters: {
             'since': since,
@@ -61,7 +61,7 @@ final class HttpSyncTransport implements SyncTransport {
 
   @override
   Future<PushVerdicts> push(List<Map<String, Object?>> ops) async {
-    final j = await _send('POST', baseUri.resolve('/api/sync'), {'ops': ops});
+    final j = await _send('POST', resolvePath(baseUri, '/api/sync'), {'ops': ops});
     return PushVerdicts.fromJson(j);
   }
 

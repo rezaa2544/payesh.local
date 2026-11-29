@@ -1,0 +1,17 @@
+name = "payesh-relay"
+main = "worker.js"
+compatibility_date = "2026-11-27"
+workers_dev = true
+
+# Payesh Relay: outbound-WebSocket tunnel per school (CGNAT-friendly), no domain required.
+# Free plan (no card): SQLite-backed Durable Objects only.
+# Deploy:  npx wrangler deploy
+# Secrets: none (the relay signs nothing; schools authenticate with their own ed25519 keys).
+
+[[durable_objects.bindings]]
+name = "RELAY"
+class_name = "SchoolRelay"
+
+[[migrations]]
+tag = "v1"
+new_sqlite_classes = ["SchoolRelay"]

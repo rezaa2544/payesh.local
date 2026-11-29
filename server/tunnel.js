@@ -17,6 +17,9 @@
      tailscale   فقط Tailscale Funnel
      central     هیچ تونلی روی سرورهای مدرسه؛ برنامه‌ها فقط سرور مرکزی مالک (و شبکهٔ داخلی)
      lan         فقط شبکهٔ داخلی مدرسه؛ هیچ نشانی عمومی اعلام نمی‌شود
+     relay       فقط «رلهٔ پایدار Cloudflare» (cf-relay.js): نشانی همیشگی https://payesh-relay.workers.dev/s/<instance>/
+   رله در همهٔ حالت‌ها (به جز lan) همیشه روشن می‌ماند مگر PAYESH_RELAY=0؛ در «بدترین شرایط»
+   آخرین راه اتصال برنامه‌ها همین نشانی ثابت است.
    همهٔ تونل‌ها به «درگاه ورودی عمومی» (127.0.0.1:PAYESH_TUNNEL_PORT) وصل‌اند که درخواستش
    هرگز «از خود رایانه» حساب نمی‌شود (index.js isLocalReq).
 
@@ -281,7 +284,7 @@ async function autoStartOnce(store, port) {
 }
 
 /* ── ردیف ۱۶۵: حالت اتصال و مدیر تونل‌ها ─────────────────────────── */
-const MODES = Object.freeze(['auto', 'cloudflare', 'tailscale', 'central', 'lan']);
+const MODES = Object.freeze(['auto', 'cloudflare', 'tailscale', 'central', 'lan', 'relay']);
 const META_MODE = 'connect_mode';
 const META_URLS = 'connect_urls';
 
@@ -310,8 +313,46 @@ function publicUrls(store) {
 const mgr = {
   store: null, port: 8080, ingress: 8091, dataDir: null, cf: null, cfInfo: { state: 'off', url: null, error: null },
   tsUrl: null, lastFunnelTry: 0, onChange: () => {}, timer: null, checkTimer: null, busy: false,
-  cloudflare: null,
+  cloudflare: null, instance: null, relay: null, relayMod: null,
 };
+
+/* ── رلهٔ پایدار Cloudflare (همیشه روشن مگر lan یا PAYESH_RELAY=0) ───────── */
+function relayWanted(mode) {
+  if (process.env.PAYESH_RELAY === '0') return false;
+  if (!mgr.instance) return false;
+  if (mgr.ingress === mgr.port) return false; /* درگاه ورودی عمومی فعال نیست */
+  return (mode || connectMode(mgr.store)) !== 'lan';
+}
+function relayModule() { return mgr.relayMod || (mgr.relayMod = require('./cf-relay')); }
+function ensureRelay() {
+  try {
+    if (!relayWanted()) return null;
+    if (mgr.relay) return mgr.relay;
+    const inst = relayModule().create({
+      dataDir: mgr.dataDir, ingressHost: '127.0.0.1', ingressPort: mgr.ingress,
+      schoolId: mgr.instance,
+      onState: () => { /* وضعیت فقط لاگ می‌شود؛ نشانی در فهرست اعلام می‌شود */ },
+    });
+    mgr.relay = inst;
+    inst.start();
+    return mgr.relay;
+  } catch (e) {
+    try { console.error('[relay] start_failed', String((e && e.message) || e)); } catch (e2) { /* noop */ }
+    return null;
+  }
+}
+function stopRelay() {
+  if (!mgr.relay) return;
+  try { mgr.relay.stop(); } catch (e) { /* noop */ }
+  mgr.relay = null;
+}
+/** نشانی رلهٔ این سرور — فقط وقتی رله روشن است؛ وگرنه null (برنامه‌ها راه مرده نبینند). */
+function relayUrl(store) {
+  void store;
+  if (!relayWanted()) return null;
+  const inst = ensureRelay();
+  return inst ? inst.publicUrl() : null;
+}
 
 function cfMod() { return mgr.cloudflare || (mgr.cloudflare = require('./quick-tunnel')); }
 
@@ -367,11 +408,13 @@ async function reconcile() {
     /* Cloudflare فقط پشت درگاه ورودی عمومی (هرگز مستقیم به درگاه اصلی) */
     const wantCf = auto && mgr.ingress !== mgr.port && process.env.PAYESH_CLOUDFLARE !== '0'
       && (mode === 'cloudflare' || (mode === 'auto' && !tsUrl));
-    if (wantCf) await ensureCloudflare(); else stopCloudflare();
+    if (mode === 'relay') stopCloudflare(); else if (wantCf) await ensureCloudflare(); else stopCloudflare();
+    /* رله: در lan خاموش، در بقیهٔ حالت‌ها روشن */
+    if (relayWanted(mode)) ensureRelay(); else stopRelay();
     const cfUrl = wantCf && mgr.cf ? mgr.cf.url : null;
 
     const custom = cfg.getMeta(store, 'tunnel_provider') === 'custom' ? (cfg.publicUrl(store) || null) : null;
-    const urls = mode === 'lan' ? [] : [...new Set([custom, tsUrl, cfUrl].filter(Boolean).map(u => String(u).replace(/\/+$/, '')))];
+    const urls = (mode === 'lan' || mode === 'relay') ? [] : [...new Set([custom, tsUrl, cfUrl].filter(Boolean).map(u => String(u).replace(/\/+$/, '')))];
     const before = JSON.stringify(publicUrls(store));
     cfg.setMeta(store, META_URLS, JSON.stringify(urls));
     if (!custom) {
@@ -395,11 +438,12 @@ function connectInfo(store) {
     public_urls: publicUrls(store),
     cloudflare: { state: mgr.cfInfo.state || 'off', url: mgr.cfInfo.url || null, error: mgr.cfInfo.error || null, at: mgr.cfInfo.at || null },
     tailscale: { url: mgr.tsUrl || null, enable_url: lastAttempt ? lastAttempt.enable_url || null : null },
+    relay: { enabled: relayWanted(), url: relayUrl(store), state: mgr.relay ? mgr.relay.status().state : 'off' },
   };
 }
 
-function start(store, { everyMs = 2 * 60_000, port = 8080, ingressPort = null, dataDir = null, onChange = null } = {}) {
-  Object.assign(mgr, { store, port, ingress: ingressPort || port, dataDir: dataDir || mgr.dataDir });
+function start(store, { everyMs = 2 * 60_000, port = 8080, ingressPort = null, dataDir = null, onChange = null, instance = null } = {}) {
+  Object.assign(mgr, { store, port, ingress: ingressPort || port, dataDir: dataDir || mgr.dataDir, instance: instance || mgr.instance });
   if (onChange) mgr.onChange = onChange;
   const delay = Number(process.env.PAYESH_TUNNEL_DELAY || 8_000);
   const t0 = setTimeout(() => reconcile().catch(() => {}), delay);
@@ -421,6 +465,7 @@ function stop() {
   mgr.timer = null;
   mgr.checkTimer = null;
   stopCloudflare();
+  stopRelay();
 }
 
 /* آدرس‌های موقتیِ نسخه‌های قدیمی را پاک می‌کنیم تا برنامه هیچ آدرسی را که
@@ -444,7 +489,7 @@ function purgeStalePublicUrl(store) {
 }
 
 module.exports = {
-  MODES, connectMode, setConnectMode, publicUrls, connectInfo, reconcile,
+  MODES, connectMode, setConnectMode, publicUrls, connectInfo, reconcile, relayUrl,
   __mgrForTest: () => mgr,
   funnelEnableUrl, hint,
   purgeStalePublicUrl,

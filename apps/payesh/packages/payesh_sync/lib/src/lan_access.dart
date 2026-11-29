@@ -9,6 +9,7 @@ import 'package:payesh_secure/payesh_secure.dart' show SecureStore;
 import 'le_trust.dart';
 import 'server_admin.dart' show usableLanUrl;
 import 'school_access.dart' show SchoolSession, toPersianDigits;
+import 'package:payesh_core/net.dart';
 
 /// Row 127 — the school's OWN server on the local network (no cloud Gateway).
 ///
@@ -557,7 +558,7 @@ final class LanAccessClient implements LanAccessApi {
     if (!LanServerRules.allowed(server)) {
       throw const LanAccessFailure(LanAccessError.badAddress);
     }
-    final j = await _send('GET', server.resolve('/api/health'), null);
+    final j = await _send('GET', resolvePath(server, '/api/health'), null);
     final login = j['login'] is Map
         ? (j['login']! as Map).cast<String, Object?>()
         : const <String, Object?>{};
@@ -566,7 +567,7 @@ final class LanAccessClient implements LanAccessApi {
     }
     var urls = const <String>[];
     try {
-      final n = await _send('GET', server.resolve('/api/network'), null);
+      final n = await _send('GET', resolvePath(server, '/api/network'), null);
       final l = n['lan_urls'];
       if (l is List) {
         urls = [
@@ -607,7 +608,7 @@ final class LanAccessClient implements LanAccessApi {
     required String deviceName,
   }) async {
     Future<Map<String, Object?>> once() =>
-        _send('POST', server.resolve('/api/auth/login'), {
+        _send('POST', resolvePath(server, '/api/auth/login'), {
           'phone': LanServerRules.normalizeLogin(phone),
           'password': password,
           'name': deviceName,
@@ -641,7 +642,7 @@ final class LanAccessClient implements LanAccessApi {
     String schoolType = 'کاردانش',
     String schoolYear = '',
   }) async {
-    final j = await _send('POST', server.resolve('/api/setup'), {
+    final j = await _send('POST', resolvePath(server, '/api/setup'), {
       'school_name': schoolName,
       'manager_name': managerName,
       'phone': LanServerRules.digitsOnly(phone),
@@ -660,7 +661,7 @@ final class LanAccessClient implements LanAccessApi {
     var attempt = 0;
     for (;;) {
       try {
-        final j = await _send('POST', server.resolve('/api/auth/refresh'), {
+        final j = await _send('POST', resolvePath(server, '/api/auth/refresh'), {
           'device_token': deviceToken,
         }, unauthorized: LanAccessError.deviceRevoked);
         return LanSession.fromJson(j, keepDeviceToken: deviceToken);
@@ -679,7 +680,7 @@ final class LanAccessClient implements LanAccessApi {
     try {
       await _send(
         'POST',
-        server.resolve('/api/auth/logout'),
+        resolvePath(server, '/api/auth/logout'),
         const {},
         token: token,
       );
@@ -694,7 +695,7 @@ final class LanAccessClient implements LanAccessApi {
     required String deviceToken,
     required String password,
   }) async {
-    final j = await _send('POST', server.resolve('/api/auth/unlock'), {
+    final j = await _send('POST', resolvePath(server, '/api/auth/unlock'), {
       'device_token': deviceToken,
       'password': password,
     }, unauthorized: LanAccessError.badCredentials);
@@ -714,7 +715,7 @@ final class LanAccessClient implements LanAccessApi {
         wire: 'local_only',
       );
     }
-    final j = await _send('POST', server.resolve('/api/auth/claim'), {
+    final j = await _send('POST', resolvePath(server, '/api/auth/claim'), {
       'phone': LanServerRules.digitsOnly(phone),
       'password': password,
     });
@@ -735,7 +736,7 @@ final class LanAccessClient implements LanAccessApi {
     required String phone,
     String purpose = 'login',
   }) async {
-    final j = await _send('POST', server.resolve('/api/auth/otp/request'), {
+    final j = await _send('POST', resolvePath(server, '/api/auth/otp/request'), {
       'phone': LanServerRules.digitsOnly(phone),
       'purpose': purpose == 'reset' ? 'reset' : 'login',
     });
@@ -751,7 +752,7 @@ final class LanAccessClient implements LanAccessApi {
     String purpose = 'login',
     String? newPassword,
   }) async {
-    final j = await _send('POST', server.resolve('/api/auth/otp/verify'), {
+    final j = await _send('POST', resolvePath(server, '/api/auth/otp/verify'), {
       'phone': LanServerRules.digitsOnly(phone),
       'code': LanServerRules.digitsOnly(code),
       'purpose': purpose == 'reset' ? 'reset' : 'login',

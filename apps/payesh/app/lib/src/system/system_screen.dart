@@ -24,6 +24,7 @@ import '../pulse/pulse.dart';
 import '../update/app_update.dart' show appChannel;
 import 'school_profile_screen.dart';
 import '../login/device_identity.dart' show openExternalUrl;
+import 'package:payesh_core/net.dart';
 
 Widget _small(BuildContext context, String text, {Key? key}) => Padding(
   padding: const EdgeInsets.only(top: PayeshTokens.space1),
@@ -1034,7 +1035,7 @@ class _SystemScreenState extends State<SystemScreen> {
                 alignment: AlignmentDirectional.centerStart,
                 child: InkWell(
                   key: const Key('sys-guide-install'),
-                  onTap: () => app!.openUrl!(server.resolve('/install')),
+                  onTap: () => app!.openUrl!(resolvePath(server, '/install')),
                   child: Text(
                     'صفحهٔ نصب و راهنما',
                     style: TextStyle(

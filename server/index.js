@@ -2426,7 +2426,7 @@ const baseHandler = async (req, res) => {
         store,
         self: () => require('./discovery').entryOf({
           instance: cfg.instanceId(store), school: (store.get('schools', 1) || {}).name || null,
-          lanUrls: cfg.lanUrls(livePort()), publicUrl: cfg.publicUrl(store) || null, publicUrls: tunnel.publicUrls(store), version: RUNNING_VERSION,
+          lanUrls: cfg.lanUrls(livePort()), publicUrl: cfg.publicUrl(store) || null, publicUrls: tunnel.publicUrls(store), relay: tunnel.relayUrl(store), version: RUNNING_VERSION,
         }),
         bucketDoc: () => require('./discovery').lastDoc(),
         selfUrl: () => cfg.publicUrl(store) || null,
@@ -2661,6 +2661,7 @@ if (process.env.PAYESH_CLOUD_AUTO !== '0') {
       lanUrls: cfg.lanUrls(livePort()),
       publicUrl: cfg.publicUrl(store) || null,
       publicUrls: tunnel.publicUrls(store),
+      relay: tunnel.relayUrl(store),
       version: RUNNING_VERSION,
     }), { onConnect: (k) => { if (k) tunnel.setConnectMode(store, k.mode, { by: 'owner' }); } });
   }
@@ -2754,6 +2755,7 @@ server.listen(PORT, HOST, () => {
   try {
     tunnel.start(store, {
       port: PORT, ingressPort: INGRESS_ON ? TUNNEL_PORT : null, dataDir: DATA_DIR,
+      instance: (() => { try { return cfg.instanceId(store); } catch (e) { return null; } })(),
       onChange: () => { try { require('./discovery').kick(); } catch (e) { /* noop */ } },
     });
   } catch (e) { logger.error('start_failed', { component: 'tunnel', detail: e.message }); }

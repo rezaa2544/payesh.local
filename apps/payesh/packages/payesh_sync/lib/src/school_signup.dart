@@ -4,6 +4,7 @@ import 'package:crypto/crypto.dart' show sha256;
 import 'package:payesh_secure/payesh_secure.dart' show SecureStore;
 
 import 'lan_access.dart';
+import 'package:payesh_core/net.dart';
 
 /// Row 145 — «درخواست ثبت نام مدرسه جدید» و اشتراک (برگردان p2) در برنامهٔ کاربران.
 ///
@@ -610,7 +611,7 @@ final class LanSchoolsClient implements LanSchoolsApi {
   }) async {
     final j = await client.request(
       'POST',
-      server.resolve('/api/schools/register'),
+      resolvePath(server, '/api/schools/register'),
       form.toJson(deviceHash: deviceHash),
     );
     final id = j['id'];
@@ -644,7 +645,7 @@ final class LanSchoolsClient implements LanSchoolsApi {
       SubStatus.fromJson(
         await client.request(
           'GET',
-          server.resolve('/api/sub/status'),
+          resolvePath(server, '/api/sub/status'),
           null,
           token: token,
         ),
@@ -655,7 +656,7 @@ final class LanSchoolsClient implements LanSchoolsApi {
       SubHistory.fromJson(
         await client.request(
           'GET',
-          server.resolve('/api/sub/history'),
+          resolvePath(server, '/api/sub/history'),
           null,
           token: token,
         ),
@@ -667,7 +668,7 @@ final class LanSchoolsClient implements LanSchoolsApi {
     String token,
     String deviceHash,
   ) async {
-    final j = await client.request('POST', server.resolve('/api/sub/trial'), {
+    final j = await client.request('POST', resolvePath(server, '/api/sub/trial'), {
       'device_hash': deviceHash,
     }, token: token);
     return SubStatus.fromJson(
@@ -681,7 +682,7 @@ final class LanSchoolsClient implements LanSchoolsApi {
     String token,
     String plan,
   ) async {
-    final j = await client.request('POST', server.resolve('/api/sub/pay'), {
+    final j = await client.request('POST', resolvePath(server, '/api/sub/pay'), {
       'plan': plan,
     }, token: token);
     final url = Uri.tryParse('${j['pay_url']}');
@@ -701,7 +702,7 @@ final class LanSchoolsClient implements LanSchoolsApi {
     String plan,
     String ref,
   ) async {
-    final j = await client.request('POST', server.resolve('/api/sub/receipt'), {
+    final j = await client.request('POST', resolvePath(server, '/api/sub/receipt'), {
       'plan': plan,
       'ref': ref.trim(),
     }, token: token);

@@ -959,7 +959,7 @@ async function waitFor(fn, ms = 15000) {
     assert.ok(!/cloudflared/i.test(iss), 'نصب‌کننده هیچ اثری از Cloudflare ندارد');
     /* ردیف ۱۶۵: Cloudflare دوباره فقط «یکی از حالت‌های اتصال» است، در ماژول جدا، با نسخهٔ
        سنجاق‌شده و SHA-256 و فقط پشت درگاه ورودی عمومی (نه درگاه اصلی) */
-    assert.ok(/MODES = Object\.freeze\(\['auto', 'cloudflare', 'tailscale', 'central', 'lan'\]\)/.test(tunnel), 'حالت‌های اتصال');
+    assert.ok(/MODES = Object\.freeze\(\['auto', 'cloudflare', 'tailscale', 'central', 'lan', 'relay'\]\)/.test(tunnel), 'حالت‌های اتصال');
     assert.ok(/mgr\.ingress !== mgr\.port/.test(tunnel), 'Cloudflare فقط پشت درگاه ورودی عمومی');
     const cfm = fs.readFileSync(path.join(ROOT, 'server/quick-tunnel.js'), 'utf8');
     assert.ok(/sha256: '[0-9a-f]{64}'/.test(cfm) && /'--protocol', 'http2'/.test(cfm), 'cloudflared سنجاق‌شده با http2');
@@ -2329,7 +2329,13 @@ async function waitFor(fn, ms = 15000) {
     /* ردیف ۱۶۵: Cloudflare Quick Tunnel فقط در server/quick-tunnel.js و tunnel.js (حالت اتصال)؛
        Worker/D1/Hub همچنان حذف‌اند و جای دیگری نامی از Cloudflare نیست */
     const tun = fs.readFileSync(path.join(ROOT, 'server/tunnel.js'), 'utf8') + fs.readFileSync(path.join(ROOT, 'server/quick-tunnel.js'), 'utf8');
-    assert.ok(!/workers\.dev|wrangler|\bD1\b/i.test(tun), 'هیچ Worker/D1');
+    /* D-53 (تأیید مالک): «رلهٔ پایدار» = یک Cloudflare Worker تک‌منظوره برای همین پروژه —
+       تنها نشانیٔ مجازِ workers.dev در کد سرور؛ هر چیزِ دیگر (Worker/Hub/D1) همچنان ممنوع است */
+    const tunNoRelay = tun.replace(/payesh-relay(\.[a-z0-9-]+)*\.workers\.dev/gi, '');
+    assert.ok(!/workers\.dev|wrangler|\bD1\b/i.test(tunNoRelay), 'هیچ Worker/D1 جز رلهٔ پایدار (D-53)');
+    const relaySrc = fs.readFileSync(path.join(ROOT, 'server/cf-relay.js'), 'utf8');
+    const relayNoRelay = relaySrc.replace(/payesh-relay(\.[a-z0-9-]+)*\.workers\.dev/gi, '');
+    assert.ok(!/wrangler|\bD1\b/i.test(relayNoRelay), 'رله سرور سادهٔ TCP/HTTP است؛ بدون wrangler/D1');
     const files = ['server/index.js', 'client/app.js', 'client/pages.js', 'installer/payesh.iss', 'package.json'];
     for (const f of files) {
       const text = fs.readFileSync(path.join(ROOT, f), 'utf8');

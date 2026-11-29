@@ -50,15 +50,27 @@ const httpsOrigin = (u) => {
   } catch (e) { return null; }
 };
 
-function entryOf({ instance, school, lanUrls, publicUrl, publicUrls, version, now }) {
+/* نشانی رلهٔ پایدار فهرست‌دار (با مسیر /s/<id>) — فقط https و همان قالب */
+const relayUrl = (u) => {
+  try {
+    const x = new URL(String(u));
+    if (x.protocol !== 'https:' || x.username || x.password) return null;
+    if (!/^\/s\/[A-Za-z0-9_-]{1,64}\/?$/.test(x.pathname)) return null;
+    return x.origin + x.pathname.replace(/\/+$/, '');
+  } catch (e) { return null; }
+};
+
+function entryOf({ instance, school, lanUrls, publicUrl, publicUrls, relay, version, now }) {
   const lan = [...new Set((lanUrls || []).filter(isPrivateLan))].slice(0, 8);
   const pubs = [...new Set([...(Array.isArray(publicUrls) ? publicUrls : []), publicUrl].map(httpsOrigin).filter(Boolean))].slice(0, 4);
+  const relaySafe = relay ? relayUrl(relay) : null;
   return {
     instance: String(instance || '').slice(0, 40),
     school: school ? String(school).slice(0, 120) : null,
     lan,
     public_url: pubs[0] || null,
     public_urls: pubs,
+    relay: relaySafe,
     version: version ? String(version).slice(0, 20) : null,
     at: new Date(now == null ? Date.now() : now).toISOString(),
   };
@@ -84,7 +96,7 @@ function merge(prev, mine, now) {
   return doc;
 }
 
-const CONNECT_MODES = ['auto', 'cloudflare', 'tailscale', 'central', 'lan'];
+const CONNECT_MODES = ['auto', 'cloudflare', 'tailscale', 'central', 'lan', 'relay'];
 /** connect:{mode,at} معتبر یا null (حالت ناشناخته ⇒ null ⇒ سرور روی «خودکار» می‌ماند). */
 function connectOf(prev) {
   const k = prev && prev.connect;
@@ -114,7 +126,7 @@ const lastDoc = () => lastDocSeen;
 /* ردیف ۱۷۱: ردیف همین سرور را به سرور(های) مرکزی هم اعلام می‌کند — حتی وقتی صندوقچه در دسترس نیست */
 async function announceNow(store, info, opts = {}) {
   const mine = entryOf(Object.assign({}, info, { now: opts.now }));
-  if (!mine.instance || (!mine.lan.length && !mine.public_url)) return [];
+  if (!mine.instance || (!mine.lan.length && !mine.public_url && !mine.relay)) return [];
   return require('./rendezvous').announce(store, mine, Object.assign({ doc: lastDocSeen, selfUrl: info && info.publicUrl }, opts));
 }
 
@@ -124,7 +136,7 @@ async function publish(store, info, { now, onDoc = null } = {}) {
   if (!cfg || !cfg.enabled) return { ok: false, error: 'no_cloud' };
   const mine = entryOf(Object.assign({}, info, { now }));
   if (!mine.instance) return { ok: false, error: 'no_instance' };
-  if (!mine.lan.length && !mine.public_url) return { ok: false, error: 'no_address' };
+  if (!mine.lan.length && !mine.public_url && !mine.relay) return { ok: false, error: 'no_address' };
   let prev = null;
   try { prev = JSON.parse(await s3mem.get(cfg, keyOf(cfg))); } catch (e) { prev = null; }
   if (prev && prev.kind !== KIND) prev = null;

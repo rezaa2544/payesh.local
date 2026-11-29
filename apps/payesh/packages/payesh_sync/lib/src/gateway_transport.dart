@@ -6,6 +6,7 @@ import 'http_transport.dart';
 import 'outbox.dart';
 import 'pinning.dart';
 import 'sync_client.dart'
+import 'package:payesh_core/net.dart';
     show
         PullResult,
         ReviewItem,
@@ -109,8 +110,7 @@ final class GatewayTransport {
     int limit = 200,
     String? collection,
   }) async {
-    final uri = _http.baseUri
-        .resolve('/api/gw/v1/pull')
+    final uri = resolvePath(_http.baseUri, '/api/gw/v1/pull')
         .replace(
           queryParameters: {
             'since_seq': '$sinceSeq',
@@ -126,7 +126,7 @@ final class GatewayTransport {
   Future<PushVerdicts> push(List<Map<String, Object?>> ops) async {
     final j = await _http.send(
       'POST',
-      _http.baseUri.resolve('/api/gw/v1/push'),
+      resolvePath(_http.baseUri, '/api/gw/v1/push'),
       {'ops': ops},
     );
     List<Object?> l(String k) => (j[k] as List<Object?>?) ?? const [];
