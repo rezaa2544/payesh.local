@@ -5,6 +5,10 @@
 import 'whats_new.dart';
 
 const List<ReleaseNote> kReleaseNotes = [
+  ReleaseNote('0.9.97', [
+    NoteItem('اتصال برنامهٔ گوشی محکم‌تر شد: اگر فهرست نشانی سرورهای مدرسه از یک منبع خالی یا کهنه برسد، برنامه و آینهٔ نشانی سراغ منبع بعدی می‌روند تا سرور مدرسه پیدا شود؛ گوشی‌هایی که فقط به اینترنت جهانی می‌رسند (مثلاً پشت VPN یا خارج از کشور) هم حالا نشانی تازهٔ سرور مدرسه را می‌گیرند و وصل می‌مانند.', {NoteAudience.school, NoteAudience.web}),
+    NoteItem('آینهٔ فهرست نشانی (directory-mirror): انتخاب منبع به tools/directory-mirror.mjs رفت — نخستین فهرست غیرخالی برنده است (قاعدهٔ ردیف ۱۹۹)؛ باگ واقعی: دامنه placeholder خالی می‌داد و آینه برای همیشه servers:[] می‌ماند درحالی‌که صندوقچه فهرست پر داشت. تست tests/directory-mirror-171.js (DM-01..05). روی گوشی POCO کاربر ثابت شد: Lantern (Full Tunnel، خروجی آلمان) همهٔ نشانی‌های ایرانی (دامنه/صندوقچه/مرکزی) را unreachable می‌کرد و تنها منبع قابل‌دسترس همان آینهٔ خالی بود؛ با قطع VPN هر دو برنامه به 301 به‌روز و ورود+همگام‌سازی موفق شد و سلامت سرورها در پنل مالک ۱۰۰٪ شد.', {NoteAudience.owner}),
+  ]),
   ReleaseNote('0.9.96', [
     NoteItem('ورود به برنامهٔ مدرسه دیگر بی‌دلیل «سرور مدرسه پاسخ نداد» نمی‌گوید. وقتی اینترنتِ رایانهٔ مدرسه کند یا قطع بود، هر ورود معلم، دانش‌آموز یا ولی تا ۱۹ ثانیه منتظر می‌ماند و برنامه پیش از پاسخ کنار می‌کشید؛ حالا ورود در چند ثانیه انجام می‌شود.', {NoteAudience.school}),
     NoteItem('سرور: ورود روی سرور اصلیِ دارای مدرسه‌های میزبانی‌شده حداکثر ۲٫۵ ثانیه منتظر دریافت فهرست مدارس از صندوقچه می‌ماند (دریافت در پس‌زمینه ادامه می‌یابد)؛ پس از شکستِ صندوقچه ۶۰ ثانیه دوباره تلاش نمی‌شود.', {NoteAudience.owner}),
@@ -67,10 +71,5 @@ const List<ReleaseNote> kReleaseNotes = [
   ]),
   ReleaseNote('0.9.83', [
     NoteItem('صفحهٔ «کاربران» در مدرسه‌های پرجمعیت سریع شد: بازشدن فهرست کاربران و جستجو دیگر معطل نمی‌کند و برنامه هنگام کار با فهرست بزرگ مکث ندارد. رمزهای کاربران هم فقط وقتی پنجرهٔ «کاربری» کسی را باز می‌کنید از سرور خوانده می‌شوند، نه با هر ورود به صفحهٔ کاربران.'),
-  ]),
-  ReleaseNote('0.9.82', [
-    NoteItem('دانش‌آموز حالا «پروندهٔ من» کامل دارد: معدل (اگر هنوز نمره‌ای نیست «—»)، کارنامه با یک سطر برای هر درس، و یادداشت‌های انضباطیِ خودش. صفحهٔ «امروز» دانش‌آموز هم تکلیف‌های باز، امتحان‌های پیش رو و آخرین یادداشت‌های انضباطی را نشان می‌دهد و دیگر پرونده را تکرار نمی‌کند.', {NoteAudience.school, NoteAudience.web}),
-    NoteItem('مدیر از صفحهٔ «اطلاعیه‌ها» امتحان ثبت و حذف می‌کند: روز، درس یا عنوان، یک کلاس یا همهٔ مدرسه، و نوع داخلی یا نهایی. هر دانش‌آموز فقط امتحان‌های کلاس و پایهٔ خودش و امتحان‌های کل مدرسه را می‌بیند.', {NoteAudience.school, NoteAudience.web}),
-    NoteItem('ردیف ۱۹۷ Q12 / F21 + Schemathesis + Dependabot. (۱) server/index.js readBody: بدنهٔ JSON که شیء نیست (null، عدد، رشته، آرایه) با 400 bad_json رد می‌شود و دیگر به 500 نمی‌رسد. این گارد مرکزی است و همهٔ مسیرها از جمله login، claim، transfer/redeem و unlock را پوشش می‌دهد؛ آزمون tests/auth-body-shape.js با ۳۴ بررسی (۲۵ مورد روی کد قبلی قرمز بود). (۲) .github/dependabot.yml برای npm (ریشه)، github-actions و pub (ریشهٔ workspace در apps/payesh که هر ۹ پکیج را پوشش می‌دهد) هر هفته، با cooldown ۷ روزه و بدون مرج خودکار. تصمیم pub در docs/security/DEPENDENCY-UPDATES.md ثبت شده: Dependabot، نه Renovate. (۳) F21: خواندن discipline برای student فقط ردیف‌های خودش (policy.js، records.dart؛ rowInScope ابری با studentIds=[uid])، مشاور همچنان هیچ؛ SchoolExams (slot 17، فقط مدیر، not_allowed/bad_date/text_required/text_too_long)؛ StudentRecord.average/reportCard/homework/exams/discipline؛ وب examsCard/studentHome/PAGES.record؛ parity act:exam-add، act:exam-delete، form:exam. آزمون‌ها: student-record-197 (R01–R06)، school_exams_197 (E197-01..03)، exam_197 (EX197-01..03)، leak-matrix-57 (+۴). W11-W02 به رفتار تازه به‌روز شد (خانهٔ دانش‌آموز پرونده را تکرار نمی‌کند) و جهش MU-03 در parity-128 به نام ناموجود exam-room منتقل شد چون form:exam اکنون واقعی است.', {NoteAudience.owner}),
   ]),
 ];
