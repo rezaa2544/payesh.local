@@ -1,5 +1,5 @@
-base_sha=1918e253c4b6d3e1af36c57acb02871739a3008c
-date_utc=2026-11-29T22:45:57Z
+base_sha=69fb34a7ed98972d57b9f6a0fc1f2b907e786a6c
+date_utc=2026-11-29T22:53:10Z
 command=bash docs/cloud/reports/evidence/gen-audit-evidence.sh
 # شاهد ساختاری ممیزی ۰۵–۱۱
 # تولید: bash docs/cloud/reports/evidence/gen-audit-evidence.sh
