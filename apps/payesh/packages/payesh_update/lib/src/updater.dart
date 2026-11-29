@@ -41,13 +41,18 @@ class AppUpdater {
     this.exitApp,
     this.relays,
     int? currentBuild,
-  }) : currentBuild = currentBuild ?? channel.build,
+    DateTime Function()? clock,
+  }) : clock = clock ?? DateTime.now,
+       currentBuild = currentBuild ?? channel.build,
        http = http ?? IoUpdateHttp.new,
        installDir = installDir ?? File(Platform.resolvedExecutable).parent,
        stagingRoot = stagingRoot ?? defaultStaging(channel.stagingFolder);
 
   final UpdateChannel channel;
   final UpdateHttp Function() http;
+
+  /// ساعت (آزمون‌ها جلو می‌برندش) — برای تشخیص نصبی که اندروید تمامش نکرد.
+  final DateTime Function() clock;
   final Directory installDir;
   final Directory stagingRoot;
   final Uri? manifestUrl;
@@ -395,8 +400,12 @@ class AppUpdater {
         );
       } else if (r == 'silent') {
         silentInstall = true;
+        _handoffAt = clock();
         _emit();
-      } else if (r != 'started') {
+      } else if (r == 'started' || r == 'confirm') {
+        // نصب‌کنندهٔ سیستم / تأیید سیستم باز شد (شیائومی: نصب پنهان را خود سیستم رد می‌کند)
+        _handoffAt = clock();
+      } else {
         throw UpdateException('install', r);
       }
     } on UpdateException catch (e) {
@@ -410,6 +419,7 @@ class AppUpdater {
 
   /// یک لمس روی چراغ: بررسی، یا اگر نسخهٔ تازه هست، دریافت + نصب + باز شدن دوباره.
   Future<void> tap() async {
+    _releaseStaleInstall();
     switch (phase) {
       case UpdatePhase.checking ||
           UpdatePhase.downloading ||
@@ -450,6 +460,7 @@ class AppUpdater {
   ///     فقط وقتی [idle] بگوید کاربر مشغول نیست — تا وسط کار پنجره بسته نشود.
   /// شکست ⇒ دور بعدی دوباره (فایل‌های سالم دوباره دانلود نمی‌شوند).
   Future<void> autoUpdate({bool Function()? idle}) async {
+    _releaseStaleInstall();
     if (busy || _autoRunning) return;
     _autoRunning = true;
     try {
@@ -484,6 +495,27 @@ class AppUpdater {
 
   bool _autoRunning = false;
   int? _autoApkBuild;
+  DateTime? _handoffAt;
+
+  /// ردیف ۱۹۸-U2 (گوشی واقعی شیائومی/POCO): نصب موفق برنامه را در چند ثانیه می‌بندد. اگر پس از
+  /// [installGrace] برنامه هنوز همین نسخه است، اندروید نصب را رد کرد یا تأیید زده نشد — پیش‌تر
+  /// چراغ برای همیشه «در حال نصب» می‌ماند و نه دور خودکار و نه لمس دیگر کاری نمی‌کرد (گوشی روی
+  /// 1.1.231 ماند). حالا آزاد می‌شود تا دور بعدی/لمس دوباره بکوشد.
+  static const Duration installGrace = Duration(minutes: 3);
+
+  void _releaseStaleInstall() {
+    final at = _handoffAt;
+    if (at == null || phase != UpdatePhase.applying) return;
+    if (clock().difference(at) < installGrace) return;
+    silentInstall = false;
+    _handoffAt = null;
+    _autoApkBuild = null;
+    _set(
+      UpdatePhase.failed,
+      err: const UpdateException('install_stalled').messageFa,
+    );
+  }
+
   int? _autoPromptedBuild;
 
   Future<void> dispose() => _changes.close();

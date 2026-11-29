@@ -79,9 +79,13 @@ class UpdateInstaller(private val activity: Activity) {
             return "needs_permission"
         }
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
+            // Row 198-U2 (real Xiaomi/POCO phone, HyperOS): a silent self-update session is rejected
+            // by the ROM (PKMSImpl.assertCallerAndPackage → INSTALL_FAILED_ABORTED: Permission denied)
+            // and nothing happens at all. There the session asks for the system confirmation instead.
+            val confirm = needsConfirmation()
             try {
-                commitSession(file)
-                return "silent"
+                commitSession(file, confirm)
+                return if (confirm) "confirm" else "silent"
             } catch (e: Exception) {
                 // Session refused (vendor ROM, storage, …): the classic system installer below.
             }
@@ -92,12 +96,15 @@ class UpdateInstaller(private val activity: Activity) {
 
     /** Row 175: self-update without the installer screen (Android 12+). */
     @TargetApi(Build.VERSION_CODES.S)
-    private fun commitSession(file: File) {
+    private fun commitSession(file: File, confirm: Boolean) {
         val installer = activity.packageManager.packageInstaller
         val params = PackageInstaller.SessionParams(PackageInstaller.SessionParams.MODE_FULL_INSTALL)
         params.setAppPackageName(activity.packageName)
         params.setSize(file.length())
-        params.setRequireUserAction(PackageInstaller.SessionParams.USER_ACTION_NOT_REQUIRED)
+        params.setRequireUserAction(
+            if (confirm) PackageInstaller.SessionParams.USER_ACTION_REQUIRED
+            else PackageInstaller.SessionParams.USER_ACTION_NOT_REQUIRED
+        )
         val id = installer.createSession(params)
         val session = installer.openSession(id)
         try {
@@ -132,6 +139,12 @@ class UpdateInstaller(private val activity: Activity) {
         const val AUTHORITY_SUFFIX = ".updates"
         const val APK_MIME = "application/vnd.android.package-archive"
         val NAME = Regex("^payesh-update-[0-9]{1,10}\\.apk$")
+
+        /** Row 198-U2: ROMs that abort silent self-updates (Xiaomi/Redmi/POCO — MIUI/HyperOS). */
+        fun needsConfirmation(): Boolean {
+            val who = (Build.MANUFACTURER + " " + Build.BRAND).lowercase()
+            return listOf("xiaomi", "redmi", "poco").any { who.contains(it) }
+        }
 
         /** The classic path: hand the (already hash-checked) APK to the system installer screen. */
         fun viewIntent(context: Context, file: File): Intent {
@@ -229,7 +242,15 @@ class UpdatedReceiver : BroadcastReceiver() {
 class InstallStatusReceiver : BroadcastReceiver() {
     override fun onReceive(context: Context, intent: Intent) {
         when (intent.getIntExtra(PackageInstaller.EXTRA_STATUS, PackageInstaller.STATUS_FAILURE)) {
-            PackageInstaller.STATUS_SUCCESS, PackageInstaller.STATUS_FAILURE_ABORTED -> return
+            // Row 198-U2: storage full ⇒ the classic installer can only fail with a misleading
+            // «problem parsing the package»; the app retries and says «storage full» instead.
+            PackageInstaller.STATUS_SUCCESS, PackageInstaller.STATUS_FAILURE_STORAGE -> return
+            PackageInstaller.STATUS_FAILURE_ABORTED -> {
+                // The user cancelling ⇒ nothing. A ROM refusing the session ("Permission denied",
+                // row 198-U2) ⇒ the classic installer with the same verified file.
+                val msg = intent.getStringExtra(PackageInstaller.EXTRA_STATUS_MESSAGE) ?: ""
+                if (msg.contains("Permission denied", ignoreCase = true)) fallback(context, intent)
+            }
             PackageInstaller.STATUS_PENDING_USER_ACTION -> {
                 val confirm: Intent? = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
                     intent.getParcelableExtra(Intent.EXTRA_INTENT, Intent::class.java)
@@ -239,13 +260,15 @@ class InstallStatusReceiver : BroadcastReceiver() {
                 }
                 if (confirm != null) start(context, confirm.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
             }
-            else -> {
-                val name = intent.getStringExtra(EXTRA_FILE) ?: return
-                if (!UpdateInstaller.NAME.matches(name)) return
-                val f = File(File(context.cacheDir, UpdateInstaller.DIR), name)
-                if (f.isFile) start(context, UpdateInstaller.viewIntent(context, f))
-            }
+            else -> fallback(context, intent)
         }
+    }
+
+    private fun fallback(context: Context, intent: Intent) {
+        val name = intent.getStringExtra(EXTRA_FILE) ?: return
+        if (!UpdateInstaller.NAME.matches(name)) return
+        val f = File(File(context.cacheDir, UpdateInstaller.DIR), name)
+        if (f.isFile) start(context, UpdateInstaller.viewIntent(context, f))
     }
 
     private fun start(context: Context, i: Intent) {

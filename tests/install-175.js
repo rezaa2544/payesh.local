@@ -36,8 +36,11 @@ const PS1 = 'install/windows/get-payesh.ps1';
 t('A175-01 Android 12+ self-update session without the installer screen, with fallback', () => {
   for (const f of Object.values(KT)) {
     const s = read(f);
-    assert.ok(/if \(Build\.VERSION\.SDK_INT >= Build\.VERSION_CODES\.S\) \{\s*try \{\s*commitSession\(file\)\s*return "silent"/.test(s), f + ': guarded session path');
-    assert.ok(s.includes('setRequireUserAction(PackageInstaller.SessionParams.USER_ACTION_NOT_REQUIRED)'), f + ': no user action');
+    assert.ok(/if \(Build\.VERSION\.SDK_INT >= Build\.VERSION_CODES\.S\) \{[\s\S]{0,600}?val confirm = needsConfirmation\(\)\s*try \{\s*commitSession\(file, confirm\)\s*return if \(confirm\) "confirm" else "silent"/.test(s), f + ': guarded session path');
+    assert.ok(/if \(confirm\) PackageInstaller\.SessionParams\.USER_ACTION_REQUIRED\s*else PackageInstaller\.SessionParams\.USER_ACTION_NOT_REQUIRED/.test(s), f + ': no user action (except Xiaomi ROMs)');
+    // row 198-U2 (real POCO phone): HyperOS aborts silent self-updates with "Permission denied"
+    assert.ok(/listOf\("xiaomi", "redmi", "poco"\)/.test(s), f + ': Xiaomi family asks for the system confirmation');
+    assert.ok(/msg\.contains\("Permission denied", ignoreCase = true\)\) fallback\(context, intent\)/.test(s), f + ': ROM refusal falls back to the classic installer');
     assert.ok(s.includes('params.setAppPackageName(activity.packageName)'), f + ': own package only');
     assert.ok(/@TargetApi\(Build\.VERSION_CODES\.S\)\s*private fun commitSession/.test(s), f + ': API annotation');
     assert.ok(s.includes('session.abandon()'), f + ': failed session is abandoned');
@@ -45,7 +48,8 @@ t('A175-01 Android 12+ self-update session without the installer screen, with fa
     // the receiver: confirmation if Android asks, fallback on failure, nothing on success/cancel
     assert.ok(s.includes('class InstallStatusReceiver : BroadcastReceiver()'), f + ': receiver');
     assert.ok(s.includes('PackageInstaller.STATUS_PENDING_USER_ACTION ->'), f + ': pending user action handled');
-    assert.ok(s.includes('PackageInstaller.STATUS_SUCCESS, PackageInstaller.STATUS_FAILURE_ABORTED -> return'), f + ': success/cancel');
+    assert.ok(s.includes('PackageInstaller.STATUS_SUCCESS, PackageInstaller.STATUS_FAILURE_STORAGE -> return'), f + ': success / storage (no misleading parse error)');
+    assert.ok(s.includes('PackageInstaller.STATUS_FAILURE_ABORTED -> {'), f + ': cancel');
     assert.ok(/if \(!UpdateInstaller\.NAME\.matches\(name\)\) return/.test(s), f + ': fallback only for the update file name');
     // the mutable PendingIntent targets our own receiver explicitly
     assert.ok(/Intent\(activity, InstallStatusReceiver::class\.java\)\s*\.setPackage\(activity\.packageName\)/.test(s), f + ': explicit intent');
@@ -81,7 +85,8 @@ t('A175-03 manifests declare the permission and a private result receiver', () =
 t('A175-04 Dart accepts `silent` and tells the user the app closes for the update', () => {
   const u = read('apps/payesh/packages/payesh_update/lib/src/updater.dart');
   assert.ok(/r == 'silent'\) \{\s*silentInstall = true;/.test(u));
-  assert.ok(/else if \(r != 'started'\) \{\s*throw UpdateException\('install', r\);/.test(u), 'unknown answers still fail');
+  assert.ok(/else if \(r == 'started' \|\| r == 'confirm'\) \{[\s\S]{0,200}?\} else \{\s*throw UpdateException\('install', r\);/.test(u), 'unknown answers still fail');
+  assert.ok(u.includes('_releaseStaleInstall()') && u.includes('installGrace'), 'stalled install is released');
   const l = read('apps/payesh/packages/payesh_update/lib/src/update_light.dart');
   assert.strictEqual((l.match(/برنامه چند لحظه بسته می‌شود؛ سپس دوباره بازش کنید/g) || []).length, 2);
   assert.ok(read('apps/payesh/owner/lib/src/update/update_card.dart').includes('برنامه چند لحظه بسته می‌شود؛ سپس دوباره بازش کنید.'));

@@ -527,6 +527,86 @@ void main() {
       await w.dispose();
     });
 
+    test(
+      'ردیف ۱۹۸-U2 گوشی واقعی: نشست پنهانی که اندروید رد کرد پس از مهلت آزاد می‌شود و دور خودکار '
+      'بعدی دوباره می‌کوشد (دیگر برای همیشه «در حال نصب» نمی‌ماند)',
+      () async {
+        final h = http();
+        var now = DateTime(2026, 11, 29, 12);
+        final inst = FakeInstaller(Directory('${tmp.path}/cache-stall'))
+          ..answer = 'silent';
+        final u = AppUpdater(
+          channel: channel,
+          http: () => h,
+          windows: false,
+          currentBuild: 7,
+          retry: UpdateRetry.none,
+          apkInstaller: inst,
+          stagingRoot: staging,
+          installDir: install,
+          clock: () => now,
+        );
+        await u.autoUpdate();
+        expect(u.silentInstall, isTrue);
+        expect(u.phase, UpdatePhase.applying);
+        expect(inst.installed, isNotNull);
+        // پیش از مهلت: دست نمی‌زند (نصب شاید هنوز در راه است)
+        inst.installed = null;
+        now = now.add(const Duration(minutes: 1));
+        await u.autoUpdate();
+        expect(inst.installed, isNull);
+        await u.tap();
+        expect(inst.installed, isNull);
+        expect(u.phase, UpdatePhase.applying);
+        // پس از مهلت: آزاد و دوباره
+        now = now.add(AppUpdater.installGrace);
+        await u.autoUpdate();
+        expect(
+          inst.installed,
+          isNotNull,
+          reason: 'retried after a stalled silent session',
+        );
+        expect(u.silentInstall, isTrue);
+        await u.dispose();
+      },
+    );
+
+    test('ردیف ۱۹۸-U2 شیائومی/POCO: confirm ⇒ تأیید سیستم یک بار در هر اجرا؛ تأیید نزد ⇒ پس از مهلت '
+        'چراغ «آماده» و لمس دوباره نصب می‌کند', () async {
+      final h = http();
+      var now = DateTime(2026, 11, 29, 12);
+      final inst = FakeInstaller(Directory('${tmp.path}/cache-mi'))
+        ..answer = 'confirm';
+      final u = AppUpdater(
+        channel: channel,
+        http: () => h,
+        windows: false,
+        currentBuild: 7,
+        retry: UpdateRetry.none,
+        apkInstaller: inst,
+        stagingRoot: staging,
+        installDir: install,
+        clock: () => now,
+      );
+      await u.autoUpdate();
+      expect(inst.installed, isNotNull);
+      expect(u.phase, UpdatePhase.applying);
+      expect(u.silentInstall, isFalse);
+      inst.installed = null;
+      now = now.add(AppUpdater.installGrace);
+      await u.autoUpdate();
+      expect(inst.installed, isNull, reason: 'system prompt once per run');
+      expect(u.phase, UpdatePhase.ready, reason: 'no longer stuck in applying');
+      expect(u.available, isTrue);
+      await u.tap();
+      expect(inst.installed, isNotNull, reason: 'a tap installs again');
+      expect(
+        const UpdateException('install_stalled').messageFa,
+        contains('کامل نشد'),
+      );
+      await u.dispose();
+    });
+
     test('اسکریپت شروع نشد ⇒ برنامه باز می‌ماند، پیام فارسی', () async {
       final h = http();
       var exited = false;
@@ -1140,7 +1220,9 @@ final class FakeInstaller implements ApkInstaller, FreeSpaceProbe {
 
   @override
   Future<String> install(File apk) async {
-    if (answer == 'started' || answer == 'silent') installed = apk;
+    if (answer == 'started' || answer == 'silent' || answer == 'confirm') {
+      installed = apk;
+    }
     return answer;
   }
 }
