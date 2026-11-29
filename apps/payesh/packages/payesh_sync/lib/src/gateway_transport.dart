@@ -6,7 +6,6 @@ import 'http_transport.dart';
 import 'outbox.dart';
 import 'pinning.dart';
 import 'sync_client.dart'
-import 'package:payesh_core/net.dart';
     show
         PullResult,
         ReviewItem,
@@ -14,6 +13,7 @@ import 'package:payesh_core/net.dart';
         addReview,
         ensureReviewTable,
         readReview;
+import 'package:payesh_core/net.dart' show resolvePath;
 
 /// One row of the Gateway change feed (`GET /api/gw/v1/pull`).
 final class GatewayRow {
