@@ -5,6 +5,9 @@
 import 'whats_new.dart';
 
 const List<ReleaseNote> kReleaseNotes = [
+  ReleaseNote('0.9.103', [
+    NoteItem('این نسخه برای کاربران تغییری ندارد؛ فقط زیرساخت فنیِ آماده‌سازیِ تقسیم هوشمند پردازش بین سیستم‌های روشن اضافه شد (تصمیم و فعال‌سازی آن با مالک است).'),
+  ]),
   ReleaseNote('0.9.102', [
     NoteItem('وضعیت آنلاین بودن مدارس حالا در همهٔ پنل‌ها یکی و به‌روز است: گزارش زندهٔ هر مدرسه سریع‌تر می‌رسد و مدرسهٔ خاموش دیگر آنلاین نشان داده نمی‌شود؛ تغییرات هم با تأخیر کمتر در پنل دیده می‌شوند.'),
   ]),
@@ -62,9 +65,5 @@ const List<ReleaseNote> kReleaseNotes = [
     NoteItem('این نسخه برای مدرسه تغییری در برنامه ندارد؛ فقط گزارش‌های فنی (شمارش فضای ابری پس از اصلاح، و ستاپ ابزار کار عامل‌ها) اضافه شد.', {NoteAudience.school, NoteAudience.web}),
     NoteItem('U1 (ردیف ۱۹۸) — شمارش فضای ابری مدرسه پس از انتشار: نسخه‌های غیرجاری از ~۷۶۶ هزار به ۱۰٬۲۷۰، کل از ۳٫۹۵GB به ۰٫۳۶۷GiB، آپلود ناتمام ۰؛ گزارش docs/cloud/reports/STORAGE-198-U1-REPORT.md.', {NoteAudience.owner}),
     NoteItem('پایلوت agent-harness و agent-teams (فقط ابزار کار، بدون تغییر کد محصول): گزارش نصب، مسیریاب AGENTS.md و آزمون handover؛ بازبینی مستقل و سپردن کار تا در دسترس شدن مدل دوم مسدود است.', {NoteAudience.owner}),
-  ]),
-  ReleaseNote('0.9.88', [
-    NoteItem('این نسخه برای مدرسه تغییری در برنامه ندارد؛ فقط سرویس ابری کمک‌رسان (اجرای کارهای پس‌زمینه مثل سنجش فضای ذخیره‌سازی) درست شد.', {NoteAudience.school, NoteAudience.web}),
-    NoteItem('ردیف ۲۱۱ DP-6 — آزمون واقعی و زمان‌دار Helper توزیعی روی صندوقچهٔ مدرسه (مسیر Actions و Cloudflare، با کشتن executor وسط کار): بدون اعمال دوباره، تکمیل توسط executor دیگر پس از انقضای اجاره، و بازگشت محلی وقتی executor آماده نیست. اشکال پیدا‌شده: s3list در services/status-service/worker.js با regex <Contents><Key>…</Key><Size> روی XML واقعی S3/Arvan (که LastModified و ETag بین Key و Size دارد) هیچ کلیدی نمی‌یافت و executor ابری صف را همیشه خالی می‌دید؛ اکنون هر <Contents> جدا تجزیه و entityها بازگردانی می‌شوند (نسخهٔ dp-2). tests/helper-dp-211.js به ۱۱ بررسی رسید (پسرفت با XML واقعی‌نما که روی کد قبلی قرمز است). گزارش: docs/cloud/reports/DP-E2E-REPORT.md.', {NoteAudience.owner}),
   ]),
 ];
