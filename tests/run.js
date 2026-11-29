@@ -5948,6 +5948,24 @@ async function waitFor(fn, ms = 15000) {
       console.log('    ' + r.stdout.trim().split('\n').pop());
     });
 
+  /* ── ردیف ۱۹۵ موج ۲: سال تحصیلی — ارتقا، فارغ‌التحصیلی، بستن سال، پیش‌ثبت‌نام سال بعد ── */
+  await test('ردیف ۱۹۵ (موج ۲): پایهٔ بعد بر اساس مقطع، عنوان سال بعد، شکل پیش‌ثبت‌نام (همهٔ کدها، سرور و ابر)، پیش‌ثبت‌نام وارد نمی‌شود، بستن سال در یک دسته',
+    async () => {
+      const { spawnSync } = require('child_process');
+      const r = spawnSync(process.execPath, ['--experimental-sqlite', '--disable-warning=ExperimentalWarning', path.join(ROOT, 'tests/year-rollover-195.js')], { encoding: 'utf8', cwd: ROOT, timeout: 60000 });
+      assert.strictEqual(r.status, 0, 'year-rollover-195: ' + (r.stdout || '').split('\n').filter(l => /^FAIL/.test(l)).join('\n') + (r.stderr || ''));
+      console.log('    ' + r.stdout.trim().split('\n').pop());
+    });
+
+  /* ── ردیف ۱۹۵ موج ۳: امتحانات — نوبت، نهایی، جبرانی، ساعت، محل، مراقب ── */
+  await test('ردیف ۱۹۵ (موج ۳): شکل امتحان (همهٔ کدها، سرور و ابر)، نهایی فقط نهم/یازدهم/دوازدهم، جبرانی فقط برای غایبان، مراقب از کارکنان و بی‌تداخل',
+    async () => {
+      const { spawnSync } = require('child_process');
+      const r = spawnSync(process.execPath, ['--experimental-sqlite', '--disable-warning=ExperimentalWarning', path.join(ROOT, 'tests/exams-195.js')], { encoding: 'utf8', cwd: ROOT, timeout: 60000 });
+      assert.strictEqual(r.status, 0, 'exams-195: ' + (r.stdout || '').split('\n').filter(l => /^FAIL/.test(l)).join('\n') + (r.stderr || ''));
+      console.log('    ' + r.stdout.trim().split('\n').pop());
+    });
+
   /* ── ردیف ۱۹۷ (Q12 / F16): تغییر اجباری رمز اولیه ── */
   await test('ردیف ۱۹۷ (F16): ورود با رمز اولیه (کد ملی) ⇒ must_change در ورود/تازه‌سازی/بازگشایی، رمز تازه نه کد ملی نه همان رمز، وب فقط فرم رمز تازه، همتای Dart (۵ بررسی)',
     async () => {

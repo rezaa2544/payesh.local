@@ -737,6 +737,9 @@ final class UserDirectory {
     final q = query.trim();
     final out = <SchoolUser>[];
     for (final r in rows) {
+      // row 195 wave 2: a pre-registration for next year is not a user yet (classes page ←
+      // «سال تحصیلی و پیش‌ثبت‌نام»)
+      if (SchoolRecords.str(r.data['prereg']).isNotEmpty) continue;
       final u = SchoolUser(id: r.id, data: r.data);
       if (!roleMatches(role, u.role)) continue;
       if (q.isNotEmpty &&
@@ -946,6 +949,7 @@ final class UserDirectory {
         classId: classId,
         grade: grade,
         branch: branch,
+        studentId: sid,
       ),
       discipline: await notes.discipline(studentIds: {sid}),
     );

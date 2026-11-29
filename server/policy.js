@@ -3,6 +3,8 @@ const gradeScheme = require('./grade-scheme');
 const schoolCalendar = require('./school-calendar');
 const finance = require('./school-finance');
 const parentMsgs = require('./parent-msgs');
+const yearRollover = require('./year-rollover');
+const examRules = require('./exam-rules');
 /* ───────────────────────────────────────────────────────────────────
    سیاست دسترسی — همان ایدهٔ fail-closed پایش اصلی
    هر کالکشن ناشناس = رد. هر نقش ناشناس = رد. اسکوپ خواندن سمت سرور.
@@ -463,6 +465,20 @@ function canWriteRow(store, user, role, collection, row, existing) {
   if (collection === 'visitors' && row && row.name !== undefined) {
     const vi = visitorIssue(row);
     if (vi) return { ok: false, error: vi };
+  }
+  /* ردیف ۱۹۵ موج ۲: پیش‌ثبت‌نام سال بعد (users با prereg) و عنوان سال تحصیلی — شکل ردیف برای همهٔ نقش‌ها */
+  if (collection === 'users' && row && row !== existing && yearRollover.isPrereg(row)) {
+    const pi = yearRollover.preregIssue(row);
+    if (pi) return { ok: false, error: pi };
+  }
+  if (collection === 'school_years' && row && row !== existing) {
+    const yi = yearRollover.yearIssue(row);
+    if (yi) return { ok: false, error: yi };
+  }
+  /* ردیف ۱۹۵ موج ۳: امتحان — نوبت، نهایی (فقط نهم/یازدهم/دوازدهم)، جبرانی، ساعت، محل و مراقب */
+  if (collection === 'exams' && row && row !== existing && row.date !== undefined) {
+    const ei = examRules.examIssue(row) || examRules.examStoreIssue(store, row, existing ? existing.id : row.id);
+    if (ei) return { ok: false, error: ei };
   }
   /* ردیف ۱۹۷ Q10: روز تعطیل/غیرحضوری — شکل ردیف، و غیبت/تأخیر آن روز ثبت نمی‌شود */
   if (collection === 'calendar' && row && row !== existing && row.date !== undefined) {

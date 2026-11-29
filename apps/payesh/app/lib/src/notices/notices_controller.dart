@@ -74,6 +74,14 @@ class NoticesController extends ChangeNotifier {
   List<Exam> exams = const [];
   List<EngineRow> subjects = const [];
 
+  /// Row 195 wave 3: staff who can proctor, and the active students (a makeup's list).
+  List<EngineRow> proctors = const [];
+  List<EngineRow> students = const [];
+
+  /// Row 195 wave 3: the exams this staff member proctors (مراقبت‌های من).
+  List<Exam> duties = const [];
+  bool get isStaff => role != 'student' && role != 'parent';
+
   /// Error of the last «افزودن امتحان» attempt (shown in its form).
   String? examError;
 
@@ -99,6 +107,20 @@ class NoticesController extends ChangeNotifier {
         : const [];
     classes = canWrite ? await ClassNotes(db).myClasses() : const [];
     exams = canWriteSchool ? await SchoolExams(db).list(from: today) : const [];
+    duties = isStaff
+        ? await SchoolExams(db).duties(uid, from: today)
+        : const [];
+    proctors = canWriteSchool ? await SchoolExams(db).proctors() : const [];
+    students = canWriteSchool
+        ? ([
+            for (final u in await db.allOrEmpty('users'))
+              if (rosterStudent(u.data)) u,
+          ]..sort(
+            (a, b) =>
+                SchoolRecords.str(a.data['name'])
+                    .compareTo(SchoolRecords.str(b.data['name'])),
+          ))
+        : const [];
     subjects = canWriteSchool
         ? ((await db.allOrEmpty('subjects')).toList()..sort(
             (a, b) =>
@@ -116,6 +138,13 @@ class NoticesController extends ChangeNotifier {
     int? subjectId,
     int? classId,
     String title = '',
+    ExamTerm? term,
+    String start = '',
+    int? minutes,
+    String venue = '',
+    List<int> proctorIds = const [],
+    bool makeup = false,
+    List<int> studentIds = const [],
   }) async {
     final b = _board;
     if (b == null || busy) return false;
@@ -131,6 +160,13 @@ class NoticesController extends ChangeNotifier {
         subjectId: subjectId,
         classId: classId,
         title: title,
+        term: term,
+        start: start,
+        minutes: minutes,
+        venue: venue,
+        proctorIds: proctorIds,
+        makeup: makeup,
+        studentIds: studentIds,
         today: today,
       );
       notice = w.messageFa;

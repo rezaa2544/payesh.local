@@ -138,7 +138,8 @@ void main() {
         date: later,
         kind: ExamKind.national,
         subjectId: 1,
-        grade: '10',
+        // row 195 wave 3: a national exam is for grades 9, 11 and 12 only
+        grade: '11',
         branch: 'ریاضی',
         today: today,
       );
@@ -156,7 +157,7 @@ void main() {
       }, version: 1);
 
       final mine = await SchoolExams(as(e, ob, 'student', 21))
-          .upcomingFor(from: today, classId: 5, grade: '10', branch: 'ریاضی');
+          .upcomingFor(from: today, classId: 5, grade: '11', branch: 'ریاضی');
       // same-day order is by id (random within the slot): compare per day
       expect(mine.first.date, tomorrow);
       expect(mine.first.label, 'ریاضی');

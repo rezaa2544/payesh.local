@@ -1,0 +1,39 @@
+{
+  "row": "195 wave 2 — server/year-rollover.js ⇄ payesh_sync year_rollover.dart",
+  "next_grade": [
+    { "grade": "اول", "level": "", "want": { "next": "دوم" } },
+    { "grade": "پنجم", "level": "ابتدایی", "want": { "next": "ششم" } },
+    { "grade": "ششم", "level": "ابتدایی", "want": { "graduate": true } },
+    { "grade": "ششم", "level": "", "want": { "graduate": true } },
+    { "grade": "هفتم", "level": "متوسطه اول", "want": { "next": "هشتم" } },
+    { "grade": "پایه هشتم", "level": "", "want": { "next": "نهم" } },
+    { "grade": "نهم", "level": "متوسطه اول", "want": { "graduate": true } },
+    { "grade": "دهم", "level": "متوسطه دوم", "want": { "next": "یازدهم" } },
+    { "grade": "یازدهم", "level": "", "want": { "next": "دوازدهم" } },
+    { "grade": "دوازدهم", "level": "متوسطه دوم", "want": { "graduate": true } },
+    { "grade": "۱۰", "level": "", "want": { "next": "یازدهم" } },
+    { "grade": "", "level": "ابتدایی", "want": { "unknown": true } },
+    { "grade": "کلاس الف", "level": "", "want": { "unknown": true } }
+  ],
+  "next_year": [
+    ["۱۴۰۵–۱۴۰۶", "۱۴۰۶–۱۴۰۷"],
+    ["1405-1406", "۱۴۰۶–۱۴۰۷"],
+    ["۱۴۰۹ / ۱۴۱۰", "۱۴۱۰–۱۴۱۱"],
+    ["۱۴۰۵–۱۴۰۷", ""],
+    ["سال جاری", ""],
+    ["", ""]
+  ],
+  "prereg": [
+    { "row": { "name": "سارا رضایی", "role": "student", "active": false, "prereg": "۱۴۰۶–۱۴۰۷", "prereg_status": "pending", "grade": "هفتم" }, "issue": null },
+    { "row": { "name": "سارا", "role": "student", "active": false, "prereg": "۱۴۰۶–۱۴۰۷", "prereg_status": "accepted", "grade": "دهم", "national_id": "0012345678", "parent_phone": "09121234567" }, "issue": null },
+    { "row": { "name": "سارا", "role": "student", "active": true, "grade": "هفتم" }, "issue": null },
+    { "row": { "name": "سارا", "role": "student", "active": false, "prereg": "۱۴۰۶", "prereg_status": "pending", "grade": "هفتم" }, "issue": "bad_year" },
+    { "row": { "name": "سارا", "role": "teacher", "active": false, "prereg": "۱۴۰۶–۱۴۰۷", "prereg_status": "pending", "grade": "هفتم" }, "issue": "prereg_role" },
+    { "row": { "name": "سارا", "role": "student", "active": true, "prereg": "۱۴۰۶–۱۴۰۷", "prereg_status": "pending", "grade": "هفتم" }, "issue": "prereg_active" },
+    { "row": { "name": "  ", "role": "student", "active": false, "prereg": "۱۴۰۶–۱۴۰۷", "prereg_status": "pending", "grade": "هفتم" }, "issue": "name_required" },
+    { "row": { "name": "سارا", "role": "student", "active": false, "prereg": "۱۴۰۶–۱۴۰۷", "prereg_status": "pending", "grade": "" }, "issue": "bad_grade" },
+    { "row": { "name": "سارا", "role": "student", "active": false, "prereg": "۱۴۰۶–۱۴۰۷", "prereg_status": "done", "grade": "هفتم" }, "issue": "bad_status" },
+    { "row": { "name": "سارا", "role": "student", "active": false, "prereg": "۱۴۰۶–۱۴۰۷", "prereg_status": "pending", "grade": "هفتم", "national_id": "12345" }, "issue": "bad_national_id" },
+    { "row": { "name": "سارا", "role": "student", "active": false, "prereg": "۱۴۰۶–۱۴۰۷", "prereg_status": "pending", "grade": "هفتم", "parent_phone": "0912" }, "issue": "bad_phone" }
+  ]
+}

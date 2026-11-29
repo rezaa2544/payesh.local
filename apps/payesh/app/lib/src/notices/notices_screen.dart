@@ -1,5 +1,6 @@
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
+import 'package:payesh_data/payesh_data.dart' show EngineRow;
 import 'package:payesh_sync/payesh_sync.dart';
 import 'package:payesh_ui/payesh_ui.dart';
 
@@ -125,6 +126,8 @@ class _NoticesScreenState extends State<NoticesScreen> {
                 if (c.canWriteSchool && c.error == null) _dayOffCard(),
                 // row 197 (Q12 / F21): the manager's exam calendar (students see it on their home)
                 if (c.canWriteSchool && c.error == null) _examsCard(),
+                // row 195 wave 3: a proctor sees their duties
+                if (c.duties.isNotEmpty && c.error == null) _dutiesCard(),
                 if (!c.canWriteSchool) ...[
                   if (c.todayOff case final d?)
                     dayOffBanner(d, 'ntc-dayoff-today'),
@@ -297,6 +300,19 @@ class _NoticesScreenState extends State<NoticesScreen> {
                         ],
                       ),
                       Text('${e.label} · ${e.audience}', style: Web.small),
+                      // row 195 wave 3: نوبت، ساعت، مدت، محل و مراقب
+                      if (e.when.isNotEmpty)
+                        Text(
+                          Web.fa(e.when),
+                          key: Key('ntc-exam-when-${e.id}'),
+                          style: Web.small.copyWith(color: Web.muted),
+                        ),
+                      if (e.proctorNames.isNotEmpty)
+                        Text(
+                          'مراقب: ${e.proctorNames.join('، ')}',
+                          key: Key('ntc-exam-proctors-${e.id}'),
+                          style: Web.small.copyWith(color: Web.muted),
+                        ),
                     ],
                   ),
                 ),
@@ -306,6 +322,31 @@ class _NoticesScreenState extends State<NoticesScreen> {
                   onPressed: c.busy ? null : () => c.deleteExam(e),
                 ),
               ],
+            ),
+          ),
+      ],
+    ),
+  );
+
+  Widget _dutiesCard() => WebCard(
+    key: const Key('ntc-duties'),
+    child: Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        Text('🧑‍🏫 مراقبت‌های امتحان من', style: Web.b),
+        for (final e in c.duties)
+          Padding(
+            key: Key('ntc-duty-${e.id}'),
+            padding: const EdgeInsets.only(top: 6),
+            child: Text(
+              Web.fa(
+                [
+                  Web.jdate(e.date),
+                  '${e.label} · ${e.audience}',
+                  if (e.when.isNotEmpty) e.when,
+                ].join(' — '),
+              ),
+              style: Web.small,
             ),
           ),
       ],
@@ -894,12 +935,29 @@ class _ExamEditorState extends State<ExamEditor> {
   int? subjectId;
   int? classId;
   final title = TextEditingController();
+  // row 195 wave 3
+  ExamTerm? term;
+  final start = TextEditingController();
+  final minutes = TextEditingController();
+  final venue = TextEditingController();
+  final proctorIds = <int>{};
+  bool makeup = false;
+  final studentIds = <int>{};
 
   @override
   void dispose() {
     title.dispose();
+    start.dispose();
+    minutes.dispose();
+    venue.dispose();
     super.dispose();
   }
+
+  List<EngineRow> get _classStudents => [
+    for (final u in c.students)
+      if (classId == null || SchoolRecords.asInt(u.data['class_id']) == classId)
+        u,
+  ];
 
   Future<void> _submit() async {
     final ok = await c.addExam(
@@ -908,6 +966,16 @@ class _ExamEditorState extends State<ExamEditor> {
       subjectId: subjectId,
       classId: classId,
       title: title.text,
+      term: term,
+      start: latinDigits(start.text),
+      minutes: int.tryParse(latinDigits(minutes.text.trim())),
+      venue: venue.text,
+      proctorIds: proctorIds.toList(),
+      makeup: makeup,
+      studentIds: [
+        for (final u in _classStudents)
+          if (studentIds.contains(u.id)) u.id,
+      ],
     );
     if (ok && mounted) Navigator.of(context).pop();
   }
@@ -1024,6 +1092,125 @@ class _ExamEditorState extends State<ExamEditor> {
                     ),
                   ),
                 ),
+                const SizedBox(height: 10),
+                Text('نوبت', style: Web.small),
+                Semantics(
+                  label: 'نوبت امتحان',
+                  child: FieldBox(
+                    child: DropdownButtonFormField<ExamTerm?>(
+                      key: const Key('exm-term'),
+                      initialValue: term,
+                      isExpanded: true,
+                      decoration: webInput(),
+                      items: [
+                        const DropdownMenuItem<ExamTerm?>(
+                          value: null,
+                          child: Text('— (میان‌نوبت / کلاسی)'),
+                        ),
+                        for (final t in ExamTerm.values)
+                          DropdownMenuItem<ExamTerm?>(
+                            value: t,
+                            child: Text(t.labelFa),
+                          ),
+                      ],
+                      onChanged: (v) => setState(() => term = v),
+                    ),
+                  ),
+                ),
+                const SizedBox(height: 10),
+                Row(
+                  children: [
+                    Expanded(
+                      child: Semantics(
+                        label: 'ساعت شروع',
+                        child: FieldBox(
+                          child: TextField(
+                            key: const Key('exm-start'),
+                            controller: start,
+                            keyboardType: TextInputType.datetime,
+                            decoration: webInput(
+                              hint: 'ساعت شروع، مثلاً 08:00',
+                            ),
+                          ),
+                        ),
+                      ),
+                    ),
+                    const SizedBox(width: 8),
+                    Expanded(
+                      child: Semantics(
+                        label: 'مدت به دقیقه',
+                        child: FieldBox(
+                          child: TextField(
+                            key: const Key('exm-minutes'),
+                            controller: minutes,
+                            keyboardType: TextInputType.number,
+                            decoration: webInput(hint: 'مدت (دقیقه)'),
+                          ),
+                        ),
+                      ),
+                    ),
+                  ],
+                ),
+                const SizedBox(height: 10),
+                Semantics(
+                  label: 'محل برگزاری',
+                  child: FieldBox(
+                    child: TextField(
+                      key: const Key('exm-venue'),
+                      controller: venue,
+                      maxLength: ExamLimits.venue,
+                      decoration: webInput(hint: 'محل برگزاری (اختیاری)'),
+                    ),
+                  ),
+                ),
+                Text('مراقب', style: Web.small),
+                Wrap(
+                  key: const Key('exm-proctors'),
+                  spacing: 6,
+                  runSpacing: 6,
+                  children: [
+                    for (final u in c.proctors)
+                      FilterChip(
+                        key: Key('exm-proctor-${u.id}'),
+                        label: Text(SchoolRecords.str(u.data['name'])),
+                        selected: proctorIds.contains(u.id),
+                        onSelected: (v) => setState(
+                          () => v
+                              ? proctorIds.add(u.id)
+                              : proctorIds.remove(u.id),
+                        ),
+                      ),
+                  ],
+                ),
+                Material(
+                  type: MaterialType.transparency,
+                  child: CheckboxListTile(
+                    key: const Key('exm-makeup'),
+                    contentPadding: EdgeInsets.zero,
+                    value: makeup,
+                    title: const Text('امتحان جبرانی (فقط برای غایبان)'),
+                    onChanged: (v) => setState(() => makeup = v ?? false),
+                  ),
+                ),
+                if (makeup)
+                  Wrap(
+                    key: const Key('exm-students'),
+                    spacing: 6,
+                    runSpacing: 6,
+                    children: [
+                      for (final u in _classStudents)
+                        FilterChip(
+                          key: Key('exm-student-${u.id}'),
+                          label: Text(SchoolRecords.str(u.data['name'])),
+                          selected: studentIds.contains(u.id),
+                          onSelected: (v) => setState(
+                            () => v
+                                ? studentIds.add(u.id)
+                                : studentIds.remove(u.id),
+                          ),
+                        ),
+                    ],
+                  ),
                 const SizedBox(height: 10),
                 Text('عنوان (اختیاری)', style: Web.small),
                 Semantics(

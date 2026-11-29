@@ -1,0 +1,311 @@
+{
+ "_doc": "ردیف ۱۹۵ موج ۳ — بردارهای مشترک server/exam-rules.js و payesh_sync school_exams.dart (examIssue، gradeNo)",
+ "exam": [
+  {
+   "note": "minimal internal",
+   "row": {
+    "date": "2026-12-20",
+    "kind": "internal",
+    "title": "ریاضی"
+   },
+   "issue": null
+  },
+  {
+   "note": "full first term",
+   "row": {
+    "date": "2026-12-20",
+    "kind": "internal",
+    "term": "first",
+    "start": "08:00",
+    "minutes": 90,
+    "venue": "سالن",
+    "proctor_ids": [
+     3,
+     4
+    ]
+   },
+   "issue": null
+  },
+  {
+   "note": "Shahrivar retake",
+   "row": {
+    "date": "2026-12-20",
+    "kind": "internal",
+    "term": "retake",
+    "start": "10:30",
+    "minutes": 60
+   },
+   "issue": null
+  },
+  {
+   "note": "makeup with students",
+   "row": {
+    "date": "2026-12-20",
+    "kind": "internal",
+    "makeup": true,
+    "student_ids": [
+     21,
+     22
+    ]
+   },
+   "issue": null
+  },
+  {
+   "note": "national eleventh",
+   "row": {
+    "date": "2026-12-20",
+    "kind": "national",
+    "grade": "یازدهم"
+   },
+   "issue": null
+  },
+  {
+   "note": "national 12",
+   "row": {
+    "date": "2026-12-20",
+    "kind": "national",
+    "grade": "12"
+   },
+   "issue": null
+  },
+  {
+   "note": "national ninth fa digits",
+   "row": {
+    "date": "2026-12-20",
+    "kind": "national",
+    "grade": "۹"
+   },
+   "issue": null
+  },
+  {
+   "note": "national school-wide (grade unknown)",
+   "row": {
+    "date": "2026-12-20",
+    "kind": "national"
+   },
+   "issue": null
+  },
+  {
+   "note": "bad date",
+   "row": {
+    "date": "2026-13-01",
+    "kind": "internal"
+   },
+   "issue": "bad_date"
+  },
+  {
+   "note": "bad kind",
+   "row": {
+    "date": "2026-12-20",
+    "kind": "quiz"
+   },
+   "issue": "bad_kind"
+  },
+  {
+   "note": "bad term",
+   "row": {
+    "date": "2026-12-20",
+    "kind": "internal",
+    "term": "third"
+   },
+   "issue": "bad_term"
+  },
+  {
+   "note": "bad time",
+   "row": {
+    "date": "2026-12-20",
+    "kind": "internal",
+    "start": "24:00"
+   },
+   "issue": "bad_time"
+  },
+  {
+   "note": "time needs HH:MM",
+   "row": {
+    "date": "2026-12-20",
+    "kind": "internal",
+    "start": "8:00"
+   },
+   "issue": "bad_time"
+  },
+  {
+   "note": "too short",
+   "row": {
+    "date": "2026-12-20",
+    "kind": "internal",
+    "minutes": 10
+   },
+   "issue": "bad_minutes"
+  },
+  {
+   "note": "too long",
+   "row": {
+    "date": "2026-12-20",
+    "kind": "internal",
+    "minutes": 301
+   },
+   "issue": "bad_minutes"
+  },
+  {
+   "note": "title",
+   "row": {
+    "date": "2026-12-20",
+    "kind": "internal",
+    "title": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx"
+   },
+   "issue": "title_too_long"
+  },
+  {
+   "note": "venue",
+   "row": {
+    "date": "2026-12-20",
+    "kind": "internal",
+    "venue": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx"
+   },
+   "issue": "venue_too_long"
+  },
+  {
+   "note": "duplicate proctor",
+   "row": {
+    "date": "2026-12-20",
+    "kind": "internal",
+    "proctor_ids": [
+     3,
+     3
+    ]
+   },
+   "issue": "bad_proctors"
+  },
+  {
+   "note": "too many proctors",
+   "row": {
+    "date": "2026-12-20",
+    "kind": "internal",
+    "proctor_ids": [
+     1,
+     2,
+     3,
+     4,
+     5,
+     6,
+     7,
+     8,
+     9,
+     10,
+     11
+    ]
+   },
+   "issue": "bad_proctors"
+  },
+  {
+   "note": "non-positive id",
+   "row": {
+    "date": "2026-12-20",
+    "kind": "internal",
+    "proctor_ids": [
+     0
+    ]
+   },
+   "issue": "bad_proctors"
+  },
+  {
+   "note": "makeup without students",
+   "row": {
+    "date": "2026-12-20",
+    "kind": "internal",
+    "makeup": true
+   },
+   "issue": "makeup_students"
+  },
+  {
+   "note": "makeup empty students",
+   "row": {
+    "date": "2026-12-20",
+    "kind": "internal",
+    "makeup": true,
+    "student_ids": []
+   },
+   "issue": "makeup_students"
+  },
+  {
+   "note": "students without makeup",
+   "row": {
+    "date": "2026-12-20",
+    "kind": "internal",
+    "student_ids": [
+     21
+    ]
+   },
+   "issue": "bad_students"
+  },
+  {
+   "note": "makeup not bool",
+   "row": {
+    "date": "2026-12-20",
+    "kind": "internal",
+    "makeup": "yes"
+   },
+   "issue": "bad_makeup"
+  },
+  {
+   "note": "national makeup",
+   "row": {
+    "date": "2026-12-20",
+    "kind": "national",
+    "makeup": true,
+    "student_ids": [
+     21
+    ]
+   },
+   "issue": "national_makeup"
+  },
+  {
+   "note": "national tenth",
+   "row": {
+    "date": "2026-12-20",
+    "kind": "national",
+    "grade": "دهم"
+   },
+   "issue": "national_grade"
+  },
+  {
+   "note": "national seventh",
+   "row": {
+    "date": "2026-12-20",
+    "kind": "national",
+    "grade": "7"
+   },
+   "issue": "national_grade"
+  }
+ ],
+ "grade_no": [
+  {
+   "in": "یازدهم",
+   "out": 11
+  },
+  {
+   "in": "پایهٔ دوازدهم",
+   "out": 12
+  },
+  {
+   "in": "۱۰",
+   "out": 10
+  },
+  {
+   "in": "10",
+   "out": 10
+  },
+  {
+   "in": "نهم",
+   "out": 9
+  },
+  {
+   "in": "",
+   "out": null
+  },
+  {
+   "in": "ریاضی",
+   "out": null
+  }
+ ]
+}

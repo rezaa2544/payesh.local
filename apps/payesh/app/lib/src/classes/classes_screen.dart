@@ -11,6 +11,7 @@ import '../school/school_source.dart';
 import '../users/users_controller.dart';
 import '../users/users_screen.dart';
 import 'class_details.dart';
+import 'year_screen.dart';
 
 class ClassesController extends SchoolController {
   ClassesController({
@@ -36,7 +37,63 @@ class ClassesController extends SchoolController {
         if (u.data['role'] == 'teacher' && u.data['active'] != false)
           (u.id, SchoolRecords.str(u.data['name'])),
     ]..sort((a, b) => a.$2.compareTo(b.$2));
+    // ردیف ۱۹۵ موج ۲: سال تحصیلی و پیش‌ثبت‌نام (فقط مدیر)
+    try {
+      year = db.role == 'manager' ? await YearRollover(db).plan() : null;
+    } on RecordFailure {
+      year = null;
+    }
   }
+
+  /// ردیف ۱۹۵ موج ۲: برنامهٔ پایان سال (null = نقش مدیر نیست).
+  YearPlan? year;
+
+  /// آخرین بستن سال (برای پیام و آزمون).
+  YearCloseResult? lastClose;
+
+  Future<RecordWrite?> savePrereg({
+    int? id,
+    required String year,
+    required String name,
+    required String grade,
+    String field = '',
+    String nationalId = '',
+    String parentName = '',
+    String parentPhone = '',
+    String note = '',
+  }) => run(
+    (db) => YearRollover(db).savePrereg(
+      id: id,
+      year: year,
+      name: name,
+      grade: grade,
+      field: field,
+      nationalId: nationalId,
+      parentName: parentName,
+      parentPhone: parentPhone,
+      note: note,
+    ),
+    form: true,
+  );
+
+  Future<RecordWrite?> setPrereg(int id, PreregStatus s) =>
+      run((db) => YearRollover(db).setPreregStatus(id, s));
+
+  Future<RecordWrite?> deletePrereg(int id) =>
+      run((db) => YearRollover(db).deletePrereg(id));
+
+  Future<RecordWrite?> closeYear(
+    YearPlan plan, {
+    required String title,
+    Map<int, YearOutcome> outcomes = const {},
+    Map<int, int?> targets = const {},
+  }) => run((db) async {
+    final r = await YearRollover(
+      db,
+    ).close(plan, nextTitle: title, outcomes: outcomes, classTargets: targets);
+    lastClose = r;
+    return r.write;
+  }, form: true);
 
   Future<RecordWrite?> saveRoom({int? id, required String name}) =>
       run((db) => ClassBook(db).saveRoom(id: id, name: name), form: true);
@@ -686,6 +743,9 @@ class _ClassesScreenState extends State<ClassesScreen> {
                     ],
                   ),
                 ),
+                // ردیف ۱۹۵ موج ۲: سال تحصیلی، پیش‌ثبت‌نام سال بعد، بستن سال و ارتقا — پس از
+                // کارت‌های ستونی (row 185 سه ستون پایه/رشته/محل را در یک ردیف نگه می‌دارد)
+                if (c.year != null) YearCard(controller: c, open: _open),
               ],
       );
     },

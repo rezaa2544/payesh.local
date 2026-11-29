@@ -20,6 +20,8 @@ const schoolCalendar = require('./school-calendar');
 const policy = require('./policy');
 const finance = require('./school-finance');
 const parentMsgs = require('./parent-msgs');
+const yearRollover = require('./year-rollover');
+const examRules = require('./exam-rules');
 
 const T = () => require('./tenancy').PRODUCT_TABLE;
 const BIG = (col) => `(case when r.data->>'${col}' ~ '^[0-9]{1,18}$' then (r.data->>'${col}')::bigint end)`;
@@ -228,6 +230,20 @@ function canWriteRow(scope, collection, row, existing) {
   if (collection === 'visitors' && row && row.name !== undefined) {
     const vi = policy.visitorIssue(row);
     if (vi) return { ok: false, error: vi };
+  }
+  /* ردیف ۱۹۵ موج ۲: پیش‌ثبت‌نام سال بعد (users با prereg) و عنوان سال تحصیلی — شکل ردیف برای همهٔ نقش‌ها */
+  if (collection === 'users' && row && row !== existing && yearRollover.isPrereg(row)) {
+    const pi = yearRollover.preregIssue(row);
+    if (pi) return { ok: false, error: pi };
+  }
+  if (collection === 'school_years' && row && row !== existing) {
+    const yi = yearRollover.yearIssue(row);
+    if (yi) return { ok: false, error: yi };
+  }
+  /* ردیف ۱۹۵ موج ۳: شکل ردیف امتحان (تداخل مراقب/محل روی سرور مدرسه سنجیده می‌شود) */
+  if (collection === 'exams' && row && row !== existing && row.date !== undefined) {
+    const ei = examRules.examIssue(row);
+    if (ei) return { ok: false, error: ei };
   }
   /* ردیف ۱۹۷ Q10: شکل ردیف تعطیلی (روزهای اعلام‌شده روی سرور مدرسه سنجیده می‌شوند) */
   if (collection === 'calendar' && row && row !== existing && row.date !== undefined) {
