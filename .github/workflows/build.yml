@@ -37,7 +37,10 @@ jobs:
           node tools/check-android-signing-safety.cjs
 
       - name: نصب وابستگی‌های آزمون
-        run: npm install --no-audit --no-fund
+        # npm ci هرگز package.json/package-lock.json را بازنویسی نمی‌کند (برخلاف npm install
+        # که newline پایانی قفل را اصلاح می‌کند و درخت را dirty می‌کرد و دروازهٔ شاهد را قرمز)؛
+        # وابستگی‌ها باید دقیقاً مطابق قفل نصب شوند (ADR fail-closed).
+        run: npm ci --no-audit --no-fund
 
       # ردیف ۸۴: هر build یک SBOM (CycloneDX) از قفل‌فایل‌های npm و pub می‌سازد و
       # آن را در برابر OSV می‌سنجد؛ آسیب‌پذیری HIGH در وابستگی عرضه‌شده (یا CRITICAL

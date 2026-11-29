@@ -554,6 +554,78 @@ paths:
           $ref: '#/components/responses/Error'
         '403':
           $ref: '#/components/responses/Error'
+  /api/admin/replica:
+    get:
+      operationId: getApiAdminReplica
+      tags: [admin]
+      summary: "admin: GET admin/replica — وضعیت بکاپ برون‌مرزی (ردیف ۲۱۴): پیکربندی env، مقصد پیشنهادی، اثر انگشت کلید رپلیکا، آخرین وضعیت"
+      x-source: server/index.js
+      responses:
+        '200':
+          $ref: '#/components/responses/Ok'
+        '401':
+          $ref: '#/components/responses/Error'
+        '403':
+          $ref: '#/components/responses/Error'
+  /api/admin/replica/push:
+    post:
+      operationId: postApiAdminReplicaPush
+      tags: [admin]
+      summary: "admin: POST admin/replica/push — فشار دستی آخرین پشتیبان روزانهٔ رمزشده به صندوقچهٔ برون‌مرزی (ردیف ۲۱۴؛ بدون تنظیم PAYESH_REPLICA_* چیزی ارسال نمی‌شود)"
+      x-source: server/index.js
+      requestBody:
+        required: false
+        content:
+          application/json:
+            schema:
+              type: object
+              additionalProperties: true
+      responses:
+        '200':
+          $ref: '#/components/responses/Ok'
+        '401':
+          $ref: '#/components/responses/Error'
+        '403':
+          $ref: '#/components/responses/Error'
+  /api/admin/replica/key:
+    get:
+      operationId: getApiAdminReplicaKey
+      tags: [admin]
+      summary: "admin: GET admin/replica/key — برداشتن یک‌بارهٔ کلید رپلیکا با هشدار نگهداری امن (فقط مدیر، ردیف ۲۱۴)"
+      x-source: server/index.js
+      responses:
+        '200':
+          $ref: '#/components/responses/Ok'
+        '401':
+          $ref: '#/components/responses/Error'
+        '403':
+          $ref: '#/components/responses/Error'
+  /api/admin/restore-replica:
+    post:
+      operationId: postApiAdminRestoreReplica
+      tags: [admin]
+      summary: "admin: POST admin/restore-replica — بازیابی از بکاپ برون‌مرزی (ردیف ۲۱۴): نسخهٔ ایمنی → دانلود AEAD → تأیید SHA-256 → بازامضا با کلید نصب → mirror.restore؛ فقط مدیر"
+      x-source: server/index.js
+      requestBody:
+        required: false
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                replace:
+                  type: boolean
+                  description: "true = جایگزینی کامل دادهٔ فعلی؛ false/غایب = ادغام (همان قرارداد mirror.restore)"
+              additionalProperties: true
+      responses:
+        '200':
+          $ref: '#/components/responses/Ok'
+        '400':
+          $ref: '#/components/responses/Error'
+        '401':
+          $ref: '#/components/responses/Error'
+        '403':
+          $ref: '#/components/responses/Error'
   /api/admin/restore:
     post:
       operationId: postApiAdminRestore
