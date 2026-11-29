@@ -5745,6 +5745,15 @@ async function waitFor(fn, ms = 15000) {
       console.log('    ' + r.stdout.trim().split('\n').pop());
     });
 
+  /* ── ردیف ۲۱۷: توزیع هوشمند و خودتنظیم بار پردازش بین سیستم‌های روشن (تصمیم مالک ۲۰۲۶-۱۱-۲۹) ── */
+  await test('ردیف ۲۱۷: server/federation.js مدار مدرسه را اولویت می‌دهد، Cloudflare/GitHub را فقط کمکی و آروان را فقط آخرین مرحله در نبودِ کامل هر پردازش‌کننده می‌کند؛ بوست موقت با سقف و هیسترزیس و تقسیم متناسب با ظرفیت آزاد؛ tenantها هرگز قاطی نمی‌شوند؛ کارِ مازاد صریحاً overflow/waiver می‌شود',
+    async () => {
+      const { spawnSync } = require('child_process');
+      const r = spawnSync(process.execPath, [path.join(ROOT, 'tests/federation-217.js')], { encoding: 'utf8', cwd: ROOT });
+      assert.strictEqual(r.status, 0, 'federation-217: ' + (r.stdout || '').split('\n').filter(l => /^FAIL/.test(l)).join('\n'));
+      console.log('    ' + r.stdout.trim().split('\n').filter(Boolean).pop());
+    });
+
   /* ── ردیف ۱۶۱: همهٔ پیوندهای دانلود مستقیم به خودِ فایل‌اند ── */
   await test('ردیف ۱۶۱: هر پیوند دانلود (README، سایت، کلاینت، سرور، اپ) مستقیم به فایل منتشرشده می‌رود — نه صفحهٔ انتشار — و ۹ جهش قرمز',
     async () => {
