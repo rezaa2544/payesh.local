@@ -6103,6 +6103,15 @@ async function waitFor(fn, ms = 15000) {
       console.log('    ' + r.stdout.trim().split('\n').pop());
     });
 
+  /* ── ردیف ۱۷۱: آینهٔ گیت‌هاب — فهرست خالیِ منبع اول، فهرست پرِ منبع بعدی را پنهان نمی‌کند ── */
+  await test('ردیف ۱۷۱: آینهٔ فهرست — خالیِ دامنه برنده نیست؛ نخستین فهرست غیرخالی (۵ بررسی)',
+    async () => {
+      const { spawnSync } = require('child_process');
+      const r = spawnSync(process.execPath, [path.join(ROOT, 'tests/directory-mirror-171.js')], { encoding: 'utf8', cwd: ROOT, timeout: 120000 });
+      assert.strictEqual(r.status, 0, 'directory-mirror-171: ' + (r.stdout || '').split('\n').filter(l => /^FAIL|DIRECTORY-MIRROR-171/.test(l)).join('\n') + (r.stderr || ''));
+      console.log('    ' + r.stdout.trim().split('\n').pop());
+    });
+
   /* ── ردیف ۱۷۱: سرور مرکزی روی serv00 — app.js، setup.sh واقعی با devil ساختگی، گردش‌کارها ── */
   await test('ردیف ۱۷۱: بستهٔ serv00 — نصب واقعی نسخه، کلید در ‎.payesh.env (600)، سرور مرکزی پاسخ می‌دهد، بیدارنگه‌دار و آینهٔ فهرست (۴ بررسی)',
     async () => {

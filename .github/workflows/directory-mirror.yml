@@ -28,29 +28,21 @@ jobs:
       SERV00_USER: ${{ secrets.SERV00_USER }}
       SERV00_DOMAIN: ${{ secrets.SERV00_DOMAIN }}
     steps:
+      - uses: actions/checkout@v4
       - name: read the list from the central server
         run: |
-          # Last: the list every school server already publishes to the database storage (the
-          # same URL the release builds bake in) — so the mirror is useful before serv00 is up.
+          # tools/directory-mirror.mjs picks the FIRST NON-EMPTY valid list (row 199 rule):
+          # an empty placeholder (e.g. the domain's) must not hide the storage list, or the
+          # mirror stays empty forever and phones that only reach GitHub find no server.
           urls="https://app.payeshschool.ir/payesh/pub/school-servers.json https://payeshschool.ir/payesh/pub/school-servers.json https://s3.ir-central1.arvanstorage.ir/payesh-madrese/payesh/pub/school-servers.json"
           if [ -n "$SERV00_DOMAIN" ] || [ -n "$SERV00_USER" ]; then
             D="${SERV00_DOMAIN:-$(echo "$SERV00_USER" | tr 'A-Z' 'a-z').serv00.net}"
             urls="https://$D/payesh/pub/school-servers.json $urls"
           fi
-          : > list.json
-          for u in $urls; do
-            if curl -fsS -m 60 -o got.json "$u" && node -e "
-              const j = JSON.parse(require('fs').readFileSync('got.json', 'utf8'));
-              if (j.kind !== 'payesh-school-servers' || !Array.isArray(j.servers)) process.exit(1);
-              const keep = (r) => r && typeof r.instance === 'string' && typeof r.at === 'string';
-              const out = { v: j.v || 1, kind: j.kind, at: j.at || new Date().toISOString(),
-                ...(j.central && typeof j.central.url === 'string' ? { central: { url: j.central.url, at: j.central.at } } : {}),
-                servers: j.servers.filter(keep).map((r) => ({ instance: r.instance, school: r.school, lan: r.lan, public_url: r.public_url, public_urls: r.public_urls, at: r.at })) };
-              require('fs').writeFileSync('list.json', JSON.stringify(out, null, 1));
-              console.log('servers: ' + out.servers.length);
-            "; then echo "source: $u"; break; fi
-          done
-          if [ ! -s list.json ]; then echo "::notice::no list reachable yet — mirror unchanged"; fi
+          if ! node tools/directory-mirror.mjs $urls > list.json; then
+            rm -f list.json
+            echo "::notice::no list reachable yet — mirror unchanged"
+          fi
       - name: publish to the directory branch
         if: hashFiles('list.json') != ''
         env:
