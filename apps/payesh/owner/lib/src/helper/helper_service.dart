@@ -50,6 +50,7 @@ final class OwnerHelperService {
       probe: externalProbe ?? _probeExternal,
       busy: _nodeBusy,
       now: _now,
+      store: secure,
     );
     executor = JobExecutor(
       transport: this.transport,
@@ -111,6 +112,8 @@ final class OwnerHelperService {
       acceptWork: () => policy.value.helpers && policy.value.helperOn(id!),
     );
     _node = n;
+    // روشن/خاموش یا توقف همین سیستم کمکی همان لحظه در داشبورد منعکس شود.
+    n.changes.listen((_) => unawaited(router.refreshNow()));
     // ردیف ۱۷۷: «توقف پردازش» به همهٔ کارهای پس‌زمینهٔ همین پنل هم می‌رسد (PacedTimer.heavy)
     // ردیف ۱۹۱: «توقف» همین سیستم هم (پشتیبان خودکار، نگهبان، سنجش حجم و صف کارها)؛ و سقف
     // درصد با Job Object ویندوز قطعی می‌شود
@@ -150,6 +153,9 @@ final class OwnerHelperService {
   void _follow() {
     OwnerActivity.instance.setProcessingPaused(stopped);
     cap.set(effectiveCpu);
+    // هماهنگی لحظه‌ای: هر تغییر سیاست/وضعیت همین لحظه در مسیر اتصال و سلامت
+    // دیده شود، نه حداکثر ۳۰ ثانیه بعد (شمارش دوره‌ای کمکی‌ها).
+    unawaited(router.refreshNow());
   }
 
   /// ردیف ۱۷۸: سقف درصد پردازش سرور کمکیِ همین سیستم (null ⇒ بدون سقف محلی).
@@ -268,14 +274,21 @@ final class OwnerHelperService {
     if (s == null || s.bucket.isEmpty) return null;
     final at = _now();
     final list = await helpers();
-    final others = list
-        .where(
-          (h) =>
-              h.onlineAt(at) &&
-              h.helperId != _node?.helperId &&
-              policy.value.helperOn(h.helperId),
-        )
-        .length;
+    final online = list
+        .where((h) => h.onlineAt(at) && policy.value.helperOn(h.helperId))
+        .toList();
+    final others = online.where((h) => h.helperId != _node?.helperId).length;
+    // کارت «مسیر اتصال کاربران»: مجری‌های آنلاین به تفکیک کلاس
+    // (owner / school / cloudflare / actions) از همان حضور ثبت‌شده.
+    final counts = <String, int>{};
+    for (final h in online) {
+      if (h.helperId == _node?.helperId && !selfHelping) continue;
+      counts[h.cls] = (counts[h.cls] ?? 0) + 1;
+    }
+    if (selfHelping && !online.any((h) => h.helperId == _node?.helperId)) {
+      counts['owner'] = (counts['owner'] ?? 0) + 1;
+    }
+    router.executorsByClass = counts;
     // ردیف ۱۹۱: پردازش کمکیِ خودِ همین سیستم هم (اگر روشن است) کمک حساب می‌شود
     return others + (selfHelping ? 1 : 0);
   }

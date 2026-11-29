@@ -12,9 +12,13 @@ import 'dart:async';
 import 'dart:math';
 
 import 'package:flutter/foundation.dart';
+import 'package:payesh_secure/payesh_secure.dart';
 
 import '../monitor/net_meter.dart';
 import '../power/activity.dart';
+
+/// کلید روشن/خاموش بودن «بار لحظه‌ای» روی داشبورد (پیش‌فرض: خاموش).
+const String liveLoadKey = 'owner.router.live-load';
 
 abstract final class ArchModes {
   static const String db = 'db';
@@ -312,7 +316,11 @@ class LoadRouter extends ChangeNotifier {
     this.busy,
     DateTime Function()? now,
     this.thresholds = ownerRouteThresholds,
+    this.store,
   }) : _now = now ?? DateTime.now;
+
+  /// انبار امن برای ماندگار کردن کلید «بار لحظه‌ای» (null ⇒ فقط حافظه).
+  final SecureStore? store;
 
   /// ردیف ۱۹۱: آستانه‌های بالا/پایین رفتن پله (پیش‌فرض: زودتر از رنگ زرد).
   final RouteThresholds thresholds;
@@ -332,6 +340,64 @@ class LoadRouter extends ChangeNotifier {
   TierStats db = const TierStats();
   TierStats? external;
   int? helpers;
+
+  /// مجری‌های آنلاین شبکه به تفکیک کلاس (owner/school/cloudflare/actions)؛
+  /// از حضور ثبت‌شده در دیتابیس — برای کارت «مسیر اتصال کاربران».
+  Map<String, int> executorsByClass = const {};
+
+  /// کلید «بار لحظه‌ای» داشبورد — پیش‌فرض خاموش: خاموش ⇒ هیچ نمونه‌برداری
+  /// دوره‌ای (نه شمارش کمکی‌ها، نه بررسی سرور بیرونی) انجام نمی‌شود.
+  bool liveLoad = false;
+  bool _liveLoadPrefLoaded = false;
+  int _lastForcedAt = -1 << 62;
+
+  /// روشن/خاموش کردن نمونه‌برداری زندهٔ مسیر و بار؛ انتخاب ماندگار می‌شود.
+  void setLiveLoad(bool on) {
+    liveLoad = on;
+    final st = store;
+    if (st != null) {
+      unawaited(() async {
+        try {
+          await st.write(liveLoadKey, on ? '1' : '0');
+        } on SecureStoreException {
+          // فقط تا بستن برنامه
+        }
+      }());
+    }
+    if (on) {
+      start();
+    } else {
+      _timer?.cancel();
+      _timer = null;
+    }
+    if (!_disposed) notifyListeners();
+  }
+
+  Future<void> _loadLiveLoadPref() async {
+    if (_liveLoadPrefLoaded) return;
+    _liveLoadPrefLoaded = true;
+    try {
+      final v = await store?.read(liveLoadKey);
+      if (v == '1' && !liveLoad) {
+        liveLoad = true;
+        start();
+        if (!_disposed) notifyListeners();
+      }
+    } on SecureStoreException {
+      // پیش‌فرض: خاموش
+    }
+  }
+
+  /// سنجش فوری دوباره (تغییر وضعیت کمکی/سیاست) — با سقف دو ثانیه بین اجبارها.
+  Future<void> refreshNow() {
+    final now = _now().millisecondsSinceEpoch;
+    if (now - _lastForcedAt < 2000) return tick();
+    _lastForcedAt = now;
+    _helpersAt = -1 << 62;
+    _extAt = -1 << 62;
+    return tick();
+  }
+
   String _extUrl = '';
   int _extAt = -1 << 62;
   bool _extOk = false;
@@ -345,6 +411,9 @@ class LoadRouter extends ChangeNotifier {
 
   void start({Duration every = const Duration(seconds: 5)}) {
     LoopLag.instance.start();
+    unawaited(_loadLiveLoadPref());
+    // پیش‌فرض خاموش: تا مالک «بار لحظه‌ای» را روشن نکند نمونه‌برداری دوره‌ای نداریم.
+    if (!liveLoad) return;
     // ردیف ۱۷۷: کوچک‌شده/بیکار ⇒ هر ۶۰ ثانیه (نه ۵)؛ سرور کمکی همین دستگاه هنوز پیرو می‌ماند
     _timer ??= PacedTimer.periodic(
       every,
@@ -436,6 +505,8 @@ class LoadRouter extends ChangeNotifier {
   void dispose() {
     _disposed = true;
     _timer?.cancel();
+    _timer = null;
+    LoopLag.instance.stop();
     super.dispose();
   }
 }

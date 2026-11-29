@@ -338,6 +338,7 @@ void main() {
         now: () => clock,
       );
       await tester.runAsync(router.tick);
+      router.liveLoad = true;
       // ردیف ۱۵۶: نسخهٔ درون کادر «نبض» بدون Card
       await pump(tester, LoadCard(router: router, embedded: true));
       expect(find.byKey(const Key('load-card')), findsOneWidget);
@@ -362,7 +363,7 @@ void main() {
       NetMeter.reset();
     });
 
-    testWidgets('کارت «مسیر دیتابیس»: هر سه مسیر با وضعیت و علت', (
+    testWidgets('کارت «مسیر اتصال کاربران»: چهار جزء شبکه با وضعیت و علت', (
       tester,
     ) async {
       NetMeter.reset();
@@ -371,20 +372,43 @@ void main() {
         policy: () => (mode: ArchModes.helpers, external: ''),
         now: () => clock,
       );
+      router.executorsByClass = const {
+        'owner': 1,
+        'cloudflare': 2,
+        'actions': 0,
+      };
       await tester.runAsync(router.tick);
-      await pump(tester, RouteStatusCard(router: router));
-      expect(find.byKey(const Key('route-status-card')), findsOneWidget);
-      expect(find.text('مسیر دیتابیس'), findsOneWidget);
-      for (final tier in ['db', 'helpers', 'external']) {
-        expect(
-          find.byKey(Key('route-status-$tier')),
-          findsOneWidget,
-          reason: tier,
-        );
+      router.helpers = 3;
+      router.liveLoad = true;
+      await pump(tester, NetworkPathCard(router: router));
+      expect(find.byKey(const Key('netpath-card')), findsOneWidget);
+      expect(find.text('مسیر اتصال کاربران'), findsOneWidget);
+      for (final id in ['cloudflare', 'actions', 'helpers', 'db']) {
+        expect(find.byKey(Key('netpath-$id')), findsOneWidget, reason: id);
       }
-      expect(find.textContaining('سرور مرکزی در زنجیره نیست'), findsOneWidget);
+      expect(find.textContaining('مجری کلودفلر آنلاین'), findsOneWidget);
+      expect(find.textContaining('سیستم کمکی آنلاین'), findsOneWidget);
       router.dispose();
       NetMeter.reset();
+    });
+
+    testWidgets('«بار لحظه‌ای» پیش‌فرض خاموش است و با کلید روشن می‌شود', (
+      tester,
+    ) async {
+      final router = LoadRouter(
+        policy: () => (mode: ArchModes.helpers, external: ''),
+      );
+      expect(router.liveLoad, isFalse);
+      await pump(tester, LoadCard(router: router));
+      expect(find.byKey(const Key('load-off-note')), findsOneWidget);
+      expect(find.byKey(const Key('load-rpm')), findsNothing);
+      await tester.tap(find.byKey(const Key('load-live-switch')));
+      await tester.pump();
+      expect(router.liveLoad, isTrue);
+      expect(find.byKey(const Key('load-rpm')), findsOneWidget);
+      router.setLiveLoad(false);
+      LoopLag.instance.stop();
+      router.dispose();
     });
   });
 }

@@ -58,85 +58,117 @@ class RouteChainView extends StatelessWidget {
   }
 }
 
-/// کارت «مسیر دیتابیس» (کنار «بار لحظه‌ای»): هر سه مسیر ممکن، وضعیت هرکدام و
-/// علت قطع/کنار بودن هر مسیر — نه فقط زنجیرهٔ فعلی.
-class RouteStatusCard extends StatelessWidget {
-  const RouteStatusCard({super.key, required this.router});
+/// کارت «مسیر اتصال کاربران» (کنار «بار لحظه‌ای»): در لحظه نشان می‌دهد درخواست‌ها
+/// و پردازش‌های کل شبکه از چه مسیری می‌گذرند — کلودفلر، گیت‌هاب اکشن، سیستم‌های
+/// کمکی و دیتابیس — با وضعیت و علت هر جزء. داده‌ها زنده از همان شمارش حضور مجری‌ها
+/// و مسیر بار می‌آید و با هر تغییر وضعیت همان لحظه تازه می‌شود.
+class NetworkPathCard extends StatelessWidget {
+  const NetworkPathCard({super.key, required this.router});
   final LoadRouter router;
 
-  ({String label, PayeshTone tone, String why}) _status(String tier) {
+  ({String label, PayeshTone tone, String why}) _node(String id) {
     final st = router.state;
-    final inChain = st.chain.contains(tier);
-    final idx = st.chain.indexOf(tier);
-    final isActive = inChain && idx <= st.level;
-    final stats = switch (tier) {
-      RouteTiers.db => router.db,
-      RouteTiers.external => router.external,
-      _ => null,
-    };
-    if (tier == RouteTiers.external && router.external == null) {
-      return (
-        label: 'تنظیم نشده',
-        tone: PayeshTone.neutral,
-        why: router.policy().mode == ArchModes.external
-            ? 'حالت معماری روی «سرور مرکزی» است ولی نشانی سرور مرکزی ثبت نشده یا پاسخش هنوز نرسیده؛ مسیر از دیتابیس می‌رود.'
-            : 'در حالت معماری فعلی سرور مرکزی در زنجیره نیست؛ فقط وقتی حالت روی «سرور مرکزی» باشد وارد مسیر می‌شود.',
-      );
+    final counts = router.executorsByClass;
+    final unknown = router.helpers == null;
+    switch (id) {
+      case 'cloudflare':
+        final n = counts['cloudflare'] ?? 0;
+        if (unknown) {
+          return (
+            label: 'نامعلوم',
+            tone: PayeshTone.neutral,
+            why: 'هنوز حضور مجری‌ها از دیتابیس خوانده نشده است؛ با روشن کردن «بار لحظه‌ای» در لحظه خوانده می‌شود.',
+          );
+        }
+        return n > 0
+            ? (
+                label: 'آنلاین',
+                tone: PayeshTone.success,
+                why:
+                    '${faNumber(n)} مجری کلودفلر آنلاین است؛ کاربران بیرون از مدرسه از تونل کلودفلر به دیتابیس می‌رسند.',
+              )
+            : (
+                label: 'مجرایی نیست',
+                tone: PayeshTone.warning,
+                why: 'الان هیچ مجری کلودفلری آنلاین نیست؛ یا تونل روی سرورهای مدرسه بالا نیامده، یا حالت اتصال روی راه دیگری است (از «زیرساخت ← حالت اتصال» دیده می‌شود).',
+              );
+      case 'actions':
+        final n = counts['actions'] ?? 0;
+        if (unknown) {
+          return (
+            label: 'نامعلوم',
+            tone: PayeshTone.neutral,
+            why: 'هنوز حضور مجری‌ها از دیتابیس خوانده نشده است؛ با روشن کردن «بار لحظه‌ای» در لحظه خوانده می‌شود.',
+          );
+        }
+        return n > 0
+            ? (
+                label: 'آنلاین',
+                tone: PayeshTone.success,
+                why:
+                    '${faNumber(n)} مجری گیت‌هاب اکشن آنلاین است و کارهای شبکه (مثل ساخت به‌روزرسانی) را برمی‌دارد.',
+              )
+            : (
+                label: 'مجرایی نیست',
+                tone: PayeshTone.neutral,
+                why: 'الان مجری گیت‌هاب اکشنی آنلاین نیست؛ کارها روی مجری‌های دیگر (سیستم‌های کمکی و همین پنل) می‌روند و فقط وقتی کاری برای اکشن بیاید اجراکننده‌اش بیدار می‌شود.',
+              );
+      case 'helpers':
+        final total = router.helpers;
+        if (total == null) {
+          return (
+            label: 'نامعلوم',
+            tone: PayeshTone.neutral,
+            why: 'هنوز شمارش سیستم‌های کمکی از دیتابیس خوانده نشده است.',
+          );
+        }
+        final owners = counts['owner'] ?? 0;
+        final schools = counts['school'] ?? 0;
+        final detail =
+            ' (${faNumber(owners)} سیستم مالک، ${faNumber(schools)} سرور مدرسه)';
+        if (st.helpersActive) {
+          return (
+            label: 'در حال پردازش',
+            tone: PayeshTone.warning,
+            why:
+                'دیتابیس کمک خواسته و الان پردازش‌ها روی سیستم‌های کمکی هم می‌رود: ${faNumber(total)} سیستم کمکی آنلاین$detail. ${routeReasonFa(st.reason)}',
+          );
+        }
+        return total > 0
+            ? (
+                label: 'آنلاین و آماده',
+                tone: PayeshTone.success,
+                why:
+                    '${faNumber(total)} سیستم کمکی آنلاین است$detail ولی فعلاً پردازش روی دیتابیس است؛ اگر دیتابیس زیر بار برود خودکار به کمک می‌آیند.',
+              )
+            : (
+                label: 'کمکی روشن نیست',
+                tone: PayeshTone.danger,
+                why: 'هیچ سیستم کمکی‌ای آنلاین نیست؛ اگر دیتابیس زیر بار برود کمکی برای آمدن ندارد. از کارت «پردازش کمکی» همین سیستم را روشن کنید.',
+              );
+      default: // db
+        final db = router.db;
+        if (db.n == 0) {
+          return (
+            label: st.primary == RouteTiers.db ? 'مسیر اصلی' : 'در زنجیره',
+            tone: PayeshTone.info,
+            why: 'هنوز درخواستی در این بازه ثبت نشده است؛ دیتابیس مقصد نهایی همهٔ درخواست‌هاست.',
+          );
+        }
+        if (tierStressed(db, router.thresholds)) {
+          return (
+            label: 'زیر بار',
+            tone: PayeshTone.warning,
+            why:
+                'دیتابیس زیر بار است و مسیر پردازش به کمک بقیه رفته است. ${routeReasonFa(st.reason)}',
+          );
+        }
+        return (
+          label: st.primary == RouteTiers.db ? 'مسیر اصلی' : 'سالم',
+          tone: PayeshTone.success,
+          why: 'همهٔ درخواست‌ها به دیتابیس می‌رسند و پاسخ می‌گیرند؛ مشکلی دیده نمی‌شود.',
+        );
     }
-    if (tier == RouteTiers.external && router.external?.ok == false) {
-      return (
-        label: 'قطع',
-        tone: PayeshTone.danger,
-        why:
-            'سرور مرکزی در آخرین بررسی پاسخ نداد؛ مسیر به پلهٔ بعد (دیتابیس) رفته است. ${routeReasonFa(st.reason)}',
-      );
-    }
-    if (!inChain) {
-      return (
-        label: 'خارج از زنجیره',
-        tone: PayeshTone.neutral,
-        why: tier == RouteTiers.helpers
-            ? 'حالت معماری روی «فقط دیتابیس» است؛ سیستم‌های کمکی در این حالت هیچ پردازشی نمی‌گیرند.'
-            : 'در حالت معماری فعلی این مسیر در زنجیره نیست.',
-      );
-    }
-    if (tier == RouteTiers.helpers && (router.helpers ?? 1) == 0 && !isActive) {
-      return (
-        label: 'کمکی روشن نیست',
-        tone: PayeshTone.warning,
-        why: 'الان هیچ سیستم کمکی روشنی نیست؛ اگر دیتابیس زیر بار برود کمکی برای آمدن ندارد. از کارت «پردازش کمکی» همین سیستم را روشن کنید یا سیستم کمکی دیگری را باز کنید.',
-      );
-    }
-    if (stats != null && tierStressed(stats, router.thresholds)) {
-      return (
-        label: 'زیر بار',
-        tone: PayeshTone.warning,
-        why:
-            'زمان پاسخ یا نرخ خطای این مسیر از حد گذشته است. ${routeReasonFa(st.reason)}',
-      );
-    }
-    if (isActive && idx == 0) {
-      return (
-        label: 'مسیر اصلی',
-        tone: PayeshTone.success,
-        why: tier == RouteTiers.helpers
-            ? 'الان مسیر اصلی است و پردازش‌ها روی سیستم‌های کمکی می‌رود.'
-            : 'الان همهٔ پردازش‌ها از این مسیر می‌رود و مشکلی دیده نمی‌شود.',
-      );
-    }
-    if (isActive) {
-      return (
-        label: 'در حال کمک',
-        tone: PayeshTone.warning,
-        why:
-            'مسیر اصلی زیر بار رفت و این مسیر به کمک آمده است. ${routeReasonFa(st.reason)}',
-      );
-    }
-    return (
-      label: 'آماده',
-      tone: PayeshTone.neutral,
-      why: 'در زنجیره هست ولی فعلاً لازم نشده؛ اگر مسیر اصلی زیر بار برود خودکار به کمک می‌آید.',
-    );
   }
 
   @override
@@ -146,18 +178,14 @@ class RouteStatusCard extends StatelessWidget {
       final tk = context.tokens;
       final t = Theme.of(context).textTheme;
       final st = router.state;
-      // اول مسیرهای زنجیرهٔ فعلی به همان ترتیب، بعد بقیهٔ مسیرها.
-      final tiers = [
-        ...st.chain,
-        for (final tier in const [
-          RouteTiers.external,
-          RouteTiers.db,
-          RouteTiers.helpers,
-        ])
-          if (!st.chain.contains(tier)) tier,
+      const nodes = [
+        ('cloudflare', 'کلودفلر', Icons.cloud_outlined),
+        ('actions', 'گیت‌هاب اکشن', Icons.code_outlined),
+        ('helpers', 'سیستم‌های کمکی', Icons.hub_outlined),
+        ('db', 'دیتابیس', Icons.storage_outlined),
       ];
       return Card(
-        key: const Key('route-status-card'),
+        key: const Key('netpath-card'),
         child: Padding(
           padding: const EdgeInsets.all(PayeshTokens.space4),
           child: Column(
@@ -168,32 +196,35 @@ class RouteStatusCard extends StatelessWidget {
                 children: [
                   Icon(Icons.route_outlined, color: tk.primary),
                   const SizedBox(width: 6),
-                  Expanded(child: Text('مسیر دیتابیس', style: t.titleMedium)),
+                  Expanded(
+                    child: Text('مسیر اتصال کاربران', style: t.titleMedium),
+                  ),
                   StatusBadge(
-                    archModeTitles[router.policy().mode] ?? '',
-                    key: const Key('route-status-mode'),
-                    tone: PayeshTone.info,
+                    router.liveLoad ? 'زنده' : 'خاموش',
+                    key: const Key('netpath-live'),
+                    tone: router.liveLoad
+                        ? PayeshTone.success
+                        : PayeshTone.neutral,
                   ),
                 ],
               ),
               const SizedBox(height: 6),
               Text(
-                routeReasonFa(st.reason),
-                key: const Key('route-status-reason'),
+                !router.liveLoad
+                    ? 'نمونه‌برداری خاموش است؛ برای دیدن زندهٔ مسیر، «بار لحظه‌ای» را روشن کنید.'
+                    : st.helpersActive
+                    ? 'الان پردازش بین دیتابیس و سیستم‌های کمکی تقسیم می‌شود.'
+                    : 'الان همهٔ پردازش‌ها روی دیتابیس است و بقیهٔ مسیر آمادهٔ کمک‌اند.',
+                key: const Key('netpath-summary'),
                 style: t.bodySmall?.copyWith(color: tk.muted),
               ),
-              for (final tier in tiers) ...[
+              for (final (id, title, icon) in nodes) ...[
                 const SizedBox(height: 10),
                 Builder(
                   builder: (context) {
-                    final s = _status(tier);
-                    final stats = switch (tier) {
-                      RouteTiers.db => router.db,
-                      RouteTiers.external => router.external,
-                      _ => null,
-                    };
+                    final s = _node(id);
                     return Container(
-                      key: Key('route-status-$tier'),
+                      key: Key('netpath-$id'),
                       padding: const EdgeInsets.all(PayeshTokens.space3),
                       decoration: BoxDecoration(
                         border: Border.all(color: tk.line),
@@ -206,9 +237,11 @@ class RouteStatusCard extends StatelessWidget {
                         children: [
                           Row(
                             children: [
+                              Icon(icon, size: 18, color: tk.muted),
+                              const SizedBox(width: 6),
                               Expanded(
                                 child: Text(
-                                  routeTierTitles[tier] ?? tier,
+                                  title,
                                   style: t.bodyMedium?.copyWith(
                                     fontWeight: FontWeight.w700,
                                   ),
@@ -222,15 +255,9 @@ class RouteStatusCard extends StatelessWidget {
                             s.why,
                             style: t.bodySmall?.copyWith(color: tk.muted),
                           ),
-                          if (stats != null && stats.n > 0)
+                          if (id == 'db' && router.db.n > 0)
                             Text(
-                              'p95: ${_ms(stats.p95)} · میانگین: ${_ms(stats.avg)} · خطا: ${_pct(stats.err)}',
-                              style: t.bodySmall?.copyWith(color: tk.muted),
-                            ),
-                          if (tier == RouteTiers.helpers &&
-                              router.helpers != null)
-                            Text(
-                              '${faNumber(router.helpers!)} سیستم کمکی روشن',
+                              'درخواست در دقیقه: ${faNumber(router.db.perMin)} · p95: ${_ms(router.db.p95)} · خطا: ${_pct(router.db.err)}',
                               style: t.bodySmall?.copyWith(color: tk.muted),
                             ),
                         ],
@@ -482,57 +509,81 @@ class LoadCard extends StatelessWidget {
               Icon(Icons.speed, color: tk.primary),
               const SizedBox(width: 6),
               Expanded(child: Text('بار لحظه‌ای', style: t.titleMedium)),
-              StatusBadge(
-                archModeTitles[router.policy().mode] ?? '',
-                key: const Key('load-mode'),
-                tone: PayeshTone.info,
+              Text(
+                router.liveLoad ? 'روشن' : 'خاموش',
+                style: t.bodySmall?.copyWith(color: tk.muted),
+              ),
+              Switch(
+                key: const Key('load-live-switch'),
+                value: router.liveLoad,
+                onChanged: router.setLiveLoad,
               ),
             ],
           ),
-          const SizedBox(height: 10),
-          Wrap(
-            spacing: 8,
-            runSpacing: 8,
-            children: [
-              metric(
-                'rpm',
-                'درخواست در دقیقه',
-                faNumber(db.perMin),
-                PayeshTone.info,
-              ),
-              metric('p95', 'زمان پاسخ p95', _ms(db.p95), msTone(db.p95)),
-              metric('avg', 'میانگین پاسخ', _ms(db.avg), msTone(db.avg)),
-              metric(
-                'err',
-                'نرخ خطا',
-                _pct(db.err),
-                db.err > routeThresholds.errHi
-                    ? PayeshTone.danger
-                    : db.err > 0
-                    ? PayeshTone.warning
-                    : PayeshTone.success,
-              ),
-            ],
-          ),
-          const SizedBox(height: 10),
-          RouteChainView(state: st),
-          const SizedBox(height: 4),
-          Text(
-            routeReasonFa(st.reason),
-            key: const Key('load-reason'),
-            style: t.bodySmall?.copyWith(color: tk.muted),
-          ),
-          // ردیف ۱۹۱: دیتابیس داخلی با VPN روشن مستقیم از کارت شبکه می‌رود (یا نه)
-          if (DirectRoute.instance.mode != DirectMode.normal)
-            Text(
-              DirectRoute.instance.statusFa,
-              key: const Key('load-direct'),
-              style: t.bodySmall?.copyWith(
-                color: DirectRoute.instance.mode == DirectMode.direct
-                    ? tk.success
-                    : tk.warning,
-              ),
+          const SizedBox(height: 6),
+          Align(
+            alignment: AlignmentDirectional.centerStart,
+            child: StatusBadge(
+              archModeTitles[router.policy().mode] ?? '',
+              key: const Key('load-mode'),
+              tone: PayeshTone.info,
             ),
+          ),
+          if (!router.liveLoad)
+            Padding(
+              padding: const EdgeInsets.only(top: 10),
+              child: Text(
+                'بار لحظه‌ای خاموش است؛ نمونه‌برداری دوره‌ای از مسیر و دیتابیس انجام نمی‌شود تا وقتی روشنش کنید.',
+                key: const Key('load-off-note'),
+                style: t.bodySmall?.copyWith(color: tk.muted),
+              ),
+            )
+          else ...[
+            const SizedBox(height: 10),
+            Wrap(
+              spacing: 8,
+              runSpacing: 8,
+              children: [
+                metric(
+                  'rpm',
+                  'درخواست در دقیقه',
+                  faNumber(db.perMin),
+                  PayeshTone.info,
+                ),
+                metric('p95', 'زمان پاسخ p95', _ms(db.p95), msTone(db.p95)),
+                metric('avg', 'میانگین پاسخ', _ms(db.avg), msTone(db.avg)),
+                metric(
+                  'err',
+                  'نرخ خطا',
+                  _pct(db.err),
+                  db.err > routeThresholds.errHi
+                      ? PayeshTone.danger
+                      : db.err > 0
+                      ? PayeshTone.warning
+                      : PayeshTone.success,
+                ),
+              ],
+            ),
+            const SizedBox(height: 10),
+            RouteChainView(state: st),
+            const SizedBox(height: 4),
+            Text(
+              routeReasonFa(st.reason),
+              key: const Key('load-reason'),
+              style: t.bodySmall?.copyWith(color: tk.muted),
+            ),
+            // ردیف ۱۹۱: دیتابیس داخلی با VPN روشن مستقیم از کارت شبکه می‌رود (یا نه)
+            if (DirectRoute.instance.mode != DirectMode.normal)
+              Text(
+                DirectRoute.instance.statusFa,
+                key: const Key('load-direct'),
+                style: t.bodySmall?.copyWith(
+                  color: DirectRoute.instance.mode == DirectMode.direct
+                      ? tk.success
+                      : tk.warning,
+                ),
+              ),
+          ],
         ],
       );
       if (embedded) {

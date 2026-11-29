@@ -95,29 +95,19 @@ class _LiveInfraPanelState extends State<LiveInfraPanel> {
         children: [
           Row(
             children: [
-              Expanded(
-                child: Row(
-                  children: [
-                    Flexible(
-                      child: Text(
-                        'پایش زنده زیرساخت',
-                        maxLines: 1,
-                        overflow: TextOverflow.ellipsis,
-                        style: Theme.of(context).textTheme.titleMedium
-                            ?.copyWith(fontWeight: FontWeight.w700),
-                      ),
-                    ),
-                    const SizedBox(width: 8),
-                    _LivePulse(
-                      on: widget.monitor.running && widget.monitor.liveEnabled,
-                      beat: widget.monitor.beats,
-                    ),
-                  ],
+              Flexible(
+                child: Text(
+                  'پایش زنده زیرساخت',
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: Theme.of(context).textTheme.titleMedium
+                      ?.copyWith(fontWeight: FontWeight.w700),
                 ),
               ),
-              Text(
-                widget.monitor.liveEnabled ? 'روشن' : 'خاموش',
-                style: TextStyle(fontSize: 12.5, color: tk.muted),
+              const SizedBox(width: 8),
+              _LivePulse(
+                on: widget.monitor.running && widget.monitor.liveEnabled,
+                beat: widget.monitor.beats,
               ),
               Switch(
                 key: const Key('live-monitor-switch'),
@@ -126,6 +116,10 @@ class _LiveInfraPanelState extends State<LiveInfraPanel> {
                   widget.monitor.setLiveEnabled(on);
                   if (on) unawaited(_loadInfra());
                 },
+              ),
+              Text(
+                widget.monitor.liveEnabled ? 'روشن' : 'خاموش',
+                style: TextStyle(fontSize: 12.5, color: tk.muted),
               ),
             ],
           ),

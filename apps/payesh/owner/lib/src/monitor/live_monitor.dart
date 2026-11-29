@@ -247,9 +247,10 @@ class LiveMonitor extends ChangeNotifier {
 
   bool get running => _timer != null;
 
-  /// دکمهٔ «پایش زنده» روی داشبورد: خاموش ⇒ هیچ سنجشی (نه دیتابیس، نه
-  /// سرویس‌ها) انجام نمی‌شود تا وقتی مالک دوباره روشنش کند. پیش‌فرض روشن است.
-  bool liveEnabled = true;
+  /// دکمهٔ «پایش زنده» روی داشبورد: خاموش ⇒ هیچ سنجش خودکاری (نه دیتابیس، نه
+  /// سرویس‌ها) انجام نمی‌شود تا وقتی مالک دوباره روشنش کند. پیش‌فرض خاموش است؛
+  /// فقط اگر مالک قبلاً روشنش کرده باشد (ذخیره‌شده «۱») روشن می‌ماند.
+  bool liveEnabled = false;
   bool _livePrefLoaded = false;
 
   /// روشن/خاموش کردن پایش زنده؛ انتخاب روی همین دستگاه ذخیره می‌شود.
@@ -289,14 +290,17 @@ class LiveMonitor extends ChangeNotifier {
     _livePrefLoaded = true;
     try {
       final v = await db?.store?.read(liveEnabledKey);
-      if (v == '0' && liveEnabled) {
-        liveEnabled = false;
-        _timer?.cancel();
-        _timer = null;
+      // پیش‌فرض خاموش؛ فقط انتخاب ذخیره‌شدهٔ «روشن» آن را روشن می‌کند.
+      if (v == '1' && !liveEnabled) {
+        liveEnabled = true;
+        if (_users > 0 && !_disposed) {
+          attachTimer();
+          unawaited(probeNow());
+        }
         _changed();
       }
     } on SecureStoreException {
-      // پیش‌فرض: روشن
+      // پیش‌فرض: خاموش
     }
   }
 
@@ -417,9 +421,10 @@ class LiveMonitor extends ChangeNotifier {
     _changed();
   }
 
-  /// سنجش فوری همه (لمس کارت هم همین را صدا می‌زند).
+  /// سنجش فوری همه (لمس کارت هم همین را صدا می‌زند) — دستی است و حتی با کلید
+  /// خاموش هم کار می‌کند؛ خاموشی فقط سنجش خودکار دوره‌ای را متوقف می‌کند.
   Future<void> probeNow() {
-    if (_disposed || !liveEnabled) return Future.value();
+    if (_disposed) return Future.value();
     return _probing ??= _probe().whenComplete(() => _probing = null);
   }
 

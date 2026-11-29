@@ -1,9 +1,12 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:payesh_owner_api/payesh_owner_api.dart';
 import 'package:payesh_ui/payesh_ui.dart';
 
 import '../infra/arch_card.dart';
 import '../monitor/live_panel.dart';
+import '../power/activity.dart';
 import '../schools/school_registry.dart';
 import 'dashboard_d2.dart';
 import '../widgets.dart';
@@ -17,6 +20,57 @@ class DashboardPage extends StatefulWidget {
 
 class _DashboardPageState extends OwnerPageState<DashboardPage> {
   ApiResult? _r;
+
+  // هماهنگی لحظه‌ای داشبورد: هر تغییر مسیر/کمکی همان لحظه خلاصه را تازه می‌کند
+  // و یک تازه‌سازی سبک دوره‌ای هم گزارش‌های تازهٔ مدارس را می‌آورد.
+  PacedTimer? _syncTimer;
+  String _routeSig = '';
+  bool _syncing = false;
+  bool _listening = false;
+  ChangeNotifier? _routerListened;
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    if (_listening) return;
+    _listening = true;
+    _routerListened = scope.router;
+    scope.router?.addListener(_onRouteChanged);
+    _syncTimer = PacedTimer.periodic(
+      const Duration(seconds: 20),
+      _refreshLive,
+      idleEvery: const Duration(seconds: 20),
+    );
+  }
+
+  void _onRouteChanged() {
+    final router = scope.router;
+    if (router == null) return;
+    final sig =
+        '${router.state.level}|${router.state.helpersActive}|'
+        '${router.helpers}|${router.executorsByClass}';
+    if (sig == _routeSig) return;
+    _routeSig = sig;
+    _refreshLive();
+  }
+
+  Future<void> _refreshLive() async {
+    if (_syncing || !mounted) return;
+    _syncing = true;
+    try {
+      await load();
+      if (mounted) setState(() {});
+    } finally {
+      _syncing = false;
+    }
+  }
+
+  @override
+  void dispose() {
+    _syncTimer?.cancel();
+    _routerListened?.removeListener(_onRouteChanged);
+    super.dispose();
+  }
 
   /// Row 180 design 2: the registry read behind the KPI cards and the «مدارس» card.
   OwnerOverview? _ov;
@@ -180,6 +234,7 @@ class _DashboardPageState extends OwnerPageState<DashboardPage> {
     return PageList(
       onRefresh: () async {
         await reload();
+        await router?.refreshNow();
         await monitor?.probeNow();
       },
       children: [
@@ -195,7 +250,7 @@ class _DashboardPageState extends OwnerPageState<DashboardPage> {
             key: const Key('dash-load-route'),
             builder: (context, box) {
               final load = LoadCard(router: router);
-              final route = RouteStatusCard(router: router);
+              final route = NetworkPathCard(router: router);
               if (box.maxWidth >= 900) {
                 return IntrinsicHeight(
                   child: Row(

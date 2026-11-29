@@ -101,6 +101,7 @@ payesh_disk_free_pct 60 1700000000
         ),
         now: () => now,
       );
+      m.setLiveEnabled(true);
       m.tick();
       NetMeter.record(NetMeter.db, sent: 2000, received: 6000, elapsedMs: 40);
       now = now.add(const Duration(seconds: 2));
@@ -133,7 +134,7 @@ payesh_disk_free_pct 60 1700000000
       m.dispose();
     });
 
-    test('پایش خاموش (دکمهٔ داشبورد) ⇒ هیچ سنجشی انجام نمی‌شود', () async {
+    test('پایش پیش‌فرض خاموش است؛ سنجش خودکار نه، دستی بله', () async {
       final m = LiveMonitor(
         db: DbSource(
           settings: () async => settings,
@@ -142,15 +143,17 @@ payesh_disk_free_pct 60 1700000000
         ),
         now: () => t0,
       );
-      m.setLiveEnabled(false);
+      // پیش‌فرض: خاموش (بدون هیچ setLiveEnabled)
       expect(m.liveEnabled, isFalse);
-      await m.probeNow();
+      m.attach();
       m.tick();
       expect(m.items.single.up, isNull);
       expect(m.beats, 0);
-      m.setLiveEnabled(true);
+      // سنجش دستی (لمس/رفرش) حتی خاموش هم کار می‌کند
       await m.probeNow();
       expect(m.items.single.up, isTrue);
+      m.setLiveEnabled(true);
+      expect(m.running, isTrue);
       m.dispose();
     });
 
@@ -289,6 +292,7 @@ payesh_disk_free_pct 60 1700000000
             );
           },
         )..setInfra(infra());
+        m.setLiveEnabled(true);
         await m.probeNow();
         now = now.add(const Duration(seconds: 5));
         await m.probeNow();
@@ -447,33 +451,35 @@ payesh_disk_free_pct 60 1700000000
       var now = t0;
       final m =
           LiveMonitor(
-            db: DbSource(
-              settings: () async => settings,
-              transport: b.transport,
-              store: store,
-            ),
-            now: () => now,
-            fetcher: (_) async => const MetricsScrape(
-              latencyMs: 7,
-              values: {
-                'payesh_net_rx_bytes_total': 1000,
-                'payesh_net_tx_bytes_total': 2000,
-                'payesh_cpu_usage_pct': 12,
-              },
-            ),
-          )..setInfra({
-            'services': [
-              {'id': 's1', 'name': 'سرور مدرسه'},
-            ],
-            'endpoints': [
-              {
-                'id': 'e1',
-                'service_id': 's1',
-                'url': 'https://school.example.ir/metrics',
-                'enabled': true,
-              },
-            ],
-          });
+              db: DbSource(
+                settings: () async => settings,
+                transport: b.transport,
+                store: store,
+              ),
+              now: () => now,
+              fetcher: (_) async => const MetricsScrape(
+                latencyMs: 7,
+                values: {
+                  'payesh_net_rx_bytes_total': 1000,
+                  'payesh_net_tx_bytes_total': 2000,
+                  'payesh_cpu_usage_pct': 12,
+                },
+              ),
+            )
+            ..setInfra({
+              'services': [
+                {'id': 's1', 'name': 'سرور مدرسه'},
+              ],
+              'endpoints': [
+                {
+                  'id': 'e1',
+                  'service_id': 's1',
+                  'url': 'https://school.example.ir/metrics',
+                  'enabled': true,
+                },
+              ],
+            })
+            ..setLiveEnabled(true);
       await tester.pumpWidget(
         PayeshMaterialApp(
           title: 't',

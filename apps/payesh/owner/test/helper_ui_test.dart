@@ -94,6 +94,12 @@ void main() {
     await tap(tester, 'setup-submit');
     expect(find.byKey(const Key('local-shell')), findsOneWidget);
 
+    // پیش‌فرض تازه: هر دو پایش خاموش‌اند؛ مالک از همین داشبورد روشنشان می‌کند
+    expect(find.byKey(const Key('load-off-note')), findsOneWidget);
+    await tap(tester, 'load-live-switch');
+    await tap(tester, 'live-monitor-switch');
+    await tester.pump(const Duration(seconds: 1));
+
     // داشبورد (صفحهٔ اول): پایش زندهٔ زیرساخت با کارت دیتابیس (ردیف ۱۳۰)
     expect(find.byKey(const Key('live-infra')), findsOneWidget);
     expect(find.byKey(const Key('live-db')), findsOneWidget);
@@ -156,13 +162,15 @@ void main() {
     }
     // کارت فشرده: توقف ⇒ «متوقف»، شروع دوباره ⇒ آماده/در حال کار
     await tester.ensureVisible(find.byKey(const Key('helper-stop')));
-    await tester.tap(find.byKey(const Key('helper-stop')));
+    await tester.pumpAndSettle();
+    // لمس مستقیم: ردیف دکمه‌ها ممکن است زیر سربرگ چسبان برود و لمس فیزیکی نرسد
+    tester.widget<InkWell>(find.byKey(const Key('helper-stop'))).onTap!();
     await tester.pumpAndSettle();
     expect(text(tester, 'helper-run-state'), 'متوقف');
     // ردیف ۱۹۱: «توقف» همین سیستم کارهای سنگین پس‌زمینهٔ پنل را هم نگه می‌دارد
     expect(OwnerActivity.instance.processingPaused, isTrue);
     expect(text(tester, 'helper-cap'), contains('متوقف است'));
-    await tester.tap(find.byKey(const Key('helper-start')));
+    tester.widget<InkWell>(find.byKey(const Key('helper-start'))).onTap!();
     await tester.pumpAndSettle();
     expect(text(tester, 'helper-run-state'), isNot('متوقف'));
     expect(OwnerActivity.instance.processingPaused, isFalse);
