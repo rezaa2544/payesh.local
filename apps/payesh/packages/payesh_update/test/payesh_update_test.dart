@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'dart:convert';
 import 'dart:io';
 
@@ -674,6 +675,29 @@ void main() {
     });
 
     test(
+      'بررسی آپدیت سقف زمانی دارد ⇒ روی شبکهٔ آویزان «در حال بررسی» نمی‌ماند',
+      () async {
+        final u = AppUpdater(
+          channel: channel,
+          http: () => _HangingHttp(),
+          windows: false,
+          currentBuild: 7,
+          retry: UpdateRetry.none,
+          checkTimeout: const Duration(milliseconds: 150),
+          apkInstaller: FakeInstaller(Directory('${tmp.path}/cache-hang')),
+          stagingRoot: staging,
+          installDir: install,
+        );
+        final sw = Stopwatch()..start();
+        await u.check();
+        expect(sw.elapsed, lessThan(const Duration(seconds: 5)));
+        expect(u.phase, UpdatePhase.failed);
+        expect(u.error, const UpdateException('network').messageFa);
+        await u.dispose();
+      },
+    );
+
+    test(
       'حافظهٔ پر ⇒ پیش از دانلود پیام روشنِ «جا نیست»، نه خطای تجزیه',
       () async {
         final h = http();
@@ -1203,6 +1227,19 @@ void main() {
     expect(UpdateArgs.parse(const []).now, isFalse);
     expect(none.manifest('x'), isNull);
   });
+}
+
+/// HTTP که هرگز جواب نمی‌دهد (شبکهٔ فیلترشده‌ای که اتصال را آویزان نگه می‌دارد).
+final class _HangingHttp implements UpdateHttp {
+  @override
+  Future<List<int>?> get(
+    Uri url, {
+    int maxBytes = 1 << 30,
+    void Function(int received)? onBytes,
+  }) => Completer<List<int>?>().future;
+
+  @override
+  void close() {}
 }
 
 final class FakeInstaller implements ApkInstaller, FreeSpaceProbe {

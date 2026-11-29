@@ -40,6 +40,7 @@ class AppUpdater {
     this.retry = const UpdateRetry(),
     this.exitApp,
     this.relays,
+    this.checkTimeout = const Duration(seconds: 30),
     int? currentBuild,
     DateTime Function()? clock,
   }) : clock = clock ?? DateTime.now,
@@ -66,6 +67,9 @@ class AppUpdater {
   final ApkInstaller? apkInstaller;
   final Future<void> Function(Uri url)? openUrl;
   final UpdateRetry retry;
+
+  /// سقف کلی زمان بررسی به‌روزرسانی (آزمون‌ها کوتاهش می‌کنند).
+  final Duration checkTimeout;
 
   /// بستن برنامه پس از شروع اسکریپت اعمال (پیش‌فرض `exit(0)`).
   final void Function()? exitApp;
@@ -204,7 +208,15 @@ class AppUpdater {
     _set(UpdatePhase.checking);
     final h = http();
     try {
-      final m = await _fetchFromAny(h);
+      /* سقف کلی بررسی: روی شبکهٔ فیلترشده (دادهٔ همراه بدون VPN) اتصال GitHub
+         ممکن است هر تلاش ۶۰ ثانیه آویزان بماند و «در حال بررسی» چند دقیقه
+         طول بکشد (روی گوشی واقعی دیده شد). ۳۰ ثانیه کافی است: رلهٔ مدرسه
+         سریع جواب می‌دهد و GitHub سالم هم در چند ثانیه می‌رسد. */
+      final m = await _fetchFromAny(h).timeout(
+        checkTimeout,
+        onTimeout: () =>
+            throw const UpdateException('network', 'check_timeout'),
+      );
       if (!isWindows) {
         // اندروید: بستهٔ کامل (APK) لازم است
         plan = UpdatePlan(m, const []);
@@ -250,7 +262,7 @@ class AppUpdater {
       h,
       url: _manifestUrl,
       schema: channel.schema,
-      retry: retry,
+      retry: quick,
     );
     relaySource = null;
     return m;
