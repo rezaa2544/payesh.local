@@ -222,6 +222,8 @@ function createHost(opts) {
        باشد؛ پس «میزبانی» نباید منتظر گره خوردن سرور اصلی به یک مدرسه بماند (شبیه‌سازی داکر: مرکزی
        هیچ مدرسه‌ای را میزبانی نمی‌کرد و ورود مدیرِ مدرسهٔ تازه همیشه شکست می‌خورد). */
     central = env.PAYESH_CENTRAL === '1',
+    /* ردیف ۱۹۸-F49: ورود هرگز بیش از این منتظر صندوقچه نمی‌ماند (گوشی واقعی: ۱۴–۱۹ ثانیه ⇒ «پاسخ نداد») */
+    loginPullMs = Number(env.PAYESH_LOGIN_PULL_MS) || 2500,
   } = opts;
   const key = crypto.randomBytes(24).toString('hex');
   const children = new Map();   /* sid → {sid, proc, port, instance, ready, readyAt, adopted, restarts, stopped} */
@@ -358,7 +360,18 @@ function createHost(opts) {
     if (!sch && now - freshPullAt > 10_000) {
       freshPullAt = now;
       const cfg = schools.cloud(store);
-      if (cfg) { try { reg = await schools.pullRegistry(store, cfg); } catch (e) { /* همان نسخهٔ محلی */ } }
+      /* ردیف ۱۹۸-F49: ورود معلم/دانش‌آموز/ولی (و هر رمز غلط) هم به این‌جا می‌رسد؛ اگر صندوقچه کند یا
+         قطع باشد (ECONNRESET پشت VPN)، همهٔ ورودها ۱۴–۱۹ ثانیه می‌ماندند و برنامه «سرور مدرسه پاسخ
+         نداد» نشان می‌داد. حالا حداکثر loginPullMs صبر؛ دریافت در پس‌زمینه ادامه می‌یابد و نسخهٔ محلی
+         را تازه می‌کند؛ شکست ⇒ ۶۰ ثانیه دوباره تلاش نمی‌کنیم. */
+      if (cfg) {
+        const pull = Promise.resolve().then(() => schools.pullRegistry(store, cfg))
+          .catch(() => { freshPullAt = Date.now() + 50_000; return null; });
+        let tm = null;
+        const got = await Promise.race([pull, new Promise(r => { tm = setTimeout(() => r(null), loginPullMs); })]);
+        clearTimeout(tm);
+        if (got) reg = got;
+      }
       sch = reg ? schools.findManager(reg.plain, body.phone) : null;
     }
     if (!reg || !sch || (b && sch.id === b.school_id) || !ID_RE.test(String(sch.id))) return null;

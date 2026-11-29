@@ -5993,6 +5993,15 @@ async function waitFor(fn, ms = 15000) {
       console.log('    ' + r.stdout.trim().split('\n').pop());
     });
 
+  /* ── ردیف ۱۹۸-F49: ورود گوشی روی سرور اصلیِ دارای مدرسه‌های میزبانی‌شده ۱۴–۱۹ ثانیه (صندوقچهٔ کند) ── */
+  await test('ردیف ۱۹۸-F49: ورود منتظر صندوقچهٔ کند/قطع نمی‌ماند (حداکثر loginPullMs، دریافت در پس‌زمینه، ۶۰ ثانیه درنگ پس از شکست؛ مدیر مدرسهٔ تازه همچنان پیدا می‌شود)',
+    async () => {
+      const { spawnSync } = require('child_process');
+      const r = spawnSync(process.execPath, ['--experimental-sqlite', '--disable-warning=ExperimentalWarning', path.join(ROOT, 'tests/login-latency-198.js')], { encoding: 'utf8', cwd: ROOT, timeout: 60000 });
+      assert.strictEqual(r.status, 0, 'login-latency-198: ' + (r.stdout || '').split('\n').filter(l => /^FAIL/.test(l)).join('\n') + (r.stderr || ''));
+      console.log('    ' + r.stdout.trim().split('\n').pop());
+    });
+
   /* ── ردیف ۱۹۷-Q05: به‌روزرسانی گوشی/ویندوز از راه سرور مدرسه (GitHub فیلتر) ── */
   await test('ردیف ۱۹۷-Q05: رلهٔ به‌روزرسانی — مانیفست/APK/فایل از راه سرور مدرسه با بررسی هش؛ نام دلخواه و هش فهرست‌نشده رد؛ GitHub قطع ⇒ نسخهٔ ذخیره‌شده',
     async () => {

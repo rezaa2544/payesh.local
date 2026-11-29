@@ -5,6 +5,10 @@
 import 'whats_new.dart';
 
 const List<ReleaseNote> kReleaseNotes = [
+  ReleaseNote('0.9.96', [
+    NoteItem('ورود به برنامهٔ مدرسه دیگر بی‌دلیل «سرور مدرسه پاسخ نداد» نمی‌گوید. وقتی اینترنتِ رایانهٔ مدرسه کند یا قطع بود، هر ورود معلم، دانش‌آموز یا ولی تا ۱۹ ثانیه منتظر می‌ماند و برنامه پیش از پاسخ کنار می‌کشید؛ حالا ورود در چند ثانیه انجام می‌شود.', {NoteAudience.school}),
+    NoteItem('سرور: ورود روی سرور اصلیِ دارای مدرسه‌های میزبانی‌شده حداکثر ۲٫۵ ثانیه منتظر دریافت فهرست مدارس از صندوقچه می‌ماند (دریافت در پس‌زمینه ادامه می‌یابد)؛ پس از شکستِ صندوقچه ۶۰ ثانیه دوباره تلاش نمی‌شود.', {NoteAudience.owner}),
+  ]),
   ReleaseNote('0.9.95', [
     NoteItem('به‌روزرسانی خودکار روی گوشی‌های شیائومی، ردمی و پوکو دیگر بی‌صدا گیر نمی‌کند. سیستم این گوشی‌ها نصب پنهان را رد می‌کند، پس حالا پنجرهٔ «نصب» خود سیستم یک بار باز می‌شود. اگر نصب انجام نشد، چراغ نسخه دیگر برای همیشه «در حال نصب» نمی‌ماند و با یک لمس یا در دور بعدی دوباره امتحان می‌شود.', {NoteAudience.school, NoteAudience.owner}),
     NoteItem('به‌روزرسانی اندروید: روی MIUI/HyperOS نشست نصب با تأیید سیستم ساخته می‌شود (رد PKMSImpl با Permission denied)؛ رد نشست با Permission denied به نصب‌کنندهٔ کلاسیک برمی‌گردد؛ خطای حافظه دیگر نصب‌کنندهٔ کلاسیک را با پیام گمراه‌کننده باز نمی‌کند؛ نصبی که ۳ دقیقه تمام نشد آزاد می‌شود.', {NoteAudience.owner}),
@@ -68,9 +72,5 @@ const List<ReleaseNote> kReleaseNotes = [
     NoteItem('دانش‌آموز حالا «پروندهٔ من» کامل دارد: معدل (اگر هنوز نمره‌ای نیست «—»)، کارنامه با یک سطر برای هر درس، و یادداشت‌های انضباطیِ خودش. صفحهٔ «امروز» دانش‌آموز هم تکلیف‌های باز، امتحان‌های پیش رو و آخرین یادداشت‌های انضباطی را نشان می‌دهد و دیگر پرونده را تکرار نمی‌کند.', {NoteAudience.school, NoteAudience.web}),
     NoteItem('مدیر از صفحهٔ «اطلاعیه‌ها» امتحان ثبت و حذف می‌کند: روز، درس یا عنوان، یک کلاس یا همهٔ مدرسه، و نوع داخلی یا نهایی. هر دانش‌آموز فقط امتحان‌های کلاس و پایهٔ خودش و امتحان‌های کل مدرسه را می‌بیند.', {NoteAudience.school, NoteAudience.web}),
     NoteItem('ردیف ۱۹۷ Q12 / F21 + Schemathesis + Dependabot. (۱) server/index.js readBody: بدنهٔ JSON که شیء نیست (null، عدد، رشته، آرایه) با 400 bad_json رد می‌شود و دیگر به 500 نمی‌رسد. این گارد مرکزی است و همهٔ مسیرها از جمله login، claim، transfer/redeem و unlock را پوشش می‌دهد؛ آزمون tests/auth-body-shape.js با ۳۴ بررسی (۲۵ مورد روی کد قبلی قرمز بود). (۲) .github/dependabot.yml برای npm (ریشه)، github-actions و pub (ریشهٔ workspace در apps/payesh که هر ۹ پکیج را پوشش می‌دهد) هر هفته، با cooldown ۷ روزه و بدون مرج خودکار. تصمیم pub در docs/security/DEPENDENCY-UPDATES.md ثبت شده: Dependabot، نه Renovate. (۳) F21: خواندن discipline برای student فقط ردیف‌های خودش (policy.js، records.dart؛ rowInScope ابری با studentIds=[uid])، مشاور همچنان هیچ؛ SchoolExams (slot 17، فقط مدیر، not_allowed/bad_date/text_required/text_too_long)؛ StudentRecord.average/reportCard/homework/exams/discipline؛ وب examsCard/studentHome/PAGES.record؛ parity act:exam-add، act:exam-delete، form:exam. آزمون‌ها: student-record-197 (R01–R06)، school_exams_197 (E197-01..03)، exam_197 (EX197-01..03)، leak-matrix-57 (+۴). W11-W02 به رفتار تازه به‌روز شد (خانهٔ دانش‌آموز پرونده را تکرار نمی‌کند) و جهش MU-03 در parity-128 به نام ناموجود exam-room منتقل شد چون form:exam اکنون واقعی است.', {NoteAudience.owner}),
-  ]),
-  ReleaseNote('0.9.81', [
-    NoteItem('نسخهٔ سرور مدرسه که در ۰٫۹٫۸۰ ساخته نشده بود، این بار ساخته و منتشر می‌شود؛ ابزارهای کلاسِ دبیر (اطلاعیهٔ کلاس، تکلیف، یادداشت انضباطی، ارجاع به مشاور) حالا روی سرور مدرسه هم فعال است.', {NoteAudience.school, NoteAudience.web}),
-    NoteItem('ردیف ۱۹۷ F19 — ادامهٔ ۰٫۹٫۸۰: build-and-release روی tests/leak-matrix-57.js شکست خورد چون ماتریس صریح نقش×مجموعه هنوز خواندن counselor_refs را برای دبیر ممنوع می‌دانست. ماتریس به قاعدهٔ F19 به‌روز شد و ۴ بررسی تازه گرفت: دبیر فقط ارجاعِ خودش (referred_by=خودش) را می‌بیند، نه ارجاع همکار، نه ارجاع بی‌امضا، و هرگز counselor_notes. پیش از انتشار همهٔ ۳۵ اسکریپت node که در CI صدا زده می‌شوند به‌صورت محلی اجرا شد. ۰٫۹٫۸۰ روی native-client، win32-edition، api-contract، win32-publish و web-app-publish سبز بود.', {NoteAudience.owner}),
   ]),
 ];
