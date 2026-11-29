@@ -5,6 +5,10 @@
 import 'whats_new.dart';
 
 const List<ReleaseNote> kReleaseNotes = [
+  ReleaseNote('0.9.93', [
+    NoteItem('سرور مدرسه حالا خودش را زنده نگه می‌دارد: اگر به هر دلیلی (قطع برق لحظه‌ای، بسته‌شدن پردازه، خطای ناگهانی) متوقف شود، در چند ثانیه خودکار برمی‌گردد و برنامه‌ها دوباره وصل می‌شوند؛ دیگر لازم نیست کسی دستی سرور را روشن کند.', {NoteAudience.school, NoteAudience.web}),
+    NoteItem('پایداری سرور مدرسه: ناظر سرور هر افتادن غیرمنتظره را با مکث پلکانی برمی‌گرداند (تا ۱۰ تلاش در ۱۰ دقیقه) و پس از آن با کد خطا خارج می‌شود تا تسک زمان‌بندی ویندوز دوباره شروعش کند.', {NoteAudience.owner}),
+  ]),
   ReleaseNote('0.9.92', [
     NoteItem('سال تحصیلی در صفحهٔ «کلاس‌ها»: مدیر حالا سال را خودش می‌بندد. «بستن سال و ارتقا» همهٔ دانش‌آموزان را یکجا به پایهٔ بعد می‌برد و هر کلاس را به کلاس پایهٔ بعدش (مثلاً «هفتم ۱» به «هشتم ۱») وصل می‌کند؛ مردودها را می‌شود «تکرار پایه» کرد، آخرین پایهٔ مقطع فارغ‌التحصیل می‌شود و ترک‌تحصیلی/انتقالی هم انتخاب دارد. پرونده و نمره‌های فارغ‌التحصیل‌ها پاک نمی‌شود. اگر کلاس سال بعد هنوز ساخته نشده، دانش‌آموز به «پیگیری» می‌رود تا کسی جا نماند.', {NoteAudience.school, NoteAudience.web}),
     NoteItem('پیش‌ثبت‌نام سال بعد هم‌زمان با سال جاری: نام، پایهٔ سال بعد، کد ملی و همراه ولی را ثبت کنید و «پذیرش» یا «رد» بزنید. پیش‌ثبت‌نام تا بستن سال کاربر نیست (وارد برنامه نمی‌شود و در فهرست‌ها شمرده نمی‌شود)؛ با بستن سال، پذیرفته‌ها دانش‌آموز سال تازه می‌شوند.', {NoteAudience.school, NoteAudience.web}),
@@ -68,9 +72,5 @@ const List<ReleaseNote> kReleaseNotes = [
   ReleaseNote('0.9.79', [
     NoteItem('اصلاح: کسی که گوشی یا رایانه‌اش را با «کارت پیوند» مدیر وصل کرده (بدون زدن رمز)، دیگر هنگام باز کردن دوبارهٔ برنامه به صفحهٔ «رمز تازه» فرستاده نمی‌شود؛ این صفحه فقط برای کسی است که با رمز اولیه (کد ملی) وارد شده باشد.', {NoteAudience.school, NoteAudience.web}),
     NoteItem('ردیف ۱۹۷ F16 (اصلاح 0.9.78): ستون devices.via (login/otp/pair/transfer) اضافه شد. refreshWithDevice فقط برای via=\'login\' مقدار must_change را می‌دهد؛ دستگاه‌های pair، transfer و دستگاه‌های قدیمیِ بدون via اجبار ندارند. tests/flow.js (جریان کاربری CI) دوباره سبز است. آزمون F03b در first-login-197 اضافه شد.', {NoteAudience.owner}),
-  ]),
-  ReleaseNote('0.9.78', [
-    NoteItem('امنیت حساب‌ها: رمز اولیهٔ هر کاربر کد ملی اوست که دیگران هم می‌دانند. حالا هر کس با همین رمز اولیه وارد شود، پیش از دیدن هر صفحه‌ای باید یک رمز تازه بگذارد (در وب و در برنامهٔ ویندوز و گوشی). رمز تازه نمی‌تواند همان کد ملی یا همان رمز فعلی باشد؛ رمزی که هنگام ورود زده‌اید دوباره پرسیده نمی‌شود.', {NoteAudience.school, NoteAudience.web}),
-    NoteItem('ردیف ۱۹۷ Q12 / F16: پاسخ login، refresh و unlock وقتی رمز همان کد ملی باشد must_change: true دارد (auth.mustChangePassword، بدون پرچم ذخیره‌شده). POST /api/auth/password حالا password_is_default و password_unchanged برمی‌گرداند. در وب، S.mustChange → forcedPasswordHtml و در Dart، LanSession.mustChange → SessionGate.forcedPassword → ForcedPasswordScreen. خطاهای جدید AccountError.passwordIsDefault و passwordUnchanged اضافه شد. direct-sync-108 SY-05: کدهای bad_module، bad_level، bad_date، reason_required، reason_too_long و bad_range اکنون بررسی میدانی سمت دستگاه‌اند. آزمون‌ها: first-login-197 و first_login_197.', {NoteAudience.owner}),
   ]),
 ];
