@@ -50,6 +50,7 @@ class MainActivity : FlutterActivity() {
                 when (call.method) {
                     "cacheDir" -> result.success(updates.cacheDir())
                     "installApk" -> result.success(updates.install(call.argument<String>("path")!!))
+                    "freeBytes" -> result.success(updates.freeBytes())
                     else -> result.notImplemented()
                 }
             } catch (e: Exception) {

@@ -82,12 +82,29 @@ abstract interface class ApkInstaller {
   Future<String> install(File apk);
 }
 
+/// سنجش فضای خالی دیسک (اختیاری): نصب‌کننده‌هایی که این را دارند، پیش از
+/// دانلود APK پرسیده می‌شوند تا روی گوشیِ پر، کاربر به‌جای خطای گمراه‌کنندهٔ
+/// نصب‌کنندهٔ سیستم («مشکل در تجزیهٔ بسته») همان اول پیام روشن بگیرد.
+abstract interface class FreeSpaceProbe {
+  /// بایت قابل‌استفاده روی همان دیسکی که APK دانلود/نصب می‌شود؛ null یعنی نامعلوم.
+  Future<int?> freeBytes();
+}
+
 /// پیاده‌سازی با کانال بومی `ir.payesh/update` (MainActivity.kt هر برنامه).
-final class ChannelApkInstaller implements ApkInstaller {
+final class ChannelApkInstaller implements ApkInstaller, FreeSpaceProbe {
   const ChannelApkInstaller([
     this.channel = const MethodChannel('ir.payesh/update'),
   ]);
   final MethodChannel channel;
+
+  @override
+  Future<int?> freeBytes() async {
+    try {
+      return await channel.invokeMethod<int>('freeBytes');
+    } on Object {
+      return null; // کانال قدیمی/نبود: حدس نمی‌زنیم، مسیر عادی می‌رود
+    }
+  }
 
   @override
   Future<Directory> cacheDir() async {

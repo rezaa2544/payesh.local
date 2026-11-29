@@ -43,11 +43,30 @@ class UpdateInstaller(private val activity: Activity) {
         return d.absolutePath
     }
 
+    /** بایت قابل‌استفاده روی دیسکِ کش (برای سنجش پیش از دانلود در دارت). */
+    fun freeBytes(): Long {
+        val d = File(activity.cacheDir, DIR)
+        d.mkdirs()
+        return try {
+            android.os.StatFs(d.absolutePath).availableBytes
+        } catch (e: Exception) {
+            -1L
+        }
+    }
+
     fun install(path: String): String {
         val base = File(activity.cacheDir, DIR).canonicalFile
         val file = File(path).canonicalFile
         if (file.parentFile != base || !NAME.matches(file.name) || !file.isFile) {
             throw IllegalArgumentException("apk outside the update cache")
+        }
+        /* جای نصب: نشست نصب یک کپی دیگر می‌نویسد و بسته باز می‌شود. روی گوشیِ
+           پر، اندروید نشست را رد می‌کند و نصب‌کنندهٔ کلاسیک پیام نامربوطِ
+           «مشکل در تجزیهٔ بسته» نشان می‌دهد؛ پس پیش از هر دو مسیر، کد مشخص
+           «no_space» برمی‌گردد تا برنامه پیام فارسی روشن نشان دهد. */
+        val free = freeBytes()
+        if (free >= 0 && free < file.length() * 2 + 150L * 1024 * 1024) {
+            return "no_space"
         }
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O &&
             !activity.packageManager.canRequestPackageInstalls()

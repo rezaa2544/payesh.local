@@ -349,6 +349,17 @@ class AppUpdater {
     final h = http();
     try {
       final dir = await inst.cacheDir();
+      /* پیش از دانلود: نصب APK یعنی دانلود + کپی نشست نصب + باز شدن بسته؛
+         روی گوشیِ تقریباً پر، نصب‌کنندهٔ سیستم به‌جای «جا نیست» پیام
+         نامربوط «مشکل در تجزیهٔ بسته» نشان می‌دهد (روی گوشی واقعی دیده شد).
+         پس همان اول، با حاشیهٔ امن، جا را می‌سنجیم و پیام روشن می‌دهیم. */
+      if (inst is FreeSpaceProbe) {
+        final free = await (inst as FreeSpaceProbe).freeBytes();
+        final need = apk.size * 3 + 150 * 1024 * 1024;
+        if (free != null && free < need) {
+          throw const UpdateException('no_space');
+        }
+      }
       Future<File> from(Uri url) => downloadApk(
         apk: apk,
         url: url,
@@ -376,6 +387,11 @@ class AppUpdater {
         _set(
           UpdatePhase.ready,
           err: const UpdateException('install_permission').messageFa,
+        );
+      } else if (r == 'no_space') {
+        _set(
+          UpdatePhase.ready,
+          err: const UpdateException('no_space').messageFa,
         );
       } else if (r == 'silent') {
         silentInstall = true;

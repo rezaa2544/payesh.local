@@ -594,6 +594,38 @@ void main() {
     });
 
     test(
+      'حافظهٔ پر ⇒ پیش از دانلود پیام روشنِ «جا نیست»، نه خطای تجزیه',
+      () async {
+        final h = http();
+        final inst = FakeInstaller(Directory('${tmp.path}/cache-no-space'))
+          ..free = 1;
+        final u = AppUpdater(
+          channel: channel,
+          http: () => h,
+          windows: false,
+          currentBuild: 7,
+          retry: fast,
+          apkInstaller: inst,
+          stagingRoot: staging,
+          installDir: install,
+        );
+        await u.tap(); // بررسی ⇒ آماده
+        expect(u.phase, UpdatePhase.ready);
+        await u.tap(); // نصب: باید همان اول بایستد
+        expect(u.phase, UpdatePhase.failed);
+        expect(u.error, const UpdateException('no_space').messageFa);
+        expect(u.error, contains('حافظه'));
+        expect(inst.installed, isNull);
+        expect(
+          h.hits.where((x) => x.contains('.apk')),
+          isEmpty,
+          reason: 'روی گوشیِ پر اصلاً دانلود شروع نمی‌شود',
+        );
+        await u.dispose();
+      },
+    );
+
+    test(
       'اجازهٔ نصب نیست ⇒ آماده با راهنما؛ هش ناجور ⇒ خطا و نصب نمی‌شود',
       () async {
         final h = http();
@@ -1093,11 +1125,15 @@ void main() {
   });
 }
 
-final class FakeInstaller implements ApkInstaller {
+final class FakeInstaller implements ApkInstaller, FreeSpaceProbe {
   FakeInstaller(this.dir);
   final Directory dir;
   File? installed;
   String answer = 'started';
+  int? free;
+
+  @override
+  Future<int?> freeBytes() async => free;
 
   @override
   Future<Directory> cacheDir() async => dir;
