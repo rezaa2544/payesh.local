@@ -6201,6 +6201,14 @@ async function waitFor(fn, ms = 15000) {
     console.log('    ' + r.stdout.trim().split('\n').pop());
   });
 
+  /* ── ردیف ۲۱۴: بکاپ برون‌مرزی (امنیت/در دسترس بودن وقتی مدرسه خاموش است) ── */
+  await test('ردیف ۲۱۴: بکاپ برون‌مرزی — کلید جدا، AES‑GCM، manifest بدون داده، بدون محیط هیچ چیزی نمی‌رود، بازیابی roundtrip', async () => {
+    const { spawnSync } = require('child_process');
+    const r = spawnSync(process.execPath, [path.join(ROOT, 'tests/replica-backup-214.js')], { encoding: 'utf8', cwd: ROOT, timeout: 60000 });
+    assert.strictEqual(r.status, 0, 'replica-backup-214: ' + (r.stdout || '') + (r.stderr || ''));
+    console.log('    ' + r.stdout.trim().split('\n').pop());
+  });
+
   childExited = true;
   child.kill('SIGTERM');
   await new Promise(r => setTimeout(r, 300));

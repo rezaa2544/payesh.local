@@ -86,7 +86,7 @@ function nwPatterns(s) {
 }
 
 function nwEndpoints(s) {
-  const used = [...s.dart.matchAll(/resolvePath\([A-Za-z_.][\w.]*, '(\/api\/[^']+)'\)/g)].map(m => m[1]).sort();
+  const used = [...s.dart.matchAll(/resolvePath\(\s*[A-Za-z_.][\w.]*\s*,\s*'(\/api\/[^']+)'/g)].map(m => m[1]).sort();
   const want = ENDPOINTS.map(e => e[1]).sort();
   assert(JSON.stringify(used) === JSON.stringify(want), 'Dart endpoints ' + used.join(',') + ' ≠ ' + want.join(','));
   for (const [method, p] of ENDPOINTS) {
@@ -238,7 +238,7 @@ const MUTANTS = [
   ['M1 Dart school pattern drifts', s => nwPatterns(mut(s, 'dart', "r'^[a-z0-9][a-z0-9-]{2,39}$'", "r'^[a-z0-9][a-z0-9_-]{1,39}$'"))],
   ['M2 server code pattern drifts', s => nwPatterns(mut(s, 'server', 'const CODE_RE = /^[A-Z2-7]{32}$/;', 'const CODE_RE = /^[A-Z2-7]{26}$/;'))],
   ['M3 Dart calls an endpoint not in the contract', s => nwEndpoints(mut(s, 'dart', "'/api/gw/v1/session/refresh'", "'/api/gw/v1/session/renew'"))],
-  ['M4 Dart sends deviceId instead of device_id', s => nwEndpoints(mut(s, 'dart', "'device_id': deviceId,\n    }, rejected: SchoolAccessError.activationRejected", "'deviceId': deviceId,\n    }, rejected: SchoolAccessError.activationRejected"))],
+  ['M4 Dart sends deviceId instead of device_id', s => nwEndpoints(mut(s, 'dart', "'device_id': deviceId},", "'deviceId': deviceId},"))],
   ['M5 error kind with an English message', s => nwErrors(mut(s, 'dart', "offline => 'اتصال اینترنت برقرار نیست — اتصال را بررسی کنید'", "offline => 'network error'"))],
   ['M6 token written to the secure store', s => nwSecurity(mut(s, 'ctrl', '      await accounts.save(saved);\n      _saved = saved;', '      await accounts.save(saved);\n      await accounts.store.write(SecureKeys.sessionToken, a.session.token);\n      _saved = saved;'))],
   ['M7 Authorization header on school access', s => nwSecurity(mut(s, 'dart', '        ..set(PayeshApi.versionHeader, clientVersion)', "        ..set(HttpHeaders.authorizationHeader, 'Bearer x')\n        ..set(PayeshApi.versionHeader, clientVersion)"))],

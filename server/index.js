@@ -37,6 +37,7 @@ function normDigitsLocal(v) {
 }
 const update = require('./update');
 const mirror = require('./mirror');
+const replicaPush = require('./replica-push'); /* ردیف ۲۱۴: بکاپ برون‌مرزی */
 const tunnel = require('./tunnel');
 const helperJobs = require('./helper-jobs');
 /* ردیف ۱۴۵: مدارس، درخواست ثبت‌نام و اشتراک (برگردان p2) — فهرست مالک در صندوقچه */
@@ -1886,6 +1887,46 @@ async function api(req, res, url, ip) {
     return json({ ok: true, report: r.report, safety });
   }
 
+  /* ردیف ۲۱۴: بکاپ برون‌مرزی — وضعیت / فشار دستی / بازگردانی از مقصد / برداشتن کلید */
+  if (p === '/api/admin/replica' && m === 'GET') {
+    if (!BACKUP_ROLES.has(actor.role)) return json({ ok: false, error: 'forbidden' }, 403);
+    const conf = replicaPush.replicaConfig();
+    const inst = (() => { try { return cfg.instanceId(store); } catch (e) { return null; } })();
+    return json({ ok: true, configured: conf.enabled, missing: conf.missing, prefix: conf.enabled ? replicaPush.instancePrefix(conf, inst) : null, key_fingerprint: replicaPush.keyFingerprint(DATA_DIR), last: store.getMeta('replica_status', null) });
+  }
+  if (p === '/api/admin/replica/push' && m === 'POST') {
+    if (!BACKUP_ROLES.has(actor.role)) return json({ ok: false, error: 'forbidden' }, 403);
+    const inst = (() => { try { return cfg.instanceId(store); } catch (e) { return null; } })();
+    const r = await replicaPush.pushLatest({ store, dataDir: DATA_DIR, dailyDir: DAILY_BACKUP_DIR, instance: inst, force: true });
+    store.audit({ role: actor.role, action: 'replica_push', collection: 'users', after: { ok: !!r.ok, hash: r.hash || null, error: r.error || null } });
+    return json(r.ok ? { ok: true, pushed: r.file || null, unchanged: !!r.skipped, prefix: r.prefix || null, fingerprint: r.fingerprint || null } : { ok: false, error: r.error || r.skipped || 'replica_failed', missing: r.missing || null });
+  }
+  if (p === '/api/admin/restore-replica' && m === 'POST') {
+    if (actor.role !== 'manager') return json({ ok: false, error: 'forbidden' }, 403);
+    const body = await readBody(req, 64 * 1024);
+    /* پیش از هر بازیابی، یک نسخهٔ ایمنی از وضعیت فعلی */
+    let safety = '';
+    try { safety = path.basename(store.backupTo(BACKUP_DIR, 48)); } catch (e) { safety = ''; }
+    const inst = (() => { try { return cfg.instanceId(store); } catch (e) { return null; } })();
+    const dl = await replicaPush.downloadLatest({ dataDir: DATA_DIR, instance: inst });
+    if (!dl.ok) return json({ ok: false, error: dl.error, safety }, 400);
+    let snap;
+    try { snap = JSON.parse(dl.buffer.toString('utf8')); } catch (e) { return json({ ok: false, error: 'bad_snapshot_json', safety }, 400); }
+    /* میان‌گذر اصالت: AEAD در downloadLatest ثابت شد؛ امضای داخلی برای قرارداد restore تازه می‌شود */
+    try { snap.sig = mirror.signSnapshot(store, snap); } catch (e) { return json({ ok: false, error: 'resign_failed', safety }, 500); }
+    const r = mirror.restore(store, snap, { replace: !!(body && body.replace), actor });
+    if (!r.ok) return json({ ok: false, error: r.error, safety }, 400);
+    try { mirror.refreshMirror(store, MIRROR_DIR, { force: true }); mirror.refreshDaily(store, DAILY_BACKUP_DIR); } catch (e) { /* بی‌صدا */ }
+    store.audit({ role: actor.role, action: 'restore_replica', collection: 'users', after: { report: r.report, safety, day: dl.day } });
+    return json({ ok: true, report: r.report, safety, day: dl.day });
+  }
+  if (p === '/api/admin/replica/key' && m === 'GET') {
+    if (actor.role !== 'manager') return json({ ok: false, error: 'forbidden' }, 403);
+    const k = replicaPush.exportKey(DATA_DIR);
+    store.audit({ role: actor.role, action: 'replica_key_export', collection: 'users', after: { fingerprint: k.fingerprint } });
+    return json({ ok: true, v: k.v, key: k.key, created_at: k.created_at, fingerprint: k.fingerprint, note: 'این کلید را در جای امنی (مثل مدیر‌رمز) نگه دارید؛ بدون آن، بازیابی از مقصد برون‌مرزی ممکن نیست. این کلید هرگز به جایی ارسال نمی‌شود.' });
+  }
+
   if (p === '/api/admin/backups' && m === 'GET') {
     if (!BACKUP_ROLES.has(actor.role)) return json({ ok: false, error: 'forbidden' }, 403);
     let files = [];
@@ -2582,6 +2623,21 @@ if (process.env.PAYESH_MIRROR !== '0') {
   const mirrorMs = Math.max(1000, Number(process.env.PAYESH_MIRROR_MS || 60 * 1000));
   setInterval(() => { mirrorTick(); }, mirrorMs).unref();
   setTimeout(() => { mirrorTick(); }, 1500).unref();
+}
+
+/* ── بکاپ برون‌مرزی (ردیف ۲۱۴) — فقط خروجی؛ بدون تنظیم محیط هیچ چیزی فرستاده نمی‌شود ── */
+async function replicaTick() {
+  if (processing.paused()) return;
+  const inst = (() => { try { return cfg.instanceId(store); } catch (e) { return null; } })();
+  const r = await replicaPush.pushLatest({ store, dataDir: DATA_DIR, dailyDir: DAILY_BACKUP_DIR, instance: inst });
+  if (!r.ok && r.skipped !== 'not_configured' && r.skipped !== 'unchanged') {
+    logger.error('replica_push_failed', { component: 'replica', detail: String(r.error || r.skipped || '') });
+  }
+}
+if (process.env.PAYESH_REPLICA_PUSH !== '0') {
+  const replicaMs = Math.max(60000, Number(process.env.PAYESH_REPLICA_PUSH_MS || 5 * 60 * 1000));
+  setInterval(() => { replicaTick().catch(() => {}); }, replicaMs).unref();
+  setTimeout(() => { replicaTick().catch(() => {}); }, 6000).unref();
 }
 
 /* ── آدرس موقتیِ نسخه‌های قدیمی: در شروع پاک می‌شود ── */

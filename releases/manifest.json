@@ -1,18 +1,18 @@
 {
-  "version": "0.9.99",
-  "built_at": "2026-11-29T15:55:25.507Z",
+  "version": "0.9.100",
+  "built_at": "2026-11-29T19:05:53.743Z",
   "notes": [
-    "راه تازهٔ اتصال در «بدترین شرایط»: یک نشانی ثابت و همیشه‌روشن؛ وقتی همهٔ مسیرهای عادی بسته باشند، برنامه باز هم به سرور مدرسه می‌رسد — بدون نصب یا تنظیم چیزی روی گوشی یا ویندوز."
+    "نسخهٔ پشتیبان بیرونی (در صورت تنظیم مدیر): از این پس سیستم مدرسه می‌تواند هر بار که پشتیبان روزانه تازه می‌شود، یک نسخهٔ کاملاً رمزشده از آن را به صندوقچهٔ ابری بفرستد تا اگر روزی سیستم مدرسه از کار بیفتد یا نابود شود، مدیر با نصب دوباره روی دستگاه تازه و همان حساب مدرسه همهٔ داده‌ها را برگرداند."
   ],
   "shell": {
-    "android": "0.9.99"
+    "android": "0.9.100"
   },
   "files": [
     {
       "path": "client/app.js",
       "kind": "client",
-      "sha256": "da3fec96a0bdc4130bcf3cf72878bf343102e2ab48314a8e45d00091f2db2f97",
-      "size": 254896
+      "sha256": "a0b8f0ee32fcba639338ef42c7adbfa9d8b069651853594312f1cccfc68926c7",
+      "size": 254984
     },
     {
       "path": "client/authz.js",
@@ -221,7 +221,7 @@
     {
       "path": "package.json",
       "kind": "server",
-      "sha256": "441833c8ee667efcc469155e7c2b5190ca61bebc61f605eebce1029097f92208",
+      "sha256": "5219467f1ead3235c82b15d5f54b8c85ae64ab7ea4372f42cea84462b2b4121a",
       "size": 8627
     },
     {
@@ -383,8 +383,8 @@
     {
       "path": "server/index.js",
       "kind": "server",
-      "sha256": "1b487a4e8466eb67a0cc9aaf518236ef35bc7f7f0dc5ea2b304aa3b1947e0ed3",
-      "size": 164859
+      "sha256": "c287a82a574d78c29590cd16649f8a70e808a624684257b4930e6e964d34d817",
+      "size": 169672
     },
     {
       "path": "server/kill-switch.js",
@@ -493,6 +493,12 @@
       "kind": "server",
       "sha256": "9fe4502090fc7030282af36d6d16a691b69a04017f8c1d1794d0bae383609122",
       "size": 5119
+    },
+    {
+      "path": "server/replica-push.js",
+      "kind": "server",
+      "sha256": "0bf287367aed83337e664465fbafcc7d24e11594e0595f924c4f6bde306166af",
+      "size": 12104
     },
     {
       "path": "server/s3-https.js",
@@ -653,9 +659,9 @@
   ],
   "counts": {
     "client": 34,
-    "server": 73
+    "server": 74
   },
-  "client_size": 1689145,
-  "server_size": 1194520,
-  "total_size": 2883665
+  "client_size": 1689233,
+  "server_size": 1211437,
+  "total_size": 2900670
 }
