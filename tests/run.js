@@ -5745,6 +5745,15 @@ async function waitFor(fn, ms = 15000) {
       console.log('    ' + r.stdout.trim().split('\n').pop());
     });
 
+  /* ── ردیف ۲۱۸: اعتبار مدیر دوسویه همگام است ── */
+  await test('ردیف ۲۱۸: مدیر اگر داخل مدرسه رمز/نام‌کاربری‌اش را عوض کند، رسید مدرسه آن را با rev تازه به پنل مالک گزارش می‌کند و مالک همان را می‌گیرد؛ تغییر بعدی مالک هم روی سرور اعمال می‌شود (۴ بررسی)',
+    async () => {
+      const { spawnSync } = require('child_process');
+      const r = spawnSync(process.execPath, [path.join(ROOT, 'tests/cred-sync-218.js')], { encoding: 'utf8', cwd: ROOT });
+      assert.strictEqual(r.status, 0, 'cred-sync-218: ' + (r.stdout || '').split('\n').filter(l => /^FAIL/.test(l)).join('\n'));
+      console.log('    ' + r.stdout.trim().split('\n').pop());
+    });
+
   /* ── ردیف ۲۱۷: توزیع هوشمند و خودتنظیم بار پردازش بین سیستم‌های روشن (تصمیم مالک ۲۰۲۶-۱۱-۲۹) ── */
   await test('ردیف ۲۱۷: server/federation.js مدار مدرسه را اولویت می‌دهد، Cloudflare/GitHub را فقط کمکی و آروان را فقط آخرین مرحله در نبودِ کامل هر پردازش‌کننده می‌کند؛ بوست موقت با سقف و هیسترزیس و تقسیم متناسب با ظرفیت آزاد؛ tenantها هرگز قاطی نمی‌شوند؛ کارِ مازاد صریحاً overflow/waiver می‌شود',
     async () => {

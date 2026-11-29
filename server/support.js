@@ -207,7 +207,7 @@ async function list(store, user) {
 
 /* چرخهٔ پس‌زمینه (همراه poll مدارس): صف ارسال خالی می‌شود حتی اگر کاربر برنامه را باز نکند */
 let timer = null;
-function start(store, { every = 60_000 } = {}) {
+function start(store, { every = 30_000 } = {}) { /* ردیف ۲۱۸: هم‌گام با poll ۳۰ثانیه‌ای مدارس */
   stop();
   timer = setInterval(() => { flush(store).catch(() => {}); }, every);
   if (timer.unref) timer.unref();

@@ -724,7 +724,7 @@ function adoptSchool(store, sch, { instance } = {}) {
     active: true, school_id: 1, title: 'مدیر مدرسه', created_at: nowISO(),
     password_hash: m.password_hash, phone_hash: m.password_hash, password_enc: null,
   });
-  store.setMeta(META.bound, { school_id: sch.id, at: nowISO(), manager_rev: m.rev || 1, username: normLogin(m.username), instance: instance || null, owner_profile: ownerProfileOf(sch) });
+  store.setMeta(META.bound, { school_id: sch.id, at: nowISO(), manager_rev: m.rev || 1, username: normLogin(m.username), instance: instance || null, owner_profile: ownerProfileOf(sch), cred_rev: m.rev || 1, cred_tag: m.password_hash + '|' + normLogin(m.username) });
   store.audit({ user_id: manager.id, role: 'manager', action: 'school_adopt', collection: 'schools', record_id: 1, after: { owner_school_id: sch.id } });
   return manager;
 }
@@ -850,7 +850,7 @@ async function linkOnLogin(store, login, password, { instance, now = Date.now() 
   store.update('users', local.id, patch);
   const s1 = store.get('schools', 1);
   if (s1) store.update('schools', 1, { owner_school_id: sch.id });
-  store.setMeta(META.bound, { school_id: sch.id, at: nowISO(), manager_rev: m.rev || 1, username, instance: instance || null, owner_profile: ownerProfileOf(sch), linked: true });
+  store.setMeta(META.bound, { school_id: sch.id, at: nowISO(), manager_rev: m.rev || 1, username, instance: instance || null, owner_profile: ownerProfileOf(sch), linked: true, cred_rev: m.rev || 1, cred_tag: m.password_hash + '|' + username });
   store.audit({ user_id: local.id, role: 'manager', action: 'school_link', collection: 'schools', record_id: 1, after: { owner_school_id: sch.id } });
   await writeAck(store, { instance, now, force: true }).catch(() => {});
   return { ok: true, manager: store.get('users', local.id) };
@@ -870,7 +870,8 @@ function applySchool(store, sch) {
       store.update('users', mgr.id, { password_hash: m.password_hash, phone_hash: m.password_hash, password_enc: null, username: normLogin(m.username || mgr.username), name: m.name || mgr.name });
       store.audit({ user_id: mgr.id, role: 'manager', action: 'owner_manager_reset', collection: 'users' });
     }
-    store.setMeta(META.bound, Object.assign({}, b, { manager_rev: rev, username: normLogin(m.username) }));
+    store.setMeta(META.bound, Object.assign({}, b, { manager_rev: rev, username: normLogin(m.username),
+      cred_rev: rev, cred_tag: m.password_hash + '|' + normLogin(m.username || (mgr && mgr.username) || ''), cred_report: null }));
     changed = true;
   }
   const s1 = store.get('schools', 1);
@@ -910,6 +911,42 @@ function applySchool(store, sch) {
   return changed;
 }
 
+/* ردیف ۲۱۸: همگام‌سازی دوسویهٔ اعتبار مدیر مدرسه.
+   تا پیش از این، رمز/نام‌کاربری مدیر فقط مالک→مدرسه می‌رفت؛ مدیر اگر داخل مدرسه
+   رمزش را عوض می‌کرد، پنل مالک همان رمز قدیم را نگه می‌داشت و ویرایش بعدی مالک
+   بی‌سروصدا رمز تازهٔ مدیر را برمی‌گرداند. حالا سرور در هر دور، وضعیت محلی را با
+   رجیستری مالک مقایسه می‌کند: برابر ⇒ همگام؛ مالک جلوتر و محلی دست‌نخورده ⇒ اعمال
+   مالک (applySchool)؛ محلی عوض شده ⇒ با rev تازه در رسید گزارش می‌شود تا پنل مالک
+   همان را بگیرد. برچسب cred_tag آخرین وضعیت همگام‌شده است (هش|نام‌کاربری). */
+function managerUser(store, b) {
+  const managers = (store.all('users') || []).filter(u => u.role === 'manager');
+  return managers.find(u => u.username && u.username === String((b && b.username) || '')) || managers[0] || null;
+}
+function credSync(store, sch) {
+  const b = boundOf(store);
+  if (!b || !sch || !sch.manager) return;
+  const mgr = managerUser(store, b);
+  if (!mgr || !mgr.password_hash) return;
+  const ownerHash = String(sch.manager.password_hash || '');
+  const ownerRev = Number(sch.manager.rev || 1);
+  const localTag = mgr.password_hash + '|' + (mgr.username || '');
+  if (mgr.password_hash === ownerHash && String(sch.manager.username || mgr.username) === String(mgr.username)) {
+    if (b.cred_tag !== localTag || Number(b.cred_rev || 0) !== ownerRev) {
+      store.setMeta(META.bound, Object.assign({}, b, { cred_tag: localTag, cred_rev: ownerRev, manager_rev: ownerRev, cred_report: null }));
+    }
+    return;
+  }
+  if (b.cred_tag === localTag && ownerRev > Number(b.cred_rev || 0)) return; /* مالک عوض کرده؛ applySchool اعمال می‌کند */
+  if (!b.cred_tag && ownerRev > Number(b.manager_rev || 0)) return; /* سرور قدیمی بی‌برچسب: جلوتر بودن rev مالک یعنی تغییر مالک */
+  if (b.cred_tag !== localTag) {
+    const newRev = Math.max(ownerRev, Number(b.cred_rev || 0), Number(b.manager_rev || 0)) + 1;
+    store.setMeta(META.bound, Object.assign({}, b, {
+      cred_tag: localTag, cred_rev: newRev, manager_rev: newRev,
+      cred_report: { password_hash: mgr.password_hash, username: mgr.username, rev: newRev },
+    }));
+  }
+}
+
 async function writeAck(store, { instance, publicUrl, version, now = Date.now(), force = false } = {}) {
   const cfg = cloud(store);
   const b = boundOf(store);
@@ -928,10 +965,15 @@ async function writeAck(store, { instance, publicUrl, version, now = Date.now(),
     const log = Array.isArray(rec.log) ? rec.log.slice(-20) : [];
     subs.push({ uid: Number(uid), name: u ? u.name || '' : '', role: rec.role || (u && u.role) || '', status: st, plan: rec.plan || null, start: rec.start || null, end: ay.iso(endMs), log });
   }
+  const mgrU = managerUser(store, b);
   const body = {
     v: 1, school_id: b.school_id, instance: instance || b.instance || null, at: new Date(now).toISOString(),
     public_url: publicUrl || null, version: version || null,
     users: { total: users.length, by_role: byRole }, subs: subs.slice(0, 2000),
+    /* ردیف ۲۱۸: اعتبار فعلی مدیر روی سرور مدرسه؛ پنل مالک اگر rev جلوتر باشد می‌گیرد */
+    manager: mgrU && mgrU.password_hash
+      ? { username: mgrU.username || null, password_hash: mgrU.password_hash, rev: Number(b.cred_rev || b.manager_rev || 1) }
+      : null,
   };
   /* ردیف ۱۹۸: رسید هر ۶۰ ثانیه بی‌شرط نوشته می‌شد (صندوقچهٔ نسخه‌بندی‌شده ⇒ ۲۱هزار نسخه).
      حالا فقط وقتی محتوا عوض شده یا «زنده بودن» باید تازه شود (هر ACK_REFRESH_MS). */
@@ -1019,6 +1061,9 @@ async function poll(store, { instance, publicUrl, version, now = Date.now() } = 
   const reg = await pullRegistry(store, cfg);
   if (!reg) return { ok: true, managed: false };
   const sch = schoolOf(store);
+  /* ردیف ۲۱۸: اول تغییر محلی مدیر ثبت شود تا اعمال مالک روی آن را ننویسد؛
+     اگر فقط مالک عوض کرده باشد credSync دست نمی‌زند و applySchool اعمال می‌کند */
+  credSync(store, sch);
   if (sch) applySchool(store, sch);
   const a = applyOwner(store, reg.plain, { now });
   /* ردیف ۱۴۹: وضعیت نهایی پرداخت‌های تصمیم‌گرفته به پنل مالک برمی‌گردد (پیگیری پرداخت‌ها) */
@@ -1063,5 +1108,5 @@ module.exports = {
   cloud, registry, boundOf, schoolOf, gate, history, startTrial, startPayment, submitReceipt, callback, callbackPage,
   applyOwner, applySchool, adoptOnLogin, linkOnLogin, adoptSchool, ownerProfileOf, OWNER_PROFILE_KEYS, findManager, loginShape, register, requestStatus, validRequest,
   pullRegistry, writeAck, poll, start, stop, subsState, markPaid, reportPayment, resendUnreported, normRef,
-  INTERVAL_MS, ACK_REFRESH_MS,
+  INTERVAL_MS, ACK_REFRESH_MS, credSync, managerUser,
 };

@@ -662,10 +662,60 @@ final class SchoolRegistry {
       final dec = reg.plain['decisions'] is Map
           ? (reg.plain['decisions']! as Map).cast<String, Object?>()
           : const <String, Object?>{};
+      // ردیف ۲۱۸: مدیر اگر داخل مدرسه رمز/نام‌کاربری‌اش را عوض کرده باشد، سرور مدرسه
+      // آن را با rev تازه در رسید گزارش می‌کند؛ این‌جا همان گرفته و در فهرست نوشته
+      // می‌شود تا پنل مالک همیشه همان اعتباری را نشان دهد که روی سرور مدرسه هست
+      // (و ویرایش بعدی مالک، رمز تازهٔ مدیر را بی‌خبر برنگرداند).
+      var viewPlain = reg.plain;
+      var viewRev = reg.rev;
+      final ackById = {
+        for (final a in acks)
+          if (a.plain['school_id'] == a.name) a.name: a.plain,
+      };
+      var adopted = false;
+      for (final s in schools) {
+        final mm = ackById['${s['id']}']?['manager'];
+        if (mm is! Map) continue;
+        final hashA = mm['password_hash'];
+        final revA = mm['rev'];
+        if (hashA is! String || hashA.isEmpty || revA is! int) continue;
+        final cur = s['manager'] is Map
+            ? (s['manager']! as Map).cast<String, Object?>()
+            : <String, Object?>{};
+        final revC = cur['rev'] is int ? cur['rev']! as int : 1;
+        if (revA > revC && hashA != cur['password_hash']) {
+          s['manager'] = {
+            ...cur,
+            'password_hash': hashA,
+            if (mm['username'] is String &&
+                (mm['username'] as String).isNotEmpty)
+              'username': mm['username'],
+            'rev': revA,
+          };
+          adopted = true;
+        }
+      }
+      if (adopted) {
+        viewRev = max(_now().millisecondsSinceEpoch, reg.rev + 1);
+        viewPlain = {...reg.plain, 'schools': schools};
+        await s3PutJson(
+          s,
+          t,
+          _k(SchoolDirs.registry),
+          await sealSchools(
+            s.secretKey,
+            SchoolKinds.registry,
+            viewRev,
+            viewPlain,
+          ),
+          now: _now,
+        ).timeout(timeout);
+        await _saveCache(viewRev, viewPlain);
+      }
       return SchoolsView(
         connected: true,
-        rev: reg.rev,
-        plain: reg.plain,
+        rev: viewRev,
+        plain: viewPlain,
         requests: [
           for (final r in reqs)
             if (requestIdRe.hasMatch(r.name) &&

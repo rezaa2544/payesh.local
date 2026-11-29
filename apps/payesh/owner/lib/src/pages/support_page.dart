@@ -2,6 +2,8 @@
 // مالک می‌بیند، پیگیری و بررسی می‌کند: پالایش بر اساس وضعیت/دسته، جست‌وجو، گفت‌وگوی کامل،
 // پاسخ، «پاسخ داده شد» / «بسته» / بازگشایی. پاسخ رمزشده در دیتابیس نوشته می‌شود و کاربر آن را
 // در پنل خودش (از راه سرور مدرسه) می‌بیند.
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:payesh_ui/payesh_ui.dart';
 
@@ -60,23 +62,33 @@ class _SupportInboxViewState extends State<SupportInboxView> {
   String _query = '';
   final _search = TextEditingController();
 
+  Timer? _autoRefresh;
+
   @override
   void initState() {
     super.initState();
     _load();
+    // ردیف ۲۱۸: پیام تازهٔ مدرسه بدون بستن و بازکردن صفحه دیده شود
+    _autoRefresh = Timer.periodic(
+      const Duration(seconds: 30),
+      (_) => _load(silent: true),
+    );
   }
 
   @override
   void dispose() {
+    _autoRefresh?.cancel();
     _search.dispose();
     super.dispose();
   }
 
-  Future<void> _load() async {
-    setState(() {
-      _loading = true;
-      _error = null;
-    });
+  Future<void> _load({bool silent = false}) async {
+    if (!silent) {
+      setState(() {
+        _loading = true;
+        _error = null;
+      });
+    }
     try {
       _all = await widget.registry.loadSupport();
     } on SchoolsFailure catch (e) {
