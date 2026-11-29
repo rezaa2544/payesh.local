@@ -432,17 +432,33 @@ function currentDeviceToken() {
   try { const t = localStorage.getItem('payesh.device'); if (t) S.deviceToken = t; } catch (e) { /* noop */ }
   return S.deviceToken;
 }
+/* سقف زمانی سخت برای هر درخواست شبکه: روی اینترنت ضعیف/نیمه‌قطع، fetch بدون
+   سقف می‌تواند بی‌نهایت آویزان بماند و کاربر را پشت صفحهٔ خالی نگه دارد.
+   با قطع به‌موقع، مسیرهای موجود (صف آفلاین، تلاش دوباره، حالت گوشی) فعال می‌شوند. */
+function fetchTimeout(url, opts = {}, ms = 30_000) {
+  if (typeof AbortController === 'undefined') return fetch(url, opts);
+  const ctrl = new AbortController();
+  const t = setTimeout(() => ctrl.abort(), ms);
+  return fetch(url, Object.assign({}, opts, { signal: ctrl.signal })).then(
+    (r) => { clearTimeout(t); return r; },
+    (e) => {
+      clearTimeout(t);
+      if (e && e.name === 'AbortError') { const err = new Error('timeout'); err.code = 'timeout'; throw err; }
+      throw e;
+    });
+}
+
 async function silentRefresh() {
   if (!currentDeviceToken()) return false;
   if (refreshing) return refreshing;
   refreshing = (async () => {
     try {
-      const res = await fetch(apiUrl('/api/auth/refresh'), {
+      const res = await fetchTimeout(apiUrl('/api/auth/refresh'), {
         method: 'POST',
         headers: { 'content-type': 'application/json' },
         body: JSON.stringify({ device_token: currentDeviceToken() }),
         cache: 'no-store',
-      });
+      }, 15_000);
       const data = await res.json().catch(() => null);
       if (data && data.error === 'device_revoked') { await handleDeviceRevoked(data.reason || 'device_revoked'); return false; }
       if (!res.ok || !data || !data.ok || !data.session) return false;
@@ -486,12 +502,12 @@ async function api(path, opts = {}) {
   const headers = { 'content-type': 'application/json' };
   if (S.session) headers.authorization = 'Bearer ' + S.session;
   if (opts.etag) headers['if-none-match'] = opts.etag;   /* ردیف ۴۲: delta */
-  const res = await fetch(apiUrl(path), {
+  const res = await fetchTimeout(apiUrl(path), {
     method: opts.method || 'GET',
     headers,
     body: opts.body ? JSON.stringify(opts.body) : undefined,
     cache: 'no-store',
-  });
+  }, Number(opts.timeoutMs) > 0 ? Number(opts.timeoutMs) : 30_000);
   /* ۳۰۴ = «هیچ تغییری نیست»؛ بدنه‌ای برای خواندن وجود ندارد */
   if (res.status === 304) return { ok: true, not_modified: true, etag: res.headers.get('etag') || opts.etag || null };
   let data = null;
@@ -2167,7 +2183,7 @@ async function waitForRestart(previousVersion, version) {
   while (Date.now() - started < 180_000) {
     await new Promise(r => setTimeout(r, 1500));
     try {
-      const h = await fetch(apiUrl('/api/health'), { cache: 'no-store' }).then(r => r.json());
+      const h = await fetchTimeout(apiUrl('/api/health'), { cache: 'no-store' }, 5_000).then(r => r.json());
       const sameProcess = h.version === previousVersion;
       if (!sameProcess || (h.installed_version && h.installed_version === version && !h.restart_pending)) {
         updateOverlay('نسخهٔ ' + fa(h.version) + ' فعال شد', 'در حال بازخوانی برنامه…');
@@ -2325,8 +2341,8 @@ async function maybeFixPhoneAccess() {
 async function boot() {
   try {
     const [health, setup] = await Promise.all([
-      fetch(apiUrl('/api/health'), { cache: 'no-store' }).then(r => r.json()).catch(() => null),
-      fetch(apiUrl('/api/setup/state'), { cache: 'no-store' }).then(r => r.json()).catch(() => null),
+      fetchTimeout(apiUrl('/api/health'), { cache: 'no-store' }, 8_000).then(r => r.json()).catch(() => null),
+      fetchTimeout(apiUrl('/api/setup/state'), { cache: 'no-store' }, 8_000).then(r => r.json()).catch(() => null),
     ]);
     if (!health || !health.ok) {
       /* سرور در دسترس نیست: روی گوشی/رایانهٔ بدون سرور، «کل برنامه» باید
@@ -2922,7 +2938,7 @@ async function handleActionClick(e, el) {
     case 'update-fetch': await applyRemoteUpdate(); return;
     case 'upd-retry': {
       try {
-        const h = await fetch(apiUrl('/api/health'), { cache: 'no-store' }).then(r => r.json());
+        const h = await fetchTimeout(apiUrl('/api/health'), { cache: 'no-store' }, 5_000).then(r => r.json());
         if (h && h.ok) { location.reload(); return; }
       } catch (e) { /* noop */ }
       try { await fetch(apiUrl('/api/admin/update/restart'), { method: 'POST', headers: { authorization: 'Bearer ' + S.session } }); } catch (e) { /* noop */ }

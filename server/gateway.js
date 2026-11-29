@@ -200,16 +200,33 @@ function usePlatformDb(db, { localFixedTotp = null } = {}) {
 
 /* تصمیم مقصد خواندن (ردیف ۵۲). replica فقط اگر واقعاً تازه باشد استفاده
    می‌شود؛ و اگر دستگاه نوشته‌ای دارد که replica ندیده ⇒ primary. */
+/* اندازه‌گیری تأخیر replica برای هر خواندن لازم نیست (برای هر pull چهار
+   کوئری اضافه روی دیتابیس مرکزی بود): ۵ ثانیه کش می‌شود و درخواست‌های
+   هم‌زمان یک اندازه‌گیری را شریک می‌شوند. تصمیم نهایی همان سیاست قبلی است. */
+let lagCache = { at: 0, value: null, pending: null };
+async function measureLagCached() {
+  const now = Date.now();
+  if (now - lagCache.at < 5_000) return lagCache.value;
+  if (lagCache.pending) return lagCache.pending;
+  lagCache.pending = tenancy.replicaPolicy.measureLagMs({
+    primaryQuery: q => pool.query(q), replicaQuery: q => replicaPool.query(q),
+  }).then((v) => { lagCache = { at: Date.now(), value: v, pending: null }; return v; },
+    () => { lagCache = { at: Date.now(), value: null, pending: null }; return null; });
+  return lagCache.pending;
+}
+
 async function readSource(deviceId, tenantId) {
   if (!replicaPool || !enabled) return { pool, decision: { target: 'primary', reason: replicaPool ? 'disabled' : 'no_replica_configured', fallback: false } };
   const ownSeq = ownWriteSeq.get(String(deviceId || '').slice(0, 64)) || 0;
   let lagMs = null, replicaSeq = null;
   try {
-    lagMs = await tenancy.replicaPolicy.measureLagMs({
-      primaryQuery: q => pool.query(q), replicaQuery: q => replicaPool.query(q),
-    });
-    const rs = await replicaPool.query('select max(seq)::bigint as seq from product_change_feed');
-    replicaSeq = rs.rows[0] && rs.rows[0].seq !== null ? Number(rs.rows[0].seq) : null;
+    lagMs = await measureLagCached();
+    /* seq روی replica فقط برای ناوردای read-your-writes لازم است؛ دستگاهی که
+       نوشته‌ای ندارد این کوئری را اصلاً نمی‌خواهد. */
+    if (ownSeq > 0) {
+      const rs = await replicaPool.query('select max(seq)::bigint as seq from product_change_feed');
+      replicaSeq = rs.rows[0] && rs.rows[0].seq !== null ? Number(rs.rows[0].seq) : null;
+    }
   } catch (e) { lagMs = null; replicaSeq = null; }
   const decision = tenancy.replicaPolicy.chooseReadTarget({ replica_url: REPLICA_URL, lag_ms: lagMs, own_write_seq: ownSeq, replica_seq: replicaSeq });
   return { pool: decision.target === 'replica' ? replicaPool : pool, decision };

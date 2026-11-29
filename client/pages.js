@@ -465,6 +465,11 @@ function buildStamp() {
 }
 
 function renderPhoneLogin(force) {
+  /* محیط در حال بسته‌شدن (پنجره/وب‌ویو) یا نشست فعال: صفحهٔ ورود گوشی نباید
+     روی کارِ کاربرِ واردشده بنشیند — bootِ دوباره (مثلاً «تلاش مجدد») وسط نشست
+     نباید کاربر را به ورود برگرداند. */
+  if (typeof document === 'undefined') return;
+  if (typeof S !== 'undefined' && S && S.session && S.user) return;
   /* اگر همین صفحه روی نمایش است، دوباره نساز: بازسازیِ نابهنگام، فوکوس را
      می‌برد و صفحه‌کلید گوشی بسته می‌شود. */
   if (!force && document.querySelector('form[data-form="phone-login"]')) return;

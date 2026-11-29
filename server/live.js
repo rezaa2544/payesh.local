@@ -37,11 +37,14 @@ const events = require('./events');
 const token = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 8);
 
 /* نتیجهٔ «صندوقچه کدام است» را چند ثانیه نگه می‌داریم تا حلقهٔ یک‌ثانیه‌ای
-   وقتی اینترنت نیست، هر ثانیه درخواست تازه به شبکه نفرستد. */
+   وقتی اینترنت نیست، هر ثانیه درخواست تازه به شبکه نفرستد. نتیجهٔ منفی
+   («ابری تنظیم نشده») فقط ۱ ثانیه نگه داشته می‌شود: وگرنه درست بعد از
+   تنظیم حافظهٔ ابری، حلقه تا ۱۰ ثانیه کور می‌ماند و ثبت گوشی‌ها دیر می‌رسد. */
 let cfgCache = { at: 0, cfg: null };
 async function cloudCfg(store, { fresh = false } = {}) {
   const now = Date.now();
-  if (!fresh && now - cfgCache.at < 10_000) return cfgCache.cfg;
+  const ttl = cfgCache.cfg ? 10_000 : 1_000;
+  if (!fresh && now - cfgCache.at < ttl) return cfgCache.cfg;
   try {
     const c = await s3mem.ensureBucket(store);
     cfgCache = { at: now, cfg: c && c.enabled ? c : null };
@@ -114,10 +117,17 @@ let storeRef = null;
 let offEvents = null;
 let last = { at: null, pushed: 0, pulled: 0, checks: 0, error: null };
 
-/** فعالیت ⇒ چند دقیقه سریع نگاه کن (دستگاهی پرسید، وصل شد، یا چیزی نوشت). */
+let fireAt = 0;          /* زمان‌بندی فعلی اجرای بعدی حلقه (ms) */
+
+/** فعالیت ⇒ چند دقیقه سریع نگاه کن (دستگاهی پرسید، وصل شد، یا چیزی نوشت).
+ *  فقط وقتی اجرای بعدی دورتر از آهنگ سریع است جلو کشیده می‌شود؛ جلو کشیدنِ
+ *  هر پرس‌وجو تایمر را از نو می‌انداخت و با پرس‌وجوی پیوستهٔ دستگاه‌ها
+ *  (حالت عادی) حلقه هیچ‌وقت اجرا نمی‌شد و ثبت گوشی‌ها معطل می‌ماند. */
 function touch() {
   lastActivity = Date.now();
-  if (storeRef && delayMs > opts.everyMs && !running) reschedule(opts.everyMs);
+  if (storeRef && !running && fireAt - Date.now() > opts.everyMs) {
+    reschedule(opts.everyMs);
+  }
 }
 
 /** قاعدهٔ تطبیقی (خالص، آزمون‌پذیر): تا [activeWindowMs] پس از فعالیت ⇒ [everyMs]؛ بعد هر بار
@@ -183,6 +193,7 @@ async function tick(store) {
 function reschedule(ms) {
   if (timer) clearTimeout(timer);
   delayMs = Math.max(0, ms);
+  fireAt = Date.now() + delayMs;
   timer = setTimeout(loop, delayMs);
   timer.unref?.();
 }

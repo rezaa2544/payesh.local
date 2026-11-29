@@ -1057,16 +1057,39 @@ class SessionController extends ChangeNotifier {
     if (from.server != _loopback && !queue.contains(_loopback)) {
       queue.add(_loopback);
     }
+    /* سنجش نشانی‌ها موازی است، نه ترتیبی: با سقف ۱۲ ثانیه برای هر نشانی، هشت
+       نشانیِ کهنه می‌توانست ورود را تا ۹۶ ثانیه معطل کند. همه با هم سنجیده
+       می‌شوند (سقف کوتاه‌تر) و تلاش ورود همچنان به همان ترتیب اولویت انجام
+       می‌شود؛ نشانی‌هایی که حین کار اضافه شوند (hint) تک‌به‌تک سنجیده می‌شوند. */
+    final probed = <Uri, LanServerInfo>{};
+    final probeFailed = <Uri>{};
+    Future<LanServerInfo?> probeOne(Uri u) async {
+      try {
+        final r = await api.probe(u).timeout(const Duration(seconds: 5));
+        probed[u] = r;
+        return r;
+      } on Object {
+        probeFailed.add(u);
+        return null;
+      }
+    }
+
+    final initial = <Uri>[];
+    for (final u in queue) {
+      if (!tried.contains(u) && !initial.contains(u)) initial.add(u);
+      if (initial.length >= maxElsewhere) break;
+    }
+    await Future.wait([for (final u in initial) probeOne(u)]);
+
     var budget = maxElsewhere;
     while (queue.isNotEmpty && budget-- > 0) {
       final u = queue.removeAt(0);
       if (!tried.add(u)) continue;
       final LanServerInfo other;
-      try {
-        other = await api.probe(u).timeout(const Duration(seconds: 12));
-      } on Object {
-        continue;
-      }
+      final hit =
+          probed[u] ?? (probeFailed.contains(u) ? null : await probeOne(u));
+      if (hit == null) continue;
+      other = hit;
       // an empty server would make this user its manager — never by accident
       if (!other.setupDone || other.server == from.server) continue;
       try {
