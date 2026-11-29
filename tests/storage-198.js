@@ -70,28 +70,28 @@ const count = (pre) => puts.filter(k => k.startsWith(pre)).length;
     assert.ok(puts.length > before);
   });
 
-  await check('ST198-03 رسید مدرسه (schools/ack): بی‌تغییر فقط هر ۱۰ دقیقه؛ تغییر یا «force» ⇒ همان دم', async () => {
+  await check('ST198-03 رسید مدرسه (schools/ack): بی‌تغییر فقط هر ۲ دقیقه (ردیف ۲۱۶)؛ تغییر یا «force» ⇒ همان دم', async () => {
     const sr = fresh('school-registry.js');
     st.setMeta('schools:bound', { school_id: 's-198', instance: 'i-1' });
     puts.length = 0;
     const t0 = Date.UTC(2026, 10, 26, 10);
     assert.strictEqual(await sr.writeAck(st, { instance: 'i-1', now: t0 }), true);
-    for (let m = 1; m < 10; m++) assert.strictEqual(await sr.writeAck(st, { instance: 'i-1', now: t0 + m * 60_000 }), false, 'دقیقهٔ ' + m);
+    assert.strictEqual(await sr.writeAck(st, { instance: 'i-1', now: t0 + 60_000 }), false, 'دقیقهٔ ۱');
     assert.strictEqual(count('payesh/schools/ack/'), 1);
-    assert.strictEqual(await sr.writeAck(st, { instance: 'i-1', now: t0 + 10 * 60_000 }), true, 'زنده بودن پس از ۱۰ دقیقه');
+    assert.strictEqual(await sr.writeAck(st, { instance: 'i-1', now: t0 + 2 * 60_000 }), true, 'زنده بودن پس از ۲ دقیقه');
     st.insert('users', { name: 'دبیر', role: 'teacher', active: true });
-    assert.strictEqual(await sr.writeAck(st, { instance: 'i-1', now: t0 + 11 * 60_000 }), true, 'تغییر ⇒ همان دم');
-    assert.strictEqual(await sr.writeAck(st, { instance: 'i-1', now: t0 + 12 * 60_000, force: true }), true, 'پذیرش مدرسه ⇒ همیشه');
+    assert.strictEqual(await sr.writeAck(st, { instance: 'i-1', now: t0 + 3 * 60_000 }), true, 'تغییر ⇒ همان دم');
+    assert.strictEqual(await sr.writeAck(st, { instance: 'i-1', now: t0 + 4 * 60_000, force: true }), true, 'پذیرش مدرسه ⇒ همیشه');
     assert.strictEqual(count('payesh/schools/ack/'), 4);
-    /* پیش‌تر: ۶۰ دقیقه ⇒ ۶۰ نسخه؛ حالا ≤ ۶ + تغییرها */
+    /* ردیف ۲۱۶: سقف هزینهٔ صندوقچه حفظ می‌شود — یک ساعت بی‌تغییر حداکثر ۳۰ نسخه (هر ۲ دقیقه)، نه ۶۰ */
     let n = 0;
-    for (let m = 13; m < 73; m++) if (await sr.writeAck(st, { instance: 'i-1', now: t0 + m * 60_000 })) n++;
-    assert.ok(n <= 6, 'یک ساعت بی‌تغییر: ' + n);
+    for (let m = 5; m < 65; m++) if (await sr.writeAck(st, { instance: 'i-1', now: t0 + m * 60_000 })) n++;
+    assert.ok(n <= 30 && n >= 20, 'یک ساعت بی‌تغییر: ' + n);
   });
 
-  await check('ST198-04 پنل مالک «سرور وصل» را تا ۲۵ دقیقه نشان می‌دهد (هماهنگ با رسید ۱۰ دقیقه‌ای)', async () => {
+  await check('ST198-04 پنل مالک «سرور وصل» را با پنجرهٔ یگانهٔ schoolPresenceWindow نشان می‌دهد (ردیف ۲۱۶)', async () => {
     const src = fs.readFileSync(path.join(ROOT, 'apps/payesh/owner/lib/src/schools/schools_section.dart'), 'utf8');
-    assert.match(src, /difference\(at\) < const Duration\(minutes: 25\)/);
+    assert.match(src, /difference\(at\) < schoolPresenceWindow/);
   });
 
   await check('ST198-05 پشتیبان مالک: updates/ بیرون؛ دیتابیس روزی یک بار؛ ETag ماندگار', async () => {
