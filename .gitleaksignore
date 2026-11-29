@@ -1,9 +1,10 @@
 # Gitleaks baseline - historical findings reviewed 2026-11-28 (CI hardening task).
 # All 52 findings are test vectors/fixtures, third-party sqlite3mc sources, or local sim keys.
 # No real production secret was found. New findings outside this baseline fail the security-scan workflow.
+# 2026-11-29: اثر انگشت grades_wave3_test.dart از خط ۲۰ به ۲۱ منتقل شد (a4f13857 یک خط بالا افزود)؛ همان فیکسچر مرورشده (const secret32 — کلید تست ویجت) است، هیچ فیکسچر/راز جدیدی به baseline اضافه نشد.
 apps/payesh/app/test/attendance_wave2_test.dart:generic-api-key:20
 apps/payesh/app/test/family_wave5_test.dart:generic-api-key:24
-apps/payesh/app/test/grades_wave3_test.dart:generic-api-key:20
+apps/payesh/app/test/grades_wave3_test.dart:generic-api-key:21
 apps/payesh/app/test/login_wave1_test.dart:generic-api-key:17
 apps/payesh/app/test/notices_wave4_test.dart:generic-api-key:21
 apps/payesh/app/test/school_support.dart:generic-api-key:14
