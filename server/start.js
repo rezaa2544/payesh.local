@@ -93,7 +93,16 @@ function releaseSupervisorLock() {
 
 let child = null;
 let stopping = false;
-let crashes = 0;
+/* هر افتادن غیرمنتظرهٔ سرور — چه در ثانیهٔ اول، چه بعد از روزها کار —
+   باید خودش برگردد؛ پیش از این فقط افتادنِ سریع (کمتر از ۵ ثانیه) دوباره
+   تلاش می‌شد و افتادنِ دیرهنگام ناظر را هم با کد صفر می‌خواباند، تسک
+   زمان‌بندی ویندوز آن را «موفق» می‌دید و سرور مدرسه برای همیشه پایین
+   می‌ماند (روی سیستم واقعی مالک دیده شد: سرور مُرد و هیچ‌کس بلندش نکرد).
+   سقف تلاش در پنجرهٔ لغزان جلوی حلقهٔ crash بی‌پایان را می‌گیرد؛ بعد از
+   آن ناظر با کد ناصفر خارج می‌شود تا RestartOnFailure تسک دوباره بیاوردش. */
+const RESTART_WINDOW_MS = 10 * 60_000;
+const RESTART_MAX = 10;
+let crashTimes = [];
 
 function startServer() {
   child = spawn(process.execPath, [...FLAGS, ENTRY, ...ARGS], {
@@ -120,17 +129,23 @@ function startServer() {
       return;
     }
 
-    /* خروج سریع و غیرعادی: تا ۳ بار دوباره تلاش می‌کنیم */
-    const quick = Date.now() - startedAt < 5000;
-    if (!signal && code !== 0 && quick && crashes < 3) {
-      crashes++;
-      const wait = 600 * crashes;
-      console.error('[راه‌انداز] سرور بسته شد (کد ' + code + ') — تلاش ' + crashes + ' از ۳…');
+    /* افتادن غیرمنتظره (هر زمان، با هر کد یا سیگنال): دوباره بالا بیا،
+       با مکث پلکانی. فقط اگر در پنجرهٔ لغزان بیش از سقف افتاد، تسلیم شو
+       و با کد ناصفر برو تا لایهٔ بالاتر (تسک/سرویس) دوباره شروعش کند. */
+    const now = Date.now();
+    crashTimes = crashTimes.filter(t => now - t < RESTART_WINDOW_MS);
+    crashTimes.push(now);
+    if (crashTimes.length <= RESTART_MAX) {
+      const wait = Math.min(1000 * crashTimes.length, 15_000);
+      console.error('[راه‌انداز] سرور افتاد (' + (signal ? 'سیگنال ' + signal : 'کد ' + code) + '، پس از ' +
+        Math.round((now - startedAt) / 1000) + ' ثانیه) — تلاش ' + crashTimes.length + ' از ' + RESTART_MAX +
+        ' در ' + RESTART_WINDOW_MS / 60000 + ' دقیقه؛ بالا آمدن دوباره در ' + wait + 'ms…');
       setTimeout(startServer, wait);
       return;
     }
-
-    process.exit(signal ? 0 : (code == null ? 0 : code));
+    console.error('[راه‌انداز] سرور در ' + RESTART_WINDOW_MS / 60000 + ' دقیقه بیش از ' + RESTART_MAX +
+      ' بار افتاد — ناظر با کد ناصفر خارج می‌شود تا تسک زمان‌بندی دوباره شروعش کند.');
+    process.exit(code && code !== 0 ? code : 1);
   });
 }
 
