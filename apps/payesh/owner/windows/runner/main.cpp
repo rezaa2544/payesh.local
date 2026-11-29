@@ -39,6 +39,43 @@ bool InHardCpuCapJob() {
          info.cpu_rate < 10000;
 }
 
+constexpr const wchar_t kWindowTitle[] =
+    L"\u067e\u0646\u0644 \u0645\u0627\u0644\u06a9 \u067e\u0627\u06cc\u0634";
+
+// تک‌نمونهٔ ویندوز (همان الگوی پوستهٔ ۳۲بیتی tools/web32/shell/src/main.cc):
+// برای هر کاربر فقط یک پنجره. اجرای دوم، پنجرهٔ باز را جلو می‌آورد و خارج
+// می‌شود. موتکس تا پایان پردازه نگه داشته می‌شود (عمداً بسته نمی‌شود؛ سیستم
+// با خروج پردازه آزادش می‌کند — اسکریپت به‌روزرسانی هم منتظر مرگ همین pid
+// می‌ماند و بعد نسخهٔ تازه را اجرا می‌کند، پس آپدیت از این قفل آسیب نمی‌بیند).
+HANDLE g_single_instance_mutex = nullptr;
+
+bool FocusRunningWindow() {
+  HWND other = ::FindWindowW(L"FLUTTER_RUNNER_WIN32_WINDOW", kWindowTitle);
+  if (!other) return false;
+  if (::IsIconic(other)) {
+    ::ShowWindow(other, SW_RESTORE);
+  } else {
+    ::ShowWindow(other, SW_SHOW);
+  }
+  ::SetForegroundWindow(other);
+  return true;
+}
+
+// درست برمی‌گرداند وقتی نمونهٔ دیگری همین حالا در حال اجراست.
+bool AnotherInstanceRunning() {
+  g_single_instance_mutex =
+      ::CreateMutexW(nullptr, TRUE, L"Local\\PayeshOwner.SingleInstance");
+  if (!g_single_instance_mutex ||
+      ::GetLastError() != ERROR_ALREADY_EXISTS) {
+    return false;
+  }
+  // نمونهٔ اول شاید هنوز در حال ساختن پنجره باشد؛ کمی دنبال پنجره می‌گردیم.
+  for (int i = 0; i < 50 && !FocusRunningWindow(); ++i) {
+    ::Sleep(100);
+  }
+  return true;
+}
+
 // True when a fresh copy was started outside the job (this one should exit).
 bool EscapeCpuCapJob() {
   if (!InHardCpuCapJob()) return false;
@@ -95,6 +132,12 @@ int APIENTRY wWinMain(_In_ HINSTANCE instance, _In_opt_ HINSTANCE prev,
     return EXIT_SUCCESS;
   }
 
+  // تک‌نمونه: اجرای دوم پنجرهٔ باز را جلو می‌آورد (پایین‌تر از فرار از Job تا
+  // نسخه‌ای که explorer از نو اجرا می‌کند خودش قفل را بگیرد).
+  if (AnotherInstanceRunning()) {
+    return EXIT_SUCCESS;
+  }
+
   // Attach to console when present (e.g., 'flutter run') or create a
   // new console when running with a debugger.
   if (!::AttachConsole(ATTACH_PARENT_PROCESS) && ::IsDebuggerPresent()) {
@@ -115,7 +158,7 @@ int APIENTRY wWinMain(_In_ HINSTANCE instance, _In_opt_ HINSTANCE prev,
   FlutterWindow window(project);
   Win32Window::Point origin(10, 10);
   Win32Window::Size size(1280, 720);
-  if (!window.Create(L"\u067E\u0646\u0644 \u0645\u0627\u0644\u06A9 \u067E\u0627\u06CC\u0634", origin, size)) {
+  if (!window.Create(kWindowTitle, origin, size)) {
     return EXIT_FAILURE;
   }
   window.SetQuitOnClose(true);

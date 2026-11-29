@@ -5727,6 +5727,15 @@ async function waitFor(fn, ms = 15000) {
       console.log('    ' + a.stdout.trim().split('\n').pop() + ' · ' + b.stdout.trim().split('\n').pop());
     });
 
+  /* ── ردیف ۲۱۵: تک‌نمونهٔ ویندوز — هر برنامه حداکثر یک پنجره برای هر کاربر ── */
+  await test('ردیف ۲۱۵: هر دو رانر ۶۴بیتی فلاتر (مالک و مدرسه) قفل تک‌نمونه دارند و اجرای دوم پنجرهٔ باز را جلو می‌آورد؛ موتکس‌ها جدا و عنوان جستجو = عنوان ساخت پنجره است',
+    async () => {
+      const { spawnSync } = require('child_process');
+      const r = spawnSync(process.execPath, [path.join(ROOT, 'tests/single-instance-215.js')], { encoding: 'utf8', cwd: ROOT });
+      assert.strictEqual(r.status, 0, 'single-instance-215: ' + (r.stdout || '').split('\n').filter(l => /^FAIL/.test(l)).join('\n'));
+      console.log('    ' + r.stdout.trim().split('\n').pop());
+    });
+
   /* ── ردیف ۱۶۱: همهٔ پیوندهای دانلود مستقیم به خودِ فایل‌اند ── */
   await test('ردیف ۱۶۱: هر پیوند دانلود (README، سایت، کلاینت، سرور، اپ) مستقیم به فایل منتشرشده می‌رود — نه صفحهٔ انتشار — و ۹ جهش قرمز',
     async () => {
