@@ -1,18 +1,18 @@
 {
-  "version": "0.9.89",
-  "built_at": "2026-11-28T23:50:09.667Z",
+  "version": "0.9.90",
+  "built_at": "2026-11-29T00:13:43.753Z",
   "notes": [
-    "این نسخه برای مدرسه تغییری در برنامه ندارد؛ فقط گزارش‌های فنی (شمارش فضای ابری پس از اصلاح، و ستاپ ابزار کار عامل‌ها) اضافه شد."
+    "این نسخه برای مدرسه تغییری ندارد؛ فقط پنل مالک به‌روز شده است."
   ],
   "shell": {
-    "android": "0.9.89"
+    "android": "0.9.90"
   },
   "files": [
     {
       "path": "client/app.js",
       "kind": "client",
-      "sha256": "97bb7d09c26d8d5d81e250b8dd28ca2abb8fd6616e6a5697e656710f2f4b4f16",
-      "size": 256493
+      "sha256": "90b807cb31669dd8da740f8639ad1746b1bc3117b59e9b6cdb63129c737132a9",
+      "size": 255423
     },
     {
       "path": "client/authz.js",
@@ -221,7 +221,7 @@
     {
       "path": "package.json",
       "kind": "server",
-      "sha256": "8b5916333cad3b32ff04724a5128c6db222e9d5f1766fde933fa658a4b182873",
+      "sha256": "e7a11cee49286ad798f3203f00b4e5a21c5d1f92ec77b7a48676be43691e74ca",
       "size": 8584
     },
     {
@@ -637,7 +637,7 @@
     "client": 34,
     "server": 70
   },
-  "client_size": 1690288,
+  "client_size": 1689218,
   "server_size": 1160627,
-  "total_size": 2850915
+  "total_size": 2849845
 }
