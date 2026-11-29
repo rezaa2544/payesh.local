@@ -2,6 +2,8 @@
 // ثبت‌نام مدرسهٔ جدید (نوع ۲). داده در صندوقچه (schools/registry.json) است؛ سرورهای مدرسه
 // همان را دنبال می‌کنند.
 
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:payesh_ui/payesh_ui.dart';
 
@@ -17,21 +19,40 @@ mixin RegistryLoader<T extends StatefulWidget> on State<T> {
 
   SchoolsView? view;
   bool busy = true;
+  Timer? _autoRefresh;
+  bool _loading = false;
 
   @override
   void initState() {
     super.initState();
     reloadRegistry();
+    // ردیف ۲۱۶: تا وقتی مالک روی این صفحه است، داده هر ۲۰ ثانیه بی‌صدا تازه می‌شود؛
+    // قبلاً فقط ورود به صفحه یا دکمهٔ دستی می‌خواند و تغییرات دیر دیده می‌شدند.
+    _autoRefresh = Timer.periodic(const Duration(seconds: 20), (_) {
+      if (!_loading) reloadRegistry(silent: true);
+    });
   }
 
-  Future<void> reloadRegistry() async {
-    if (mounted) setState(() => busy = true);
-    final v = await registry.load();
-    if (!mounted) return;
-    setState(() {
-      view = v;
-      busy = false;
-    });
+  @override
+  void dispose() {
+    _autoRefresh?.cancel();
+    super.dispose();
+  }
+
+  Future<void> reloadRegistry({bool silent = false}) async {
+    if (_loading) return;
+    _loading = true;
+    if (mounted && !silent) setState(() => busy = true);
+    try {
+      final v = await registry.load();
+      if (!mounted) return;
+      setState(() {
+        view = v;
+        busy = false;
+      });
+    } finally {
+      _loading = false;
+    }
   }
 
   /// یک تغییر؛ پیام نتیجه و بارگذاری دوباره.
@@ -299,8 +320,9 @@ class _SchoolsRegistrySectionState extends State<SchoolsRegistrySection>
     final at = DateTime.tryParse('${a['at']}');
     final fresh =
         at != null &&
-        // ردیف ۱۹۸: سرور مدرسه رسیدِ بی‌تغییر را فقط هر ۱۰ دقیقه تازه می‌کند (کاهش نوشتن در صندوقچه)
-        DateTime.now().difference(at) < const Duration(minutes: 25);
+        // ردیف ۲۱۶: همان پنجرهٔ یگانهٔ داشبورد (قبلاً این‌جا ۲۵ دقیقه بود و مدرسهٔ
+        // خاموش تا ۲۵ دقیقه «سرور وصل» دیده می‌شد، ولی داشبورد آفلاین نشانش می‌داد)
+        DateTime.now().difference(at) < schoolPresenceWindow;
     final users = a['users'] is Map ? (a['users']! as Map)['total'] : null;
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,

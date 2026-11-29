@@ -83,9 +83,12 @@ function normLogin(v) {
 const ID_RE = /^[0-9]{13}-[0-9a-f]{16}$/;
 const DEV_RE = /^[0-9a-f]{64}$/;
 const PAY_RE = /^SUB-[0-9A-F]{8}$/;
-const INTERVAL_MS = 60_000;
-/* ردیف ۱۹۸: رسیدِ بی‌تغییر فقط هر ۱۰ دقیقه (پنل مالک «سرور وصل» را تا ۲۵ دقیقه نشان می‌دهد) */
-const ACK_REFRESH_MS = 10 * 60_000;
+const INTERVAL_MS = 30_000;
+/* ردیف ۱۹۸: رسیدِ بی‌تغییر دوره‌ای تازه می‌شود تا نوشتن در صندوقچه منفجر نشود.
+   ردیف ۲۱۶: فاصلهٔ تازه‌سازی ۲ دقیقه شد و پنجرهٔ «آنلاین» پنل مالک دقیقاً از همین‌جا
+   حساب می‌شود (schoolPresenceWindow = ۵ دقیقه در پنل) تا هیچ پنلی آنلاینِ دروغین یا
+   آفلاینِ دروغین نشان ندهد. */
+const ACK_REFRESH_MS = 2 * 60_000;
 
 class RegistryError extends Error {
   constructor(code) { super(code); this.code = code; }
@@ -1060,4 +1063,5 @@ module.exports = {
   cloud, registry, boundOf, schoolOf, gate, history, startTrial, startPayment, submitReceipt, callback, callbackPage,
   applyOwner, applySchool, adoptOnLogin, linkOnLogin, adoptSchool, ownerProfileOf, OWNER_PROFILE_KEYS, findManager, loginShape, register, requestStatus, validRequest,
   pullRegistry, writeAck, poll, start, stop, subsState, markPaid, reportPayment, resendUnreported, normRef,
+  INTERVAL_MS, ACK_REFRESH_MS,
 };

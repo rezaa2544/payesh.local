@@ -5736,6 +5736,15 @@ async function waitFor(fn, ms = 15000) {
       console.log('    ' + r.stdout.trim().split('\n').pop());
     });
 
+  /* ── ردیف ۲۱۶: حضور مدرسه در همهٔ پنل‌ها یکی و سریع است ── */
+  await test('ردیف ۲۱۶: رسید مدرسه حداکثر هر ۲ دقیقه تازه می‌شود، نظرسنجی ۳۰ ثانیه است و داشبورد و صفحهٔ مدارس هر دو از یک پنجرهٔ حضور ۵ دقیقه‌ای می‌خوانند (نه ۲۵ دقیقهٔ یکی و ۵ دقیقهٔ دیگری)؛ صفحه‌های رجیستری هر ۲۰ ثانیه خودکار تازه می‌شوند',
+    async () => {
+      const { spawnSync } = require('child_process');
+      const r = spawnSync(process.execPath, [path.join(ROOT, 'tests/presence-216.js')], { encoding: 'utf8', cwd: ROOT });
+      assert.strictEqual(r.status, 0, 'presence-216: ' + (r.stdout || '').split('\n').filter(l => /^FAIL/.test(l)).join('\n'));
+      console.log('    ' + r.stdout.trim().split('\n').pop());
+    });
+
   /* ── ردیف ۱۶۱: همهٔ پیوندهای دانلود مستقیم به خودِ فایل‌اند ── */
   await test('ردیف ۱۶۱: هر پیوند دانلود (README، سایت، کلاینت، سرور، اپ) مستقیم به فایل منتشرشده می‌رود — نه صفحهٔ انتشار — و ۹ جهش قرمز',
     async () => {

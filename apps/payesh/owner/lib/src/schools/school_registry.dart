@@ -428,6 +428,13 @@ final class SchoolsFailure implements Exception {
 }
 
 /// آنچه صفحه‌ها نشان می‌دهند.
+/// ردیف ۲۱۶: پنجرهٔ یگانهٔ «آنلاین بودن» مدرسه برای همهٔ پنل‌های مالک.
+/// سرور مدرسه رسیدش را دست‌کم هر ۲ دقیقه تازه می‌کند (ACK_REFRESH_MS سمت سرور)
+/// و هر ۳۰ ثانیه دستورهای مالک را می‌خواند؛ این پنجرهٔ ۵ دقیقه‌ای همان حاشیهٔ
+/// اطمینان است و داشبورد، صفحهٔ مدارس و هر نمای آینده باید فقط از همین استفاده کنند
+/// تا یک مدرسه در یک پنل آنلاین و در پنل دیگر آفلاین دیده نشود.
+const Duration schoolPresenceWindow = Duration(minutes: 5);
+
 final class SchoolsView {
   const SchoolsView({
     required this.connected,

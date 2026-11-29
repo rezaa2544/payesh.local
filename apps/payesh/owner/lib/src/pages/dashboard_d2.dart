@@ -81,7 +81,7 @@ final class OwnerOverview {
   });
 
   /// Online = a host report in the last [fresh].
-  static const Duration fresh = Duration(minutes: 5);
+  static const Duration fresh = schoolPresenceWindow;
 
   final List<OverviewSchool> schools;
   final int activeSchools, totalSchools, newThisMonth, users, reporting;
