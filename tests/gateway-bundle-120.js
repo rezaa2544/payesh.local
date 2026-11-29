@@ -22,7 +22,7 @@
      GB-08  selfcheck vs stub servers: honest ⇒ OK; leaky isolation, Cloudflare
             header, leaked tenant context, forged token accepted, 503 platform ⇒
             FAILED; transport verdicts
-     GB-09  owner doc (Persian, every command, [S]/[M], D-09/D-40) + no secret
+     GB-09  owner doc (Persian, every command, [S]/[M], D-53/D-40) + no secret
      GB-10  mutants: each reverted control turns its check red
    PostgreSQL part (PAYESH_PG_ADMIN + PAYESH_PG_RUNTIME; CI api-contract,
    T120_REQUIRE_PG=1 ⇒ missing PG is a failure):
@@ -521,11 +521,11 @@ async function main(opts) {
   });
   await check('GB-07', 'SCRAM-SHA-256 verifier verified by pg SASL client code', () => suiteScram(admin));
   await check('GB-08', 'selfcheck vs stub servers + transport/Cloudflare verdicts', () => suiteSelfcheck(sc));
-  await check('GB-09', 'owner doc: Persian, every command, [S]/[M], D-09/D-40, no secret', () => {
+  await check('GB-09', 'owner doc: Persian, every command, [S]/[M], D-53/D-40, no secret', () => {
     const doc = fs.readFileSync(DOC, 'utf8');
     for (const k of ['build-gateway-bundle.mjs', 'admin.cjs migrate', 'admin.cjs logins', 'admin.cjs create-owner', 'admin.cjs check',
       'gateway-start.cjs', '--check', 'selfcheck.mjs', '--school2', 'payesh-gateway.service', 'gateway.env.example', 'env-catalog.json',
-      '[S]', '[M]', 'D‑09', 'D‑40', '۱۱۶', 'BYPASSRLS', 'NOT RUN']) assert.ok(doc.includes(k), 'doc missing ' + k);
+      '[S]', '[M]', 'D‑53', 'D‑40', '۱۱۶', 'BYPASSRLS', 'NOT RUN']) assert.ok(doc.includes(k), 'doc missing ' + k);
     assert.ok((doc.match(/[\u0600-\u06FF]/g) || []).length > 2500, 'doc must be Persian');
     assert.ok(!/postgres(ql)?:\/\/[^\s'"`<>]+:[^\s@'"`<>]+@/.test(doc), 'no credentialed URL in doc');
     for (const v of CATALOG.vars.filter(x => x.need === 'required' || x.need === 'recommended')) assert.ok(doc.includes(v.name), 'doc lists ' + v.name);

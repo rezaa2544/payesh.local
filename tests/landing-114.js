@@ -5,7 +5,7 @@
 
      LP-01  site files exist; fa/RTL; strict CSP (no unsafe-eval, no remote hosts)
      LP-02  no external resource is loaded (scripts, styles, fonts, images, fetch)
-     LP-03  no Cloudflare anywhere in the page, the build tool or the workflow (D-09)
+     LP-03  no Cloudflare anywhere in the page, the build tool or the workflow (LP-03; old ban D-09 revoked by D-53)
      LP-04  every download link points at an asset that school-native-publish.yml
             really uploads to "native-continuous" after the native gate (row 129);
             no WebView file; the APK is linked as the file itself (row 161:
@@ -143,7 +143,7 @@ function checkDnsDoc(doc) {
   }
   assert(/_github-pages-challenge-rezaa2544/.test(doc), 'doc lacks the domain-verification TXT record');
   assert(/Enforce HTTPS/.test(doc), 'doc lacks Enforce HTTPS');
-  assert(/D‑09|D-09/.test(doc), 'doc must cite D-09');
+  assert(/D‑53|D-53/.test(doc), 'doc must cite D-53');
   return 'A=4 AAAA=4 CNAME+TXT';
 }
 
@@ -170,7 +170,7 @@ function checkDnsDoc(doc) {
     return 'index, 404, version.js clean';
   });
 
-  await check('LP-03', 'no Cloudflare in the page, build tool or workflow (D-09)', () => {
+  await check('LP-03', 'no Cloudflare in the page, build tool or workflow (LP-03; old D-09 revoked by D-53)', () => {
     const files = ['index.html', '404.html', 'version.js'].map(f => ['site/' + f, read(path.join(SITE, f))]);
     files.push(['tools/landing-114.mjs', read(TOOL)]);
     files.push(['.github/workflows/pages.yml', wf]);

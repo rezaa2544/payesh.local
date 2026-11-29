@@ -5647,7 +5647,7 @@ async function waitFor(fn, ms = 15000) {
     });
 
   /* ── ردیف ۱۲۰: بستهٔ استقرار Gateway چندمستأجری (بخش ایستا؛ بخش PostgreSQL در CI api-contract) ── */
-  await test('ردیف ۱۲۰: بستهٔ Gateway — closure فقط فایل‌های Gateway (بدون سرور تک‌مدرسه‌ای)، pg بدون pg-cloudflare (D‑09)، متغیرهای محیطی از خود کد = env-catalog، پویش راز، پیش‌بررسی و رد محیط خالی، هش SCRAM، selfcheck در برابر سرور معیوب، سند مالک، ۱۱ جهش؛ بخش PG اینجا BLOCKED نه PASS',
+  await test('ردیف ۱۲۰: بستهٔ Gateway — closure فقط فایل‌های Gateway (بدون سرور تک‌مدرسه‌ای)، pg بدون pg-cloudflare (با D‑53 لغوشده)، متغیرهای محیطی از خود کد = env-catalog، پویش راز، پیش‌بررسی و رد محیط خالی، هش SCRAM، selfcheck در برابر سرور معیوب، سند مالک، ۱۱ جهش؛ بخش PG اینجا BLOCKED نه PASS',
     async () => {
       const r = await require('./gateway-bundle-120.js').main({ quiet: true, pg: false });
       if (r.failed) throw new Error('GATEWAY-BUNDLE-120 failures: ' + r.failures.join(','));
