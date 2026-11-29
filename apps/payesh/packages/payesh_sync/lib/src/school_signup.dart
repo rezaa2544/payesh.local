@@ -4,6 +4,7 @@ import 'package:crypto/crypto.dart' show sha256;
 import 'package:payesh_secure/payesh_secure.dart' show SecureStore;
 
 import 'lan_access.dart';
+
 import 'package:payesh_core/net.dart';
 
 /// Row 145 — «درخواست ثبت نام مدرسه جدید» و اشتراک (برگردان p2) در برنامهٔ کاربران.
@@ -668,9 +669,12 @@ final class LanSchoolsClient implements LanSchoolsApi {
     String token,
     String deviceHash,
   ) async {
-    final j = await client.request('POST', resolvePath(server, '/api/sub/trial'), {
-      'device_hash': deviceHash,
-    }, token: token);
+    final j = await client.request(
+      'POST',
+      resolvePath(server, '/api/sub/trial'),
+      {'device_hash': deviceHash},
+      token: token,
+    );
     return SubStatus.fromJson(
       j['sub'] is Map ? (j['sub']! as Map).cast<String, Object?>() : j,
     );
@@ -682,9 +686,12 @@ final class LanSchoolsClient implements LanSchoolsApi {
     String token,
     String plan,
   ) async {
-    final j = await client.request('POST', resolvePath(server, '/api/sub/pay'), {
-      'plan': plan,
-    }, token: token);
+    final j = await client.request(
+      'POST',
+      resolvePath(server, '/api/sub/pay'),
+      {'plan': plan},
+      token: token,
+    );
     final url = Uri.tryParse('${j['pay_url']}');
     final p = SubPayment.fromJson(j['payment']);
     if (url == null ||
@@ -702,10 +709,12 @@ final class LanSchoolsClient implements LanSchoolsApi {
     String plan,
     String ref,
   ) async {
-    final j = await client.request('POST', resolvePath(server, '/api/sub/receipt'), {
-      'plan': plan,
-      'ref': ref.trim(),
-    }, token: token);
+    final j = await client.request(
+      'POST',
+      resolvePath(server, '/api/sub/receipt'),
+      {'plan': plan, 'ref': ref.trim()},
+      token: token,
+    );
     final p = SubPayment.fromJson(j['payment']);
     if (p == null) {
       throw const LanAccessFailure(LanAccessError.unknown, wire: 'bad_body');

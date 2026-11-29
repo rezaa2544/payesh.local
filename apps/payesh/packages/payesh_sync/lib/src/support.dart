@@ -8,6 +8,7 @@
 // سرور مدرسه تیکت را مهرشده در صندوقچهٔ مالک می‌گذارد (server/support.js) و اگر صندوقچه در
 // دسترس نبود در صف ارسال نگه می‌دارد؛ پنل مالک پاسخ را جدا می‌نویسد.
 import 'lan_access.dart';
+
 import 'package:payesh_core/net.dart';
 
 /// دسته‌های تیکت (همان server/support.js CATEGORIES و docs/cloud/contracts/support-vectors.json).
@@ -172,11 +173,12 @@ final class LanSupportClient implements SupportApi {
     required String subject,
     required String text,
   }) async {
-    final j = await client.request('POST', resolvePath(server, '/api/support'), {
-      'category': category,
-      'subject': subject.trim(),
-      'text': text.trim(),
-    }, token: token);
+    final j = await client.request(
+      'POST',
+      resolvePath(server, '/api/support'),
+      {'category': category, 'subject': subject.trim(), 'text': text.trim()},
+      token: token,
+    );
     return (ticket: _ticket(j), reported: j['reported'] == true);
   }
 
@@ -199,8 +201,11 @@ final class LanSupportClient implements SupportApi {
   @override
   Future<SupportTicket> close(Uri server, String token, String id) async =>
       _ticket(
-        await client.request('POST', resolvePath(server, '/api/support/close'), {
-          'id': id,
-        }, token: token),
+        await client.request(
+          'POST',
+          resolvePath(server, '/api/support/close'),
+          {'id': id},
+          token: token,
+        ),
       );
 }

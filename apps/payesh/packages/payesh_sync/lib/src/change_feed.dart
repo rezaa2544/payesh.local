@@ -6,6 +6,7 @@ import 'package:payesh_core/io.dart';
 import 'package:payesh_core/payesh_core.dart';
 
 import 'le_trust.dart';
+
 import 'package:payesh_core/net.dart';
 
 /// One notification from the school server's change feed (row 177).
@@ -187,13 +188,12 @@ final class ChangeFeed {
     await _liveCtrl.close();
   }
 
-  Uri get _uri => resolvePath(baseUri, path)
-      .replace(
-        queryParameters: {
-          'since': '$_seq',
-          if (topics.isNotEmpty) 'topics': topics.join(','),
-        },
-      );
+  Uri get _uri => resolvePath(baseUri, path).replace(
+    queryParameters: {
+      'since': '$_seq',
+      if (topics.isNotEmpty) 'topics': topics.join(','),
+    },
+  );
 
   Future<void> _open() async {
     if (!_started || _paused || _sub != null) return;

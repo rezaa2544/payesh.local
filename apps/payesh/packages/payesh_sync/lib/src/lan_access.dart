@@ -9,6 +9,7 @@ import 'package:payesh_secure/payesh_secure.dart' show SecureStore;
 import 'le_trust.dart';
 import 'server_admin.dart' show usableLanUrl;
 import 'school_access.dart' show SchoolSession, toPersianDigits;
+
 import 'package:payesh_core/net.dart';
 
 /// Row 127 — the school's OWN server on the local network (no cloud Gateway).
@@ -661,9 +662,12 @@ final class LanAccessClient implements LanAccessApi {
     var attempt = 0;
     for (;;) {
       try {
-        final j = await _send('POST', resolvePath(server, '/api/auth/refresh'), {
-          'device_token': deviceToken,
-        }, unauthorized: LanAccessError.deviceRevoked);
+        final j = await _send(
+          'POST',
+          resolvePath(server, '/api/auth/refresh'),
+          {'device_token': deviceToken},
+          unauthorized: LanAccessError.deviceRevoked,
+        );
         return LanSession.fromJson(j, keepDeviceToken: deviceToken);
       } on LanAccessFailure catch (e) {
         if (e.kind != LanAccessError.unreachable ||
@@ -736,10 +740,14 @@ final class LanAccessClient implements LanAccessApi {
     required String phone,
     String purpose = 'login',
   }) async {
-    final j = await _send('POST', resolvePath(server, '/api/auth/otp/request'), {
-      'phone': LanServerRules.digitsOnly(phone),
-      'purpose': purpose == 'reset' ? 'reset' : 'login',
-    });
+    final j = await _send(
+      'POST',
+      resolvePath(server, '/api/auth/otp/request'),
+      {
+        'phone': LanServerRules.digitsOnly(phone),
+        'purpose': purpose == 'reset' ? 'reset' : 'login',
+      },
+    );
     return OtpTicket.fromJson(j);
   }
 

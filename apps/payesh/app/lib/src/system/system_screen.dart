@@ -24,6 +24,7 @@ import '../pulse/pulse.dart';
 import '../update/app_update.dart' show appChannel;
 import 'school_profile_screen.dart';
 import '../login/device_identity.dart' show openExternalUrl;
+
 import 'package:payesh_core/net.dart';
 
 Widget _small(BuildContext context, String text, {Key? key}) => Padding(

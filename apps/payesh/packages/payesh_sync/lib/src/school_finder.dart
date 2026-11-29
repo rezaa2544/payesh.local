@@ -90,11 +90,21 @@ final class SchoolServerEntry {
     if (rr is String && rr.isNotEmpty) {
       final u = Uri.tryParse(rr);
       const idRe = r'^[A-Za-z0-9_-]{1,64}$';
-      final m = u == null ? null : RegExp(r'^/s/([A-Za-z0-9_-]{1,64})/?$').firstMatch(u.path);
-      if (u != null && u.scheme == 'https' && u.host.isNotEmpty &&
-          u.userInfo.isEmpty && m != null && RegExp(idRe).hasMatch(m.group(1)!)) {
-        relay = Uri(scheme: 'https', host: u.host.toLowerCase(), port: u.port,
-            path: '/s/${m.group(1)}/');
+      final m = u == null
+          ? null
+          : RegExp(r'^/s/([A-Za-z0-9_-]{1,64})/?$').firstMatch(u.path);
+      if (u != null &&
+          u.scheme == 'https' &&
+          u.host.isNotEmpty &&
+          u.userInfo.isEmpty &&
+          m != null &&
+          RegExp(idRe).hasMatch(m.group(1)!)) {
+        relay = Uri(
+          scheme: 'https',
+          host: u.host.toLowerCase(),
+          port: u.port,
+          path: '/s/${m.group(1)}/',
+        );
       }
     }
     final pub = pubs.isEmpty ? null : pubs.first;

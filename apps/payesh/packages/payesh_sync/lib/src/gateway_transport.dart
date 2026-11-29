@@ -13,6 +13,7 @@ import 'sync_client.dart'
         addReview,
         ensureReviewTable,
         readReview;
+
 import 'package:payesh_core/net.dart' show resolvePath;
 
 /// One row of the Gateway change feed (`GET /api/gw/v1/pull`).
@@ -110,14 +111,13 @@ final class GatewayTransport {
     int limit = 200,
     String? collection,
   }) async {
-    final uri = resolvePath(_http.baseUri, '/api/gw/v1/pull')
-        .replace(
-          queryParameters: {
-            'since_seq': '$sinceSeq',
-            'limit': '$limit',
-            'collection': ?collection,
-          },
-        );
+    final uri = resolvePath(_http.baseUri, '/api/gw/v1/pull').replace(
+      queryParameters: {
+        'since_seq': '$sinceSeq',
+        'limit': '$limit',
+        'collection': ?collection,
+      },
+    );
     return GatewayPage.fromJson(await _http.send('GET', uri, null));
   }
 

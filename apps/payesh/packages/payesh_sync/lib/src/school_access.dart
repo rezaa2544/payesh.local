@@ -7,6 +7,7 @@ import 'package:payesh_core/payesh_core.dart';
 import 'package:payesh_secure/payesh_secure.dart';
 
 import 'pinning.dart';
+
 import 'package:payesh_core/net.dart';
 
 /// School login / select of the native client (row 74, wave 1) over the existing Gateway
@@ -317,8 +318,10 @@ final class SchoolAccessClient implements SchoolAccessApi {
     if (!SchoolAccessRules.school.hasMatch(code)) {
       throw const SchoolAccessFailure(SchoolAccessError.badSchoolCode);
     }
-    final uri = resolvePath(directory, '/api/dir/v1/resolve')
-        .replace(queryParameters: {'school_code': code});
+    final uri = resolvePath(
+      directory,
+      '/api/dir/v1/resolve',
+    ).replace(queryParameters: {'school_code': code});
     final Map<String, Object?> j;
     try {
       j = await _send('GET', uri, null);
@@ -366,11 +369,12 @@ final class SchoolAccessClient implements SchoolAccessApi {
       throw const SchoolAccessFailure(SchoolAccessError.badActivationCode);
     }
     _checkDevice(deviceId);
-    final j = await _send('POST', resolvePath(cell, '/api/gw/v1/session/activate'), {
-      'school': s,
-      'code': c,
-      'device_id': deviceId,
-    }, rejected: SchoolAccessError.activationRejected);
+    final j = await _send(
+      'POST',
+      resolvePath(cell, '/api/gw/v1/session/activate'),
+      {'school': s, 'code': c, 'device_id': deviceId},
+      rejected: SchoolAccessError.activationRejected,
+    );
     final secret = j['device_secret'];
     if (secret is! String || !SchoolAccessRules.code.hasMatch(secret)) {
       throw const SchoolAccessFailure(SchoolAccessError.unknown, status: 200);
@@ -387,11 +391,12 @@ final class SchoolAccessClient implements SchoolAccessApi {
   }) async {
     final s = _checkSchool(school);
     _checkDevice(deviceId);
-    final j = await _send('POST', resolvePath(cell, '/api/gw/v1/session/refresh'), {
-      'school': s,
-      'device_id': deviceId,
-      'device_secret': deviceSecret,
-    }, rejected: SchoolAccessError.deviceRevoked);
+    final j = await _send(
+      'POST',
+      resolvePath(cell, '/api/gw/v1/session/refresh'),
+      {'school': s, 'device_id': deviceId, 'device_secret': deviceSecret},
+      rejected: SchoolAccessError.deviceRevoked,
+    );
     return SchoolSession.fromJson(s, j);
   }
 
