@@ -1,18 +1,18 @@
 {
-  "version": "0.9.103",
-  "built_at": "2026-11-29T23:45:49.127Z",
+  "version": "0.9.104",
+  "built_at": "2026-11-29T23:50:23.365Z",
   "notes": [
-    "این نسخه برای کاربران تغییری ندارد؛ فقط زیرساخت فنیِ آماده‌سازیِ تقسیم هوشمند پردازش بین سیستم‌های روشن اضافه شد (تصمیم و فعال‌سازی آن با مالک است)."
+    "هماهنگی کامل‌تر بین مدرسه و پنل مالک: اگر مدیر مدرسه رمز یا نام کاربری‌اش را داخل مدرسه تغییر دهد، پنل مالک هم همان را می‌گیرد (و برعکس)؛ پیام‌های پشتیبانی هم بدون بازوبسته‌کردن صفحه تازه می‌شوند."
   ],
   "shell": {
-    "android": "0.9.103"
+    "android": "0.9.104"
   },
   "files": [
     {
       "path": "client/app.js",
       "kind": "client",
-      "sha256": "42f12381bfed6948e013ef129511afbc075eb6f5675a78b568eb678c748291ab",
-      "size": 253028
+      "sha256": "133cd59ff914e4af561da5deca346e10ce7522fac58a0e885ae2c2a625202f72",
+      "size": 253159
     },
     {
       "path": "client/authz.js",
@@ -221,7 +221,7 @@
     {
       "path": "package.json",
       "kind": "server",
-      "sha256": "5a8d6b958f3f0f1404c4c578a0532da43db1029d1392fc6fef0301a07b955e15",
+      "sha256": "6515a520afe8f724e69ae89633bc812d97cfa31280b7fd49c82475f4bf44ad15",
       "size": 8628
     },
     {
@@ -545,8 +545,8 @@
     {
       "path": "server/school-registry.js",
       "kind": "server",
-      "sha256": "79c8bdb471e7dde5b91219f5ec32b8e05f1a2e0597949bd534e7a4b85eff0e49",
-      "size": 64543
+      "sha256": "8bda5df2eab73b23f5b5241fd45e5a66bd23db7d7ba8f4089ab2f403cc259381",
+      "size": 68052
     },
     {
       "path": "server/scope.js",
@@ -587,8 +587,8 @@
     {
       "path": "server/support.js",
       "kind": "server",
-      "sha256": "74b3b08d77330fe00749316d6d6399fae08ce00a914723412f658c65a73231d9",
-      "size": 10550
+      "sha256": "48ec4121c75c4bba3cb98dbac083d204976ff488d8d1d6c25607378554b70400",
+      "size": 10630
     },
     {
       "path": "server/sync.js",
@@ -667,7 +667,7 @@
     "client": 34,
     "server": 75
   },
-  "client_size": 1687277,
-  "server_size": 1222392,
-  "total_size": 2909669
+  "client_size": 1687408,
+  "server_size": 1225981,
+  "total_size": 2913389
 }
