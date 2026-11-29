@@ -161,7 +161,8 @@ check('SV-03', 'workflows: keep-alive, weekly login, secrets skip, stdin keys, m
   const dart = read('apps/payesh/packages/payesh_sync/lib/src/school_finder.dart');
   const m = /defaultMirrorUrl = Uri\.parse\(\s*'([^']+)'/.exec(dart);
   assert(m && m[1] === 'https://raw.githubusercontent.com/rezaa2544/payesh.local/directory/school-servers.json', 'app mirror url ' + (m && m[1]));
-  assert(mir.includes('school-servers.json') && mir.includes("kind !== 'payesh-school-servers'"), 'list checked');
+  assert(mir.includes('school-servers.json') && mir.includes('tools/directory-mirror.mjs'), 'list checked');
+  assert(read('tools/directory-mirror.mjs').includes("j.kind !== 'payesh-school-servers'"), 'picker checks the list kind');
   /* no other workflow runs on a push to `directory` */
   for (const f of fs.readdirSync(path.join(ROOT, '.github/workflows'))) {
     const t = read('.github/workflows/' + f);
