@@ -11,13 +11,10 @@ import 'support/fake_bucket.dart';
 
 /// مدارس، درخواست ثبت‌نام و اشتراک (ردیف ۱۴۵): قرارداد مشترک با server/school-registry.js.
 void main() {
-  final vectors =
-      jsonDecode(
-            File(
-              '../../../docs/cloud/contracts/schools-vectors.json',
-            ).readAsStringSync(),
-          )
-          as Map<String, Object?>;
+  final vectors = jsonDecode(
+    File('../../../docs/cloud/contracts/schools-vectors.json')
+        .readAsStringSync(),
+  ) as Map<String, Object?>;
 
   List<int> hex(String h) => [
     for (var i = 0; i < h.length; i += 2)
