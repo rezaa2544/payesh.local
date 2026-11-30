@@ -101,6 +101,8 @@ final class AccountFailure implements Exception {
       'رمز تازه نباید کد ملی باشد — رمز دیگری انتخاب کنید',
     AccountError.passwordUnchanged =>
       'رمز تازه با رمز فعلی یکی است — رمز دیگری انتخاب کنید',
+    AccountError.subscriptionRequired =>
+      'اشتراک این حساب فعال نیست — از صفحهٔ اشتراک آن را فعال کنید',
     AccountError.unknown => 'انجام نشد — دوباره امتحان کنید',
   };
 
@@ -280,11 +282,8 @@ final class LanAccounts implements AccountsApi {
         'password_unchanged' => const AccountFailure(
           AccountError.passwordUnchanged,
         ),
-        'subscription_required' ||
-        'school_inactive' ||
-        'school_removed' => const AccountFailure(
-          AccountError.subscriptionRequired,
-        ),
+        'subscription_required' || 'school_inactive' || 'school_removed' =>
+          const AccountFailure(AccountError.subscriptionRequired),
         _ when e.kind == LanAccessError.unreachable => const AccountFailure(
           AccountError.offline,
         ),
