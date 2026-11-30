@@ -231,8 +231,19 @@ function checkDnsDoc(doc) {
       ['CSP allowing a remote host', () => checkCsp(html.replace("connect-src 'self'", "connect-src 'self' https://api.example.com"))],
       ['deploy on every push', () => checkWorkflow(wf.replace('on:\n  workflow_dispatch:', 'on:\n  push:\n  workflow_dispatch:'))],
       ['deploy without the OWNER gate', () => checkWorkflow(wf.replace(" && vars.PAYESH_PAGES_ENABLED == 'true' && github.ref", ' && github.ref'))],
-      ['third-party deploy action', () => checkWorkflow(wf.replace('actions/deploy-pages@d6db90164ac5ed86f2b6aed7e0febac5b3c0c03e', 'peaceiris/actions-gh-pages@v4'))],
-      ['write token for the check job', () => checkWorkflow(wf.replace('    runs-on: ubuntu-latest\n    steps:\n      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262', '    runs-on: ubuntu-latest\n    permissions:\n      contents: write\n    steps:\n      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262'))],
+      ['third-party deploy action', () => {
+        const m = wf.match(/actions\/deploy-pages@[0-9a-f]{40}/);
+        assert(m, 'deploy-pages action not found in workflow');
+        return checkWorkflow(wf.replace(m[0], 'peaceiris/actions-gh-pages@v4'));
+      }],
+      ['write token for the check job', () => {
+        const a = wf.indexOf('\n  check:'), b = wf.indexOf('\n  deploy:');
+        assert(a > -1 && b > a, 'check/deploy jobs not found in workflow');
+        const check = wf.slice(a, b);
+        const mutated = check.replace(/    runs-on: ubuntu-latest\n    steps:/, '    runs-on: ubuntu-latest\n    permissions:\n      contents: write\n    steps:');
+        assert(mutated !== check, 'check job shape changed; anchor not found — fail closed');
+        return checkWorkflow(wf.slice(0, a) + mutated + wf.slice(b));
+      }],
       ['Cloudflare nameserver hint in the workflow', () => checkNoCloudflare('m', wf + '\n# dns: ns1.cloudflare.com\n')],
       ['Cloudflare IP in the DNS table', () => checkDnsDoc(doc.replace(/\| @ \| A \| 185\.199\.108\.153 \|/, '| @ | A | 104.21.5.9 |'))],
     ];
