@@ -344,7 +344,6 @@ void main() {
             ((after['schools'] as List).single as Map)['manager'] as Map;
         expect(mgrAfter['password_hash'], 'pbkdf2\$local-changed');
         expect(mgrAfter['rev'], 7);
-        // رسید کهنه‌تر (rev کمتر) هرگز رمز جاری را برنمی‌گرداند
         bucket.putText(
           'payesh/${SchoolDirs.ack}$id.json',
           await sealSchools(sk, SchoolKinds.ack, 6, {
