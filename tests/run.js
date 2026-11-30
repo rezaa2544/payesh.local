@@ -5754,6 +5754,15 @@ async function waitFor(fn, ms = 15000) {
       console.log('    ' + r.stdout.trim().split('\n').pop());
     });
 
+  /* ── ردیف ۲۲۰: تغییر رمز اجباری اولین ورود پشت دیوار اشتراک گیر نمی‌کند ── */
+  await test('ردیف ۲۲۰: ولیِ بی‌اشتراک (اشتراک لغوشده) در اولین ورود می‌تواند رمز تازه بگذارد و با همان وارد شود؛ امکانات اشتراکی همچنان 402 می‌گیرند (۶ بررسی)',
+    async () => {
+      const { spawnSync } = require('child_process');
+      const r = spawnSync(process.execPath, ['--experimental-sqlite', '--disable-warning=ExperimentalWarning', path.join(ROOT, 'tests/pw-gate-220.js')], { encoding: 'utf8', cwd: ROOT, timeout: 120000 });
+      assert.strictEqual(r.status, 0, 'pw-gate-220: ' + (r.stdout || '') + (r.stderr || ''));
+      console.log('    ' + (r.stdout || '').trim().split('\n').pop());
+    });
+
   /* ── ردیف ۲۱۷: توزیع هوشمند و خودتنظیم بار پردازش بین سیستم‌های روشن (تصمیم مالک ۲۰۲۶-۱۱-۲۹) ── */
   await test('ردیف ۲۱۷: server/federation.js مدار مدرسه را اولویت می‌دهد، Cloudflare/GitHub را فقط کمکی و آروان را فقط آخرین مرحله در نبودِ کامل هر پردازش‌کننده می‌کند؛ بوست موقت با سقف و هیسترزیس و تقسیم متناسب با ظرفیت آزاد؛ tenantها هرگز قاطی نمی‌شوند؛ کارِ مازاد صریحاً overflow/waiver می‌شود',
     async () => {
