@@ -1051,7 +1051,11 @@ async function api(req, res, url, ip) {
       /* (فهرست «روش مسیر»، نه «p === …»: این بررسی دسترسی است، نه مسیر تازه — دروازهٔ OpenAPI ردیف ۸۱) */
       const freeRoute = ['GET /api/bootstrap', 'GET /api/v1/events', 'GET /api/v1/pull', 'GET /api/live/rev',
         'POST /api/sync'].includes(m + ' ' + p);
-      if (closed || !g.free_core || !freeRoute) {
+      /* ردیف ۲۲۰: تغییر رمزِ خودِ کاربر مدیریتِ حسابِ خویش است (مثل خروج)، نه امکانِ اشتراکی —
+         پشت این دیوار نمی‌ماند؛ وگرنه کاربرِ بی‌اشتراک در صفحهٔ اجباریِ «رمز تازه بگذارید»
+         گیر می‌کرد: سرور 402 می‌داد و برنامه فقط «انجام نشد» نشان می‌داد (بازتولید زنده). */
+      const selfRoute = m + ' ' + p === 'POST /api/auth/password';
+      if (!selfRoute && (closed || !g.free_core || !freeRoute)) {
         return json({ ok: false, error: closed ? g.status : 'subscription_required', sub: g }, closed ? 403 : 402);
       }
       actor.freeCore = g.free_core;
