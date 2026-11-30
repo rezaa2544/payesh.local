@@ -77,8 +77,11 @@ async function check(name, fn) {
       assert.strictEqual(ack.manager.rev, 3);
     });
 
-    await check('CS-05 گره یتیم (ردیف ۲۱۹): school_id قدیمی با نام‌کاربری مدیر به مدرسهٔ درست برمی‌گردد', async () => {
-      store.setMeta('schools:bound', { school_id: 's-old-orphan', username: 'mgr', manager_rev: 1, instance: 'i-218' });
+    await check('CS-05 گره یتیم (ردیف ۲۱۹): school_id قدیمی با شناسهٔ مدیر (حتی تلفن به‌جای نام‌کاربری) به مدرسهٔ درست برمی‌گردد', async () => {
+      plain.schools[0].manager = { username: '09120000146', name: 'مدیر', phone: '09120000146', password_hash: hashLocal, rev: 2 };
+      await publish();
+      store.update('users', mgrId, { phone: '09120000146' });
+      store.setMeta('schools:bound', { school_id: 's-old-orphan', username: 'legacy-name', manager_rev: 1, instance: 'i-218' });
       await sr.poll(store, { instance: 'i-218', now: t0 + 90_000 });
       const b = store.getMeta('schools:bound', null);
       assert.strictEqual(b.school_id, 's-218');

@@ -957,9 +957,14 @@ function rebindIfOrphaned(store, reg) {
   if (!b || !reg || !Array.isArray(reg.plain.schools)) return null;
   if (reg.plain.schools.some(s => s.id === b.school_id)) return null;
   const mgr = managerUser(store, b);
-  const uname = String(b.username || (mgr && mgr.username) || '');
-  if (!uname) return null;
-  const cand = reg.plain.schools.filter(s => s.manager && String(s.manager.username || '') === uname);
+  /* شناسه‌های مدیر محلی: نام‌کاربری ممکن است در فهرست مالک شمارهٔ همراه باشد و برعکس؛
+     تلفن و کد ملی هم کلید تطبیق‌اند (هر سه در فهرست یکتا هستند) */
+  const idents = new Set([b.username, mgr && mgr.username, mgr && mgr.phone, mgr && mgr.national_id].filter(Boolean).map(String));
+  if (!idents.size) return null;
+  const cand = reg.plain.schools.filter(s => {
+    const m = s.manager || {};
+    return idents.has(String(m.username || '')) || idents.has(String(m.phone || '')) || idents.has(String(m.national_id || ''));
+  });
   if (cand.length !== 1) return null;
   const sch = cand[0];
   const rev = Number((sch.manager && sch.manager.rev) || 1);
