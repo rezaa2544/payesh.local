@@ -11,10 +11,13 @@ import 'support/fake_bucket.dart';
 
 /// مدارس، درخواست ثبت‌نام و اشتراک (ردیف ۱۴۵): قرارداد مشترک با server/school-registry.js.
 void main() {
-  final vectors = jsonDecode(
-    File('../../../docs/cloud/contracts/schools-vectors.json')
-        .readAsStringSync(),
-  ) as Map<String, Object?>;
+  final vectors =
+      jsonDecode(
+            File(
+              '../../../docs/cloud/contracts/schools-vectors.json',
+            ).readAsStringSync(),
+          )
+          as Map<String, Object?>;
 
   List<int> hex(String h) => [
     for (var i = 0; i < h.length; i += 2)
@@ -315,55 +318,58 @@ void main() {
       expect(() => reg.removeSchool(id), throwsA(isA<SchoolsFailure>()));
     });
 
-    test('ردیف ۲۱۸: رمز تازهٔ مدیر از رسید مدرسه وارد فهرست مالک می‌شود', () async {
-      final id = await reg.createSchool(school(), password: 'Madrese-1403');
-      final before = await registryInBucket();
-      final mgrBefore =
-          ((before['schools'] as List).single as Map)['manager'] as Map;
-      expect(mgrBefore['rev'], 1);
-      bucket.putText(
-        'payesh/${SchoolDirs.ack}$id.json',
-        await sealSchools(sk, SchoolKinds.ack, 5, {
-          'v': 1,
-          'school_id': id,
-          'at': '2026-11-13T10:05:00.000Z',
-          'users': {'total': 3},
-          'manager': {
-            'username': 'ali.rezaei',
-            'password_hash': 'pbkdf2\$local-changed',
-            'rev': 7,
-          },
-        }),
-      );
-      final v = await reg.load();
-      expect(v.connected, isTrue);
-      final after = await registryInBucket();
-      final mgrAfter =
-          ((after['schools'] as List).single as Map)['manager'] as Map;
-      expect(mgrAfter['password_hash'], 'pbkdf2\$local-changed');
-      expect(mgrAfter['rev'], 7);
-      // رسید کهنه‌تر (rev کمتر) هرگز رمز جاری را برنمی‌گرداند
-      bucket.putText(
-        'payesh/${SchoolDirs.ack}$id.json',
-        await sealSchools(sk, SchoolKinds.ack, 6, {
-          'v': 1,
-          'school_id': id,
-          'at': '2026-11-13T10:06:00.000Z',
-          'users': {'total': 3},
-          'manager': {
-            'username': 'ali.rezaei',
-            'password_hash': 'pbkdf2\$stale',
-            'rev': 3,
-          },
-        }),
-      );
-      await reg.load();
-      final after2 = await registryInBucket();
-      final mgrAfter2 =
-          ((after2['schools'] as List).single as Map)['manager'] as Map;
-      expect(mgrAfter2['password_hash'], 'pbkdf2\$local-changed');
-      expect(mgrAfter2['rev'], 7);
-    });
+    test(
+      'ردیف ۲۱۸: رمز تازهٔ مدیر از رسید مدرسه وارد فهرست مالک می‌شود',
+      () async {
+        final id = await reg.createSchool(school(), password: 'Madrese-1403');
+        final before = await registryInBucket();
+        final mgrBefore =
+            ((before['schools'] as List).single as Map)['manager'] as Map;
+        expect(mgrBefore['rev'], 1);
+        bucket.putText(
+          'payesh/${SchoolDirs.ack}$id.json',
+          await sealSchools(sk, SchoolKinds.ack, 5, {
+            'v': 1,
+            'school_id': id,
+            'at': '2026-11-13T10:05:00.000Z',
+            'users': {'total': 3},
+            'manager': {
+              'username': 'ali.rezaei',
+              'password_hash': 'pbkdf2\$local-changed',
+              'rev': 7,
+            },
+          }),
+        );
+        final v = await reg.load();
+        expect(v.connected, isTrue);
+        final after = await registryInBucket();
+        final mgrAfter =
+            ((after['schools'] as List).single as Map)['manager'] as Map;
+        expect(mgrAfter['password_hash'], 'pbkdf2\$local-changed');
+        expect(mgrAfter['rev'], 7);
+        // رسید کهنه‌تر (rev کمتر) هرگز رمز جاری را برنمی‌گرداند
+        bucket.putText(
+          'payesh/${SchoolDirs.ack}$id.json',
+          await sealSchools(sk, SchoolKinds.ack, 6, {
+            'v': 1,
+            'school_id': id,
+            'at': '2026-11-13T10:06:00.000Z',
+            'users': {'total': 3},
+            'manager': {
+              'username': 'ali.rezaei',
+              'password_hash': 'pbkdf2\$stale',
+              'rev': 3,
+            },
+          }),
+        );
+        await reg.load();
+        final after2 = await registryInBucket();
+        final mgrAfter2 =
+            ((after2['schools'] as List).single as Map)['manager'] as Map;
+        expect(mgrAfter2['password_hash'], 'pbkdf2\$local-changed');
+        expect(mgrAfter2['rev'], 7);
+      },
+    );
 
     test(
       'نوع ۲: درخواست سرور ← فهرست مالک ← تأیید با همان هش، یا رد',
