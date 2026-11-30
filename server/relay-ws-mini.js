@@ -289,7 +289,7 @@ class MiniWebSocket extends EventEmitter {
     } else {
       header = Buffer.allocUnsafe(10); header[1] = 127; header.writeUInt32BE(0, 2); header.writeUInt32BE(len >>> 0, 6);
     }
-    header[0] = opcode;
+    header[0] = 0x80 | opcode; /* همهٔ فریم‌های ما تک‌فریمی‌اند؛ FIN همیشه ۱ */
     let body;
     if (mask) {
       header[1] |= 0x80;

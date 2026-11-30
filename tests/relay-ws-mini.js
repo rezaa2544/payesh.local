@@ -134,9 +134,11 @@ async function main() {
      RW-03: پینگ ⇒ پانگ */
   {
     const unmasked = [];
+    const noFin = [];
     let pinged = null;
     const mock = await startMockRelay((ctx, frame) => {
       if (!frame.masked) unmasked.push(frame.opcode);
+      if (!frame.fin) noFin.push(frame.opcode);
       if (frame.opcode === 0xA) pinged = frame.payload.toString('utf8');
       if (frame.opcode === 0x8) ctx.sendClose(1000, 'bye');
     }, (ctx) => {
@@ -160,6 +162,7 @@ async function main() {
     await withTimeout((async () => { while (pinged == null) await sleep(15); })(), 3000, 'pong');
     ok('RW-03 پینگ سرور ⇒ پانگ کلاینت با همان بدنه', pinged === 'hb-1', 'pong=' + pinged);
     ok('RW-08a هیچ فریم کلاینت بدون ماسک نیست', unmasked.length === 0, JSON.stringify(unmasked));
+    ok('RW-08c همهٔ فریم‌های کلاینت FIN=1 دارند', noFin.length === 0, JSON.stringify(noFin));
     // RW-08: close از سمت کلاینت روی سیم
     const closed = new Promise((res2) => ws.on('close', res2));
     ws.close(4000, 'client-bye');
@@ -206,9 +209,10 @@ async function main() {
   /* RW-07: جریان کامل رله (challenge ⇒ auth ⇒ ready ⇒ req ⇒ head/chunk/end) */
   {
     const upstream = await startUpstream();
-    const seen = { authOk: null, head: null, headHeaders: null, chunks: [], end: false, fail: null, reqMasked: true };
+    const seen = { authOk: null, head: null, headHeaders: null, chunks: [], end: false, fail: null, reqMasked: true, reqFin: true };
     const mock = await startMockRelay((ctx, frame) => {
       if (!frame.masked) seen.reqMasked = false;
+      if (!frame.fin) seen.reqFin = false;
       if (frame.opcode === 0x8) { ctx.sendClose(1000, 'done'); return; }
       if (frame.opcode !== 0x1) return;
       const msg = JSON.parse(frame.payload.toString('utf8'));
@@ -256,6 +260,7 @@ async function main() {
       !!hit && hit.url === '/api/ping?x=1' && hit.headers['x-forwarded-proto'] === 'https' && hit.headers['x-custom'] === 'abc',
       hit ? JSON.stringify({ url: hit.url, proto: hit.headers['x-forwarded-proto'] }) : 'no-hit');
     ok('RW-07d فریم‌های cf-relay همه ماسک دارند', seen.reqMasked === true);
+    ok('RW-07e فریم‌های cf-relay همه FIN=1 دارند', seen.reqFin !== false);
   }
 
   console.log('\nRELAY-WS-MINI  ' + passed + ' passed, ' + failed + ' failed');
