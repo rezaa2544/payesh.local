@@ -77,6 +77,16 @@ async function check(name, fn) {
       assert.strictEqual(ack.manager.rev, 3);
     });
 
+    await check('CS-05 گره یتیم (ردیف ۲۱۹): school_id قدیمی با نام‌کاربری مدیر به مدرسهٔ درست برمی‌گردد', async () => {
+      store.setMeta('schools:bound', { school_id: 's-old-orphan', username: 'mgr', manager_rev: 1, instance: 'i-218' });
+      await sr.poll(store, { instance: 'i-218', now: t0 + 90_000 });
+      const b = store.getMeta('schools:bound', null);
+      assert.strictEqual(b.school_id, 's-218');
+      const ack = await readAck();
+      assert.strictEqual(ack.school_id, 's-218');
+      assert.strictEqual(ack.manager.rev, 3, 'پس از ترمیم، همگام‌سازی اعتبار هم از سر گرفته می‌شود');
+    });
+
     await check('CS-04 پنل مالک رسید مدیر را در load() می‌گیرد (قرارداد کد)', async () => {
       const dart = fs.readFileSync(path.join(ROOT, 'apps/payesh/owner/lib/src/schools/school_registry.dart'), 'utf8');
       assert.ok(dart.includes("ackById['${s['id']}']?['manager']") || dart.includes('ackById['), 'adoption block');

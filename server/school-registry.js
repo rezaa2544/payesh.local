@@ -947,6 +947,27 @@ function credSync(store, sch) {
   }
 }
 
+/* ردیف ۲۱۹: خودترمیمی گره مدرسه. اگر school_id ذخیره‌شده روی سرور در فهرست مالک
+   نباشد (مدرسه در پنل حذف و دوباره ساخته شده، یا فهرست از پشتیبان برگشته)، سرور تا
+   امروز رسید را زیر شناسهٔ یتیم می‌نوشت و پنل مالک مدرسهٔ روشن را «آفلاین» می‌دید —
+   چون رسید به هیچ مدرسه‌ای نمی‌چسبید. حالا با نام‌کاربری مدیر (که در فهرست یکتاست)
+   مدرسهٔ درست پیدا و گره اصلاح می‌شود. */
+function rebindIfOrphaned(store, reg) {
+  const b = boundOf(store);
+  if (!b || !reg || !Array.isArray(reg.plain.schools)) return null;
+  if (reg.plain.schools.some(s => s.id === b.school_id)) return null;
+  const mgr = managerUser(store, b);
+  const uname = String(b.username || (mgr && mgr.username) || '');
+  if (!uname) return null;
+  const cand = reg.plain.schools.filter(s => s.manager && String(s.manager.username || '') === uname);
+  if (cand.length !== 1) return null;
+  const sch = cand[0];
+  const rev = Number((sch.manager && sch.manager.rev) || 1);
+  store.setMeta(META.bound, Object.assign({}, b, { school_id: sch.id, manager_rev: rev, cred_rev: rev, cred_tag: null, cred_report: null }));
+  try { store.audit({ role: 'system', action: 'school_rebind', collection: 'schools', record_id: sch.id }); } catch (e) { /* noop */ }
+  return sch;
+}
+
 async function writeAck(store, { instance, publicUrl, version, now = Date.now(), force = false } = {}) {
   const cfg = cloud(store);
   const b = boundOf(store);
@@ -1060,6 +1081,7 @@ async function poll(store, { instance, publicUrl, version, now = Date.now() } = 
   if (!cfg) return { ok: false, error: 'not_configured' };
   const reg = await pullRegistry(store, cfg);
   if (!reg) return { ok: true, managed: false };
+  rebindIfOrphaned(store, reg);
   const sch = schoolOf(store);
   /* ردیف ۲۱۸: اول تغییر محلی مدیر ثبت شود تا اعمال مالک روی آن را ننویسد؛
      اگر فقط مالک عوض کرده باشد credSync دست نمی‌زند و applySchool اعمال می‌کند */
@@ -1108,5 +1130,5 @@ module.exports = {
   cloud, registry, boundOf, schoolOf, gate, history, startTrial, startPayment, submitReceipt, callback, callbackPage,
   applyOwner, applySchool, adoptOnLogin, linkOnLogin, adoptSchool, ownerProfileOf, OWNER_PROFILE_KEYS, findManager, loginShape, register, requestStatus, validRequest,
   pullRegistry, writeAck, poll, start, stop, subsState, markPaid, reportPayment, resendUnreported, normRef,
-  INTERVAL_MS, ACK_REFRESH_MS, credSync, managerUser,
+  INTERVAL_MS, ACK_REFRESH_MS, credSync, managerUser, rebindIfOrphaned,
 };
