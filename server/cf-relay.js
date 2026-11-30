@@ -24,7 +24,8 @@ const fs = require('fs');
 const path = require('path');
 const http = require('http');
 const crypto = require('crypto');
-const WebSocket = require('ws');
+/* بدون وابستگی: نسخهٔ ویندوز هیچ node_modules ای ندارد؛ کلاینت RFC 6455 داخلی کافی است */
+const MiniWebSocket = require('./relay-ws-mini');
 
 const DEFAULT_URL = 'wss://payesh-relay.0skttfw1vayxk0lghrl.workers.dev';
 const MAX_CHUNK = 256 * 1024;
@@ -65,7 +66,7 @@ function sanitizeReqHeaders(headers, ip) {
 function create({ dataDir, ingressHost = '127.0.0.1', ingressPort, schoolId,
                   relayUrl, WebSocketImpl, onState, log } = {}) {
   const port = Number(ingressPort);
-  const WS = WebSocketImpl || WebSocket;
+  const WS = WebSocketImpl || MiniWebSocket;
   const base = relayUrl || process.env.PAYESH_RELAY_URL || DEFAULT_URL;
   const enabled = () => process.env.PAYESH_RELAY !== '0' && !!schoolId && Number.isFinite(port) && port > 0;
   const id = String(schoolId || '');

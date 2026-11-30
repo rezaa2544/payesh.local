@@ -6154,6 +6154,15 @@ async function waitFor(fn, ms = 15000) {
       console.log('    ' + r.stdout.trim().split('\n').pop());
     });
 
+  /* ── ردیف ۲۲۱: کلاینت WebSocket داخلی رله — بدون وابستگی (رفع «Cannot find module 'ws'») ── */
+  await test('ردیف ۲۲۱: کلاینت WebSocket داخلی — handshake، فریم‌های ماسک‌دار، قطعه‌قطعه، close 4001/1009، جریان کامل رله (۱۳ بررسی)',
+    async () => {
+      const { spawnSync } = require('child_process');
+      const r = spawnSync(process.execPath, [path.join(ROOT, 'tests/relay-ws-mini.js')], { encoding: 'utf8', cwd: ROOT, timeout: 120000 });
+      assert.strictEqual(r.status, 0, 'relay-ws-mini: ' + (r.stdout || '').split('\n').filter(l => /^FAIL|RELAY-WS-MINI/.test(l)).join('\n') + (r.stderr || ''));
+      console.log('    ' + r.stdout.trim().split('\n').pop());
+    });
+
   /* ── ردیف ۱۷۱: آینهٔ گیت‌هاب — فهرست خالیِ منبع اول، فهرست پرِ منبع بعدی را پنهان نمی‌کند ── */
   await test('ردیف ۱۷۱: آینهٔ فهرست — خالیِ دامنه برنده نیست؛ نخستین فهرست غیرخالی (۵ بررسی)',
     async () => {

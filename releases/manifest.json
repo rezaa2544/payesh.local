@@ -1,17 +1,17 @@
 {
-  "version": "0.9.107",
-  "built_at": "2026-11-30T07:02:28.576Z",
+  "version": "0.9.108",
+  "built_at": "2026-11-30T09:11:00.659Z",
   "notes": [
-    "اگر اشتراک یک کاربر (مثلاً ولی) فعال نبود، در اولین ورود هنگام گذاشتن رمز تازه گیر می‌کرد و برنامه فقط می‌گفت «انجام نشد»؛ حالا گذاشتن رمز تازه همیشه ممکن است و هرجا اشتراک لازم باشد، برنامه دلیل را روشن می‌گوید."
+    "رفع یک مشکل ریشه‌ای در مسیر اتصال: «رلهٔ پایدار» که تا امروز بی‌صدا روشن نمی‌شد، حالا بدون هیچ وابستگی اضافه وصل می‌شود و نشانی ثابت مدرسه همیشه در دسترس برنامه‌هاست — اتصال از هر شبکه، حتی وقتی نشانی قبلی عوض شده، بدون هیچ تنظیم دستی."
   ],
   "shell": {
-    "android": "0.9.107"
+    "android": "0.9.108"
   },
   "files": [
     {
       "path": "client/app.js",
       "kind": "client",
-      "sha256": "aa9e2be47fb530442a098d61e5d8a1083ad18e8879b50ffb525ee217ff526413",
+      "sha256": "eef831102154f53c83a4db86fb254f27f4cf9f5235057f3ce87aaf6affd88f61",
       "size": 251135
     },
     {
@@ -221,8 +221,8 @@
     {
       "path": "package.json",
       "kind": "server",
-      "sha256": "1bf1f657de2cc84e51cc87db03dee9231cc7b03e2f3f56e394f221d151bf17ef",
-      "size": 8628
+      "sha256": "7dfdf4f7ad8dd78752e0767a8cd66fc6658a6f765a92c5104a696d1a4831e48f",
+      "size": 8707
     },
     {
       "path": "server/academic-year.js",
@@ -257,8 +257,8 @@
     {
       "path": "server/cf-relay.js",
       "kind": "server",
-      "sha256": "b5198f3d62d23b1a640064ea89f77dd326923309f14075c3c721fe633f51b335",
-      "size": 11336
+      "sha256": "60ded5fa6b77f6a2be1199d79bc8414f00f4074af91fa101306c20bb58d52243",
+      "size": 11499
     },
     {
       "path": "server/cloud-control.js",
@@ -489,6 +489,12 @@
       "size": 12244
     },
     {
+      "path": "server/relay-ws-mini.js",
+      "kind": "server",
+      "sha256": "54686236d615a226b6f264a0a67a4dc28469942257614773f705b4f6105051bc",
+      "size": 15360
+    },
+    {
       "path": "server/rendezvous.js",
       "kind": "server",
       "sha256": "17d07e0691960136cecf48df29758a0e56c653b02c7df58043b1c450a834e3f8",
@@ -665,9 +671,9 @@
   ],
   "counts": {
     "client": 34,
-    "server": 75
+    "server": 76
   },
   "client_size": 1685384,
-  "server_size": 1228568,
-  "total_size": 2913952
+  "server_size": 1244170,
+  "total_size": 2929554
 }
