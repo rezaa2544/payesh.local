@@ -218,7 +218,8 @@ if (APP === 'app') {
 // detached/blocked reader and keep answering host calls.
 {
   const t0 = Date.now();
-  const inner = JSON.stringify(['/d', '/c', 'start', '/b', 'cmd', '/c', 'ping', '-n', '12', '127.0.0.1', '>', 'nul']);
+  /* the grandchild's output goes straight into the inherited pipe — that is the point */
+  const inner = JSON.stringify(['/d', '/c', 'start', '/b', 'cmd', '/c', 'ping', '-n', '12', '127.0.0.1']);
   const rr = await evalJs(`JSON.parse(payeshHost.run('cmd.exe', ${JSON.stringify(inner)}, '', 20000)).code`);
   if (rr !== 0) fail('run() with a pipe-holding grandchild returned code ' + rr);
   const secs = (Date.now() - t0) / 1000;
