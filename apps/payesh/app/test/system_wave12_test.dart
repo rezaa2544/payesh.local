@@ -8,6 +8,7 @@ import 'dart:typed_data';
 
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:payesh_app/src/system/school_profile_screen.dart';
 import 'package:payesh_app/src/system/system_screen.dart';
 import 'package:payesh_sync/payesh_sync.dart';
 import 'package:payesh_ui/payesh_ui.dart' show schoolProfileErrorsFa;

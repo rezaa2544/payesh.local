@@ -1897,9 +1897,10 @@ void main() {
     );
 
     // NEG: a teacher pulls the same server — the fee rows never reach their device
+    // (checked at the raw engine: the role-gated records.get refuses by design)
     await teacher.pull();
-    expect(await teacher.db.get('fee_assignments', assignId), isNull);
-    expect(await teacher.db.get('fee_payments', pay.id!), isNull);
+    expect(await teacher.engine.get('fee_assignments', assignId), isNull);
+    expect(await teacher.engine.get('fee_payments', pay.id!), isNull);
     // NEG: a teacher cannot define a fee on the device either
     await expectLater(
       FeesBook(teacher.db)
