@@ -1,18 +1,18 @@
 {
-  "version": "0.9.109",
-  "built_at": "2026-11-30T17:02:24.119Z",
+  "version": "0.9.110",
+  "built_at": "2026-12-01T03:53:17.507Z",
   "notes": [
-    "إصلاح نهائي: «رلهٔ پایدار» حالا واقعاً وصل می‌شود (رفع یک باگ در سیم‌پروتکل فریم‌های کلاینت — FIN همیشه ۱). نشانی ثابت مدرسه در دسترس اپ‌ها قرار می‌گیرد."
+    "نسخهٔ وب مدرسه حالا یک PWA واقعی است: سرویس‌ورکر شل برنامه را کش می‌کند تا برنامه آفلاین باز شود و آیکون نصب‌پذیر دارد (قبلاً sw.js خالی بود)؛ آپدیت دلتا مثل قبل است."
   ],
   "shell": {
-    "android": "0.9.109"
+    "android": "0.9.110"
   },
   "files": [
     {
       "path": "client/app.js",
       "kind": "client",
-      "sha256": "f70b77288bfccc496c892200c821c6173841641f7a0361931ae0fbcbe4fa250c",
-      "size": 250896
+      "sha256": "d6a440faf192996394a0c2550f320c8c7cbe093930c68be96c323231b2a2efee",
+      "size": 250666
     },
     {
       "path": "client/authz.js",
@@ -89,8 +89,8 @@
     {
       "path": "client/index.html",
       "kind": "client",
-      "sha256": "86004408f1f4fe824be030c16df7c2d0ee5c467104b58c34c171f57315c2fa97",
-      "size": 1844
+      "sha256": "a240ee9f895dd2d6844b3bce5144d8e4e057365794fdafdb126295703932818e",
+      "size": 1895
     },
     {
       "path": "client/install.html",
@@ -131,8 +131,8 @@
     {
       "path": "client/manifest.webmanifest",
       "kind": "client",
-      "sha256": "ee0723a8b1596a3427f13315e369b7a1c10d6d7b9239a8d4146e7f86368bfb5d",
-      "size": 960
+      "sha256": "0c501acf49e1faa3c23cee73f746d241a9a31c40874b1df45d294e3c86286981",
+      "size": 1360
     },
     {
       "path": "client/outbox-web.js",
@@ -191,8 +191,8 @@
     {
       "path": "client/sw.js",
       "kind": "client",
-      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
-      "size": 0
+      "sha256": "51e44f2d6e101e7451f5655d52f75908abba76572b150df76edfc791c8178853",
+      "size": 8656
     },
     {
       "path": "client/sync-schedule.js",
@@ -221,7 +221,7 @@
     {
       "path": "package.json",
       "kind": "server",
-      "sha256": "3a2ffaf29fe00ecd8d7e16c3dbe231c9131f5d6da0801526c130893cfcf8697c",
+      "sha256": "cc76511555d1aae3b0a45aa288b3abdbc9d9b1773bf35eff421fac175fd234c3",
       "size": 8707
     },
     {
@@ -673,7 +673,7 @@
     "client": 34,
     "server": 76
   },
-  "client_size": 1685145,
+  "client_size": 1694022,
   "server_size": 1244262,
-  "total_size": 2929407
+  "total_size": 2938284
 }

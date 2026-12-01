@@ -1268,6 +1268,14 @@ async function waitFor(fn, ms = 15000) {
     assert.ok(html.includes('/lib/s3mini.js') && html.includes('/lib/sigv4.js'), 'کتابخانه‌ها در صفحه');
     const sw = fs.existsSync(path.join(ROOT, 'client/sw.js'));
     assert.ok(sw, 'سرویس‌ورکر');
+    /* ردیف ۱۹۸: سرویس‌ورکر نباید فایل خالی باشد — همان راه‌حل مرج ۰.۸.۲۲ که شل PWA را ساکتاً حذف کرد */
+    const swSrc = fs.readFileSync(path.join(ROOT, 'client/sw.js'), 'utf8');
+    assert.ok(swSrc.length > 2000, 'سرویس‌ورکر واقعی است (نه فایل خالی): ' + swSrc.length);
+    for (const marker of ["self.addEventListener('fetch'", 'payesh-app-v', "'/index.html'", 'GET_VERSION', 'CHECK_UPDATE', 'cache.put']) {
+      assert.ok(swSrc.includes(marker), 'سرویس‌ورکر نشانگر دارد: ' + marker);
+    }
+    const manifest = JSON.parse(fs.readFileSync(path.join(ROOT, 'client/manifest.webmanifest'), 'utf8'));
+    assert.ok(manifest.display === 'standalone' && Array.isArray(manifest.icons) && manifest.icons.some(i => /maskable/.test(i.purpose || '')), 'manifest نصب‌پذیر (standalone + maskable)');
   });
 
   /* ── ۲.۵ شبکه: آدرس رسمی، QR، انتقال دستگاه، قفل PIN ── */
