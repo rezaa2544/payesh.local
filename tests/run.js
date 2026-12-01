@@ -6427,6 +6427,19 @@ async function waitFor(fn, ms = 15000) {
     console.log('    ' + r.stdout.trim().split('\n').pop());
   });
 
+  /* پایش ناوگان: پوشش واقعی، بدون شمارش دوباره یا زمان آینده. */
+  await test('پایش ناوگان: بازه‌های پوشش، مرزها و جداسازی مدارس', async () => {
+    const { spawnSync } = require('child_process');
+    const r = spawnSync(process.execPath, ['--disable-warning=ExperimentalWarning', path.join(ROOT, 'tests/monitor-coverage.cjs')], { encoding: 'utf8', cwd: ROOT, timeout: 60000 });
+    assert.strictEqual(r.status, 0, 'monitor-coverage: ' + (r.stdout || '') + (r.stderr || ''));
+    console.log('    ' + r.stdout.trim().split('\n').pop());
+  });
+  await test('داشبورد مالک: نمایش و تازه‌سازی پایش در حالت خالی یا قطع', async () => {
+    const { spawnSync } = require('child_process');
+    const r = spawnSync(process.execPath, [path.join(ROOT, 'tests/owner-fleet-dashboard.cjs')], { encoding: 'utf8', cwd: ROOT, timeout: 60000 });
+    assert.strictEqual(r.status, 0, 'owner-fleet-dashboard: ' + (r.stdout || '') + (r.stderr || ''));
+    console.log('    ' + r.stdout.trim().split('\n').pop());
+  });
   childExited = true;
   child.kill('SIGTERM');
   await new Promise(r => setTimeout(r, 300));

@@ -15,7 +15,7 @@
 //   Without the secrets set, /ingest and /api/* answer 503 configured:false (fail-closed).
 //
 // Uptime (honest definition): every accepted heartbeat "covers" COVER_MS (6 min = 5 min
-// interval + 1 min slack). uptime_pct = min(100, covered_ms / window_ms). A school that
+// interval + 1 min slack). uptime_pct = covered union within the elapsed window / window_ms (minute precision). A school that
 // never sends is 0%, not "unknown" — unknown schools are simply absent from the table.
 
 const STALE_MS = 15 * 60 * 1000;       // no heartbeat for 15 min ⇒ offline
@@ -218,12 +218,26 @@ export class FleetStore2 {
   }
 
   _uptimePct(schoolId, windowMs, now) {
-    const from = Math.floor((now - windowMs) / 60000);
-    const r = this.sql.exec('SELECT count(*) AS c FROM samples WHERE school_id = ? AND minute >= ?', schoolId, from).toArray()[0];
-    const covered = (Number(r?.c || 0) * COVER_MS);
+    if (!Number.isFinite(windowMs) || windowMs <= 0) return 0;
+    const windowStart = now - windowMs;
+    // A heartbeat covers [sample, sample + COVER_MS), not future time. Include
+    // samples just before the window because their coverage may overlap it.
+    const from = Math.floor((windowStart - COVER_MS) / 60000);
+    const to = Math.floor(now / 60000);
+    const rows = this.sql.exec(
+      'SELECT minute FROM samples WHERE school_id = ? AND minute >= ? AND minute <= ? ORDER BY minute',
+      schoolId, from, to).toArray();
+    let covered = 0;
+    let coveredUntil = windowStart;
+    for (const row of rows) {
+      const start = Math.max(windowStart, Number(row.minute) * 60000);
+      const end = Math.min(now, Number(row.minute) * 60000 + COVER_MS);
+      const uncoveredStart = Math.max(start, coveredUntil);
+      if (end > uncoveredStart) covered += end - uncoveredStart;
+      coveredUntil = Math.max(coveredUntil, end);
+    }
     return Math.min(100, Math.round((covered / windowMs) * 1000) / 10);
   }
-
   _schoolRows(now) {
     return this.sql.exec('SELECT * FROM schools ORDER BY seen_at DESC').toArray().map((r) => ({
       school_id: r.school_id, name: r.name, version: r.version, students: r.students, teachers: r.teachers,
@@ -307,7 +321,7 @@ export class FleetStore2 {
       alerts_open: (schools.length - online.length) + infraRows.filter((i) => !i.ok || !i.fresh).length,
     };
     return json({ ok: true, v: 2, generated_at: now, stale_ms: STALE_MS, kpi, worst, events, infra: infraRows,
-      definitions: { uptime: 'هر ضربان قلب ۶ دقیقه پوشش حساب می‌شود (فاصلهٔ ۵ دقیقه + ۱ دقیقه امان)؛ مدارس غایب ۰٪.',
+      definitions: { uptime: 'هر ضربان تا ۶ دقیقه پوشش دارد؛ بازه‌های هم‌پوشان یک‌بار و فقط تا زمان فعلی شمرده می‌شوند (دقت دقیقه‌ای).',
         offline: `بدون ضربان قلب بیش از ${Math.round(STALE_MS / 60000)} دقیقه` } });
   }
 

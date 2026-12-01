@@ -334,10 +334,12 @@ async function seedDb() {
   return { db, ids };
 }
 
+const testDoms = new Set();
 function makeDom(port) {
   const { JSDOM } = require('jsdom');
   const html = read(WEB, 'index.html');
   const dom = new JSDOM(html, { url: `http://127.0.0.1:${port}/`, runScripts: 'outside-only', pretendToBeVisual: true });
+  testDoms.add(dom);
   dom.window.OWNER_PANEL_NO_AUTOBOOT = true;
   dom.window.eval(read(WEB, 'app.js'));
   const base = `http://127.0.0.1:${port}`;
@@ -681,6 +683,8 @@ async function ui() {
       check('forged-signature token ⇒ server 401 ⇒ back to login', app.session === null && !!$(doc, '#login-form') && /منقضی/.test(doc.body.textContent));
     }
   } finally {
+    for (const dom of testDoms) dom.window.close();
+    testDoms.clear();
     await close(panel); await close(upstream); await close(emptyPanel); await close(emptyUp); await close(deadPanel);
     await db.close();
     if (hadWindow) global.window = previousWindow;
