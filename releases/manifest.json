@@ -1,18 +1,18 @@
 {
-  "version": "0.9.110",
-  "built_at": "2026-12-01T10:28:31.270Z",
+  "version": "0.9.111",
+  "built_at": "2026-12-01T11:40:35.380Z",
   "notes": [
-    "نسخهٔ وب مدرسه حالا یک PWA واقعی است: سرویس‌ورکر شل برنامه را کش می‌کند تا برنامه آفلاین باز شود و آیکون نصب‌پذیر دارد (قبلاً sw.js خالی بود)؛ آپدیت دلتا مثل قبل است."
+    "پایش زندهٔ ناوگان در پنل مالک: وضعیت هر مدرسه (نسخه، دانش‌آموزان، کاربران فعال، وضعیت پایگاه داده و رله، آنلاین/آفلاین) به‌همراه سلامت زیرساخت کلادفلر، واقعی و به‌روز دیده می‌شود. سیستم مدرسه هر ۵ دقیقه یک ضربان قلب سبک و بدون دادهٔ شخصی به سرویس مانیتور می‌فرستد؛ بدون تنظیم، هیچ چیزی ارسال نمی‌شود."
   ],
   "shell": {
-    "android": "0.9.110"
+    "android": "0.9.111"
   },
   "files": [
     {
       "path": "client/app.js",
       "kind": "client",
-      "sha256": "d6a440faf192996394a0c2550f320c8c7cbe093930c68be96c323231b2a2efee",
-      "size": 250666
+      "sha256": "9262f366707c5af303bbfca73bc76861bc491a321d728aa3727d1bef27cda128",
+      "size": 250776
     },
     {
       "path": "client/authz.js",
@@ -221,7 +221,7 @@
     {
       "path": "package.json",
       "kind": "server",
-      "sha256": "cc76511555d1aae3b0a45aa288b3abdbc9d9b1773bf35eff421fac175fd234c3",
+      "sha256": "4c5679390f39d4c11733420d703b7137d849bd425201b3ff37f7adb5b7f251e1",
       "size": 8707
     },
     {
@@ -339,6 +339,12 @@
       "size": 9180
     },
     {
+      "path": "server/fleet-report.js",
+      "kind": "server",
+      "sha256": "b1b107d3477452e437ed9e5d76c0bd6749b27019440490812ebe3011b2b0b7fa",
+      "size": 8888
+    },
+    {
       "path": "server/gateway.js",
       "kind": "server",
       "sha256": "72a345591bac568af696c178569f653c6f34539ce093d94e92c725a7cf756e73",
@@ -389,8 +395,8 @@
     {
       "path": "server/index.js",
       "kind": "server",
-      "sha256": "37d45358f732d12730f8a541762463023214348cb140fa0ae03b984da6d35b58",
-      "size": 170794
+      "sha256": "b1586067ed86d0b70ec00f97c20659d6a2b1893a56673d0d27faa5893d4b12c0",
+      "size": 174224
     },
     {
       "path": "server/kill-switch.js",
@@ -629,8 +635,8 @@
     {
       "path": "server/tunnel.js",
       "kind": "server",
-      "sha256": "15e314eb379ae57fd62b4f26bb92d6c24914186ff80a599144c02c0aaf58da14",
-      "size": 24319
+      "sha256": "c6a6f9a84cd4c732beafb56a6b825dd46cdae553c540c11df97b7e795f495f53",
+      "size": 24797
     },
     {
       "path": "server/update-relay.js",
@@ -689,9 +695,9 @@
   ],
   "counts": {
     "client": 34,
-    "server": 79
+    "server": 80
   },
-  "client_size": 1694022,
-  "server_size": 1278912,
-  "total_size": 2972934
+  "client_size": 1694132,
+  "server_size": 1291708,
+  "total_size": 2985840
 }
