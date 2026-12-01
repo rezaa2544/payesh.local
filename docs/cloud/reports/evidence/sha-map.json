@@ -172,6 +172,16 @@
         "docs/cloud/reports/evidence/mission-05-tests-run.log",
         "docs/cloud/reports/evidence/tests-run-dda401b-20261122T145600Z.log"
       ]
+    },
+    {
+      "old": "45df4d9d944ce5904288ef86a57647a0b11a3c4d",
+      "new": "a40b6093141939b44b0f0196f895302622d08d55",
+      "kind": "rebased-or-local",
+      "source": "rebase onto 241421b (bot commit) — same tree, evidence log cites pre-rebase SHA",
+      "subject": "پایش ناوگان v2: baseline گیت‌لیکس — شاهد میانی قبل از rebase",
+      "files": [
+        "docs/cloud/reports/evidence/tests-run-45df4d9-20261201T165337Z.log"
+      ]
     }
   ]
 }
