@@ -909,25 +909,28 @@ class _ScheduleScreenState extends State<ScheduleScreen> {
                   )
                 else ...[
                   ?clashes,
-                  WebCard(
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.stretch,
-                      children: [
-                        _grid(v),
-                        if (v.canEdit)
-                          Padding(
-                            padding: EdgeInsets.only(top: 10),
-                            child: Text(
-                              '💡 روی خانه بزنید تا درس، دبیر و محل برگزاری را مشخص کنید. روزهای غیرفعال از جدول حذف شده‌اند.',
-                              style: TextStyle(
-                                fontSize: 12.5,
-                                color: Web.muted,
-                                height: 2,
+                  /* جدول برنامه «کارت کشیده» است نه کارت میسونری — تمام عرض صفحه را می‌گیرد تا همهٔ روزها در صفحه دیده شوند */
+                  FlowWide(
+                    child: WebCard(
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.stretch,
+                        children: [
+                          _grid(v),
+                          if (v.canEdit)
+                            Padding(
+                              padding: EdgeInsets.only(top: 10),
+                              child: Text(
+                                '💡 روی خانه بزنید تا درس، دبیر و محل برگزاری را مشخص کنید. روزهای غیرفعال از جدول حذف شده‌اند.',
+                                style: TextStyle(
+                                  fontSize: 12.5,
+                                  color: Web.muted,
+                                  height: 2,
+                                ),
                               ),
                             ),
-                          ),
-                        if (v.canEdit && v.subs.isNotEmpty) _subsList(v),
-                      ],
+                          if (v.canEdit && v.subs.isNotEmpty) _subsList(v),
+                        ],
+                      ),
                     ),
                   ),
                   if (v.slots.isEmpty && !v.canEdit)

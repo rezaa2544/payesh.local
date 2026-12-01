@@ -589,9 +589,17 @@ void main() {
     'W9-W13 add-slot title (F10) follows «روز» and «زنگ»; NEG editing keeps «ویرایش زنگ»',
     (tester) async {
       await openSchedule(tester);
-      // F9/F18 on the desktop too: the timetable card sits in a masonry column narrower than
-      // the 640px grid, so it gets the same fixed bell column + day arrows
-      expect(find.byKey(const Key('sch-bell-col')), findsOneWidget);
+      // the grid card is FlowWide now: on desktop the whole week renders stretched — no bell
+      // column, no horizontal scroll, every day cell in its own column
+      expect(find.byKey(const Key('sch-bell-col')), findsNothing);
+      expect(find.byKey(const Key('sch-day-scroll')), findsNothing);
+      for (final d in [0, 1, 2, 3, 4]) {
+        expect(
+          find.byKey(Key('sch-cell-$d-1')),
+          findsOneWidget,
+          reason: 'day $d of the week is visible without scrolling',
+        );
+      }
       await tapKey(tester, 'sch-cell-1-2');
       expect(find.text('افزودن درس — یک‌شنبه زنگ ۲'), findsOneWidget);
       await choose(tester, 'slot-f-day', 'سه‌شنبه');
