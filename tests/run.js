@@ -6263,6 +6263,136 @@ async function waitFor(fn, ms = 15000) {
     console.log('    ' + r.stdout.trim().split('\n').pop());
   });
 
+  /* ── گزارش لبه (c2152ba7 — کارنامهٔ رمزنگاری‌شده روی Cloudflare Pages؛ S9/S10) ── */
+  await test('گزارش لبه: ساخت و رمزنگاری بستهٔ هر دانش‌آموز — HKDF هر دانش‌آموز/دوره، AES‑GCM، roundtrip، اشاره‌گر در report_edge، آپلود صفحات با fetch ساختگی', async () => {
+    const reportEdge = require(path.join(ROOT, 'server', 'report-edge.js'));
+    const zlib = require('zlib');
+    const dataDir = fs.mkdtempSync(path.join(TMP, 'report-edge-'));
+    const store = require(path.join(ROOT, 'server', 'db.js')).openStore(path.join(dataDir, 'test.db'));
+    const mk = (role, over) => store.insert('users', Object.assign({ role, name: 'کاربر تست', phone: 'x' + Math.random(), active: true }, over || {}));
+    const s1 = mk('student'), sInactive = mk('student', { active: false }), s2 = mk('student');
+    const parent = mk('parent');
+    store.insert('parent_links', { parent_id: parent.id, student_id: s1.id, relation: 'پدر' });
+    store.insert('grades', { student_id: s1.id, subject: 'ریاضی', value: 19 });
+    store.insert('grades', { student_id: s2.id, subject: 'فیزیک', value: 17 });
+    store.insert('grades', { student_id: sInactive.id, subject: 'شیمی', value: 20 });
+    store.insert('attendance', { student_id: s1.id, date: '1404-09-11', status: 'present' });
+    store.insert('exams', { title: 'آزمون مستمر', day: '1404-09-11' });
+    const envBak = { ...process.env };
+    const fetchBak = global.fetch;
+    const calls = [];
+    global.fetch = async (url, opts = {}) => {
+      const u = String(url); const m = (opts.method || 'GET').toUpperCase();
+      const body = opts.body ? (typeof opts.body === 'string' ? opts.body : null) : null;
+      calls.push({ url: u, method: m, body, form: opts.body instanceof FormData ? opts.body : null });
+      const jsonRes = (result) => ({ ok: true, status: 200, json: async () => ({ success: true, result }) });
+      if (u.includes('/upload-token') && m === 'GET') return jsonRes({ jwt: 'jwt-test' });
+      if (u.endsWith('/pages/assets/check-missing') && m === 'POST') return jsonRes(JSON.parse(body).hashes);
+      if (u.endsWith('/pages/assets/upload') && m === 'POST') return jsonRes({});
+      if (u.endsWith('/pages/assets/upsert-hashes') && m === 'POST') return jsonRes({});
+      if (/\/accounts\/[^/]+\/pages\/projects\/[^/]+$/.test(u) && m === 'GET') return jsonRes({ production_branch: 'main' });
+      if (u.endsWith('/deployments') && m === 'POST') return jsonRes({ id: 'dep-test-123' });
+      throw new Error('آدرس غیرمنتظره در fetch ساختگی: ' + m + ' ' + u);
+    };
+    try {
+      process.env.PAYESH_REPORTS_CF_TOKEN = 'test-token';
+      process.env.PAYESH_REPORTS_CF_ACCOUNT = 'acct-test';
+      process.env.PAYESH_REPORTS_PROJECT = 'payesh-reports-test';
+      /* بدون پیکربندی ⇒ fail-closed، هیچ چیزی ساخته/ارسال نمی‌شود */
+      const bak = process.env.PAYESH_REPORTS_CF_TOKEN;
+      delete process.env.PAYESH_REPORTS_CF_TOKEN;
+      const noCfg = await reportEdge.publish(store, dataDir, { day: '1404-09-11', log: () => {} });
+      assert.strictEqual(noCfg.ok, false); assert.strictEqual(noCfg.error, 'not_configured');
+      assert.deepStrictEqual(store.all('report_edge'), []);
+      process.env.PAYESH_REPORTS_CF_TOKEN = bak;
+      /* انتشار واقعی علیه fetch ساختگی */
+      const r = await reportEdge.publish(store, dataDir, { day: '1404-09-11', log: () => {} });
+      assert.strictEqual(r.ok, true, 'publish ناموفق: ' + JSON.stringify(r));
+      assert.strictEqual(r.count, 2, 'فقط دانش‌آموزان فعال (نه غیرفعال) بسته می‌گیرند');
+      /* کلید اصلی ساخته شد با دسترسی ۶۰۰ */
+      const keyFile = path.join(dataDir, 'report-edge-key.json');
+      assert.ok(fs.existsSync(keyFile));
+      assert.strictEqual(fs.statSync(keyFile).mode & 0o777, 0o600);
+      /* ردیف‌های اشاره‌گر: هش/اندازه/آدرس مطابق فایل واقعی */
+      const rows = store.all('report_edge');
+      assert.strictEqual(rows.length, 2);
+      const master = reportEdge.loadOrCreateMaster(dataDir);
+      for (const row of rows) {
+        assert.ok(row.url.startsWith('https://payesh-reports-test.pages.dev/1404-09-11/s' + row.student_id + '-'), 'url: ' + row.url);
+        const rel = row.url.split('.pages.dev/')[1];
+        const enc = fs.readFileSync(path.join(dataDir, 'report-edge-www', rel));
+        assert.strictEqual(require('crypto').createHash('sha256').update(enc).digest('hex'), row.sha256);
+        assert.strictEqual(enc.length, row.bytes);
+        /* کلید اشاره‌گر == کلید مشتق‌شدهٔ HKDF همین دانش‌آموز/دوره — ولی بسته را باز می‌کند و دانش‌آموز دیگر را نه */
+        const key = Buffer.from(row.key, 'base64');
+        const expect = reportEdge.hkdfKey(master, 'student:' + row.student_id + ':1404-09-11');
+        assert.ok(key.equals(expect));
+        const plain = zlib.gunzipSync(reportEdge.decryptBundle(enc, key)).toString('utf8');
+        const doc = JSON.parse(plain);
+        assert.strictEqual(doc.kind, 'payesh-report');
+        assert.strictEqual(Number(doc.student_id), Number(row.student_id));
+        assert.ok(Array.isArray(doc.pack.exams) && doc.pack.exams.length === 1);
+        assert.ok(doc.pack.grades.every(g => Number(g.student_id) === Number(row.student_id)));
+        assert.ok(doc.pack.attendance.every(a => Number(a.student_id) === Number(row.student_id)));
+      }
+      /* بستهٔ دانش‌آموز غیرفعال ساخته نشده */
+      assert.ok(!rows.some(x => Number(x.student_id) === Number(sInactive.id)));
+      /* استقرار Pages: upload-token ← check-missing ← upload ← upsert-hashes ← deployments (به همین ترتیب) */
+      const seq = calls.map(c => c.url.endsWith('/upload-token') ? 'upload-token' : c.url.endsWith('/check-missing') ? 'check-missing' : c.url.endsWith('/assets/upload') ? 'upload' : c.url.endsWith('/upsert-hashes') ? 'upsert-hashes' : /\/projects\/[^/]+$/.test(c.url) && c.method === 'GET' ? 'project' : c.url.endsWith('/deployments') ? 'deployments' : 'other');
+      const iTok = seq.indexOf('upload-token'), iMiss = seq.indexOf('check-missing'), iUp = seq.indexOf('upload'), iHash = seq.indexOf('upsert-hashes'), iDep = seq.indexOf('deployments');
+      assert.ok(iTok >= 0 && iMiss > iTok && iUp > iMiss && iHash > iUp && iDep > iHash, 'ترتیب مراحل Pages: ' + seq.join(' → '));
+      const depCall = calls[iDep];
+      const manifest = JSON.parse(depCall.form.get('manifest'));
+      assert.strictEqual(Object.keys(manifest).length, 2, 'مانیفست استقرار دو بسته را دارد');
+      /* انتشار دوبارهٔ همان دوره: ردیف تکراری نمی‌سازد (update نه insert) */
+      const r2 = await reportEdge.publish(store, dataDir, { day: '1404-09-11', log: () => {} });
+      assert.strictEqual(r2.ok, true);
+      assert.strictEqual(store.all('report_edge').filter(x => x.day === '1404-09-11').length, 2);
+      /* خراب‌کردن یک بایت ⇒ تگ GCM رد می‌کند */
+      const row0 = store.all('report_edge')[0];
+      const enc0 = fs.readFileSync(path.join(dataDir, 'report-edge-www', row0.url.split('.pages.dev/')[1]));
+      const tampered = Buffer.from(enc0); tampered[Math.floor(tampered.length / 2)] ^= 1;
+      assert.throws(() => reportEdge.decryptBundle(tampered, Buffer.from(row0.key, 'base64')));
+    } finally {
+      global.fetch = fetchBak;
+      process.env = envBak;
+      try { store.close(); } catch (e) { /* noop */ }
+    }
+  });
+
+  await test('گزارش لبه: mine() — مدیر همهٔ اشاره‌گرها را می‌بیند، دانش‌آموز فقط خودش، ولی فقط فرزندانش، نقش‌های دیگر تهی', async () => {
+    const reportEdge = require(path.join(ROOT, 'server', 'report-edge.js'));
+    const rows = [
+      { id: 1, student_id: 11, day: '1404-09-11', url: 'u/s11', key: 'k11' },
+      { id: 2, student_id: 12, day: '1404-09-11', url: 'u/s12', key: 'k12' },
+      { id: 3, student_id: 13, day: '1404-09-11', url: 'u/s13', key: 'k13' },
+    ];
+    const fake = { all: (c) => c === 'report_edge' ? rows : c === 'parent_links' ? [{ parent_id: 21, student_id: 12 }, { parent_id: 21, student_id: 13 }] : [] };
+    assert.strictEqual(reportEdge.mine(fake, { role: 'manager', user: { id: 1 } }).length, 3);
+    assert.deepStrictEqual(reportEdge.mine(fake, { role: 'student', user: { id: 12 } }).map(r => r.student_id), [12]);
+    assert.deepStrictEqual(reportEdge.mine(fake, { role: 'parent', user: { id: 21 } }).map(r => r.student_id), [12, 13]);
+    assert.deepStrictEqual(reportEdge.mine(fake, { role: 'parent', user: { id: 99 } }), []);
+    assert.deepStrictEqual(reportEdge.mine(fake, { role: 'teacher', user: { id: 11 } }), []);
+  });
+
+  await test('گزارش لبه: سیم‌کشی HTTP — /api/reports/mine نشست می‌خواهد، مدیر لیست را می‌گیرد، publish-edge بدون راز Cloudflare fail‑closed (۴۰۰ not_configured) و برای نقش غیردیر ۴۰۳', async () => {
+    const anon = await req('/api/reports/mine');
+    assert.strictEqual(anon.status, 401);
+    const mine = await req('/api/reports/mine', { token: managerToken });
+    assert.strictEqual(mine.status, 200);
+    assert.strictEqual(mine.data.ok, true);
+    assert.deepStrictEqual(mine.data.reports, []);
+    const noCfg = await req('/api/admin/reports/publish-edge', { method: 'POST', token: managerToken, body: { day: '1404-09-11' } });
+    assert.strictEqual(noCfg.status, 400);
+    assert.strictEqual(noCfg.data.error, 'not_configured');
+    const pair = await req('/api/admin/pair-code', { method: 'POST', token: managerToken, body: { user_id: 2 } });
+    assert.ok(pair.data.code);
+    const ts = await req('/api/auth/pair', { method: 'POST', body: { code: pair.data.code } });
+    assert.ok(ts.data.session && ts.data.session.token);
+    const forbidden = await req('/api/admin/reports/publish-edge', { method: 'POST', token: ts.data.session.token, body: { day: '1404-09-11' } });
+    assert.strictEqual(forbidden.status, 403);
+  });
+
   /* ── ردیف ۲۱۴: بکاپ برون‌مرزی (امنیت/در دسترس بودن وقتی مدرسه خاموش است) ── */
   await test('ردیف ۲۱۴: بکاپ برون‌مرزی — کلید جدا، AES‑GCM، manifest بدون داده، بدون محیط هیچ چیزی نمی‌رود، بازیابی roundtrip', async () => {
     const { spawnSync } = require('child_process');
