@@ -584,6 +584,159 @@ void main() {
     },
   );
 
+  // فرمت زنگ خانه: «زنگ کامل» / «تک‌زنگ» / «چرخش هفته‌ای» / «بیکار» — انتخاب در فرمِ
+  // همان خانه (کنار روز/زنگ) و نمایش فرمت داخل خود جدول (همهٔ نقش‌ها).
+  testWidgets(
+    'W9-W14 تک‌زنگ: دو درس در یک زنگ (هر نیمه درس/دبیر/محل خودش)؛ خانه هر دو نیمه را نشان می‌دهد',
+    (tester) async {
+      final s = await openSchedule(tester);
+      await tapKey(tester, 'sch-cell-1-1'); // یک‌شنبه زنگ ۱ (خالی)
+      await choose(
+        tester,
+        'slot-f-format',
+        'تک‌زنگ (زنگ نصف می‌شود و دو درس در آن است)',
+      );
+      expect(find.byKey(const Key('slot-f-split-hint')), findsOneWidget);
+      expect(find.byKey(const Key('slot-f-subject')), findsNothing);
+      await choose(tester, 'slot-f-h1-subject', 'فیزیک');
+      await choose(tester, 'slot-f-h1-teacher', '🟢 دبیر فیزیک');
+      await tapKey(tester, 'slot-save'); // NEG: نیمهٔ دوم خالی
+      expect(textOf(tester, 'slot-form-error'), 'درسِ نیمهٔ دوم را انتخاب کنید');
+      await choose(tester, 'slot-f-h2-subject', 'ریاضی');
+      await choose(tester, 'slot-f-h2-teacher', '🟢 دبیر ریاضی');
+      await tapKey(tester, 'slot-save');
+      expect(find.byKey(const Key('slot-save')), findsNothing);
+      expect(find.text('تک‌زنگ'), findsOneWidget);
+      expect(find.textContaining('نیمهٔ ۱: فیزیک'), findsOneWidget);
+      expect(find.textContaining('نیمهٔ ۲: ریاضی'), findsOneWidget);
+      // دو ردیف در آن خانه
+      final rows = await tester.runAsync(
+        () => s.engine.list('schedule', limit: 100),
+      );
+      final inCell = [
+        for (final r in rows!)
+          if (r.data['weekday'] == 1 && r.data['bell_order'] == 1) r,
+      ];
+      expect(
+        [for (final r in inCell) r.data['part']],
+        containsAll(['h1', 'h2']),
+      );
+    },
+  );
+
+  testWidgets(
+    'W9-W15 چرخش هفته‌ای: امروز (۱۲ نوامبر ۲۰۲۶) هفتهٔ زوج ⇒ درس «هفتهٔ زوج» دیده می‌شود و هفتهٔ بعد دیگری؛ دو درس به‌تناوب ذخیره می‌شوند',
+    (tester) async {
+      await openSchedule(tester);
+      await tapKey(tester, 'sch-cell-2-1'); // دوشنبه زنگ ۱
+      await choose(
+        tester,
+        'slot-f-format',
+        'چرخش هفته‌ای (هفته در میان بین دو درس)',
+      );
+      expect(find.byKey(const Key('slot-f-rotation-hint')), findsOneWidget);
+      await choose(tester, 'slot-f-w0-subject', 'فیزیک');
+      await choose(tester, 'slot-f-w0-teacher', '🟢 دبیر فیزیک');
+      await choose(tester, 'slot-f-w1-subject', 'ریاضی');
+      await choose(tester, 'slot-f-w1-teacher', '🟢 دبیر ریاضی');
+      await tapKey(tester, 'slot-save');
+      expect(find.byKey(const Key('slot-save')), findsNothing);
+      expect(find.text('🔁 چرخش هفته‌ای'), findsOneWidget);
+      expect(find.textContaining('هفتهٔ بعد: ریاضی'), findsOneWidget);
+      // داخل خانهٔ بازشده دوباره: فرمت و هر دو درس همان‌جا هستند
+      await tapKey(tester, 'sch-cell-2-1');
+      expect(find.byKey(const Key('slot-f-rotation-hint')), findsOneWidget);
+      expect(
+        tester
+            .widget<DropdownButtonFormField<int?>>(
+              find.byKey(const Key('slot-f-w1-subject')),
+            )
+            .initialValue,
+        41,
+      );
+      expect(
+        tester
+            .widget<DropdownButtonFormField<int?>>(
+              find.byKey(const Key('slot-f-w0-subject')),
+            )
+            .initialValue,
+        42,
+      );
+    },
+  );
+
+  testWidgets(
+    'W9-W16 بیکار: خانه «بیکار» می‌شود، درسی ثبت نمی‌شود و همهٔ نقش‌ها همان را می‌بینند',
+    (tester) async {
+      await openSchedule(tester);
+      await tapKey(tester, 'sch-cell-4-1'); // چهارشنبه زنگ ۱
+      await choose(
+        tester,
+        'slot-f-format',
+        'بیکار (هیچ درسی در این زنگ نیست)',
+      );
+      expect(find.byKey(const Key('slot-f-idle-hint')), findsOneWidget);
+      expect(find.byKey(const Key('slot-f-subject')), findsNothing);
+      await tapKey(tester, 'slot-save');
+      expect(find.byKey(const Key('slot-save')), findsNothing);
+      expect(find.text('بیکار'), findsOneWidget);
+    },
+  );
+
+  testWidgets(
+    'W9-W17 تک‌زنگ بین‌کلاسی: دبیر در همان نیمهٔ زنگ در کلاس دیگر مشغول ⇒ رد؛ در نیمهٔ دیگر آزاد ⇒ قبول',
+    (tester) async {
+      final s = await openSchedule(tester);
+      // دهم الکترونیک: سه‌شنبه زنگ ۱ — نیمهٔ ۱ فیزیک/دبیر فیزیک، نیمهٔ ۲ ریاضی/دبیر ریاضی
+      await tapKey(tester, 'sch-cell-3-1');
+      await choose(
+        tester,
+        'slot-f-format',
+        'تک‌زنگ (زنگ نصف می‌شود و دو درس در آن است)',
+      );
+      await choose(tester, 'slot-f-h1-subject', 'فیزیک');
+      await choose(tester, 'slot-f-h1-teacher', '🟢 دبیر فیزیک');
+      await choose(tester, 'slot-f-h2-subject', 'ریاضی');
+      await choose(tester, 'slot-f-h2-teacher', '🟢 دبیر ریاضی');
+      await tapKey(tester, 'slot-save');
+      expect(find.byKey(const Key('slot-save')), findsNothing);
+      // حالا پایهٔ هفتم — همان زنگ: نیمهٔ ۱ با همان دبیر ⇒ باید مشغول (🔴) شمرده شود و رد شود
+      await choose(tester, 'sch-grade', 'هفتم');
+      await tapKey(tester, 'sch-cell-3-1');
+      await choose(
+        tester,
+        'slot-f-format',
+        'تک‌زنگ (زنگ نصف می‌شود و دو درس در آن است)',
+      );
+      await tapKey(tester, 'slot-f-h1-teacher');
+      expect(
+        find.text('🔴 دبیر فیزیک — در این ساعت مشغول'),
+        findsOneWidget,
+      );
+      await tester.tap(find.text('🔴 دبیر فیزیک — در این ساعت مشغول').last);
+      await settle(tester);
+      await choose(tester, 'slot-f-h1-subject', 'ریاضی');
+      await choose(tester, 'slot-f-h2-subject', 'فیزیک');
+      await choose(tester, 'slot-f-h2-teacher', '🟢 دبیر ریاضی');
+      await tapKey(tester, 'slot-save');
+      expect(textOf(tester, 'slot-form-error'), contains('تداخل ساعت'));
+      // همان خانه، همین دبیر اما نیمهٔ دوم (اتم‌های متفاوت) ⇒ تداخل نیست
+      await choose(tester, 'slot-f-h1-teacher', '🟢 دبیر ریاضی');
+      await choose(tester, 'slot-f-h2-teacher', '🟢 دبیر فیزیک');
+      await tapKey(tester, 'slot-save');
+      expect(find.byKey(const Key('slot-save')), findsNothing);
+      final rows = await tester.runAsync(() => s.engine.list('schedule', limit: 100));
+      expect(
+        [
+          for (final r in rows!)
+            if (r.data['weekday'] == 3 && r.data['bell_order'] == 1)
+              '${r.data['grade']}|${r.data['part']}|${r.data['teacher_id']}',
+        ],
+        containsAll(['هفتم|h1|10', 'هفتم|h2|11']),
+      );
+    },
+  );
+
   // Row 197 (Q13 / F10): the add-slot title follows the chosen day and bell.
   testWidgets(
     'W9-W13 add-slot title (F10) follows «روز» and «زنگ»; NEG editing keeps «ویرایش زنگ»',

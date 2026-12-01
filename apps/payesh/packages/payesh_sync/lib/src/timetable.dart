@@ -57,6 +57,43 @@ int schoolWeekday(String iso) {
   return (d.weekday % 7 + 1) % 7;
 }
 
+/// زوج/فرد بودنِ هفته — لنگر ثابت: شنبهٔ ۱۹۷۰-۰۱-۰۳ میلادی (شنبه بود).
+/// چرخش «هفته در میان» (چرخش هفته‌ای) با همین تقویم می‌چرخد تا همهٔ دستگاه‌ها
+/// و همهٔ تاریخ‌ها یک جواب بدهند.
+int weekParityOf(DateTime d) {
+  final anchor = DateTime.utc(1970, 1, 3);
+  final day = DateTime.utc(d.year, d.month, d.day);
+  final w = day.difference(anchor).inDays ~/ 7;
+  return ((w % 2) + 2) % 2;
+}
+
+/// «اتم زمان» هر ردیف در روز و زنگ خودش — ۴ اتم:
+/// 0 = (هفتهٔ زوج، نیمهٔ اول) · 1 = (هفتهٔ زوج، نیمهٔ دوم)
+/// 2 = (هفتهٔ فرد، نیمهٔ اول) · 3 = (هفتهٔ فرد، نیمهٔ دوم)
+/// ردیف بدون `part` (قدیمی) = تمام زنگ در هر دو هفته (هر ۴ اتم).
+/// `h1`/`h2` = نیمهٔ خودش در هر دو هفته. `w0`/`w1` = تمام زنگِ هفتهٔ خودش.
+/// `idle` = هیچ (جا می‌گیرد ولی نه درس می‌خواهد نه دبیر).
+Set<int> slotAtoms(String part) {
+  switch (part) {
+    case 'h1':
+      return const {0, 2};
+    case 'h2':
+      return const {1, 3};
+    case 'w0':
+      return const {0, 1};
+    case 'w1':
+      return const {2, 3};
+    case 'idle':
+      return const {};
+    default:
+      return const {0, 1, 2, 3};
+  }
+}
+
+Set<int> _rowAtoms(Object? part) => slotAtoms('${part ?? ''}'.trim());
+
+bool _atomsClash(Set<int> a, Set<int> b) => a.intersection(b).isNotEmpty;
+
 final class Bell {
   const Bell({
     required this.id,
@@ -147,11 +184,16 @@ final class Slot {
     required this.roomId,
     required this.room,
     required this.queued,
+    this.part = '',
     this.subToday,
     this.className = '',
   });
   final int id;
   final int? classId;
+
+  /// فرمتِ خانه: '' = زنگ کامل؛ h1/h2 = تک‌زنگ (نیمهٔ اول/دوم)؛ w0/w1 = چرخش
+  /// هفته‌ای (هفتهٔ زوج/فرد)؛ idle = بیکار (بدون درس).
+  final String part;
 
   /// ردیف ۱۹۵: نام کلاسِ زنگ (در کلاس‌محور «سوم الف» به‌جای پایهٔ مشترک «سوم»).
   final String className;
@@ -242,15 +284,22 @@ final class TimetableView {
     this.homeClasses = const [],
     this.children = const [],
     this.sub = '',
+    this.weekParity = 0,
   });
 
   /// The web pageHead sub line: «پایه · رشته» of the shown cohort/class, or «همهٔ برنامه‌های
   /// شما» for a teacher's own timetable.
   final String sub;
   final String title;
+  /// The grid shows [slots] the way it always has, plus [weekParity]:
+  /// زوج/فرد بودنِ همین هفته (برای «چرخش هفته‌ای»). فرمتِ هر خانه از روی
+  /// `part` ردیف‌های همان خانه مشتق می‌شود ([cellFormat]).
   final List<int> days;
   final List<Bell> periods;
   final List<Slot> slots;
+
+  /// زوج/فرد بودنِ هفته‌ای که [db.now] در آن است (۰ = زوج).
+  final int weekParity;
   final List<Clash> clashes;
   final List<Sub> subs;
   final bool canEdit;
@@ -275,12 +324,107 @@ final class TimetableView {
   /// Parent: own children (web `sched-class` picker).
   final List<(int, String)> children;
 
-  Slot? at(int day, int period) {
-    for (final s in slots) {
-      if (s.day == day && s.period == period) return s;
+  Slot? at(int day, int period) => current(day, period);
+
+  /// ردیف‌هایی که در این خانه هستند (همهٔ فرمت‌ها).
+  List<Slot> cellRows(int day, int period) => [
+    for (final s in slots)
+      if (s.day == day && s.period == period) s,
+  ];
+
+  /// فرمتِ خانه (پیش‌فرض «full»): از روی ردیف‌های خانه مشتق می‌شود.
+  String cellFormat(int day, int period) {
+    final rows = cellRows(day, period);
+    if (rows.any((s) => s.part == 'idle')) return 'idle';
+    if (rows.any((s) => s.part == 'h1' || s.part == 'h2')) return 'split';
+    if (rows.any((s) => s.part == 'w0' || s.part == 'w1')) return 'rotation';
+    return 'full';
+  }
+
+  /// ردیفی که همین هفته در خانه دیده می‌شود:
+  /// «چرخش هفته‌ای» فقط ردیفِ هم‌پاریتهٔ همین هفته؛ بقیه همان ردیف کامل/نیمه‌ها.
+  Slot? current(int day, int period) {
+    final rows = cellRows(day, period).where((s) => s.part != 'idle');
+    final want = weekParity == 0 ? 'w0' : 'w1';
+    final rot = rows.where((s) => s.part == 'w0' || s.part == 'w1');
+    if (rot.isNotEmpty) {
+      for (final s in rot) {
+        if (s.part == want) return s;
+      }
+      // ردیفِ هم‌پاریته نیست (مثلاً ویوی دبیر با ردیف‌های خودش فیلتر شده) ⇒
+      // این هفته چیزی نیست؛ هفتهٔ دیگر همان ردیف موجود است
+      return null;
+    }
+    for (final s in rows) {
+      if (s.part != 'h1' && s.part != 'h2') return s;
+    }
+    return rows.isEmpty ? null : rows.first;
+  }
+
+  /// ردیفِ چرخشیِ هفتهٔ دیگر (برای بجِ «هفتهٔ بعد»)؛ در خانه‌های دیگر null.
+  Slot? otherWeek(int day, int period) {
+    final want = weekParity == 0 ? 'w1' : 'w0';
+    for (final s in cellRows(day, period)) {
+      if (s.part == want) return s;
     }
     return null;
   }
+}
+
+/// بلوک یک نیمهٔ زنگ / یک هفتهٔ چرخشی (یا خودِ زنگ کامل).
+final class CellBlock {
+  const CellBlock({
+    this.subjectId,
+    this.teacherId,
+    this.roomId,
+    this.legacyRoom = '',
+  });
+  final int? subjectId;
+  final int? teacherId;
+  final int? roomId;
+  final String legacyRoom;
+}
+
+/// فرمی که «فرمت این خانه» را می‌سازد: full (زنگ کامل)، split (تک‌زنگ)،
+/// rotation (چرخش هفته‌ای) یا idle (بیکار).
+final class CellDraft {
+  const CellDraft({
+    required this.grade,
+    this.branch = '',
+    this.classId,
+    required this.day,
+    required this.period,
+    this.format = 'full',
+    this.full = const CellBlock(),
+    this.h1 = const CellBlock(),
+    this.h2 = const CellBlock(),
+    this.w0 = const CellBlock(),
+    this.w1 = const CellBlock(),
+    this.editingId,
+    this.prevDay,
+    this.prevPeriod,
+  });
+  final String grade;
+  final String branch;
+  final int? classId;
+  final int day;
+  final int period;
+
+  /// ردیفی که مدیر دارد ویرایشش می‌کند (حالت «زنگ کامل») — برای حفظ [id]
+  /// و جابه‌جای‌های متصل به آن حتی وقتی روز/زنگ عوض می‌شود.
+  final int? editingId;
+
+  /// خانه‌ای که ویرایش با آن باز شد (اگر با «روز/زنگ» فرم عوض شود).
+  final int? prevDay;
+  final int? prevPeriod;
+
+  /// 'full' | 'split' | 'rotation' | 'idle'
+  final String format;
+  final CellBlock full;
+  final CellBlock h1;
+  final CellBlock h2;
+  final CellBlock w0;
+  final CellBlock w1;
 }
 
 /// What the slot form sends (`slot`).
@@ -296,6 +440,8 @@ final class SlotDraft {
     this.teacherId,
     this.roomId,
     this.legacyRoom = '',
+    this.prevDay,
+    this.prevPeriod,
   });
   final int? id;
   final String grade;
@@ -307,6 +453,10 @@ final class SlotDraft {
   final int? teacherId;
   final int? roomId;
   final String legacyRoom;
+
+  /// خانه‌ای که ویرایش با آن باز شد (برای جابه‌جایی روز/زنگ با حفظ [id] و جابه‌جای‌ها).
+  final int? prevDay;
+  final int? prevPeriod;
 }
 
 final class GenPlacement {
@@ -489,6 +639,7 @@ final class Timetable {
               ? _s(r.data['room'])
               : (classes[_int(r.data['room_id'])] ?? ''),
           queued: q.contains(r.id),
+          part: _s(r.data['part']),
           className: classes[_int(r.data['class_id'])] ?? '',
           subToday: subsToday.containsKey(r.id)
               ? (users[subsToday[r.id]] ?? 'بدون دبیر')
@@ -497,58 +648,71 @@ final class Timetable {
     ]..sort((a, b) => a.id.compareTo(b.id));
   }
 
-  /// Web `schedConflicts`: same cohort/class or same teacher twice at one day + bell.
+  /// Web `schedConflicts`: overlapping atoms at one day + bell for the same teacher
+  /// or the same cohort. ردیف‌های «چرخش هفته‌ای» فقط در هفتهٔ خودشان و ردیف‌های
+  /// «تک‌زنگ» فقط در نیمهٔ خودشان با بقیه تداخل دارند.
   Future<List<Clash>> clashes([List<Slot>? given]) async {
     final rows = given ?? await _slots();
     final classes = await _names('classes');
     final out = <Clash>[];
-    final seenT = <String>{}, seenC = <String>{};
-    for (final r in rows) {
-      if (r.teacherId != null) {
-        final k = '${r.teacherId}|${r.day}|${r.period}';
-        if (seenT.add(k)) {
-          final all = rows
-              .where(
-                (x) =>
-                    x.teacherId == r.teacherId &&
-                    x.day == r.day &&
-                    x.period == r.period,
-              )
-              .toList();
-          if (all.length > 1) {
-            out.add(
-              Clash(
-                kind: 'teacher',
-                who: r.teacher,
-                day: r.day,
-                period: r.period,
-                rows: all,
-              ),
-            );
+    List<Slot> clashing(Iterable<Slot> group) {
+      final list = group.toList();
+      final hit = <int>{};
+      for (var i = 0; i < list.length; i++) {
+        final ai = slotAtoms(list[i].part);
+        if (ai.isEmpty) continue;
+        for (var j = i + 1; j < list.length; j++) {
+          if (_atomsClash(ai, slotAtoms(list[j].part))) {
+            hit.add(list[i].id);
+            hit.add(list[j].id);
           }
         }
       }
-      final kc = '${r.classId}|${r.day}|${r.period}';
-      if (seenC.add(kc)) {
-        final all = rows
-            .where(
-              (x) =>
-                  x.classId == r.classId &&
-                  x.day == r.day &&
-                  x.period == r.period,
-            )
-            .toList();
-        if (all.length > 1) {
-          out.add(
-            Clash(
-              kind: 'class',
-              who: classes[r.classId] ?? r.cohort,
-              day: r.day,
-              period: r.period,
-              rows: all,
-            ),
-          );
-        }
+      return [
+        for (final s in list)
+          if (hit.contains(s.id)) s,
+      ];
+    }
+
+    final byTeacher = <String, List<Slot>>{};
+    final byCohort = <String, List<Slot>>{};
+    for (final r in rows) {
+      if (r.teacherId != null) {
+        (byTeacher['${r.teacherId}|${r.day}|${r.period}'] ??= []).add(r);
+      }
+      final cohort = r.classId != null
+          ? 'c${r.classId}'
+          : 'g${r.grade.trim()}|b${r.branch.trim()}';
+      if (cohort != 'c|b') {
+        (byCohort['$cohort|${r.day}|${r.period}'] ??= []).add(r);
+      }
+    }
+    for (final e in byTeacher.entries) {
+      final hit = clashing(e.value);
+      if (hit.length > 1) {
+        out.add(
+          Clash(
+            kind: 'teacher',
+            who: hit.first.teacher,
+            day: hit.first.day,
+            period: hit.first.period,
+            rows: hit,
+          ),
+        );
+      }
+    }
+    for (final e in byCohort.entries) {
+      final hit = clashing(e.value);
+      if (hit.length > 1) {
+        out.add(
+          Clash(
+            kind: 'class',
+            who: classes[hit.first.classId] ?? hit.first.cohort,
+            day: hit.first.day,
+            period: hit.first.period,
+            rows: hit,
+          ),
+        );
       }
     }
     out.sort(
@@ -581,6 +745,7 @@ final class Timetable {
     db.requireRead('schedule');
     final role = db.role;
     final structure = await SchoolStructure.read(db);
+    final parityNow = weekParityOf(db.now());
     final all = await _slots();
     final days = await workDays();
     final shown = days.isEmpty ? const [0, 1, 2, 3, 4, 5] : days;
@@ -638,6 +803,7 @@ final class Timetable {
         clashes: await clashes(all),
         subs: pick == null ? const [] : await subsOf(rows),
         canEdit: pick != null,
+        weekParity: parityNow,
         grade: _s(cls?.data['grade']),
         cohortClassId: pick,
         classBased: true,
@@ -689,6 +855,7 @@ final class Timetable {
         clashes: await clashes(all),
         subs: g.isEmpty ? const [] : await subsOf(rows),
         canEdit: g.isNotEmpty,
+        weekParity: parityNow,
         grades: grades,
         branches: branches.toList()..sort(),
         grade: g,
@@ -720,6 +887,7 @@ final class Timetable {
         clashes: mine,
         subs: const [],
         canEdit: false,
+        weekParity: parityNow,
         homeClasses: home,
         sub: inHome ? await _cohortLine(homeClass) : 'همهٔ برنامه‌های شما',
       );
@@ -771,6 +939,7 @@ final class Timetable {
       clashes: const [],
       subs: const [],
       canEdit: false,
+      weekParity: parityNow,
       children: children,
       sub: await _cohortLine(ownClass),
     );
@@ -800,12 +969,18 @@ final class Timetable {
   }
 
   /// Teachers of the slot form, marked busy at [day] + [period] (web 🟢/🔴).
+  /// [atoms] limits busy to the given time atoms (تک‌زنگ: هر نیمه جدا); [exceptIds]
+  /// ردیف‌های «خودِ همین خانه» را نادیده می‌گیرد (ویرایش، نه تداخل با خود).
+  /// بدون [atoms] رفتار قدیمی: هر ردیفی در آن زنگ = مشغول.
   Future<List<TeacherOption>> teachers({
     int? day,
     int? period,
     int? exceptSlot,
+    Set<int>? atoms,
+    Set<int>? exceptIds,
   }) async {
     final rows = await db.allOrEmpty('schedule');
+    final skip = <int>{?exceptSlot, ...?exceptIds};
     final out = [
       for (final u in await db.allOrEmpty('users'))
         if (u.data['role'] == 'teacher' && u.data['active'] != false)
@@ -814,7 +989,15 @@ final class Timetable {
             _s(u.data['name']),
             day != null &&
                 period != null &&
-                _busy(rows, 'teacher_id', u.id, day, period, exceptSlot),
+                _busyAtoms(
+                  rows,
+                  'teacher_id',
+                  u.id,
+                  day,
+                  period,
+                  atoms ?? const {0, 1, 2, 3},
+                  skip,
+                ),
           ),
     ]..sort((a, b) => a.name.compareTo(b.name));
     return out;
@@ -834,98 +1017,197 @@ final class Timetable {
         (c.id, _s(c.data['name'])),
   ]..sort((a, b) => a.$2.compareTo(b.$2));
 
-  static bool _busy(
+  /// ردیف‌های اشغال‌شدهٔ [field]=[value] در آن روز و زنگ که با [atoms] هم‌پوشانی دارند.
+  static bool _busyAtoms(
     List<EngineRow> rows,
     String field,
     int value,
     int day,
     int period,
-    int? except,
+    Set<int> atoms,
+    Set<int> exceptIds,
   ) => rows.any(
     (x) =>
         _int(x.data[field]) == value &&
         _int(x.data['weekday']) == day &&
         _int(x.data['bell_order']) == period &&
-        x.id != except,
+        !exceptIds.contains(x.id) &&
+        atoms.intersection(_rowAtoms(x.data['part'])).isNotEmpty,
   );
 
   // ─────────────────────────────── writing ───────────────────────────────
 
-  /// Form `slot` (`sched-slot`): add or edit one cell.
-  Future<RecordWrite> saveSlot(SlotDraft d) async {
+  /// فرمت‌های خانه (روز × زنگ) برای «زنگ کامل» / «تک‌زنگ» / «چرخش هفته‌ای» / «بیکار».
+  /// کلید = ردیفِ خودِ خانه (روز+زنگ+گروه). ردیف‌ها جای خود را عوض می‌کنند، نه اینکه
+  /// ردیف تازه به ردیف پرشده اضافه شود: فرمِ خانه همیشه «همین خانه» را می‌سازد.
+  Future<RecordWrite> saveCell(CellDraft d) async {
     _requireManager();
-    final structure = await SchoolStructure.read(db);
-    if (structure.classBased) return _saveClassSlot(d);
-    final grade = d.grade.trim(), branch = d.branch.trim();
-    if (grade.isEmpty) {
-      throw const RecordFailure('invalid', 'پایه را انتخاب کنید');
+    const formats = {'full', 'split', 'rotation', 'idle'};
+    if (!formats.contains(d.format)) {
+      throw const RecordFailure('invalid', 'فرمت زنگ نامعتبر است');
     }
-    if (d.subjectId == null) {
-      throw const RecordFailure('invalid', 'درس را انتخاب کنید');
+    final structure = await SchoolStructure.read(db);
+    final classBased = structure.classBased;
+    final grade = d.grade.trim(), branch = d.branch.trim();
+    if (!classBased && grade.isEmpty) {
+      throw const RecordFailure('invalid', 'پایه را انتخاب کنید');
     }
     if (!(await workDays()).contains(d.day)) {
       throw const RecordFailure('invalid', 'این روز در روزهای فعال مدرسه نیست');
     }
+    final roomsConfigured = (await rooms()).isNotEmpty;
+    final blocks = <String, CellBlock>{
+      if (d.format == 'full') '': d.full,
+      if (d.format == 'split') ...{'h1': d.h1, 'h2': d.h2},
+      if (d.format == 'rotation') ...{'w0': d.w0, 'w1': d.w1},
+      if (d.format == 'idle') 'idle': const CellBlock(),
+    };
+    if (d.format != 'idle') {
+      for (final e in blocks.entries) {
+        if (e.value.subjectId == null) {
+          final msg = switch (e.key) {
+            'h1' => 'درسِ نیمهٔ اول را انتخاب کنید',
+            'h2' => 'درسِ نیمهٔ دوم را انتخاب کنید',
+            'w0' => 'درسِ هفتهٔ زوج را انتخاب کنید',
+            'w1' => 'درسِ هفتهٔ فرد را انتخاب کنید',
+            _ => 'درس را انتخاب کنید',
+          };
+          throw RecordFailure('invalid', msg);
+        }
+      }
+    }
     final rows = await db.allOrEmpty('schedule');
     final classes = await db.all('classes');
-    final group = _groupOf(classes, grade, branch);
-    final classId = group?.id ?? d.classId;
-    bool same(EngineRow x) =>
-        _int(x.data['weekday']) == d.day &&
-        _int(x.data['bell_order']) == d.period &&
-        x.id != d.id;
-    final dup = rows.any(
-      (x) =>
-          same(x) &&
-          ((sameGrade(x.data['grade'], grade) &&
-                  (branch.trim().isEmpty
-                      ? _s(x.data['branch']).isEmpty
-                      : sameBranch(x.data['branch'], branch))) ||
-              (_s(x.data['grade']).isEmpty &&
-                  classId != null &&
-                  _int(x.data['class_id']) == classId)),
-    );
-    if (dup) {
-      throw const RecordFailure(
-        'duplicate',
-        'این پایه و رشته در آن روز و زنگ برنامه دارد',
-      );
+    EngineRow? classRow;
+    var classId = d.classId;
+    if (classBased) {
+      final cls = classId == null ? null : await db.get('classes', classId);
+      if (cls == null || cls.data['kind'] == 'room') {
+        throw const RecordFailure('invalid', 'کلاس را انتخاب کنید');
+      }
+      classRow = cls;
+      classId = cls.id;
+    } else {
+      final group = _groupOf(classes, grade, branch);
+      classId = group?.id ?? d.classId;
     }
-    if (d.teacherId != null &&
-        _busy(rows, 'teacher_id', d.teacherId!, d.day, d.period, d.id)) {
-      throw RecordFailure(
-        'duplicate',
-        'تداخل ساعت: این دبیر ${schedDayFa[d.day]} زنگ ${_faDigits(d.period)} برنامهٔ دیگری دارد',
-      );
+    // ردیف‌های یک خانه (همین گروه در روز و زنگِ داده‌شده)
+    bool inCellAt(EngineRow x, int day, int period) {
+      if (_int(x.data['weekday']) != day ||
+          _int(x.data['bell_order']) != period) {
+        return false;
+      }
+      if (classBased) return classId != null && _int(x.data['class_id']) == classId;
+      return (sameGrade(x.data['grade'], grade) &&
+              (branch.isEmpty
+                  ? _s(x.data['branch']).isEmpty
+                  : sameBranch(x.data['branch'], branch))) ||
+          (_s(x.data['grade']).isEmpty &&
+              classId != null &&
+              _int(x.data['class_id']) == classId);
     }
-    if (d.roomId != null &&
-        _busy(rows, 'room_id', d.roomId!, d.day, d.period, d.id)) {
-      throw const RecordFailure(
-        'duplicate',
-        'این محل در آن روز و زنگ رزرو شده است',
-      );
+
+    bool inCell(EngineRow x) => inCellAt(x, d.day, d.period);
+
+    final mine = rows.where(inCell).toList();
+    final moved = d.prevDay != null &&
+            d.prevPeriod != null &&
+            (d.prevDay != d.day || d.prevPeriod != d.period)
+        ? rows.where((x) => inCellAt(x, d.prevDay!, d.prevPeriod!)).toList()
+        : const <EngineRow>[];
+    // ردیف‌های «این خانه + خانهٔ قبلیِ در حال ویرایش»
+    final byId = <int, EngineRow>{};
+    for (final x in mine) {
+      byId[x.id] = x;
     }
-    // ردیف ۱۹۵: در مدرسه‌ای که مقطع «متوسطه دوم» را اعلام کرده (رشته‌محور)، محلِ هر زنگِ
-    // تازه را مدیر تعیین می‌کند. زنگ‌های قدیمیِ بی‌محل همچنان ویرایش می‌شوند و مدرسه‌ای که
-    // هنوز مقطعش را ثبت نکرده مثل قبل کار می‌کند تا داده‌ای گیر نکند.
-    if (d.id == null &&
+    for (final x in moved) {
+      byId[x.id] = x;
+    }
+    final cellRows = byId.values.toList();
+    final keepParts = blocks.keys.toSet();
+    // هر بلوک، ردیف هم‌جز خودش را از خانهٔ فعلی یا خانهٔ قبلی برمی‌دارد
+    final chosen = <int, EngineRow>{}; // part -> prev row
+    for (final part in keepParts) {
+      final inCurrent = mine
+          .where((x) => _s(x.data['part']).trim() == part)
+          .firstOrNull;
+      if (inCurrent != null) {
+        chosen[part] = inCurrent;
+        continue;
+      }
+      final inPrev = moved
+          .where((x) => _s(x.data['part']).trim() == part)
+          .firstOrNull;
+      if (inPrev != null) {
+        chosen[part] = inPrev;
+        continue;
+      }
+      if (part == '' && d.editingId != null) {
+        final r = rows.where((x) => x.id == d.editingId).firstOrNull;
+        if (r != null) chosen[part] = r;
+      }
+    }
+    final chosenIds = {for (final x in chosen.values) x.id};
+    final obsolete = <EngineRow>[
+      for (final x in cellRows)
+        if (!keepParts.contains(_s(x.data['part']).trim()) ||
+            !chosenIds.contains(x.id))
+          x,
+    ];
+    if (d.editingId != null &&
+        !chosenIds.contains(d.editingId) &&
+        !cellRows.any((x) => x.id == d.editingId)) {
+      for (final x in rows) {
+        if (x.id == d.editingId &&
+            !keepParts.contains(_s(x.data['part']).trim())) {
+          obsolete.add(x);
+        }
+      }
+    }
+    // ردیف ۱۹۵: در مدرسهٔ رشته‌محور (متوسطه دوم) محلِ هر زنگِ **تازه** اجباری است.
+    // زنگ‌های قدیمیِ بی‌محل همچنان ویرایش می‌شوند (مثل قبل).
+    if (!classBased &&
         structure.level == 'متوسطه دوم' &&
         gradeLevel(grade) >= 10 &&
-        d.roomId == null &&
-        d.legacyRoom.trim().isEmpty &&
-        (await rooms()).isNotEmpty) {
-      throw const RecordFailure(
-        'invalid',
-        'محل برگزاری (کلاس/کارگاه) را انتخاب کنید — در مدرسهٔ رشته‌محور، محلِ هر زنگ را مدیر در برنامهٔ هفتگی تعیین می‌کند',
-      );
+        roomsConfigured) {
+      for (final e in blocks.entries) {
+        if (e.key == 'idle') continue;
+        if (chosen.containsKey(e.key)) continue;
+        if (e.value.roomId == null && e.value.legacyRoom.trim().isEmpty) {
+          throw const RecordFailure(
+            'invalid',
+            'محل برگزاری (کلاس/کارگاه) را انتخاب کنید — در مدرسهٔ رشته‌محور، محلِ هر زنگ را مدیر در برنامهٔ هفتگی تعیین می‌کند',
+          );
+        }
+      }
     }
-    final prev = d.id == null
-        ? null
-        : await db.existing('schedule', d.id!, 'این زنگ');
-    db.requireRoom(group == null ? 2 : 1);
+    final exceptIds = <int>{for (final x in cellRows) x.id, ?d.editingId};
+    // تداخل ساعت — هر بلوک با اتم‌های خودش؛ ردیف‌های همین خانه خودشان تداخل نیستند
+    for (final e in blocks.entries) {
+      if (d.format == 'idle') break;
+      final atoms = slotAtoms(e.key);
+      final b = e.value;
+      if (b.teacherId != null &&
+          _busyAtoms(rows, 'teacher_id', b.teacherId!, d.day, d.period, atoms,
+              exceptIds)) {
+        throw RecordFailure(
+          'duplicate',
+          'تداخل ساعت: این دبیر ${schedDayFa[d.day]} زنگ ${_faDigits(d.period)} برنامهٔ دیگری دارد',
+        );
+      }
+      if (b.roomId != null &&
+          _busyAtoms(rows, 'room_id', b.roomId!, d.day, d.period, atoms,
+              exceptIds)) {
+        throw const RecordFailure(
+          'duplicate',
+          'این محل در آن روز و زنگ رزرو شده است',
+        );
+      }
+    }
+    /* هزینهٔ صف: ردیف‌های جابه‌جا/حذف‌شده + جابه‌جای‌های وابسته + upsert بلوک‌ها + ساخت کلاسِ گروه در صورت نیاز */
+    db.requireRoom(blocks.length + obsolete.length * 2 + 2);
     final keys = <String>[];
-    var cid = classId;
-    if (group == null) {
+    if (!classBased && _groupOf(classes, grade, branch) == null) {
       // web schedGroupFor(grade, branch, true): the cohort's class row
       final name = '$grade${branch.isEmpty ? '' : ' $branch'}';
       final byName = classes.where(
@@ -934,9 +1216,9 @@ final class Timetable {
             normName(c.data['name']) == normName(name),
       );
       if (byName.isNotEmpty) {
-        cid = byName.first.id;
-      } else {
-        cid = await db.newId('classes');
+        classId = byName.first.id;
+      } else if (classId == null) {
+        final cid = await db.newId('classes');
         keys.add(
           await db.put('classes', cid, {
             'name': name,
@@ -948,89 +1230,108 @@ final class Timetable {
             'capacity': 30,
           }),
         );
+        classId = cid;
       }
     }
-    final roomName = d.roomId == null
-        ? d.legacyRoom
-        : _s((await db.get('classes', d.roomId!))?.data['name']);
-    final id = d.id ?? await db.newId('schedule');
-    keys.add(
-      await db.put('schedule', id, {
-        ...?prev?.data,
-        'class_id': cid,
-        'grade': grade,
-        'branch': branch,
-        'subject_id': d.subjectId,
-        'teacher_id': d.teacherId,
-        'room_id': d.roomId,
-        'room': roomName,
-        'weekday': d.day,
-        'bell_order': d.period,
-      }, prev: prev),
-    );
-    return RecordWrite('برنامه ذخیره شد', id: id, keys: keys);
+    // ردیف‌های بی‌استفاده (و جابه‌جای‌های وابسته) پاک می‌شوند
+    for (final x in obsolete) {
+      final subs =
+          (await db.allOrEmpty('substitutions'))
+              .where((s) => _int(s.data['schedule_id']) == x.id)
+              .toList();
+      for (final s in subs) {
+        keys.add(await db.del('substitutions', s));
+      }
+      keys.add(await db.del('schedule', x));
+    }
+    // upsert هر بلوک — ردیف هم‌جز (همان part) با همان id به‌روز می‌شود تا
+    // جابه‌جای‌های متصل به آن حفظ شوند
+    int? firstId;
+    for (final e in blocks.entries) {
+      final part = e.key;
+      final b = e.value;
+      final prev = chosen[part];
+      final roomName = b.roomId == null
+          ? b.legacyRoom.trim()
+          : _s((await db.get('classes', b.roomId!))?.data['name']);
+      final classRoom = _s(classRow?.data['room']);
+      final roomFinal = classBased
+          ? (b.roomId == null && b.legacyRoom.trim().isEmpty
+                ? classRoom
+                : roomName)
+          : roomName;
+      final id = prev?.id ?? await db.newId('schedule');
+      keys.add(
+        await db.put('schedule', id, {
+          ...?prev?.data,
+          'class_id': classId,
+          'grade': classBased ? _s(classRow?.data['grade']) : grade,
+          'branch': classBased ? '' : branch,
+          if (d.format == 'idle') ...{
+            'subject_id': null,
+            'teacher_id': null,
+            'room_id': null,
+            'room': '',
+          } else ...{
+            'subject_id': b.subjectId,
+            'teacher_id': b.teacherId,
+            'room_id': b.roomId,
+            'room': roomFinal,
+          },
+          'weekday': d.day,
+          'bell_order': d.period,
+          if (part.isNotEmpty) 'part': part,
+          if (part.isEmpty && prev?.data['part'] != null) 'part': null,
+        }, prev: prev),
+      );
+      firstId ??= id;
+    }
+    return RecordWrite('برنامه ذخیره شد', id: firstId, keys: keys);
   }
 
-  /// ردیف ۱۹۵ — زنگِ مدرسهٔ کلاس‌محور (p2 `slot-save`): کلید = کلاسِ ثابت؛ تکرارِ همان کلاس در
-  /// یک روز و زنگ، دبیرِ مشغول (در کل مدرسه) و محلِ رزروشده رد می‌شود. محل اختیاری است (پیش‌فرض
-  /// اتاق خود کلاس؛ فقط برای فضای ویژه مثل آزمایشگاه یا کارگاه انتخاب می‌شود).
-  Future<RecordWrite> _saveClassSlot(SlotDraft d) async {
-    final cid = d.classId;
-    final cls = cid == null ? null : await db.get('classes', cid);
-    if (cls == null || cls.data['kind'] == 'room') {
-      throw const RecordFailure('invalid', 'کلاس را انتخاب کنید');
+  /// `slot` از پیشِ خودِ فرم قدیمی — معادل «زنگ کامل» در [saveCell].
+  Future<RecordWrite> saveSlot(SlotDraft d) => saveCell(
+    CellDraft(
+      grade: d.grade,
+      branch: d.branch,
+      classId: d.classId,
+      day: d.day,
+      period: d.period,
+      editingId: d.id,
+      prevDay: d.prevDay,
+      prevPeriod: d.prevPeriod,
+      format: 'full',
+      full: CellBlock(
+        subjectId: d.subjectId,
+        teacherId: d.teacherId,
+        roomId: d.roomId,
+        legacyRoom: d.legacyRoom,
+      ),
+    ),
+  );
+
+  /// حذفِ کل خانه (همهٔ فرمت‌ها) و جابه‌جای‌های وابسته.
+  Future<RecordWrite> deleteCell(Iterable<int> ids) async {
+    _requireManager();
+    final all = await db.allOrEmpty('schedule');
+    final keys = <String>[];
+    var n = 0;
+    for (final id in ids) {
+      final r = all.where((x) => x.id == id).firstOrNull;
+      if (r == null) continue;
+      final subs =
+          (await db.allOrEmpty('substitutions'))
+              .where((x) => _int(x.data['schedule_id']) == id)
+              .toList();
+      for (final x in subs) {
+        keys.add(await db.del('substitutions', x));
+      }
+      keys.add(await db.del('schedule', r));
+      n++;
     }
-    if (d.subjectId == null) {
-      throw const RecordFailure('invalid', 'درس را انتخاب کنید');
-    }
-    if (!(await workDays()).contains(d.day)) {
-      throw const RecordFailure('invalid', 'این روز در روزهای فعال مدرسه نیست');
-    }
-    final rows = await db.allOrEmpty('schedule');
-    if (_busy(rows, 'class_id', cls.id, d.day, d.period, d.id)) {
-      throw RecordFailure(
-        'duplicate',
-        'کلاس «${_s(cls.data['name'])}» ${schedDayFa[d.day]} زنگ ${_faDigits(d.period)} برنامه دارد',
-      );
-    }
-    if (d.teacherId != null &&
-        _busy(rows, 'teacher_id', d.teacherId!, d.day, d.period, d.id)) {
-      throw RecordFailure(
-        'duplicate',
-        'تداخل ساعت: این دبیر ${schedDayFa[d.day]} زنگ ${_faDigits(d.period)} برنامهٔ دیگری دارد',
-      );
-    }
-    if (d.roomId != null &&
-        _busy(rows, 'room_id', d.roomId!, d.day, d.period, d.id)) {
-      throw const RecordFailure(
-        'duplicate',
-        'این محل در آن روز و زنگ رزرو شده است',
-      );
-    }
-    final prev = d.id == null
-        ? null
-        : await db.existing('schedule', d.id!, 'این زنگ');
-    db.requireRoom(1);
-    final roomName = d.roomId == null
-        ? (d.legacyRoom.trim().isNotEmpty
-              ? d.legacyRoom.trim()
-              : _s(cls.data['room']))
-        : _s((await db.get('classes', d.roomId!))?.data['name']);
-    final id = d.id ?? await db.newId('schedule');
-    final key = await db.put('schedule', id, {
-      ...?prev?.data,
-      'class_id': cls.id,
-      'grade': _s(cls.data['grade']),
-      'branch': '',
-      'subject_id': d.subjectId,
-      'teacher_id': d.teacherId,
-      'room_id': d.roomId,
-      'room': roomName,
-      'weekday': d.day,
-      'bell_order': d.period,
-    }, prev: prev);
-    return RecordWrite('برنامه ذخیره شد', id: id, keys: [key]);
+    return RecordWrite(n == 0 ? 'این خانه خالی بود' : 'زنگ حذف شد', keys: keys);
   }
+
 
   /// `slot-del`: the slot and its substitutions.
   Future<RecordWrite> deleteSlot(int id) async {
@@ -1051,6 +1352,7 @@ final class Timetable {
   Future<List<(int, int)>> suggest(int id) async {
     final row = await db.get('schedule', id);
     if (row == null) return const [];
+    final atoms = _rowAtoms(row.data['part']);
     final rows = await db.allOrEmpty('schedule');
     final days = await workDays();
     final periods = [for (final b in await lessons()) b.order.toInt()];
@@ -1064,8 +1366,14 @@ final class Timetable {
             _int(row.data['bell_order']) == p) {
           continue;
         }
-        if (cls != null && _busy(rows, 'class_id', cls, d, p, id)) continue;
-        if (t != null && _busy(rows, 'teacher_id', t, d, p, id)) continue;
+        if (cls != null &&
+            _busyAtoms(rows, 'class_id', cls, d, p, atoms, {id})) {
+          continue;
+        }
+        if (t != null &&
+            _busyAtoms(rows, 'teacher_id', t, d, p, atoms, {id})) {
+          continue;
+        }
         out.add((d, p));
       }
     }
@@ -1076,6 +1384,7 @@ final class Timetable {
   Future<RecordWrite> move(int id, int day, int period) async {
     _requireManager();
     final r = await db.existing('schedule', id, 'این زنگ');
+    final atoms = _rowAtoms(r.data['part']);
     if (!(await workDays()).contains(day)) {
       throw const RecordFailure(
         'invalid',
@@ -1084,14 +1393,16 @@ final class Timetable {
     }
     final rows = await db.allOrEmpty('schedule');
     final cls = _int(r.data['class_id']);
-    if (cls != null && _busy(rows, 'class_id', cls, day, period, id)) {
+    if (cls != null &&
+        _busyAtoms(rows, 'class_id', cls, day, period, atoms, {id})) {
       throw const RecordFailure(
         'duplicate',
         'این گروه در آن روز و زنگ برنامهٔ دیگری دارد',
       );
     }
     final t = _int(r.data['teacher_id']);
-    if (t != null && _busy(rows, 'teacher_id', t, day, period, id)) {
+    if (t != null &&
+        _busyAtoms(rows, 'teacher_id', t, day, period, atoms, {id})) {
       throw const RecordFailure('duplicate', 'این دبیر در آن ساعت مشغول است');
     }
     final k = await db.put('schedule', id, {
@@ -1134,13 +1445,15 @@ final class Timetable {
       throw RecordFailure('invalid', 'تاریخ باید روز «${schedDayFa[wd]}» باشد');
     }
     final rows = await db.allOrEmpty('schedule');
-    if (_busy(
+    final atoms = _rowAtoms(slot.data['part']);
+    if (_busyAtoms(
       rows,
       'teacher_id',
       teacherId,
       wd,
       _int(slot.data['bell_order']) ?? 0,
-      slotId,
+      atoms.isEmpty ? const {0, 1, 2, 3} : atoms,
+      {slotId},
     )) {
       throw const RecordFailure(
         'duplicate',

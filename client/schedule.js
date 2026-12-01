@@ -71,43 +71,127 @@ function schedBellLabel(period) {
   return label || ('زنگ ' + fa(period));
 }
 
+/* ── فرمتِ زنگ خانه (زنگ کامل / تک‌زنگ / چرخش هفته‌ای / بیکار) ──
+   هر خانهٔ «روز × زنگ × گروه» می‌تواند چند ردیف داشته باشد؛ جزء آن (part) تعیین می‌کند:
+     ''=زنگ کامل · h1/h2=نیمهٔ تک‌زنگ · w0/w1=چرخش هفته‌ای (هفتهٔ زوج/فرد) · idle=بیکار.
+   اتم‌های زمان: 0=(زوج،نیمهٔ۱) 1=(زوج،نیمهٔ۲) 2=(فرد،نیمهٔ۱) 3=(فرد،نیمهٔ۲).
+   ردیف بدون part (دادهٔ قدیمی) = هر ۴ اتم. idle = هیچ اتمی اشغال نمی‌کند. */
+const SCHED_PARITY_ANCHOR = Date.UTC(1970, 0, 3); /* شنبهٔ ۱۹۷۰-۰۱-۰۳ */
+function schedWeekParity(d) {
+  const t = d || new Date();
+  const day = Date.UTC(t.getFullYear(), t.getMonth(), t.getDate());
+  const w = Math.floor((day - SCHED_PARITY_ANCHOR) / 6048e5);
+  return ((w % 2) + 2) % 2;
+}
+function schedPartOf(row) { return row && row.part != null ? String(row.part).trim() : ''; }
+function schedAtomsForPart(part) {
+  switch (String(part == null ? '' : part).trim()) {
+    case 'h1': return [0, 2];
+    case 'h2': return [1, 3];
+    case 'w0': return [0, 1];
+    case 'w1': return [2, 3];
+    case 'idle': return [];
+    default: return [0, 1, 2, 3];
+  }
+}
+function schedRowAtoms(row) { return schedAtomsForPart(schedPartOf(row)); }
+function schedAtomsIntersect(a, b) { return a.some(x => b.indexOf(x) !== -1); }
+function schedCurrentRotationPart() { return schedWeekParity() === 0 ? 'w0' : 'w1'; }
+function schedOtherRotationPart() { return schedWeekParity() === 0 ? 'w1' : 'w0'; }
+/* ردیف‌های یک خانه (همان گروه در همان روز و زنگ) — همهٔ فرمت‌ها */
+function schedCellRowsOf(day, period, grade, branch, classId) {
+  return list('schedule').filter(x =>
+    Number(x.weekday) === Number(day) && Number(x.bell_order) === Number(period) &&
+    ((schedSameCohort(x, { grade: grade, branch: branch })) ||
+      (!x.grade && classId && Number(x.class_id) === Number(classId))));
+}
+
 /* ── تداخل‌ها ────────────────────────────────────────────────────── */
 /* تداخلِ دبیر سراسری است (یک دبیر می‌تواند در چند مدرسه باشد)؛
    تداخلِ کلاس طبیعتاً درونِ همان کلاس است. */
-function schedTeacherBusyAt(teacherId, day, period, exceptId) {
+function schedTeacherBusyAt(teacherId, day, period, exceptId, atoms, exceptIds) {
   if (!Number(teacherId)) return null;
+  const want = atoms || [0, 1, 2, 3];
+  const ex = new Set([Number(exceptId || 0)]);
+  if (exceptIds) for (const id of exceptIds) ex.add(Number(id));
   return list('schedule').find(x => Number(x.teacher_id) === Number(teacherId)
     && Number(x.weekday) === Number(day)
     && Number(x.bell_order) === Number(period)
-    && Number(x.id) !== Number(exceptId || 0)) || null;
+    && !ex.has(Number(x.id))
+    && schedAtomsIntersect(schedRowAtoms(x), want)) || null;
 }
-function schedClassBusyAt(classId, day, period, exceptId) {
+function schedClassBusyAt(classId, day, period, exceptId, atoms, exceptIds) {
+  const want = atoms || [0, 1, 2, 3];
+  const ex = new Set([Number(exceptId || 0)]);
+  if (exceptIds) for (const id of exceptIds) ex.add(Number(id));
   return list('schedule').find(x => Number(x.class_id) === Number(classId)
     && Number(x.weekday) === Number(day)
     && Number(x.bell_order) === Number(period)
-    && Number(x.id) !== Number(exceptId || 0)) || null;
+    && !ex.has(Number(x.id))
+    && schedAtomsIntersect(schedRowAtoms(x), want)) || null;
 }
+function schedRoomBusyAt(roomId, day, period, exceptId, atoms, exceptIds) {
+  if (!Number(roomId)) return null;
+  const want = atoms || [0, 1, 2, 3];
+  const ex = new Set([Number(exceptId || 0)]);
+  if (exceptIds) for (const id of exceptIds) ex.add(Number(id));
+  return list('schedule').find(x => Number(x.room_id) === Number(roomId)
+    && Number(x.weekday) === Number(day)
+    && Number(x.bell_order) === Number(period)
+    && !ex.has(Number(x.id))
+    && schedAtomsIntersect(schedRowAtoms(x), want)) || null;
+}
+/* تداخل یعنی: اتم‌های دو ردیف هم‌پوشی داشته باشند (مثلاً هر دو «زنگ کامل»، یا نیمهٔ اول هر دو).
+   ردیف‌های یک خانه (تک‌زنگ/چرخشی) با هم تداخل ندارند چون اتم‌هایشان جداست. */
 function schedConflicts() {
   const rows = list('schedule');
   const out = [];
-  const seenT = {}, seenC = {};
+  /* خوشه‌بندی ردیف‌های هم‌روز‑زنگِ هم‌دبیر یا هم‌کلاس بر اساس هم‌پوشی اتم‌ها (با نیز) */
+  const clusters = (items) => {
+    const used = new Array(items.length).fill(false);
+    const res = [];
+    for (let i = 0; i < items.length; i++) {
+      if (used[i]) continue;
+      used[i] = true;
+      const cur = [items[i]];
+      const atomSets = [schedRowAtoms(items[i])];
+      for (let k = 0; k < cur.length; k++) {
+        const a = atomSets[k];
+        for (let j = 0; j < items.length; j++) {
+          if (used[j]) continue;
+          if (schedAtomsIntersect(a, schedRowAtoms(items[j]))) {
+            used[j] = true;
+            cur.push(items[j]);
+            atomSets.push(schedRowAtoms(items[j]));
+          }
+        }
+      }
+      res.push(cur);
+    }
+    return res;
+  };
+  const byTeacher = {}, byClass = {};
   rows.forEach(r => {
     if (r.teacher_id) {
       const k = 't|' + r.teacher_id + '|' + r.weekday + '|' + r.bell_order;
-      if (!seenT[k]) {
-        seenT[k] = 1;
-        const all = rows.filter(x => Number(x.teacher_id) === Number(r.teacher_id)
-          && Number(x.weekday) === Number(r.weekday) && Number(x.bell_order) === Number(r.bell_order));
-        if (all.length > 1) out.push({ kind: 'teacher', key: k, teacher_id: Number(r.teacher_id), day: Number(r.weekday), period: Number(r.bell_order), rows: all.slice().sort((a, b) => a.id - b.id) });
-      }
+      (byTeacher[k] = byTeacher[k] || []).push(r);
     }
     const kc = 'c|' + r.class_id + '|' + r.weekday + '|' + r.bell_order;
-    if (!seenC[kc]) {
-      seenC[kc] = 1;
-      const allc = rows.filter(x => Number(x.class_id) === Number(r.class_id)
-        && Number(x.weekday) === Number(r.weekday) && Number(x.bell_order) === Number(r.bell_order));
-      if (allc.length > 1) out.push({ kind: 'class', key: kc, class_id: Number(r.class_id), day: Number(r.weekday), period: Number(r.bell_order), rows: allc.slice().sort((a, b) => a.id - b.id) });
-    }
+    (byClass[kc] = byClass[kc] || []).push(r);
+  });
+  Object.keys(byTeacher).forEach(k => {
+    const parts = k.split('|');
+    const tid = Number(parts[1]), day = Number(parts[2]), period = Number(parts[3]);
+    clusters(byTeacher[k]).forEach((g, ci) => {
+      if (g.length > 1) out.push({ kind: 'teacher', key: k + '|' + ci, teacher_id: tid, day, period, rows: g.slice().sort((a, b) => a.id - b.id) });
+    });
+  });
+  Object.keys(byClass).forEach(k => {
+    const parts = k.split('|');
+    const cid = Number(parts[1]), day = Number(parts[2]), period = Number(parts[3]);
+    clusters(byClass[k]).forEach((g, ci) => {
+      if (g.length > 1) out.push({ kind: 'class', key: k + '|' + ci, class_id: cid, day, period, rows: g.slice().sort((a, b) => a.id - b.id) });
+    });
   });
   out.sort((a, b) => (a.day - b.day) || (a.period - b.period) || (a.kind === b.kind ? 0 : (a.kind === 'class' ? -1 : 1)));
   return out;
@@ -124,8 +208,11 @@ function schedSuggestSlots(rowId) {
     for (const p of schedPeriods()) {
       if (out.length >= 3) break;
       if (Number(row.weekday) === di && Number(row.bell_order) === Number(p)) continue;
-      if (schedClassBusyAt(row.class_id, di, p, row.id)) continue;
-      if (schedTeacherBusyAt(row.teacher_id, di, p, row.id)) continue;
+      const atoms = schedRowAtoms(row);
+      const cellIds = list('schedule').filter(x => Number(x.weekday) === Number(row.weekday)
+        && Number(x.bell_order) === Number(row.bell_order) && Number(x.class_id) === Number(row.class_id)).map(x => Number(x.id));
+      if (schedClassBusyAt(row.class_id, di, p, row.id, atoms, cellIds)) continue;
+      if (row.teacher_id && schedTeacherBusyAt(row.teacher_id, di, p, row.id, atoms, cellIds)) continue;
       out.push({ day: di, period: Number(p) });
     }
   }
@@ -258,7 +345,42 @@ function schedPage() {
       <div class="small muted" style="margin-top:4px">جابه‌جایی را مدیر انجام می‌دهد.</div>`);
   }
 
-  const cellOf = (d, p) => rows.find(r => Number(r.weekday) === d && Number(r.bell_order) === Number(p));
+  const cellRowsOf = (d, p) => rows.filter(r => Number(r.weekday) === Number(d) && Number(r.bell_order) === Number(p));
+  const cellActs = (d, p, id, grade, branch, classId) => canEdit
+    ? ` role="button" tabindex="0" data-act="sched-slot" data-day="${d}" data-period="${p}"${id ? ` data-id="${id}"` : ''}${grade !== undefined ? ` data-grade="${esc(grade)}" data-branch="${esc(branch)}" data-class-id="${classId}"` : ''}`
+    : '';
+  const subjectLine = (r, prefix) => {
+    const room = r.room || schedName('classes', r.room_id);
+    return `<div style="line-height:1.9"><b>${prefix ? esc(prefix) + ' ' : ''}${esc(schedSubjectName(r.subject_id))}</b><br><span class="small muted">${esc(showTeacher ? schedTeacherName(r.teacher_id) : (r.grade ? r.grade + (r.branch ? ' ' + r.branch : '') : ''))}</span>${room ? `<br><span class="small" style="color:#6b7280">🏫 ${esc(room)}</span>` : ''}</div>`;
+  };
+  /* یک خانهٔ روز×زنگ — ۴ فرمت: زنگ کامل / تک‌زنگ / چرخش هفته‌ای / بیکار */
+  const cellOf = (d, p) => {
+    const cr = cellRowsOf(d, p);
+    if (!cr.length) return '';
+    const editAttrs = (id) => cellActs(d, p, id);
+    const idle = cr.find(r => schedPartOf(r) === 'idle');
+    if (idle) return `<div class="tt-cell tt-idle"${editAttrs(idle.id)}><span class="small muted">بیکار</span></div>`;
+    const parts = cr.map(schedPartOf);
+    if (parts.indexOf('h1') !== -1 || parts.indexOf('h2') !== -1) {
+      const h1 = cr.find(r => schedPartOf(r) === 'h1');
+      const h2 = cr.find(r => schedPartOf(r) === 'h2');
+      const first = h1 || h2;
+      return `<div class="tt-cell tt-split"${editAttrs(first.id)}><span class="badge purple" style="font-size:10px">تک‌زنگ</span>${h1 ? subjectLine(h1, 'نیمهٔ ۱:') : '<div class="small muted">نیمهٔ ۱: —</div>'}<div style="border-top:1px dashed var(--line);margin:2px 0"></div>${h2 ? subjectLine(h2, 'نیمهٔ ۲:') : '<div class="small muted">نیمهٔ ۲: —</div>'}</div>`;
+    }
+    if (parts.indexOf('w0') !== -1 || parts.indexOf('w1') !== -1) {
+      const curPart = schedCurrentRotationPart(), otherPart = schedOtherRotationPart();
+      const cur = cr.find(r => schedPartOf(r) === curPart);
+      const oth = cr.find(r => schedPartOf(r) === otherPart);
+      const first = cur || oth;
+      const sub = subsToday[Number(first.id)];
+      return `<div class="tt-cell tt-rotation"${editAttrs(first.id)}><span class="badge amber" style="font-size:10px">🔁 چرخش هفته‌ای</span>${cur ? subjectLine(cur) : '<div class="small muted">هفتهٔ جاری: —</div>'}${oth ? `<div class="small muted">هفتهٔ بعد: ${esc(schedSubjectName(oth.subject_id))}</div>` : ''}${sub ? `<span class="badge amber" style="margin-top:3px">🔁 ${esc(schedTeacherName(sub.sub_teacher_id))}</span>` : ''}</div>`;
+    }
+    const r = cr.find(x => schedPartOf(x) === '') || cr[0];
+    const sub = subsToday[Number(r.id)]; const room = r.room || schedName('classes', r.room_id);
+    return `<div class="tt-cell"${editAttrs(r.id)}>
+          <b>${esc(schedSubjectName(r.subject_id))}</b><span class="small muted">${esc(showTeacher ? schedTeacherName(r.teacher_id) : (r.grade ? r.grade + (r.branch ? ' ' + r.branch : '') : ''))}</span>
+          ${room ? `<span class="small" style="color:#6b7280">🏫 ${esc(room)}</span>` : ''}${sub ? `<span class="badge amber" style="margin-top:3px">🔁 ${esc(schedTeacherName(sub.sub_teacher_id))}</span>` : ''}</div>`;
+  };
   const periods = schedPeriods();
   const head = pageHead(title, cObj ? [cObj.grade, cObj.branch].filter(Boolean).join(' · ') : (isTeacher ? 'همهٔ برنامه‌های شما' : ''),
     `${isMgr ? `<button class="btn sm sched-top-action" data-act="workdays-edit">📅 روزهای فعال</button><button class="btn sm sched-top-action" data-act="bell-edit">⏱️ تنظیم زنگ‌ها</button>` : ''}
@@ -275,12 +397,7 @@ function schedPage() {
   const grid = `<div class="card">${displayedDays.length > 2 ? `<div class="small muted tt-swipe" style="margin-bottom:6px">↔️ ${fa(displayedDays.length)} روز — برای دیدن روزهای دیگر جدول را افقی بکشید؛ ستون زنگ ثابت می‌ماند.</div>` : ''}<div class="table-wrap"><div class="timetable" style="grid-template-columns:74px repeat(${displayedDays.length},minmax(112px,1fr))">
     <div class="tt-head tt-corner"></div>${displayedDays.map(d => `<div class="tt-head"><b>${SCHED_DAY_FA[d]}</b></div>`).join('')}
     ${periods.map(p => `<div class="tt-head tt-period"><span class="badge purple">زنگ ${fa(p)}</span>${(schedBellOf(p) && schedBellOf(p).start) ? `<span class="small muted ltr">${esc(schedTime(schedBellOf(p).start) || schedBellOf(p).start)}${schedBellOf(p).end ? ' – ' + esc(schedTime(schedBellOf(p).end) || schedBellOf(p).end) : ''}</span>` : ''}</div>
-      ${displayedDays.map(d => { const r = cellOf(d, p); if (r) {
-        const sub = subsToday[Number(r.id)]; const room = r.room || schedName('classes', r.room_id);
-        return `<div class="tt-cell" ${canEdit ? `role="button" tabindex="0" data-act="sched-slot" data-day="${d}" data-period="${p}" data-id="${r.id}"` : ''}>
-          <b>${esc(schedSubjectName(r.subject_id))}</b><span class="small muted">${esc(showTeacher ? schedTeacherName(r.teacher_id) : (r.grade ? r.grade + (r.branch ? ' ' + r.branch : '') : ''))}</span>
-          ${room ? `<span class="small" style="color:#6b7280">🏫 ${esc(room)}</span>` : ''}${sub ? `<span class="badge amber" style="margin-top:3px">🔁 ${esc(schedTeacherName(sub.sub_teacher_id))}</span>` : ''}</div>`;
-      }
+      ${displayedDays.map(d => { const r = cellOf(d, p); if (r) return r;
       return `<div class="tt-cell tt-empty" ${canEdit ? `role="button" tabindex="0" data-act="sched-slot" data-grade="${esc(cohort.grade)}" data-branch="${esc(cohort.branch)}" data-class-id="${cid}" data-day="${d}" data-period="${p}"` : ''}><span class="small muted">${canEdit ? '+ افزودن' : '—'}</span></div>`;
       }).join('')}`).join('')}
   </div></div>${canEdit ? '<div class="small muted" style="margin-top:10px;line-height:2">💡 روی خانه بزنید تا درس، دبیر و محل برگزاری را مشخص کنید. روزهای غیرفعال از جدول حذف شده‌اند.</div>' : ''}${canEdit ? schedSubsList(rows) : ''}</div>`;
@@ -311,64 +428,120 @@ function schedSubjects() {
 }
 function schedSlotModal(s) {
   s = s || {};
-  const editing = !!Number(s.id);
-  const day = Number(s.weekday || s.day || 0);
-  const period = Number(s.bell_order || s.period || schedPeriods()[0] || 1);
+  const day = Number(s.weekday != null ? s.weekday : (s.day || 0));
+  const period = Number(s.bell_order != null ? s.bell_order : (s.period || schedPeriods()[0] || 1));
   const grade = String(s.grade || S.schedGrade || '');
   const branch = String(s.branch != null ? s.branch : (S.schedBranch || ''));
   const group = schedGroupFor(grade, branch, false);
   const classId = Number(s.class_id || (group && group.id) || 0);
   const subs = schedSubjects();
-  const teachers = schedTeachers().map(t => {
-    const busy = schedTeacherBusyAt(t.id, day, period, s.id || 0);
-    return { id: t.id, name: (busy ? '🔴 ' : '🟢 ') + (t.name || '') + (busy ? ' — در این ساعت مشغول' : '') };
-  });
   const rooms = schedRooms();
-  const legacyRoomOption = s.room && !Number(s.room_id) ? [[ '', 'مکان قبلی: ' + s.room ]] : [];
-  const sel = (name, opts, val) => `<select class="input" name="${name}"${name === 'subject' ? ' required aria-required="true"' : ''}>${opts.map(o => `<option value="${esc(o[0])}" ${String(o[0]) === String(val == null ? '' : val) ? 'selected' : ''}>${esc(o[1])}</option>`).join('')}</select>`;
+  /* ردیف‌های همین خانه (همهٔ فرمت‌ها) — مبنای فرمت و مقادیر اولیه */
+  const cellRows = schedCellRowsOf(day, period, grade, branch, classId);
+  const rowOf = (part) => cellRows.find(x => schedPartOf(x) === part) || null;
+  const fullRow = rowOf(''), h1Row = rowOf('h1'), h2Row = rowOf('h2'), w0Row = rowOf('w0'), w1Row = rowOf('w1'), idleRow = rowOf('idle');
+  const derivedFormat = idleRow ? 'idle' : (h1Row || h2Row) ? 'split' : (w0Row || w1Row) ? 'rotation' : 'full';
+  const format = s.format ? String(s.format) : derivedFormat;
+  const editing = cellRows.length > 0;
+  const cellIds = cellRows.map(x => Number(x.id));
+  /* مقدار اولیهٔ یک فیلد: اگر فرم قبلاً مقداری داشته (مثلاً بعد از افزودن دبیرِ تازه) همان، وگرنه DB */
+  const initVal = (nm, row, field) => {
+    const direct = s[nm];
+    if (direct !== undefined && direct !== '') return direct;
+    const m = /^(h1_|h2_|w0_|w1_)?(subject|teacher|room_id)$/.exec(nm);
+    if (m) {
+      const legacy = (m[1] || '') + (m[2] === 'subject' ? 'subject_id' : m[2] === 'teacher' ? 'teacher_id' : 'room_id');
+      const legacyVal = s[legacy];
+      if (legacyVal !== undefined && legacyVal !== '') return legacyVal;
+    }
+    if (!row) return '';
+    const v = row[field];
+    return v == null ? '' : v;
+  };
+  const atomOf = { h1: [0, 2], h2: [1, 3], w0: [0, 1], w1: [2, 3], '': [0, 1, 2, 3] };
+  const teacherOpts = (atoms) => [
+    ['', '— بدون دبیر —'],
+  ].concat(schedTeachers().map(t => {
+    const busy = schedTeacherBusyAt(t.id, day, period, 0, atoms, cellIds);
+    return [t.id, (busy ? '🔴 ' : '🟢 ') + (t.name || '') + (busy ? ' — در این ساعت مشغول' : '')];
+  }), [['__add_teacher__', '＋ ثبت دبیر تازه…']]);
+  const sel = (name, opts, val, required) => `<select class="input" name="${name}"${required ? ' required aria-required="true"' : ''}>${opts.map(o => `<option value="${esc(o[0])}" ${String(o[0]) === String(val == null ? '' : val) ? 'selected' : ''}>${esc(o[1])}</option>`).join('')}</select>`;
+  /* بلوکِ درس/دبیر/محل برای یک جزء (''=زنگ کامل یا نیمه/هفتهٔ چرخشی) */
+  const blockHtml = (part, row, label) => {
+    const nm = (x) => (part ? part + '_' : '') + x;
+    const atoms = atomOf[part] || [0, 1, 2, 3];
+    const legacyRoomOption = row && row.room && !Number(row.room_id) ? 'مکان قبلی: ' + String(row.room) : null;
+    return `<div class="small" style="font-weight:700;margin-${part ? '14px 0 0' : '0'} 0 6px">${esc(label)}</div>
+    <label class="field"><span>درس</span><div class="row" style="gap:6px">${sel(nm('subject'), [['', '— انتخاب درس —']].concat(subs.map(x => [x.id, x.name]), [['__add_subject__', '＋ تعریف درس تازه…']]), initVal(nm('subject'), row, 'subject_id'), part === '' && format === 'full')}</div></label>
+    <label class="field"><span>دبیر</span><div class="row" style="gap:6px">${sel(nm('teacher'), teacherOpts(atoms), initVal(nm('teacher'), row, 'teacher_id'))}</div></label>
+    <label class="field"><span>محل برگزاری</span><div class="row" style="gap:6px">${sel(nm('room_id'), [['', legacyRoomOption || '— انتخاب محل —']].concat(rooms.map(r => [r.id, r.name]), [['__add_room__', '＋ افزودن محل تازه…']]), initVal(nm('room_id'), row, 'room_id'))}</div>
+      <span class="small muted">از فهرست محل‌های تعریف‌شده انتخاب کنید یا گزینهٔ پایانی را برای افزودن محل تازه بزنید.</span></label>`;
+  };
+  const subjectLineHint = format === 'split'
+    ? '<div class="small" style="margin-top:8px;line-height:2;color:var(--muted)">هر نیمه نصفِ زنگ است؛ هر نیمه درس و دبیرِ خودش را دارد و تداخلِ هر نیمه جدا چک می‌شود (مثلاً دو دبیر می‌توانند دو نیمهٔ یک زنگ را هم‌زمان بردارند).</div>'
+    : format === 'rotation'
+      ? '<div class="small" style="margin-top:8px;line-height:2;color:var(--muted)">هفتهٔ زوج یکی از درس‌ها و هفتهٔ فرد درسِ دیگر را می‌بینید؛ برنامهٔ همهٔ دستگاه‌ها هر شنبهٔ تقویمی خودکار عوض می‌شود.</div>'
+      : format === 'idle'
+        ? '<div class="small" style="margin-top:8px;line-height:2;color:var(--muted)">این خانه «بیکار» علامت می‌خورد؛ در آن درسی ثبت نمی‌شود و همهٔ نقش‌ها آن را «بیکار» می‌بینند (تا فرمت دوباره عوض شود).</div>'
+        : '<div class="small muted" style="margin-top:8px;line-height:2">🟢 دبیر آزاد · 🔴 دبیر مشغول در همان ساعت — ثبت زنگِ دارای تداخل ممکن نیست.</div>';
+  let blocksHtml = '';
+  if (format === 'full') blocksHtml = blockHtml('', fullRow, 'زنگ');
+  else if (format === 'split') blocksHtml = blockHtml('h1', h1Row, 'نیمهٔ ۱ زنگ') + blockHtml('h2', h2Row, 'نیمهٔ ۲ زنگ');
+  else if (format === 'rotation') blocksHtml = blockHtml('w0', w0Row, 'هفتهٔ زوج') + blockHtml('w1', w1Row, 'هفتهٔ فرد');
+  /* جابه‌جای موقت فقط برای زنگ کامل */
   let subBlock = '';
-  if (editing) {
-    const exSub = schedSubs(s.id)[0];
+  if (editing && format === 'full' && fullRow) {
+    const exSub = schedSubs(fullRow.id)[0];
+    const teachersSub = schedTeachers().map(t => [t.id, t.name]);
     subBlock = `<div style="margin-top:14px;padding-top:10px;border-top:1px dashed var(--line)"><b class="small">🔁 جابه‌جای موقت</b>
       <div class="small muted" style="margin:4px 0 8px">اگر دبیر در روز خاصی غایب است، برای همان تاریخ دبیر جایگزین تعیین کنید.</div>
       ${exSub ? `<div class="small" style="margin-bottom:8px">جابه‌جای فعلی: <b>${esc(schedTeacherName(exSub.sub_teacher_id))}</b> در ${esc(jdate(exSub.date))}</div>` : ''}
       <div class="row"><label class="field grow"><span>تاریخ شمسی</span>${jalaliDateControl('sub_date', exSub ? String(exSub.date || '').slice(0, 10) : '', { className: 'grow' })}</label>
-        <label class="field grow"><span>دبیر جایگزین</span>${sel('sub_teacher', [['', '— انتخاب دبیر —']].concat(schedTeachers().map(t => [t.id, t.name])), exSub ? exSub.sub_teacher_id : '')}</label></div>
-      <div class="row" style="gap:8px;margin-top:8px"><button type="button" class="btn sm" data-act="sub-save" data-id="${esc(s.id)}">ثبت جابه‌جای</button>
-        ${exSub ? `<button type="button" class="btn ghost sm" data-act="sub-del" data-id="${esc(s.id)}">حذف جابه‌جای</button>` : ''}</div></div>`;
+        <label class="field grow"><span>دبیر جایگزین</span>${sel('sub_teacher', [['', '— انتخاب دبیر —']].concat(teachersSub), exSub ? exSub.sub_teacher_id : '')}</label></div>
+      <div class="row" style="gap:8px;margin-top:8px"><button type="button" class="btn sm" data-act="sub-save" data-id="${esc(fullRow.id)}">ثبت جابه‌جای</button>
+        ${exSub ? `<button type="button" class="btn ghost sm" data-act="sub-del" data-id="${esc(fullRow.id)}">حذف جابه‌جای</button>` : ''}</div></div>`;
   }
   const days = schedWorkDays();
   const shownDays = days.length ? days : [0, 1, 2, 3, 4, 5];
   S.modalTitle = editing ? 'ویرایش زنگ' : ('افزودن درس — ' + SCHED_DAY_FA[day] + ' زنگ ' + fa(period));
   modal(`<form data-form="slot">
-    <input type="hidden" name="id" value="${esc(s.id || '')}"><input type="hidden" name="class_id" value="${esc(classId)}">
-    <input type="hidden" name="grade" value="${esc(grade)}"><input type="hidden" name="branch" value="${esc(branch)}"><input type="hidden" name="legacy_room" value="${esc(s.room || '')}">
+    <input type="hidden" name="id" value="${esc(fullRow ? fullRow.id : '')}"><input type="hidden" name="class_id" value="${esc(classId)}">
+    <input type="hidden" name="grade" value="${esc(grade)}"><input type="hidden" name="branch" value="${esc(branch)}"><input type="hidden" name="legacy_room" value="${esc(fullRow && fullRow.room || '')}">
     <div class="small muted" style="margin-bottom:7px">پایه و رشته: <b>${esc(grade + (branch ? ' · ' + branch : ''))}</b></div>
     <div class="row"><label class="field grow"><span>روز فعال مدرسه</span>${sel('day', shownDays.map(d => [d, SCHED_DAY_FA[d]]), day)}</label>
       <label class="field grow"><span>زنگ</span>${sel('period', schedPeriods().map(p => [p, schedBellLabel(p)]), period)}</label></div>
-    <label class="field"><span>درس</span><div class="row" style="gap:6px">${sel('subject', [['', '— انتخاب درس —']].concat(subs.map(x => [x.id, x.name]), [['__add_subject__', '＋ تعریف درس تازه…']]), s.subject_id)}</div></label>
-    <label class="field"><span>دبیر</span><div class="row" style="gap:6px">${sel('teacher', [['', '— بدون دبیر —']].concat(teachers.map(t => [t.id, t.name]), [['__add_teacher__', '＋ ثبت دبیر تازه…']]), s.teacher_id)}</div></label>
-    <label class="field"><span>محل برگزاری</span><div class="row" style="gap:6px">${sel('room_id', [['', legacyRoomOption.length ? legacyRoomOption[0][1] : '— انتخاب محل —']].concat(rooms.map(r => [r.id, r.name]), [['__add_room__', '＋ افزودن محل تازه…']]), s.room_id)}</div>
-      <span class="small muted">از فهرست محل‌های تعریف‌شده انتخاب کنید یا گزینهٔ پایانی را برای افزودن محل تازه بزنید.</span></label>
-    <div class="small muted" style="margin-top:8px;line-height:2">🟢 دبیر آزاد · 🔴 دبیر مشغول در همان ساعت — ثبت زنگِ دارای تداخل ممکن نیست.</div>
+    <label class="field"><span>فرمت این زنگ</span>${sel('format', [['full', 'زنگ کامل'], ['split', 'تک‌زنگ (زنگ نصف می‌شود و دو درس در آن است)'], ['rotation', 'چرخش هفته‌ای (هفته در میان بین دو درس)'], ['idle', 'بیکار (هیچ درسی در این زنگ نیست)']], format)}</label>
+    ${blocksHtml}
+    ${subjectLineHint}
     <button class="btn primary block" style="margin-top:10px">ذخیرهٔ زنگ</button>
-    ${editing ? '<button type="button" class="btn danger block" style="margin-top:8px" data-act="slot-del" data-id="' + esc(s.id) + '">حذف این زنگ</button>' : ''}${subBlock}
+    ${editing ? '<button type="button" class="btn danger block" style="margin-top:8px" data-act="slot-del" data-id="' + esc((fullRow || (cellRows[0])).id) + '">حذف این زنگ</button>' : ''}${subBlock}
   </form>`, { preserveScroll: true });
 }
 
-/* وضعیتِ فعلیِ فرم (برای اینکه با تغییر روز/زنگ، فهرست دبیران تازه شود) */
+/* وضعیتِ فعلیِ فرم (برای اینکه با تغییر روز/زنگ/فرمت، مقادیر حفظ و فهرست دبیران تازه شود) */
 function schedSlotState(form) {
   const f = form.elements;
-  return {
+  const st = {
     id: Number(f.id.value) || 0,
     class_id: Number(f.class_id.value) || 0,
     grade: String(f.grade.value || ''), branch: String(f.branch.value || ''),
-    room_id: Number(f.room_id.value) || 0,
+    legacy_room: String(f.legacy_room.value || ''),
     weekday: Number(f.day.value),
     bell_order: Number(f.period.value),
-    subject_id: Number(f.subject.value) || null,
-    teacher_id: Number(f.teacher.value) || null,
+    format: String(f.format ? f.format.value : 'full'),
   };
+  /* همهٔ فیلدهای بلوک‌ها (subject/teacher/room_id و h1_/h2_/w0_/w1_) همان‌طور که در فرم‌اند */
+  const skip = { id: 1, class_id: 1, grade: 1, branch: 1, legacy_room: 1, day: 1, period: 1, format: 1, sub_date: 1, sub_teacher: 1 };
+  for (let i = 0; i < f.length; i++) {
+    const el = f[i];
+    const n = el.name;
+    if (!n || skip[n]) continue;
+    st[n] = el.value;
+  }
+  /* برای سازگاری برنامهٔ «افزودن درس تازه» (app.js pending.subject_id) */
+  if (st.subject !== undefined) st.subject_id = st.subject;
+  if (st.teacher !== undefined) st.teacher_id = st.teacher;
+  return st;
 }
 
 /* ══════════════ تولید خودکار (همان الگوریتم p2) ══════════════ */
@@ -703,48 +876,86 @@ function schedSaveBells(f) {
 
 /* ══════════════ کنش‌ها ══════════════ */
 function schedSlotSave(f) {
-  const id = Number(f.id.value) || 0;
+  const format = String(f.format ? f.format.value : 'full');
+  if (['full', 'split', 'rotation', 'idle'].indexOf(format) === -1) return toast('فرمت زنگ نامعتبر است', 'err');
   const grade = String(f.grade.value || '').trim(), branch = String(f.branch.value || '').trim();
   const classId = Number((schedGroupFor(grade, branch, true) || {}).id) || Number(f.class_id.value) || 0;
   const day = Number(f.day.value), period = Number(f.period.value);
-  const subjectId = Number(f.subject.value) || null, teacherId = Number(f.teacher.value) || null;
-  const roomId = Number(f.room_id.value) || null;
   if (!grade) return toast('پایه را انتخاب کنید', 'err');
-  if (!subjectId) return toast('درس را انتخاب کنید', 'err');
   if (!schedWorkDays().includes(day)) return toast('این روز در روزهای فعال مدرسه نیست', 'err');
-  const dup = list('schedule').find(x => schedSameCohort(x, { grade, branch })
-    && Number(x.weekday) === day && Number(x.bell_order) === period && Number(x.id) !== id);
-  const oldDup = !dup && list('schedule').find(x => !x.grade && Number(x.class_id) === classId
-    && Number(x.weekday) === day && Number(x.bell_order) === period && Number(x.id) !== id);
-  if (dup || oldDup) return toast('این پایه و رشته در آن روز و زنگ برنامه دارد', 'err');
-  if (teacherId) {
-    const busy = schedTeacherBusyAt(teacherId, day, period, id);
-    if (busy) return toast('تداخل ساعت: این دبیر ' + SCHED_DAY_FA[day] + ' زنگ ' + fa(period) + ' برنامهٔ دیگری دارد', 'err');
+  const cellRows = schedCellRowsOf(day, period, grade, branch, classId);
+  const cellIds = cellRows.map(x => Number(x.id));
+  const atomsOf = { '': [0, 1, 2, 3], h1: [0, 2], h2: [1, 3], w0: [0, 1], w1: [2, 3], idle: [] };
+  const num = (el) => (el && el.value !== '' && el.value != null) ? (Number(el.value) || null) : null;
+  const blocks = {};
+  const legacyRoom = String((f.legacy_room && f.legacy_room.value) || '');
+  if (format === 'full') {
+    blocks[''] = { subjectId: num(f.subject), teacherId: num(f.teacher), roomId: num(f.room_id), legacyRoom };
+  } else if (format === 'split') {
+    blocks.h1 = { subjectId: num(f.h1_subject), teacherId: num(f.h1_teacher), roomId: num(f.h1_room_id), legacyRoom: '' };
+    blocks.h2 = { subjectId: num(f.h2_subject), teacherId: num(f.h2_teacher), roomId: num(f.h2_room_id), legacyRoom: '' };
+  } else if (format === 'rotation') {
+    blocks.w0 = { subjectId: num(f.w0_subject), teacherId: num(f.w0_teacher), roomId: num(f.w0_room_id), legacyRoom: '' };
+    blocks.w1 = { subjectId: num(f.w1_subject), teacherId: num(f.w1_teacher), roomId: num(f.w1_room_id), legacyRoom: '' };
+  } else if (format === 'idle') {
+    blocks.idle = { subjectId: null, teacherId: null, roomId: null, legacyRoom: '' };
   }
-  if (roomId) {
-    const roomBusy = list('schedule').find(x => Number(x.room_id) === roomId && Number(x.weekday) === day
-      && Number(x.bell_order) === period && Number(x.id) !== id);
-    if (roomBusy) return toast('این محل در آن روز و زنگ رزرو شده است', 'err');
+  /* درس هر بلوک اجباری است (به‌جز بیکار) */
+  const msgFor = { '': 'درس را انتخاب کنید', h1: 'درسِ نیمهٔ اول را انتخاب کنید', h2: 'درسِ نیمهٔ دوم را انتخاب کنید', w0: 'درسِ هفتهٔ زوج را انتخاب کنید', w1: 'درسِ هفتهٔ فرد را انتخاب کنید' };
+  for (const part of Object.keys(blocks)) {
+    if (part === 'idle') continue;
+    if (!blocks[part].subjectId) return toast(msgFor[part], 'err');
   }
-  const roomName = (byId('classes', roomId) || {}).name || String((f.legacy_room && f.legacy_room.value) || '');
-  const row = { class_id: classId, grade, branch, subject_id: subjectId, teacher_id: teacherId,
-    room_id: roomId, room: roomName, weekday: day, bell_order: period, school_id: 1 };
-  if (id) putLocal('schedule', Object.assign({}, byId('schedule', id) || {}, row, { id })); else putLocal('schedule', row);
+  /* تداخل ساعت — اتم‌های خودِ بلوک؛ ردیف‌های همین خانه تداخل نیستند */
+  for (const part of Object.keys(blocks)) {
+    const b = blocks[part];
+    const atoms = atomsOf[part] || [0, 1, 2, 3];
+    if (b.teacherId) {
+      const busy = schedTeacherBusyAt(b.teacherId, day, period, 0, atoms, cellIds);
+      if (busy) return toast('تداخل ساعت: این دبیر ' + SCHED_DAY_FA[day] + ' زنگ ' + fa(period) + ' برنامهٔ دیگری دارد', 'err');
+    }
+    if (b.roomId) {
+      const roomBusy = schedRoomBusyAt(b.roomId, day, period, 0, atoms, cellIds);
+      if (roomBusy) return toast('این محل در آن روز و زنگ رزرو شده است', 'err');
+    }
+  }
+  /* ردیف‌های خانه که با فرمت جدید ناسازگارند حذف می‌شوند؛ جابه‌جای‌های متصل هم حذف می‌شوند */
+  const keepParts = Object.keys(blocks);
+  cellRows.forEach(x => {
+    if (keepParts.indexOf(schedPartOf(x)) === -1) {
+      schedSubs(x.id).forEach(su => removeLocal('substitutions', su.id));
+      removeLocal('schedule', x.id);
+    }
+  });
+  for (const part of keepParts) {
+    const b = blocks[part];
+    const prev = cellRows.find(x => schedPartOf(x) === part);
+    if (part === 'idle') {
+      const row = { class_id: classId, grade, branch, subject_id: null, teacher_id: null, room_id: null, room: '', weekday: day, bell_order: period, part: 'idle', school_id: 1 };
+      if (prev) putLocal('schedule', Object.assign({}, prev, row, { id: prev.id })); else putLocal('schedule', row);
+      continue;
+    }
+    const roomName = (byId('classes', b.roomId) || {}).name || String(b.legacyRoom || '');
+    const row = { class_id: classId, grade, branch, subject_id: b.subjectId, teacher_id: b.teacherId,
+      room_id: b.roomId, room: roomName, weekday: day, bell_order: period, part, school_id: 1 };
+    if (prev) putLocal('schedule', Object.assign({}, prev, row, { id: prev.id }));
+    else putLocal('schedule', row);
+  }
   closeModal(); saveCache(); render(); flushQueue().catch(() => {}); toast('برنامه ذخیره شد', 'ok');
 }
 function schedPendingState(el) {
   const form = el && el.closest('form[data-form="slot"]');
   if (!form) return null;
   const state = schedSlotState(form);
-  state.grade = String(form.elements.grade.value || ''); state.branch = String(form.elements.branch.value || '');
-  state.room_id = Number(form.elements.room_id.value) || 0;
+  if (el && el.name) state.__field = el.name; /* فیلدی که دکمهٔ «＋ تازه…» روی آن بود */
   return state;
 }
 function schedResumePending(field, value) {
   const state = S.schedPendingSlot;
   if (!state) return;
   S.schedPendingSlot = null;
-  state[field] = value;
+  state[state.__field || field] = value;
+  delete state.__field;
   schedSlotModal(state);
 }
 function schedInlineTeacherForm() {
@@ -789,9 +1000,10 @@ const SCHED_ACTIONS = {
     const id = Number(el.getAttribute('data-id'));
     const r = byId('schedule', id);
     if (!r) return toast('این زنگ پیدا نشد', 'err');
-    if (!confirm('درس «' + schedSubjectName(r.subject_id) + '» در ' + SCHED_DAY_FA[Number(r.weekday)] + ' زنگ ' + fa(r.bell_order) + ' حذف شود؟')) return;
-    schedSubs(id).forEach(x => removeLocal('substitutions', x.id));
-    removeLocal('schedule', id);
+    const cell = schedCellRowsOf(r.weekday, r.bell_order, r.grade || '', r.branch || '', r.class_id);
+    const label = cell.length ? schedSubjectName((cell.find(x => schedPartOf(x) === '') || cell[0]).subject_id) : schedSubjectName(r.subject_id);
+    if (!confirm('همهٔ ردیف‌های این خانه در ' + SCHED_DAY_FA[Number(r.weekday)] + ' زنگ ' + fa(r.bell_order) + (label ? ' («' + label + '»)' : '') + ' حذف شود؟')) return;
+    cell.forEach(x => { schedSubs(x.id).forEach(su => removeLocal('substitutions', su.id)); removeLocal('schedule', x.id); });
     closeModal(); saveCache(); render();
     flushQueue().catch(() => {});
     toast('زنگ حذف شد', 'ok');
@@ -809,8 +1021,10 @@ const SCHED_ACTIONS = {
     const r = byId('schedule', id);
     if (!r) { render(); return; }
     if (!schedWorkDays().includes(day)) return toast('روز انتخاب‌شده در روزهای فعال مدرسه نیست', 'err');
-    if (schedClassBusyAt(r.class_id, day, period, id)) return toast('این گروه در آن روز و زنگ برنامهٔ دیگری دارد', 'err');
-    if (r.teacher_id && schedTeacherBusyAt(r.teacher_id, day, period, id)) return toast('این دبیر در آن ساعت مشغول است', 'err');
+    const moveAtoms = schedRowAtoms(r);
+    const cellIds = list('schedule').filter(x => Number(x.weekday) === Number(r.weekday) && Number(x.bell_order) === Number(r.bell_order) && Number(x.class_id) === Number(r.class_id)).map(x => Number(x.id));
+    if (schedClassBusyAt(r.class_id, day, period, id, moveAtoms, cellIds)) return toast('این گروه در آن روز و زنگ برنامهٔ دیگری دارد', 'err');
+    if (r.teacher_id && schedTeacherBusyAt(r.teacher_id, day, period, id, moveAtoms, cellIds)) return toast('این دبیر در آن ساعت مشغول است', 'err');
     putLocal('schedule', Object.assign({}, r, { weekday: day, bell_order: period }));
     saveCache(); render();
     flushQueue().catch(() => {});
@@ -835,7 +1049,7 @@ const SCHED_ACTIONS = {
     if (Number(tid) === Number(slot.teacher_id)) return toast('دبیر جایگزین نمی‌تواند همان دبیرِ این زنگ باشد', 'err');
     const dow = (new Date(date + 'T12:00:00').getDay() + 1) % 7;
     if (dow !== Number(slot.weekday)) return toast('تاریخ باید روز «' + SCHED_DAY_FA[Number(slot.weekday)] + '» باشد', 'err');
-    if (schedTeacherBusyAt(tid, slot.weekday, slot.bell_order, slot.id)) return toast('این دبیر در آن ساعت زنگ دیگری دارد', 'err');
+    if (schedTeacherBusyAt(tid, slot.weekday, slot.bell_order, slot.id, schedRowAtoms(slot))) return toast('این دبیر در آن ساعت زنگ دیگری دارد', 'err');
     const ex = schedSubs(id)[0];
     const row = { schedule_id: Number(id), class_id: Number(slot.class_id) || null, sub_teacher_id: tid, date, school_id: 1 };
     if (ex) putLocal('substitutions', Object.assign({}, ex, row, { id: ex.id }));
@@ -917,15 +1131,18 @@ const SCHED_FORMS = {
 document.addEventListener('change', (e) => {
   const form = e.target.closest && e.target.closest('form[data-form="slot"]');
   if (!form) return;
-  const addActions = { subject: ['__add_subject__', 'sched-subject-add'], teacher: ['__add_teacher__', 'sched-teacher-add'], room_id: ['__add_room__', 'sched-room-add'] };
-  const add = addActions[e.target.name];
-  if (add && e.target.value === add[0]) {
-    e.target.value = '';
-    const action = SCHED_ACTIONS[add[1]];
-    if (action) action(e.target);
-    return;
+  const addMatch = /^(?:h1_|h2_|w0_|w1_)?(subject|teacher|room_id)$/.exec(e.target.name || '');
+  if (addMatch) {
+    const suffix = addMatch[1];
+    const addVal = '__add_' + (suffix === 'room_id' ? 'room' : suffix) + '__';
+    if (e.target.value === addVal) {
+      e.target.value = '';
+      const action = SCHED_ACTIONS[suffix === 'room_id' ? 'sched-room-add' : 'sched-' + suffix + '-add'];
+      if (action) action(e.target);
+      return;
+    }
   }
-  if (!e.target.matches('[name="day"],[name="period"]')) return;
+  if (!e.target.matches('[name="day"],[name="period"],[name="format"]')) return;
   schedSlotModal(schedSlotState(form));
 });
 
@@ -937,3 +1154,6 @@ window.schedGenerate = schedGenerate;
 window.schedConflicts = schedConflicts;
 window.schedTeacherBusyAt = schedTeacherBusyAt;
 window.schedSuggestSlots = schedSuggestSlots;
+window.schedWeekParity = schedWeekParity;
+window.schedAtomsForPart = schedAtomsForPart;
+window.schedConflictsAtom = schedConflicts;

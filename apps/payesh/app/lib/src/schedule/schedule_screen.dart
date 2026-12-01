@@ -94,8 +94,19 @@ class ScheduleController extends SchoolController {
   Future<RecordWrite?> move(int id, int day, int period) =>
       run((db) => Timetable(db).move(id, day, period));
 
-  Future<List<TeacherOption>> teachers(int day, int period, int? except) =>
-      _t.teachers(day: day, period: period, exceptSlot: except);
+  Future<List<TeacherOption>> teachers(
+    int day,
+    int period,
+    int? except, {
+    Set<int>? atoms,
+    Set<int>? exceptIds,
+  }) => _t.teachers(
+    day: day,
+    period: period,
+    exceptSlot: except,
+    atoms: atoms,
+    exceptIds: exceptIds,
+  );
   Future<List<(int, String)>> subjects() => _t.subjects();
   Future<List<(int, String)>> rooms() => _t.rooms();
   Future<List<int>> workDays() => _t.workDays();
@@ -133,6 +144,10 @@ class ScheduleController extends SchoolController {
 
   Future<RecordWrite?> saveSlot(SlotDraft d) =>
       run((db) => Timetable(db).saveSlot(d), form: true);
+  Future<RecordWrite?> saveCell(CellDraft d) =>
+      run((db) => Timetable(db).saveCell(d), form: true);
+  Future<RecordWrite?> deleteCell(Iterable<int> ids) =>
+      run((db) => Timetable(db).deleteCell(ids), form: true);
   Future<RecordWrite?> deleteSlot(int id) =>
       run((db) => Timetable(db).deleteSlot(id), form: true);
   Future<RecordWrite?> saveSub(int slot, String iso, int? teacher) =>
@@ -203,13 +218,14 @@ class _ScheduleScreenState extends State<ScheduleScreen> {
   }
 
   Future<void> _openSlot(TimetableView v, int day, int period) async {
-    final s = v.at(day, period);
+    final cell = v.cellRows(day, period);
+    final s = v.current(day, period);
     await _open(
       SlotFormPage(
         controller: c,
         grade: v.grade,
         branch: v.branch,
-        classId: s?.classId ?? v.cohortClassId,
+        classId: s?.classId ?? cell.firstOrNull?.classId ?? v.cohortClassId,
         classBased: v.classBased,
         className: v.classBased
             ? [
@@ -218,12 +234,12 @@ class _ScheduleScreenState extends State<ScheduleScreen> {
                   ].firstOrNull ??
                   ''
             : '',
-        slot: s,
+        cell: cell,
         day: day,
         period: period,
         subs: [
           for (final x in v.subs)
-            if (s != null && x.slotId == s.id) x,
+            if (cell.any((r) => r.id == x.slotId)) x,
         ],
       ),
     );
@@ -413,48 +429,188 @@ class _ScheduleScreenState extends State<ScheduleScreen> {
         child: Center(child: child),
       ),
     );
+    Widget slotLine(String label, Slot? x) => x == null
+        ? Text('$label: —', style: Web.small.copyWith(color: Web.muted))
+        : Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              Text(
+                '$label: ${x.subject}',
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+                style: const TextStyle(
+                  fontWeight: FontWeight.w700,
+                  fontSize: 12,
+                ),
+              ),
+              Text(
+                showTeacher ? x.teacher : x.group,
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+                style: Web.small,
+              ),
+              if (x.room.isNotEmpty)
+                Text(
+                  '🏫 ${x.room}',
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: TextStyle(fontSize: 11.5, color: Web.muted),
+                ),
+            ],
+          );
     Widget cell(int d, Bell b, {bool fit = false}) {
       final p = b.order.toInt();
-      final s = v.at(d, p);
       final tap = v.canEdit && !c.busy ? () => _openSlot(v, d, p) : null;
-      final content = s == null
-          ? Text(v.canEdit ? '+ افزودن' : '—', style: Web.small)
-          : Column(
-              mainAxisSize: MainAxisSize.min,
-              children: [
-                Text(
-                  s.subject,
-                  style: const TextStyle(
-                    fontWeight: FontWeight.w700,
-                    fontSize: 13,
-                  ),
-                ),
-                Text(showTeacher ? s.teacher : s.group, style: Web.small),
-                if (s.room.isNotEmpty)
+      final format = v.cellFormat(d, p);
+      Widget body;
+      var empty = false;
+      if (format == 'idle') {
+        empty = true;
+        body = Container(
+          key: const Key('sch-idle'),
+          decoration: BoxDecoration(
+            color: Web.soft,
+            borderRadius: BorderRadius.circular(8),
+          ),
+          padding: const EdgeInsets.symmetric(horizontal: 22, vertical: 5),
+          child: Text(
+            'بیکار',
+            style: Web.small.copyWith(
+              color: Web.muted,
+              fontWeight: FontWeight.w700,
+            ),
+          ),
+        );
+      } else if (format == 'split') {
+        final rows = v.cellRows(d, p);
+        Slot? half(String part) =>
+            rows.where((s) => s.part == part).firstOrNull;
+        body = Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            Text(
+              'تک‌زنگ',
+              style: TextStyle(
+                fontSize: 10.5,
+                color: Web.muted,
+                fontWeight: FontWeight.w700,
+              ),
+            ),
+            slotLine('نیمهٔ ۱', half('h1')),
+            const SizedBox(height: 2),
+            const Divider(height: 1, thickness: 0.7),
+            const SizedBox(height: 2),
+            slotLine('نیمهٔ ۲', half('h2')),
+          ],
+        );
+      } else if (format == 'rotation') {
+        final s = v.current(d, p);
+        final other = v.otherWeek(d, p);
+        empty = s == null;
+        body = s == null
+            ? Column(
+                mainAxisSize: MainAxisSize.min,
+                children: [
                   Text(
-                    '🏫 ${s.room}',
-                    style: TextStyle(fontSize: 12.5, color: Web.muted),
+                    '🔁 چرخش هفته‌ای',
+                    style: TextStyle(
+                      fontSize: 10.5,
+                      color: Web.muted,
+                      fontWeight: FontWeight.w700,
+                    ),
                   ),
-                if (s.subToday != null)
-                  Padding(
-                    padding: const EdgeInsets.only(top: 3),
-                    child: WebBadge('🔁 ${s.subToday}', tone: WebTone.amber),
+                  Text(
+                    'هفتهٔ جاری: —',
+                    style: Web.small.copyWith(color: Web.muted),
                   ),
-                if (s.queued)
-                  Icon(
-                    Icons.schedule,
-                    size: 14,
-                    color: Web.muted,
-                    semanticLabel: 'در صف ارسال',
+                  if (other != null)
+                    Text(
+                      'هفتهٔ بعد: ${other.subject}',
+                      style: Web.small.copyWith(color: Web.muted),
+                    ),
+                ],
+              )
+            : Column(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  Text(
+                    '🔁 چرخش هفته‌ای',
+                    style: TextStyle(
+                      fontSize: 10.5,
+                      color: Web.muted,
+                      fontWeight: FontWeight.w700,
+                    ),
                   ),
-              ],
-            );
+                  Text(
+                    s.subject,
+                    style: const TextStyle(
+                      fontWeight: FontWeight.w700,
+                      fontSize: 13,
+                    ),
+                  ),
+                  Text(showTeacher ? s.teacher : s.group, style: Web.small),
+                  if (s.room.isNotEmpty)
+                    Text(
+                      '🏫 ${s.room}',
+                      style: TextStyle(fontSize: 12.5, color: Web.muted),
+                    ),
+                  if (other != null)
+                    Text(
+                      'هفتهٔ بعد: ${other.subject}',
+                      style: Web.small.copyWith(color: Web.muted),
+                    ),
+                  if (s.subToday != null)
+                    Padding(
+                      padding: const EdgeInsets.only(top: 3),
+                      child: WebBadge('🔁 ${s.subToday}', tone: WebTone.amber),
+                    ),
+                ],
+              );
+      } else {
+        final s = v.at(d, p);
+        empty = s == null;
+        body = s == null
+            ? Text(v.canEdit ? '+ افزودن' : '—', style: Web.small)
+            : Column(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  Text(
+                    s.subject,
+                    style: const TextStyle(
+                      fontWeight: FontWeight.w700,
+                      fontSize: 13,
+                    ),
+                  ),
+                  Text(showTeacher ? s.teacher : s.group, style: Web.small),
+                  if (s.room.isNotEmpty)
+                    Text(
+                      '🏫 ${s.room}',
+                      style: TextStyle(fontSize: 12.5, color: Web.muted),
+                    ),
+                  if (s.subToday != null)
+                    Padding(
+                      padding: const EdgeInsets.only(top: 3),
+                      child: WebBadge('🔁 ${s.subToday}', tone: WebTone.amber),
+                    ),
+                  if (s.queued)
+                    Icon(
+                      Icons.schedule,
+                      size: 14,
+                      color: Web.muted,
+                      semanticLabel: 'در صف ارسال',
+                    ),
+                ],
+              );
+      }
+      final content = fit || format != 'full'
+          ? FittedBox(fit: BoxFit.scaleDown, child: body)
+          : body;
       return _TtCell(
         key: Key('sch-cell-$d-$p'),
-        empty: s == null,
+        empty: empty,
         onTap: tap,
         /* گوشی (F18): ردیف‌ها هم‌قدند؛ محتوای بلندتر کوچک می‌شود، بیرون نمی‌زند */
-        child: fit ? FittedBox(fit: BoxFit.scaleDown, child: content) : content,
+        child: content,
       );
     }
 
@@ -1123,7 +1279,7 @@ class SlotFormPage extends StatefulWidget {
     this.classId,
     this.classBased = false,
     this.className = '',
-    this.slot,
+    this.cell = const [],
     this.subs = const [],
   });
   final ScheduleController controller;
@@ -1134,7 +1290,9 @@ class SlotFormPage extends StatefulWidget {
   final String grade;
   final String branch;
   final int? classId;
-  final Slot? slot;
+
+  /// ردیف‌های همین خانه (روز × زنگ × همین گروه) — همهٔ فرمت‌ها.
+  final List<Slot> cell;
   final int day;
   final int period;
   final List<Sub> subs;
@@ -1143,14 +1301,61 @@ class SlotFormPage extends StatefulWidget {
   State<SlotFormPage> createState() => _SlotFormPageState();
 }
 
+/// وضعیت یک بلوک (زنگ کامل / نیمهٔ تک‌زنگ / هفتهٔ چرخشی).
+class _Block {
+  _Block({this.subject, this.teacher, this.room});
+  int? subject;
+  int? teacher;
+  int? room;
+}
+
 class _SlotFormPageState extends State<SlotFormPage> {
   static const int addNew = -1;
   ScheduleController get c => widget.controller;
-  late int day = widget.slot?.day ?? widget.day;
-  late int period = widget.slot?.period ?? widget.period;
-  late int? subject = widget.slot?.subjectId;
-  late int? teacher = widget.slot?.teacherId;
-  late int? room = widget.slot?.roomId;
+  late final int _originDay = widget.day;
+  late final int _originPeriod = widget.period;
+  late int day = widget.day;
+  late int period = widget.period;
+
+  Slot? _row(String part) =>
+      widget.cell.where((s) => s.part == part).firstOrNull;
+
+  late String format = widget.cell.any((s) => s.part == 'idle')
+      ? 'idle'
+      : widget.cell.any((s) => s.part == 'h1' || s.part == 'h2')
+      ? 'split'
+      : widget.cell.any((s) => s.part == 'w0' || s.part == 'w1')
+      ? 'rotation'
+      : 'full';
+
+  late final blocks = <String, _Block>{
+    'full': _Block(
+      subject: _row('')?.subjectId,
+      teacher: _row('')?.teacherId,
+      room: _row('')?.roomId,
+    ),
+    'h1': _Block(
+      subject: _row('h1')?.subjectId,
+      teacher: _row('h1')?.teacherId,
+      room: _row('h1')?.roomId,
+    ),
+    'h2': _Block(
+      subject: _row('h2')?.subjectId,
+      teacher: _row('h2')?.teacherId,
+      room: _row('h2')?.roomId,
+    ),
+    'w0': _Block(
+      subject: _row('w0')?.subjectId,
+      teacher: _row('w0')?.teacherId,
+      room: _row('w0')?.roomId,
+    ),
+    'w1': _Block(
+      subject: _row('w1')?.subjectId,
+      teacher: _row('w1')?.teacherId,
+      room: _row('w1')?.roomId,
+    ),
+  };
+
   late final subDate = TextEditingController(
     text: widget.subs.isEmpty
         ? ''
@@ -1163,8 +1368,25 @@ class _SlotFormPageState extends State<SlotFormPage> {
   List<Bell> bells = const [];
   List<(int, String)> subjects = const [];
   List<(int, String)> rooms = const [];
-  List<TeacherOption> teachers = const [];
+  final Map<String, List<TeacherOption>> teacherLists = {};
   int _gen = 0;
+
+  Set<int> get _cellIds => {for (final r in widget.cell) r.id};
+
+  Set<int> _atomsFor(String part) => switch (part) {
+    'h1' => const {0, 2},
+    'h2' => const {1, 3},
+    'w0' => const {0, 1},
+    'w1' => const {2, 3},
+    _ => const {0, 1, 2, 3},
+  };
+
+  Iterable<String> get _visibleBlocks => switch (format) {
+    'split' => const ['h1', 'h2'],
+    'rotation' => const ['w0', 'w1'],
+    'idle' => const [],
+    _ => const ['full'],
+  };
 
   @override
   void initState() {
@@ -1184,14 +1406,25 @@ class _SlotFormPageState extends State<SlotFormPage> {
     final b = await c.lessons();
     final s = await c.subjects();
     final r = await c.rooms();
-    final t = await c.teachers(day, period, widget.slot?.id);
+    final lists = <String, List<TeacherOption>>{};
+    for (final part in _visibleBlocks) {
+      lists[part] = await c.teachers(
+        day,
+        period,
+        null,
+        atoms: _atomsFor(part),
+        exceptIds: _cellIds,
+      );
+    }
     if (!mounted || g != _gen) return;
     setState(() {
       days = d.isEmpty ? const [0, 1, 2, 3, 4, 5] : d;
       bells = b;
       subjects = s;
       rooms = r;
-      teachers = t;
+      teacherLists
+        ..clear()
+        ..addAll(lists);
     });
   }
 
@@ -1205,7 +1438,7 @@ class _SlotFormPageState extends State<SlotFormPage> {
     );
     if (n == null) return;
     final w = await c.addSubject(n);
-    if (w != null) subject = w.id;
+    if (w != null) setState(() => _targetBlock().subject = w.id);
     await _refresh();
   }
 
@@ -1219,7 +1452,7 @@ class _SlotFormPageState extends State<SlotFormPage> {
     );
     if (n == null) return;
     final w = await c.addTeacher(n);
-    if (w != null) teacher = w.id;
+    if (w != null) setState(() => _targetBlock().teacher = w.id);
     await _refresh();
   }
 
@@ -1235,21 +1468,25 @@ class _SlotFormPageState extends State<SlotFormPage> {
     );
     if (n == null) return;
     final w = await c.addRoom(n);
-    if (w != null) room = w.id;
+    if (w != null) setState(() => _targetBlock().room = w.id);
     await _refresh();
   }
 
+  /// بلوکی که دکمهٔ «＋ تازه» روی آن اثر می‌گذارد: تنها بلوکِ دیده‌شده، یا «full».
+  /// برای فرمت‌های چندبلوکه، آخرین بلوکی که فوکوس داشته ثبت می‌شود (به‌سادگی full).
+  String _targetKey = 'full';
+  _Block _targetBlock() => blocks[_targetKey]!;
+
   Future<void> _delete() async {
-    final s = widget.slot!;
     final ok = await confirmAction(
       context,
       prefix: 'slot',
       title: 'حذف زنگ',
       message:
-          'درس «${s.subject}» در ${schedDayFa[s.day]} زنگ ${_fa(s.period)} حذف شود؟',
+          'همهٔ ردیف‌های این خانه در ${schedDayFa[day]} زنگ ${_fa(period)} (و جابه‌جای‌هایشان) حذف شوند؟',
     );
     if (!ok) return;
-    final w = await c.deleteSlot(s.id);
+    final w = await c.deleteCell(widget.cell.map((s) => s.id));
     if (w != null && mounted) Navigator.pop(context);
   }
 
@@ -1260,12 +1497,16 @@ class _SlotFormPageState extends State<SlotFormPage> {
       c.emit();
       return;
     }
-    final w = await c.saveSub(widget.slot!.id, j.toIso(), subTeacher);
+    final full = _row('');
+    if (full == null) return;
+    final w = await c.saveSub(full.id, j.toIso(), subTeacher);
     if (w != null && mounted) Navigator.pop(context);
   }
 
   Future<void> _deleteSubs() async {
-    final w = await c.deleteSubsOf(widget.slot!.id);
+    final full = _row('');
+    if (full == null) return;
+    final w = await c.deleteSubsOf(full.id);
     if (w != null && mounted) Navigator.pop(context);
   }
 
@@ -1296,12 +1537,135 @@ class _SlotFormPageState extends State<SlotFormPage> {
     ),
   );
 
+  Widget _pickStr(
+    String key,
+    String label,
+    String value,
+    List<(String, String)> items,
+    ValueChanged<String?> onChanged,
+  ) => FieldBox(
+    width: kFieldText,
+    child: DropdownButtonFormField<String>(
+      key: Key(key),
+      initialValue: items.any((i) => i.$1 == value) ? value : null,
+      isExpanded: true,
+      decoration: InputDecoration(
+        labelText: label,
+        border: const OutlineInputBorder(),
+      ),
+      items: [
+        for (final (v, l) in items)
+          DropdownMenuItem<String>(value: v, child: Text(l)),
+      ],
+      onChanged: onChanged,
+    ),
+  );
+
+  /// کلید پیک‌ها: بلوکِ «زنگ کامل» همان کلیدهای قدیمی وب/قدیمی‌تر را می‌گیرد
+  /// (slot-f-subject …) تا تست‌ها و کاربران با الگوی قبلی بمانند؛ بلوک‌های
+  /// تک‌زنگ/چرخشی پسوند خودشان را دارند.
+  List<Widget> _blockPicks(String part, String label) {
+    final pre = part == 'full' ? '' : '$part-';
+    final b = blocks[part]!;
+    final tList = teacherLists[part] ?? const <TeacherOption>[];
+    return [
+      _pick(
+        'slot-f-${pre}subject',
+        '$label — درس',
+        b.subject,
+        [
+          (null, '— انتخاب درس —'),
+          ...subjects,
+          (addNew, '＋ تعریف درس تازه…'),
+        ],
+        (v) {
+          if (v == addNew) {
+            _targetKey = part;
+            _addSubject();
+          } else {
+            setState(() => blocks[part]!.subject = v);
+          }
+        },
+      ),
+      _pick(
+        'slot-f-${pre}teacher',
+        '$label — دبیر',
+        b.teacher,
+        [
+          (null, '— بدون دبیر —'),
+          for (final t in tList)
+            (
+              t.id,
+              '${t.busy ? '🔴' : '🟢'} ${t.name}${t.busy ? ' — در این ساعت مشغول' : ''}',
+            ),
+          (addNew, '＋ ثبت دبیر تازه…'),
+        ],
+        (v) {
+          if (v == addNew) {
+            _targetKey = part;
+            _addTeacher();
+          } else {
+            setState(() => blocks[part]!.teacher = v);
+          }
+        },
+      ),
+      _pick(
+        'slot-f-${pre}room',
+        widget.classBased
+            ? '$label — محل (اختیاری؛ پیش‌فرض اتاق خود کلاس)'
+            : '$label — محل برگزاری (کلاس/کارگاه) *',
+        b.room,
+        [
+          (
+            null,
+            _row(part) != null &&
+                    _row(part)!.roomId == null &&
+                    _row(part)!.room.isNotEmpty
+                ? 'مکان قبلی: ${_row(part)!.room}'
+                : (widget.classBased
+                      ? '— اتاق خود کلاس —'
+                      : '— انتخاب محل —'),
+          ),
+          ...rooms,
+          (addNew, '＋ افزودن محل تازه…'),
+        ],
+        (v) {
+          if (v == addNew) {
+            _targetKey = part;
+            _addRoom();
+          } else {
+            setState(() => blocks[part]!.room = v);
+          }
+        },
+      ),
+    ];
+  }
+
   @override
   Widget build(BuildContext context) {
-    final editing = widget.slot != null;
+    final editing = widget.cell.isNotEmpty;
     final cohort = widget.classBased
         ? widget.className
         : '${widget.grade}${widget.branch.isEmpty ? '' : ' · ${widget.branch}'}';
+    String blockLabel(String part) => switch (part) {
+      'h1' => 'نیمهٔ ۱ زنگ',
+      'h2' => 'نیمهٔ ۲ زنگ',
+      'w0' => 'هفتهٔ زوج',
+      'w1' => 'هفتهٔ فرد',
+      _ => 'زنگ',
+    };
+
+    CellBlock cellBlock(String part) {
+      final b = blocks[part]!;
+      final row = _row(part);
+      return CellBlock(
+        subjectId: b.subject,
+        teacherId: b.teacher,
+        roomId: b.room,
+        legacyRoom: row?.roomId == null ? (row?.room ?? '') : '',
+      );
+    }
+
     return SchoolForm(
       prefix: 'slot',
       title: editing
@@ -1311,20 +1675,23 @@ class _SlotFormPageState extends State<SlotFormPage> {
       controller: c,
       submitLabel: 'ذخیرهٔ زنگ',
       onSubmit: () async {
-        final w = await c.saveSlot(
-          SlotDraft(
-            id: widget.slot?.id,
+        final full = _row('');
+        final w = await c.saveCell(
+          CellDraft(
             grade: widget.grade,
             branch: widget.branch,
             classId: widget.classId,
             day: day,
             period: period,
-            subjectId: subject,
-            teacherId: teacher,
-            roomId: room,
-            legacyRoom: widget.slot?.roomId == null
-                ? (widget.slot?.room ?? '')
-                : '',
+            format: format,
+            full: cellBlock('full'),
+            h1: cellBlock('h1'),
+            h2: cellBlock('h2'),
+            w0: cellBlock('w0'),
+            w1: cellBlock('w1'),
+            editingId: full?.id,
+            prevDay: _originDay,
+            prevPeriod: _originPeriod,
           ),
         );
         if (w != null && context.mounted) Navigator.pop(context);
@@ -1360,75 +1727,48 @@ class _SlotFormPageState extends State<SlotFormPage> {
             _refresh();
           },
         ),
-        _pick(
-          'slot-f-subject',
-          'درس',
-          subject,
-          [
-            (null, '— انتخاب درس —'),
-            ...subjects,
-            (addNew, '＋ تعریف درس تازه…'),
+        _pickStr(
+          'slot-f-format',
+          'فرمت این زنگ',
+          format,
+          const [
+            ('full', 'زنگ کامل'),
+            ('split', 'تک‌زنگ (زنگ نصف می‌شود و دو درس در آن است)'),
+            ('rotation', 'چرخش هفته‌ای (هفته در میان بین دو درس)'),
+            ('idle', 'بیکار (هیچ درسی در این زنگ نیست)'),
           ],
           (v) {
-            if (v == addNew) {
-              _addSubject();
-            } else {
-              setState(() => subject = v);
-            }
+            setState(() => format = v ?? format);
+            _refresh();
           },
         ),
-        _pick(
-          'slot-f-teacher',
-          'دبیر',
-          teacher,
-          [
-            (null, '— بدون دبیر —'),
-            for (final t in teachers)
-              (
-                t.id,
-                '${t.busy ? '🔴' : '🟢'} ${t.name}${t.busy ? ' — در این ساعت مشغول' : ''}',
-              ),
-            (addNew, '＋ ثبت دبیر تازه…'),
-          ],
-          (v) {
-            if (v == addNew) {
-              _addTeacher();
-            } else {
-              setState(() => teacher = v);
-            }
-          },
-        ),
-        _pick(
-          'slot-f-room',
-          widget.classBased
-              ? 'محل (اختیاری — فقط فضای ویژه؛ پیش‌فرض اتاق خود کلاس)'
-              : 'محل برگزاری (کلاس/کارگاه) *',
-          room,
-          [
-            (
-              null,
-              widget.slot != null &&
-                      widget.slot!.roomId == null &&
-                      widget.slot!.room.isNotEmpty
-                  ? 'مکان قبلی: ${widget.slot!.room}'
-                  : (widget.classBased
-                        ? '— اتاق خود کلاس —'
-                        : '— انتخاب محل —'),
-            ),
-            ...rooms,
-            (addNew, '＋ افزودن محل تازه…'),
-          ],
-          (v) {
-            if (v == addNew) {
-              _addRoom();
-            } else {
-              setState(() => room = v);
-            }
-          },
-        ),
-        const Text(
-          '🟢 دبیر آزاد · 🔴 دبیر مشغول در همان ساعت — ثبت زنگِ دارای تداخل ممکن نیست.',
-        ),
+        if (format == 'full') ...[
+          ..._blockPicks('full', 'زنگ'),
+          const Text(
+            '🟢 دبیر آزاد · 🔴 دبیر مشغول در همان ساعت — ثبت زنگِ دارای تداخل ممکن نیست.',
+          ),
+        ] else if (format == 'split') ...[
+          const Text(
+            'هر نیمه نیمی از زنگ است؛ هر نیمه درس و دبیرِ خودش را دارد و تداخل هر نیمه جدا چک می‌شود (مثلاً دو دبیر می‌توانند دو نیمهٔ یک زنگ را هم‌زمان بردارند).',
+            key: Key('slot-f-split-hint'),
+          ),
+          ..._blockPicks('h1', blockLabel('h1')),
+          const Divider(),
+          ..._blockPicks('h2', blockLabel('h2')),
+        ] else if (format == 'rotation') ...[
+          const Text(
+            'هفتهٔ زوج یکی از درس‌ها و هفتهٔ فرد درسِ دیگر را می‌بینید؛ برنامهٔ همهٔ دستگاه‌ها هر شنبهٔ تقویمی خودکار عوض می‌شود.',
+            key: Key('slot-f-rotation-hint'),
+          ),
+          ..._blockPicks('w0', blockLabel('w0')),
+          const Divider(),
+          ..._blockPicks('w1', blockLabel('w1')),
+        ] else ...[
+          const Text(
+            'این خانه «بیکار» علامت می‌خورد؛ در آن درسی ثبت نمی‌شود و همهٔ نقش‌ها آن را «بیکار» می‌بینند (تا فرمت دوباره عوض شود).',
+            key: Key('slot-f-idle-hint'),
+          ),
+        ],
         if (editing) ...[
           OutlinedButton.icon(
             key: const Key('slot-delete'),
@@ -1439,50 +1779,58 @@ class _SlotFormPageState extends State<SlotFormPage> {
             icon: const Icon(Icons.delete_outline),
             label: const Text('حذف این زنگ'),
           ),
-          const Divider(),
-          Text(
-            '🔁 جابه‌جای موقت',
-            style: Theme.of(context).textTheme.titleSmall,
-          ),
-          const Text(
-            'اگر دبیر در روز خاصی غایب است، برای همان تاریخ دبیر جایگزین تعیین کنید.',
-          ),
-          if (widget.subs.isNotEmpty)
+          if (format == 'full' && _row('') != null) ...[
+            const Divider(),
             Text(
-              'جابه‌جای فعلی: ${widget.subs.first.teacher} در ${JalaliDate.fromIso(widget.subs.first.date)?.jdate ?? widget.subs.first.date}',
-              key: const Key('slot-sub-current'),
+              '🔁 جابه‌جای موقت',
+              style: Theme.of(context).textTheme.titleSmall,
             ),
-          SchoolField(
-            'slot-sub-date',
-            'تاریخ شمسی (مثلاً ۱۴۰۵/۰۸/۲۵)',
-            subDate,
-            numeric: true,
-          ),
-          _pick('slot-sub-teacher', 'دبیر جایگزین', subTeacher, [
-            (null, '— انتخاب دبیر —'),
-            for (final t in teachers) (t.id, t.name),
-          ], (v) => setState(() => subTeacher = v)),
-          WebWrap(
-            spacing: PayeshTokens.space2,
-            children: [
-              FilledButton.tonal(
-                key: const Key('slot-sub-save'),
-                onPressed: c.busy ? null : _saveSub,
-                child: const Text('ثبت جابه‌جای'),
+            const Text(
+              'اگر دبیر در روز خاصی غایب است، برای همان تاریخ دبیر جایگزین تعیین کنید.',
+            ),
+            if (widget.subs.isNotEmpty)
+              Text(
+                'جابه‌جای فعلی: ${widget.subs.first.teacher} در ${JalaliDate.fromIso(widget.subs.first.date)?.jdate ?? widget.subs.first.date}',
+                key: const Key('slot-sub-current'),
               ),
-              if (widget.subs.isNotEmpty)
-                TextButton(
-                  key: const Key('slot-sub-del'),
-                  onPressed: c.busy ? null : _deleteSubs,
-                  child: const Text('حذف جابه‌جای'),
+            SchoolField(
+              'slot-sub-date',
+              'تاریخ شمسی (مثلاً ۱۴۰۵/۰۸/۲۵)',
+              subDate,
+              numeric: true,
+            ),
+            _pick('slot-sub-teacher', 'دبیر جایگزین', subTeacher, [
+              (null, '— انتخاب دبیر —'),
+              for (final t in teacherLists['full'] ?? const <TeacherOption>[])
+                (t.id, t.name),
+            ], (v) => setState(() => subTeacher = v)),
+            WebWrap(
+              spacing: PayeshTokens.space2,
+              children: [
+                FilledButton.tonal(
+                  key: const Key('slot-sub-save'),
+                  onPressed: c.busy ? null : _saveSub,
+                  child: const Text('ثبت جابه‌جای'),
                 ),
-            ],
-          ),
+                if (widget.subs.isNotEmpty)
+                  TextButton(
+                    key: const Key('slot-sub-del'),
+                    onPressed: c.busy ? null : _deleteSubs,
+                    child: const Text('حذف جابه‌جای'),
+                  ),
+              ],
+            ),
+          ] else if (widget.subs.isNotEmpty)
+            const Text(
+              'جابه‌جای موقت فقط برای «زنگ کامل» قابل ثبت است؛ اول فرمت را به زنگ کامل برگردانید.',
+              key: Key('slot-sub-na'),
+            ),
         ],
       ],
     );
   }
 }
+
 
 /// Form `workdays` (`workdays-edit`).
 class WorkdaysPage extends StatefulWidget {
