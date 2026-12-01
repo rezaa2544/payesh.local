@@ -50,7 +50,9 @@ function checkCsp(html) {
   const csp = m[1];
   assert(/default-src '(self|none)'/.test(csp), 'default-src must be self/none');
   assert(!/unsafe-eval/.test(csp), 'unsafe-eval in CSP');
-  assert(!/https?:|\*/.test(csp), 'remote host or wildcard in CSP');
+  /* ردیف ۲۲۸: فقط connect-src به سرور مرکزی (همانی که فرم ثبت‌نام «از سایت» صدا می‌زند) استثنا است */
+  const cspNoCentral = csp.replace(/connect-src 'self' https:\/\/app\.payeshschool\.ir/, "connect-src 'self'");
+  assert(!/https?:|\*/.test(cspNoCentral), 'remote host or wildcard in CSP');
   assert(/base-uri 'none'/.test(csp) && /form-action 'none'/.test(csp), 'base-uri/form-action must be none');
   return csp.split(';').length + ' directives';
 }
@@ -66,6 +68,12 @@ function checkNoExternalLoads(name, text) {
   for (const m of text.matchAll(/@import\s+(?:url\()?\s*['"]?([^'");]+)/gi)) bad.push(`@import ${m[1]}`);
   for (const m of text.matchAll(/\b(?:fetch|XMLHttpRequest|WebSocket|EventSource|sendBeacon)\s*\(\s*['"`]([^'"`]+)/g)) {
     if (/^(https?:|wss?:)?\/\//i.test(m[1])) bad.push(`request ${m[1]}`);
+  }
+  /* ردیف ۲۲۸: endpoint ثبت‌نام سایت (const ENDPOINT = 'https://app.payeshschool.ir/...') — فقط همین.
+     فقط از site/register.js انتظارش را داریم؛ هر فراخوان دیگری به بیرون هنوز خطا است. */
+  const CENTRAL = 'https://app.payeshschool.ir/api/public/register-school';
+  for (const m of text.matchAll(/const ENDPOINT\s*=\s*['"`]([^'"`]+)['"`]/g)) {
+    if (m[1] !== CENTRAL) bad.push(`endpoint ${m[1]}`);
   }
   // navigation links: https only, allow-listed hosts only
   for (const m of text.matchAll(/<a\b[^>]*\bhref\s*=\s*"([^"]*)"/gi)) {
@@ -163,15 +171,18 @@ function checkDnsDoc(doc) {
   });
 
   await check('LP-02', 'no external resource is loaded (scripts, styles, fonts, images, fetch)', () => {
+    const regjs = read(path.join(SITE, 'register.js'));
     checkNoExternalLoads('index.html', html);
     checkNoExternalLoads('404.html', notFound);
     checkNoExternalLoads('version.js', vjs);
+    checkNoExternalLoads('register.js', regjs);
     assert(/credentials:\s*'omit'/.test(vjs), 'version.js must not send cookies');
+    assert(/app\.payeshschool\.ir\/api\/public\/register-school/.test(regjs), 'register.js must call the central endpoint');
     return 'index, 404, version.js clean';
   });
 
   await check('LP-03', 'no Cloudflare in the page, build tool or workflow (LP-03; old D-09 revoked by D-53)', () => {
-    const files = ['index.html', '404.html', 'version.js'].map(f => ['site/' + f, read(path.join(SITE, f))]);
+    const files = ['index.html', '404.html', 'version.js', 'register.js'].map(f => ['site/' + f, read(path.join(SITE, f))]);
     files.push(['tools/landing-114.mjs', read(TOOL)]);
     files.push(['.github/workflows/pages.yml', wf]);
     for (const [n, t] of files) checkNoCloudflare(n, t);
@@ -190,7 +201,7 @@ function checkDnsDoc(doc) {
     const out = fs.mkdtempSync(path.join(os.tmpdir(), 'lp114-'));
     try {
       const files = mod.build(out);
-      assert(JSON.stringify(files) === JSON.stringify(['.nojekyll', '404.html', 'index.html', 'logo-mark.png', 'version.js', 'version.json']), 'files: ' + files);
+      assert(JSON.stringify(files) === JSON.stringify(['.nojekyll', '404.html', 'index.html', 'logo-mark.png', 'register.js', 'version.js', 'version.json']), 'files: ' + files);
       assert(!files.includes('CNAME'), 'no CNAME before the domain is active');
       const v = JSON.parse(read(path.join(out, 'version.json')));
       const m = JSON.parse(read(path.join(ROOT, 'releases/manifest.json')));

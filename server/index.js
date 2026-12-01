@@ -660,6 +660,15 @@ async function api(req, res, url, ip) {
     const r = await schools.register(store, body, { instance: cfg.instanceId(store), publicUrl: cfg.publicUrl(store) || null, hash: pbkdf2Hash });
     return json(r, r.ok ? 200 : (r.error === 'username_taken' ? 409 : (r.error === 'not_connected' || r.error === 'registry_unreachable') ? 503 : 400));
   }
+  /* ردیف ۲۲۸: ثبت‌نام آنلاین مدرسهٔ جدید از فرم سایت — بی‌نشست، بدون رمز، با تلهٔ ربات و سقف IP.
+     درخواست در «درخواست‌های ثبت‌نام مدرسهٔ جدید» پنل مالک با برچسب «از سایت» می‌نشیند؛ بدون تأیید مالک مدرسه‌ای ساخته نمی‌شود. */
+  if (p === '/api/public/register-school' && m === 'POST') {
+    if (!rateLimit('public-register:' + ip, 5, 60 * 60_000)) return json({ ok: false, error: 'rate_limited' }, 429);
+    let body = {};
+    try { body = await readBody(req, 64 * 1024); } catch (e) { return json({ ok: false, error: 'bad_json' }, 400); }
+    const r = await schools.registerPublic(store, body, { instance: cfg.instanceId(store), publicUrl: cfg.publicUrl(store) || null });
+    return json(r, r.ok ? 200 : (r.error === 'not_connected' || r.error === 'registry_unreachable') ? 503 : 400);
+  }
   if (p === '/api/schools/register/status' && m === 'GET') {
     if (!rateLimit('school-register-status:' + ip, 60, 60_000)) return json({ ok: false, error: 'rate_limited' }, 429);
     const r = await schools.requestStatus(store, q.get('id'), q.get('token'));
@@ -2490,7 +2499,16 @@ const baseHandler = async (req, res) => {
      (app.payeshschool.ir) هم از مبدأ دیگری می‌آید؛ سرآیندهای شناسهٔ برنامهٔ
      نصبی (x-payesh-client / x-payesh-api / x-device-id) و cache-control هم باید مجاز باشند. */
   const origin = String(req.headers.origin || '');
-  res.setHeader('access-control-allow-origin', origin || '*');
+  /* ردیف ۲۲۸: مسیر عمومی ثبت‌نام «از سایت» — فقط دامنهٔ سایت (و نسخهٔ GitHub Pages) می‌تواند فراخوانی کند */
+  const isPublicRegister = url.pathname === '/api/public/register-school';
+  const PUBLIC_REGISTER_ORIGINS = ['https://payeshschool.ir', 'https://www.payeshschool.ir', 'https://rezaa2544.github.io'];
+  const publicRegisterOrigin = origin && PUBLIC_REGISTER_ORIGINS.includes(origin) ? origin : null;
+  if (isPublicRegister && origin && !publicRegisterOrigin) {
+    res.writeHead(403, { 'content-type': 'application/json; charset=utf-8', 'cache-control': 'no-store' });
+    res.end(JSON.stringify({ ok: false, error: 'origin_not_allowed' }));
+    return;
+  }
+  res.setHeader('access-control-allow-origin', isPublicRegister ? (publicRegisterOrigin || 'null') : (origin || '*'));
   res.setHeader('vary', 'Origin');
   res.setHeader('access-control-allow-methods', 'GET, POST, PUT, PATCH, DELETE, HEAD, OPTIONS');
   res.setHeader('access-control-allow-headers', 'authorization, content-type, accept, x-requested-with, x-payesh-device, x-request-id, x-payesh-client, x-payesh-api, x-device-id, cache-control, pragma');

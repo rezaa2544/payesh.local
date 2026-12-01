@@ -71,7 +71,7 @@ const DEFAULTS = {
   receipt_enabled: true,
   receipt_note: '',
 };
-const LEVELS = ['ابتدایی', 'متوسطه اول', 'متوسطه دوم'];
+const LEVELS = ['پیش‌دبستانی', 'ابتدایی', 'متوسطه اول', 'متوسطه دوم'];
 const DAY_MS = 24 * 3600_000;
 /* ردیف ۱۶۶: همان قاعدهٔ server/auth.js — حرف انگلیسی/رقم/. _ - @، ۳ تا ۳۲، فقط‌رقم هم درست */
 const USERNAME_RE = /^[a-z0-9._@-]{3,32}$/;
@@ -1064,6 +1064,62 @@ async function register(store, body, { now = Date.now(), instance, publicUrl, ha
   return { ok: true, id, token, status: 'pending' };
 }
 
+/* ── ردیف ۲۲۸: درخواست «از سایت» (فرم عمومی؛ بدون نام کاربری/رمز) ────────────
+   تفاوت با register: بدون username/password و با فیلدهای school_type/description؛
+   زمان تأیید، پنل مالک نام کاربری/رمز مدیر را خودش می‌سازد (needs_credentials). */
+const PROFILE_TYPES = (() => { try { return require('./school-profile').SCHOOL_TYPES; } catch (e) { return ['governmental']; } })();
+function validPublicRequest(b) {
+  const t = (v, a, z) => { const s0 = String(v == null ? '' : v).trim(); return s0.length >= a && s0.length <= z ? s0 : null; };
+  const n = (v, z) => {
+    const d = String(v == null ? '' : v).trim().replace(/[۰-۹]/g, c => String(c.charCodeAt(0) - 0x06F0)).replace(/[٠-٩]/g, c => String(c.charCodeAt(0) - 0x0660));
+    if (!/^[0-9]{1,9}$/.test(d)) return null;
+    const x = Number(d);
+    return x <= z ? x : null;
+  };
+  const out = {
+    school_name: t(b.school_name, 2, 120),
+    level: LEVELS.includes(String(b.level || '')) ? String(b.level) : null,
+    province: t(b.province, 2, 40),
+    county: t(b.county, 2, 60),
+    village: t(b.village == null ? '' : b.village, 0, 60),
+    phone: /^0\d{10}$/.test(normDigits(b.phone)) ? normDigits(b.phone) : null,
+    staff_count: n(b.staff_count, 10000),
+    student_count: n(b.student_count, Infinity),
+    manager_name: t(b.manager_name, 3, 80),
+    school_type: PROFILE_TYPES.includes(String(b.school_type || '')) ? String(b.school_type) : 'governmental',
+    description: t(b.description == null ? '' : b.description, 0, 500),
+    username: null,
+  };
+  for (const [k, v] of Object.entries(out)) {
+    if (k === 'username' || k === 'description') continue;
+    if (v === null) return { error: 'bad_' + k };
+  }
+  return { value: out };
+}
+
+/* ردیف ۲۲۸: فرم عمومی سایت ⇒ همان صندوقچهٔ «درخواست‌های ثبت‌نام» پنل مالک، با مهر from='website'.
+   اگر صفحهٔ تله (honeypot=website) پر شده باشد ⇒ بدون خطا ولی بدون نوشتن (ربات‌ها جوابی نمی‌گیرند).
+   ناردسترسی دیتابیس ⇒ not_connected (سایت «بعداً دوباره تلاش کنید» نشان می‌دهد). */
+async function registerPublic(store, body, { now = Date.now(), instance, publicUrl } = {}) {
+  if (body && String(body.website || '').trim()) {
+    return { ok: true, id: null, status: 'pending', ignored: true };   /* ردیف ۲۲۸: تلهٔ ربات */
+  }
+  const v = validPublicRequest(body || {});
+  if (v.error) return { ok: false, error: v.error };
+  const cfg = cloud(store);
+  if (!cfg) return { ok: false, error: 'not_connected' };
+  const id = newReqId(now);
+  const plain = Object.assign({ v: 1, id, at: new Date(now).toISOString() }, v.value, {
+    from: 'website',
+    needs_credentials: true,
+    server: { instance: instance || null, public_url: publicUrl || null },
+  });
+  try { await writeEnv(cfg, cfg.prefix + DIR.req + id + '.json', K.request, now, plain); } catch (e) { return { ok: false, error: 'registry_unreachable' }; }
+  store.audit({ role: 'system', action: 'school_register_public_request', collection: 'schools', after: { id, school: v.value.school_name, from: 'website' } });
+  /* بی‌رمز: هیچ توکنی هم بیرون نمی‌رود؛ نتیجه را مالک پس از بررسی با مدرسه هماهنگ می‌کند */
+  return { ok: true, id, status: 'pending' };
+}
+
 async function requestStatus(store, id, token) {
   if (!ID_RE.test(String(id || ''))) return { ok: false, error: 'bad_id' };
   const mine = store.getMeta(META.mine, {}) || {};
@@ -1133,7 +1189,7 @@ module.exports = {
   FREE_CORE, FREE_CORE_READ, FREE_CORE_WRITE, freeCoreOf,
   RegistryError, seal, open, keyFor, readEnv, writeEnv, trialKey, settingsOf, verifyOk, fill,
   cloud, registry, boundOf, schoolOf, gate, history, startTrial, startPayment, submitReceipt, callback, callbackPage,
-  applyOwner, applySchool, adoptOnLogin, linkOnLogin, adoptSchool, ownerProfileOf, OWNER_PROFILE_KEYS, findManager, loginShape, register, requestStatus, validRequest,
+  applyOwner, applySchool, adoptOnLogin, linkOnLogin, adoptSchool, ownerProfileOf, OWNER_PROFILE_KEYS, findManager, loginShape, register, registerPublic, validRequest, validPublicRequest, requestStatus,
   pullRegistry, writeAck, poll, start, stop, subsState, markPaid, reportPayment, resendUnreported, normRef,
   INTERVAL_MS, ACK_REFRESH_MS, credSync, managerUser, rebindIfOrphaned,
 };

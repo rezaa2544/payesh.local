@@ -260,10 +260,14 @@ class _SchoolsRegistrySectionState extends State<SchoolsRegistrySection>
 
   Future<void> _approve(Map<String, Object?> r) async {
     final id = '${r['id']}';
+    /* ردیف ۲۲۸: درخواست «از سایت» نام‌کاربری/رمز ندارد ⇒ فرم تأیید آن‌ها را می‌سازد */
+    final needsCreds = '${r['from'] ?? ''}' == 'website' ||
+        !'${r['password_hash'] ?? ''}'.startsWith('pbkdf2\$');
     final res = await showSchoolForm(
       context,
       schools: _schools,
       mode: 'approve',
+      needsCredentials: needsCreds,
       initial: {
         'name': r['school_name'],
         'code': 'R${id.substring(5, 13)}',
@@ -292,7 +296,11 @@ class _SchoolsRegistrySectionState extends State<SchoolsRegistrySection>
     );
     if (res == null || !mounted) return;
     await change(
-      () => registry.approveRequest(r, res.fields),
+      () => registry.approveRequest(
+        r,
+        res.fields,
+        password: needsCreds ? res.password : null,
+      ),
       'درخواست تأیید و پنل مدرسه ساخته شد؛ مدیر اکنون می‌تواند وارد شود (امکانات پس از اشتراک یا دورهٔ آزمایشی).',
     );
   }
@@ -428,7 +436,15 @@ class _SchoolsRegistrySectionState extends State<SchoolsRegistrySection>
           for (final r in reqs)
             [
               faDate(r['at']),
-              Text('${r['school_name']}', key: Key('req-${r['id']}')),
+              Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  Text('${r['school_name']}', key: Key('req-${r['id']}')),
+                  if ('${r['from'] ?? ''}' == 'website')
+                    const Pill('از سایت 🌐', tone: PayeshTone.info),
+                ],
+              ),
               '${r['level'] ?? '—'}',
               placeText({
                 'province': r['province'],
@@ -445,7 +461,7 @@ class _SchoolsRegistrySectionState extends State<SchoolsRegistrySection>
                 mainAxisSize: MainAxisSize.min,
                 children: [
                   Text('${r['manager_name'] ?? '—'}'),
-                  Code('${r['username'] ?? ''}'),
+                  if ('${r['username'] ?? ''}'.isNotEmpty) Code('${r['username']}'),
                 ],
               ),
               widget.canManage
@@ -525,7 +541,7 @@ class _SchoolsRegistrySectionState extends State<SchoolsRegistrySection>
                   ),
                 ),
               const Notice(
-                'این درخواست‌ها از بخش «درخواست ثبت نام مدرسه جدید» صفحهٔ ورود پنل کاربران (و بعداً سایت معرفی) می‌آیند. پس از تأیید، مدیر وارد می‌شود ولی تا خرید اشتراک یا شروع دورهٔ آزمایشی هیچ امکانی فعال نیست.',
+                'این درخواست‌ها از بخش «درخواست ثبت نام مدرسه جدید» صفحهٔ ورود پنل کاربران و از فرم «ثبت‌نام مدرسهٔ جدید» سایت می‌آیند (برچسب «از سایت»؛ نام کاربری/رمز ندارند و شما در فرم تأیید می‌سازید). پس از تأیید، مدیر وارد می‌شود ولی تا خرید اشتراک یا شروع دورهٔ آزمایشی هیچ امکانی فعال نیست.',
               ),
             ],
           ),

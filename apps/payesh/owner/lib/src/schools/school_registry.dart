@@ -1290,18 +1290,42 @@ final class SchoolRegistry {
   });
 
   /// نوع ۲: تأیید درخواست ثبت‌نام ⇒ مدرسه با همان نام کاربری و هش رمزی که مدیر داده ساخته می‌شود.
+  /// ردیف ۲۲۸ («از سایت»): متقاضی رمز نداده ⇒ مالک در فرم تأیید نام کاربری و رمز می‌سازد.
   Future<String> approveRequest(
     Map<String, Object?> request,
-    Map<String, Object?> fields,
-  ) {
+    Map<String, Object?> fields, {
+    String? password,
+  }) {
     final id = '${request['id'] ?? ''}';
     final hash = '${request['password_hash'] ?? ''}';
-    if (!requestIdRe.hasMatch(id) || !hash.startsWith('pbkdf2\$')) {
+    if (!requestIdRe.hasMatch(id)) {
       throw const SchoolsFailure('invalid', 'درخواست معتبر نیست.');
     }
+    final fromWebsite =
+        '${request['from'] ?? ''}' == 'website' || hash.isEmpty || hash == 'null';
     final m = fields['manager'] is Map
         ? (fields['manager']! as Map).cast<String, Object?>()
         : <String, Object?>{};
+    if (fromWebsite) {
+      final user = normalizeUsername('${m['username'] ?? ''}');
+      if (user.isEmpty || !usernameRe.hasMatch(user)) {
+        throw const SchoolsFailure(
+          'invalid',
+          'نام کاربری مدیر را درست بنویسید (۳ تا ۳۲ نویسه: حرف انگلیسی، رقم، . _ - @).',
+        );
+      }
+      if (password == null || password.length < 6) {
+        throw const SchoolsFailure(
+          'invalid',
+          'برای ساخت مدرسهٔ «از سایت»، رمز مدیر (دست‌کم ۶ نویسه) لازم است.',
+        );
+      }
+      m['username'] = user;
+      return createSchool({...fields, 'manager': m}, password: password, requestId: id);
+    }
+    if (!hash.startsWith('pbkdf2\$')) {
+      throw const SchoolsFailure('invalid', 'درخواست معتبر نیست.');
+    }
     m['username'] = '${request['username'] ?? ''}';
     return createSchool(
       {...fields, 'manager': m},
@@ -1316,6 +1340,23 @@ final class SchoolRegistry {
       throw const SchoolsFailure('invalid', 'درخواست معتبر نیست.');
     }
     return _durable({'op': 'reject', 'id': id, 'reason': reason.trim()});
+  }
+
+  /// ردیف ۲۲۸: رکورد ردشده از صندوقچه هم حذف می‌شود تا دوبار خوانده نشود (بهترین تلاش).
+  Future<void> _deleteRequestFile(String id) async {
+    if (!requestIdRe.hasMatch(id)) return;
+    try {
+      final s = await _s3();
+      if (s == null) return;
+      final t = s3Factory();
+      try {
+        await s3Delete(s, t, _k('${SchoolDirs.req}$id.json')).timeout(timeout);
+      } finally {
+        t.close();
+      }
+    } on Object {
+      // حذف نشد: رکورد در «rejected» ثبت شده و از فهرست پنهان است؛ خطر امنیتی ندارد
+    }
   }
 
   Future<void> _rejectNow(String id, String reason) => _mutate((plain) {
@@ -1496,7 +1537,9 @@ final class SchoolRegistry {
         str('at'),
       ),
       'active' => _setActiveNow(str('id'), c['active'] == true),
-      'reject' => _rejectNow(str('id'), str('reason')),
+      'reject' => _rejectNow(str('id'), str('reason')).then(
+        (_) => _deleteRequestFile(str('id')),
+      ),
       _ => Future<void>.error(
         const SchoolsFailure('invalid', 'دستور ناشناخته.'),
       ),

@@ -38,12 +38,15 @@ final class SchoolFormResult {
 
 /// [initial] = مدرسهٔ موجود (ویرایش) یا مقادیر پیش‌پر (تأیید درخواست ثبت‌نام).
 /// [mode]: `create` · `edit` · `approve` (رمز را خود متقاضی داده؛ نام کاربری ثابت).
+/// ردیف ۲۲۸ («از سایت»): [needsCredentials] با mode=`approve` نام کاربری و رمز را
+/// مثل «تعریف مدرسه» الزامی می‌کند (متقاضی آنلاین رمز نداده است).
 Future<SchoolFormResult?> showSchoolForm(
   BuildContext context, {
   required List<Map<String, Object?>> schools,
   Map<String, Object?>? initial,
   String mode = 'create',
   String? selfId,
+  bool needsCredentials = false,
 }) => showDialog<SchoolFormResult>(
   context: context,
   barrierDismissible: false,
@@ -52,6 +55,7 @@ Future<SchoolFormResult?> showSchoolForm(
     initial: initial ?? const {},
     mode: mode,
     selfId: selfId,
+    needsCredentials: needsCredentials,
   ),
 );
 
@@ -62,11 +66,13 @@ class SchoolFormDialog extends StatefulWidget {
     required this.initial,
     required this.mode,
     this.selfId,
+    this.needsCredentials = false,
   });
   final List<Map<String, Object?>> schools;
   final Map<String, Object?> initial;
   final String mode;
   final String? selfId;
+  final bool needsCredentials;
 
   @override
   State<SchoolFormDialog> createState() => _SchoolFormDialogState();
@@ -74,6 +80,9 @@ class SchoolFormDialog extends StatefulWidget {
 
 class _SchoolFormDialogState extends State<SchoolFormDialog> {
   final Map<String, TextEditingController> _c = {};
+  /// ردیف ۲۲۸: در تأیید «از سایت»، نام کاربری و رمز مثل «تعریف مدرسه» لازم‌اند
+  bool get _credsNeeded =>
+      widget.mode == 'approve' && widget.needsCredentials;
   late String _province;
   late String _county;
   late String _areaKind;
@@ -125,6 +134,13 @@ class _SchoolFormDialogState extends State<SchoolFormDialog> {
     _passAuto = mode == 'create';
     if (_userAuto) _c['mg_user']!.text = digitsOnly(_m['phone']);
     if (_passAuto) _c['mg_pass']!.text = digitsOnly(_m['national_id']);
+    /* ردیف ۲۲۸: «از سایت» — نام کاربری از تلفن همراه پیش‌پر می‌شود (رمز را مالک می‌سازد) */
+    if (mode == 'approve' &&
+        widget.needsCredentials &&
+        '${_m['username'] ?? ''}'.trim().isEmpty &&
+        digitsOnly(_m['phone'] ?? '').length == 11) {
+      _c['mg_user']!.text = digitsOnly(_m['phone']);
+    }
     _areaKind = s['area_kind'] == 'village' ? 'village' : 'district';
     _level = schoolLevels.contains(s['level']) ? '${s['level']}' : 'متوسطه اول';
     _type = schoolKindsFa.contains(s['type']) ? '${s['type']}' : 'عادی';
@@ -200,15 +216,15 @@ class _SchoolFormDialogState extends State<SchoolFormDialog> {
       f,
       widget.schools,
       selfId: widget.selfId,
-      needPassword: widget.mode == 'create',
-      password: widget.mode == 'approve' ? null : pw,
+      needPassword: widget.mode == 'create' || _credsNeeded,
+      password: (widget.mode == 'approve' && !_credsNeeded) ? null : pw,
     );
     final all = SchoolRegistry.validateSchoolFields(
       f,
       widget.schools,
       selfId: widget.selfId,
-      needPassword: widget.mode == 'create',
-      password: widget.mode == 'approve' ? null : pw,
+      needPassword: widget.mode == 'create' || _credsNeeded,
+      password: (widget.mode == 'approve' && !_credsNeeded) ? null : pw,
     );
     if (err != null) {
       _issues.setAll(all);
@@ -348,6 +364,7 @@ class _SchoolFormDialogState extends State<SchoolFormDialog> {
   Widget build(BuildContext context) {
     final edit = widget.mode == 'edit';
     final approve = widget.mode == 'approve';
+    final credsNeeded = _credsNeeded;
     return AlertDialog(
       key: const Key('school-form'),
       title: Text(
@@ -464,21 +481,27 @@ class _SchoolFormDialogState extends State<SchoolFormDialog> {
                   'mg_user',
                   'نام کاربری *',
                   ltr: true,
-                  enabled: !approve,
+                  enabled: !approve || credsNeeded,
                   hint: 'مثلاً 09121234567',
-                  helper: approve ? null : 'پیش‌فرض: تلفن همراه مدیر',
+                  helper: approve && !credsNeeded ? null : 'پیش‌فرض: تلفن همراه مدیر',
                 ),
-                if (!approve)
+                if (!approve || credsNeeded)
                   _text(
                     'mg_pass',
-                    edit ? 'رمز تازه (خالی = بدون تغییر)' : 'رمز ورود مدیر *',
+                    edit
+                        ? 'رمز تازه (خالی = بدون تغییر)'
+                        : credsNeeded
+                        ? 'رمز ورود مدیر (برای «از سایت» لازم است) *'
+                        : 'رمز ورود مدیر *',
                     ltr: true,
                     obscure: true,
                     helper: edit ? null : 'پیش‌فرض: کد ملی مدیر',
                   ),
               ]),
               _muted(
-                approve
+                approve && credsNeeded
+                    ? 'این مدرسه از سایت ثبت‌نام کرده و رمز نداده است؛ شما نام کاربری و رمز مدیر را تعیین می‌کنید. مدیر با همین نام کاربری و رمز در «پنل کاربران» وارد می‌شود. رمز فقط به‌صورت هش (PBKDF2) ذخیره می‌شود.'
+                    : approve
                     ? 'رمز را خود متقاضی هنگام درخواست تعیین کرده است (فقط هش آن ذخیره شده). مدیر با همین نام کاربری و رمز در «پنل کاربران» وارد می‌شود.'
                     : 'مدیر با همین نام کاربری و رمز در «پنل کاربران» وارد می‌شود و ورودی‌ها، دبیران و کاربران مدرسهٔ خودش را تعریف می‌کند. رمز فقط به‌صورت هش (PBKDF2) ذخیره می‌شود.',
               ),

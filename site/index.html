@@ -3,10 +3,10 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; img-src 'self' data:; style-src 'self' 'unsafe-inline'; script-src 'self'; connect-src 'self'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; img-src 'self' data:; style-src 'self' 'unsafe-inline'; script-src 'self'; connect-src 'self' https://app.payeshschool.ir; base-uri 'none'; form-action 'none'">
 <meta name="referrer" content="no-referrer">
 <title>پایش مدرسه — دانلود و به‌روزرسانی</title>
-<meta name="description" content="دانلود نسخهٔ اندروید و ویندوز پایش مدرسه و بررسی آخرین نسخه.">
+<meta name="description" content="دانلود نسخهٔ اندروید و ویندوز پایش مدرسه، بررسی آخرین نسخه و ثبت‌نام آنلاین مدرسهٔ جدید.">
 <link rel="icon" href="logo-mark.png">
 <style>
   :root{--bg:#f6f7fb;--card:#fff;--ink:#1d2433;--muted:#5b6475;--brand:#1f6feb;--line:#e3e7ef}
@@ -27,6 +27,16 @@
   .ver{margin:24px 0 0;font-size:.95rem;color:var(--muted)}
   code{direction:ltr;unicode-bidi:embed;font-size:.85rem}
   footer{margin-top:32px;font-size:.85rem;color:var(--muted)}
+  .form-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:12px}
+  .ff{display:flex;flex-direction:column;gap:4px;font-size:.9rem}
+  .ff span{color:var(--muted)}
+  .ff input,.ff select,.ff textarea{font:inherit;padding:8px 10px;border:1px solid var(--line);border-radius:9px;background:var(--bg);color:var(--ink)}
+  .ff input:focus-visible,.ff select:focus-visible,.ff textarea:focus-visible{outline:3px solid #f0b400;outline-offset:1px}
+  .ff-wide{grid-column:1/-1}
+  .ff-trap{position:absolute;left:-9999px;width:1px;height:1px;overflow:hidden}
+  .form-msg{min-height:1.6em;margin:10px 0;font-size:.95rem}
+  .form-msg.ok{color:#15803d}.form-msg.err{color:#b91c1c}
+  #register-submit[disabled]{opacity:.6;cursor:wait}
 </style>
 </head>
 <body>
@@ -58,15 +68,64 @@
 
   <p class="ver" id="ver">آخرین نسخه: <span id="ver-n">—</span> <span id="ver-d"></span></p>
 
+  <section class="card" id="register" style="margin-top:16px" aria-label="ثبت‌نام مدرسهٔ جدید">
+    <h2 style="font-size:1.15rem;margin:0 0 4px">ثبت‌نام آنلاین مدرسهٔ جدید</h2>
+    <p style="margin:0 0 12px;color:var(--muted);font-size:.95rem">فرم را پر کنید؛ درخواست شما مستقیم به دست مالک سامانه می‌رسد. پس از بررسی، برای ساخت پنل مدرسه با شما تماس می‌گیریم. هیچ رمزی این‌جا گرفته نمی‌شود.</p>
+    <form id="school-register-form" novalidate>
+      <div class="form-grid">
+        <label class="ff"><span>نام مدرسه *</span><input name="school_name" required minlength="2" maxlength="120" autocomplete="organization" placeholder="مثلاً مدرسهٔ شهید رجایی"></label>
+        <label class="ff"><span>نوع مدرسه *</span>
+          <select name="school_type" required>
+            <option value="governmental">دولتی معمولی</option>
+            <option value="exemplary">نمونه دولتی</option>
+            <option value="non_profit">غیردولتی / غیرانتفاعی</option>
+            <option value="sampad">تیزهوشان (سمپاد)</option>
+            <option value="shahed">شاهد</option>
+            <option value="exceptional">استثنایی</option>
+            <option value="rural">روستایی / عشایری</option>
+            <option value="boarding">شبانه‌روزی</option>
+            <option value="vocational">هنرستان فنی و حرفه‌ای</option>
+            <option value="kardanesh">هنرستان کاردانش</option>
+            <option value="adult">بزرگسالان</option>
+            <option value="quranic">قرآنی / معارف</option>
+            <option value="minority">اقلیت‌های دینی</option>
+          </select></label>
+        <label class="ff"><span>مقطع *</span>
+          <select name="level" required>
+            <option value="پیش‌دبستانی">پیش‌دبستانی</option>
+            <option value="ابتدایی">ابتدایی</option>
+            <option value="متوسطه اول">متوسطه اول</option>
+            <option value="متوسطه دوم">متوسطه دوم</option>
+          </select></label>
+        <label class="ff"><span>استان *</span>
+          <select name="province" required>
+            <option value="">— انتخاب استان —</option>
+            <option>آذربایجان شرقی</option><option>آذربایجان غربی</option><option>اردبیل</option><option>اصفهان</option><option>البرز</option><option>ایلام</option><option>بوشهر</option><option>تهران</option><option>چهارمحال و بختیاری</option><option>خراسان جنوبی</option><option>خراسان رضوی</option><option>خراسان شمالی</option><option>خوزستان</option><option>زنجان</option><option>سمنان</option><option>سیستان و بلوچستان</option><option>فارس</option><option>قزوین</option><option>قم</option><option>کردستان</option><option>کرمان</option><option>کرمانشاه</option><option>کهگیلویه و بویراحمد</option><option>گلستان</option><option>گیلان</option><option>لرستان</option><option>مازندران</option><option>مرکزی</option><option>هرمزگان</option><option>همدان</option><option>یزد</option>
+          </select></label>
+        <label class="ff"><span>شهرستان / منطقه *</span><input name="county" required minlength="2" maxlength="60" placeholder="مثلاً منطقهٔ ۴ تهران"></label>
+        <label class="ff"><span>روستا (اگر روستایی است)</span><input name="village" maxlength="60" placeholder="نام روستا"></label>
+        <label class="ff"><span>تلفن تماس *</span><input name="phone" required inputmode="numeric" pattern="0[0-9]{10}" maxlength="11" dir="ltr" placeholder="09121234567"></label>
+        <label class="ff"><span>تعداد تقریبی کارکنان</span><input name="staff_count" inputmode="numeric" maxlength="5" dir="ltr" placeholder="۰"></label>
+        <label class="ff"><span>تعداد تقریبی دانش‌آموزان</span><input name="student_count" inputmode="numeric" maxlength="7" dir="ltr" placeholder="۰"></label>
+        <label class="ff"><span>نام و نام خانوادگی مدیر *</span><input name="manager_name" required minlength="3" maxlength="80" placeholder="مثلاً مریم احمدی"></label>
+        <label class="ff ff-wide"><span>توضیح (اختیاری)</span><textarea name="description" maxlength="500" rows="2" placeholder="هر نکته‌ای که لازم است بدانیم"></textarea></label>
+      </div>
+      <div class="ff-trap" aria-hidden="true"><label>وب‌سایت<input name="website" tabindex="-1" autocomplete="off"></label></div>
+      <p class="form-msg" id="register-msg" role="status" aria-live="polite"></p>
+      <button class="btn" type="submit" id="register-submit">ثبت درخواست</button>
+    </form>
+  </section>
+
   <section class="card" style="margin-top:16px" aria-label="به‌روزرسانی">
     <h2>به‌روزرسانی</h2>
     <p>اپ نصب‌شده خودش نسخهٔ تازه را پیدا می‌کند. فقط مانیفستی را می‌پذیرد که امضای ناشر را داشته باشد، و فایل را فقط با هش درست نصب می‌کند (ردیف ۷۸). نسخهٔ پایین‌تر هرگز نصب نمی‌شود. اگر فایل را دستی دانلود کردید، هش آن را با <code>SHA256SUMS</code> همین ریلیز مقایسه کنید. هر فایل این صفحه پیش از انتشار از دروازهٔ استقلال بومی گذشته است (ردیف ۱۲۹).</p>
   </section>
 
   <footer>
-    این صفحه ایستا است: کوکی، ردیاب، فرم و فونت یا اسکریپت بیرونی ندارد. کد منبع: <a rel="noopener" href="https://github.com/rezaa2544/payesh.local">github.com/rezaa2544/payesh.local</a>
+    این صفحه ایستا است: کوکی، ردیاب، فونت یا اسکریپت بیرونی ندارد؛ فرم ثبت‌نام فقط به سرور رسمی پایش (app.payeshschool.ir) وصل می‌شود. کد منبع: <a rel="noopener" href="https://github.com/rezaa2544/payesh.local">github.com/rezaa2544/payesh.local</a>
   </footer>
 </main>
 <script src="version.js"></script>
+<script src="register.js"></script>
 </body>
 </html>
