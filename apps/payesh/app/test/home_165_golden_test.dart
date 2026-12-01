@@ -12,7 +12,7 @@ import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 import 'school_support.dart';
-import 'system_wave12_test.dart' show FakeAdmin, open;
+import 'system_wave12_test.dart' show open;
 
 Future<void> _fonts() async {
   Future<ByteData> f(String p) async {

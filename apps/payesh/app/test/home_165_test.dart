@@ -22,7 +22,7 @@ import 'package:payesh_update/payesh_update.dart';
 
 import 'nav_support.dart';
 import 'school_support.dart';
-import 'system_wave12_test.dart' show FakeAdmin, open;
+import 'system_wave12_test.dart' show open;
 
 final _apk = List<int>.filled(64, 7);
 
