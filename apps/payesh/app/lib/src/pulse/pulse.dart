@@ -177,6 +177,9 @@ class PulseSidebar extends StatelessWidget {
       ),
       child: WebText(
         child: ListView(
+          // row 172: every nav entry stays in the semantics tree (the sidebar is ~a dozen
+          // short tiles) — a screen reader and the widget tests must see the whole order
+          cacheExtent: 4096,
           padding: const EdgeInsets.all(14),
           children: [
             // .sidebar .brand{gap:.5rem;margin-bottom:14px;font-weight:800;color:var(--primary)}
@@ -414,6 +417,7 @@ class _D2NavBodyState extends State<_D2NavBody> {
         children: [
           Expanded(
             child: ListView(
+              cacheExtent: 4096,
               padding: const EdgeInsets.fromLTRB(10, 12, 10, 4),
               children: [
                 widget.head,
