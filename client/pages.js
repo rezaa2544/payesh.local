@@ -904,6 +904,56 @@ function avgOfGrades(gs) {
   const v = gs.map(avgScoreOf).filter(x => x != null);
   return v.length ? v.reduce((a, b) => a + b, 0) / v.length : null;
 }
+
+/* ══════════════ ردیف ۲۲۳ — تحلیل خودکار تحصیلی (client/insights.js) ══════════════
+   موتور خالص روی نمره‌های تأییدشده و حضور؛ همتای Dart در packages/payesh_sync،
+   بردار مشترک docs/cloud/contracts/insights-vectors.json (tests/insights-223.js).
+   هیچ توصیه‌ای فراتر از همین داده‌ها تولید نمی‌شود؛ نقش‌محور است. */
+function insightsInput() {
+  return { grades: list('grades'), attendance: list('attendance'), subjects: list('subjects') };
+}
+function insightsAllMap() {
+  const I = typeof PayeshInsights !== 'undefined' ? PayeshInsights : null;
+  if (!I) return {};
+  /* یک بار برای کل مدرسه تحلیل می‌کنیم (O(n))؛ صفحات per-student همین Map را می‌خوانند */
+  try {
+    const rep = I.analyzeAll(insightsInput());
+    const map = {};
+    for (const s of rep.students) map[Number(s.student_id)] = s;
+    return map;
+  } catch (e) { return {}; }
+}
+function insightsPresetReason(r) {
+  const bits = [];
+  if (r.weak.length) bits.push('ضعف درسی: ' + r.weak.map(w => w.name + ' (میانگین ' + w.avg + ')').join('، '));
+  if (r.declining.length) bits.push('روند نزولی در: ' + r.declining.map(d => d.name).join('، '));
+  if (r.high_absence) bits.push('غیبت بالا (' + Math.round(r.attendance.pct * 100) + '٪ از ' + fa(r.attendance.sessions) + ' جلسه)');
+  return 'تحلیل خودکار: ' + (bits.join('؛ ') || 'نیازمند رسیدگی');
+}
+function insightsCard(studentId) {
+  const r = insightsAllMap()[Number(studentId)];
+  const noData = !r || (r.grade_count === 0 && r.attendance.sessions === 0);
+  let inner;
+  if (noData) {
+    inner = '<div class="small muted">هنوز نمره یا حضوری ثبت نشده تا تحلیلی انجام شود.</div>';
+  } else if (!r.needs_attention) {
+    inner = '<div class="small" style="color:#166534">✓ سیگنالی از ضعف درسی، روند نزولی یا غیبت بالا دیده نمی‌شود.</div>';
+  } else {
+    inner = r.reasons.map(t => `<div class="small" style="margin-top:4px">• ${esc(t)}</div>`).join('');
+  }
+  let action = '';
+  if (r && r.needs_attention) {
+    if (S.role === 'manager' || S.role === 'teacher') { /* authz: cref-add فقط مدیر/دبیر */
+      action = `<button class="btn sm primary" data-act="cref-add" data-id="${Number(studentId)}" data-reason="${esc(insightsPresetReason(r))}" style="margin-top:8px">📨 ارجاع به مشاور (با همین علت)</button>`;
+    } else {
+      action = `<a class="btn sm ghost" href="#/pmsgs" style="margin-top:8px">💬 هماهنگی با مدرسه</a>`;
+    }
+  }
+  return card(`<b>📈 تحلیل خودکار تحصیلی</b>
+    ${inner}
+    ${action}
+    <div class="small muted" style="margin-top:6px">بر پایهٔ نمره‌های تأییدشده و حضورِ ثبت‌شدهٔ همین مدرسه است — هیچ توصیهٔ فراتر از این داده‌ها نیست.</div>`, 'tight');
+}
 function gradeValueText(g) {
   if (g && g.kind === 'descriptive') return g.level || '—';
   if (g && g.absent === 'unexcused') return 'غ (۰)';
@@ -1033,6 +1083,7 @@ PAGES.grades = (params) => {
 
 /* ══════════════ دانش‌آموزان دبیر ══════════════ */
 PAGES.students = () => {
+  const insMap = insightsAllMap();
   const myClasses = new Set(list('schedule').filter(s => Number(s.teacher_id) === Number(S.user.id)).map(s => Number(s.class_id)));
   /* ردیف ۱۸۷: همهٔ دانش‌آموزان فقط برای مدیر/معاون (سرور هم همین را می‌دهد) */
   const all = S.role === 'manager';
@@ -1047,6 +1098,7 @@ PAGES.students = () => {
     const avg = avgOfGrades(g); /* ردیف ۱۹۷ F24: بی‌نمره ⇒ «—» */
     return `<div class="item"><div class="grow"><div class="t">${esc(s.name)}</div><div class="s">${esc(cls.name || '')}</div></div>
       <span class="badge">معدل ${avg == null ? '—' : fa(avg.toFixed(1))}</span>
+      ${(insMap[Number(s.id)] || {}).needs_attention ? '<span class="badge red">⚠️ نیازمند رسیدگی</span>' : ''}
       ${S.role === 'teacher' ? `<button class="btn sm ghost" data-act="disc-add" data-id="${s.id}">انضباط</button>
       <button class="btn sm ghost" data-act="cref-add" data-id="${s.id}">ارجاع به مشاور</button>` : ''}</div>`;
   }).join('')}</div>`) : (students.length ? empty('دانش‌آموزی یافت نشد.')
@@ -1359,6 +1411,25 @@ PAGES.followup = () => {
       </td></tr>`;
   }).join('');
 
+  const insMap = insightsAllMap();
+  const attention = list('users')
+    .filter(u => u.role === 'student' && u.active !== false)
+    .map(u => ({ u, r: insMap[Number(u.id)] }))
+    .filter(x => x.r && x.r.needs_attention)
+    .sort((a, b) => (b.r.weak.length + b.r.declining.length + (b.r.high_absence ? 1 : 0)) -
+                    (a.r.weak.length + a.r.declining.length + (a.r.high_absence ? 1 : 0)));
+  const shown = attention.slice(0, 12);
+  const attentionCard = card(
+    `<div class="row between" style="margin-bottom:8px"><b>📈 تحلیل خودکار — نیازمند رسیدگی</b>
+       <span class="small muted">${fa(attention.length)} نفر</span></div>` +
+    (attention.length
+      ? `<div class="list">${shown.map(({ u, r }) => `<div class="item"><div class="grow"><div class="t">${esc(u.name)}</div><div class="s">${esc(r.reasons.join(' · '))}</div></div>
+          <button class="btn sm ghost" data-act="cref-add" data-id="${u.id}" data-reason="${esc(insightsPresetReason(r))}">ارجاع به مشاور</button></div>`).join('')}</div>
+        ${attention.length > shown.length ? `<div class="small muted" style="margin-top:6px">و ${fa(attention.length - shown.length)} نفر دیگر…</div>` : ''}`
+      : `<div class="small muted">سیگنالی از ضعف درسی، روند نزولی یا غیبت بالا نیست. ✅</div>`),
+    attention.length ? 'wide' : ''
+  );
+
   const studentsCard = card(
     `<div class="row between" style="margin-bottom:8px"><b>دانش‌آموزانی که پایه/رشته‌شان کامل نیست</b>
        <span class="small muted">${fa(studs.length)} نفر</span></div>` +
@@ -1385,10 +1456,12 @@ PAGES.followup = () => {
       `<button class="btn sm" data-act="import-open">📥 ورود دسته‌ای</button>`)}
   <div class="small muted" style="margin-bottom:10px;line-height:2">
     هر چیزی که کامل نیست اینجا جمع می‌شود: ردیف‌های ورود دسته‌ای که ساخته نشدند،
-    و دانش‌آموزانی که پایه یا رشته‌شان کامل نیست (مثلاً رشته‌شان حذف شده یا پایه‌اش در فایل نبود).
+    دانش‌آموزانی که پایه یا رشته‌شان کامل نیست (مثلاً رشته‌شان حذف شده یا پایه‌اش در فایل نبود)،
+    و تحلیل خودکارِ تحصیلی (ضعف درسی، روند نزولی، غیبت بالا) که با یک لمس به مشاور ارجاع می‌دهد.
     تا اینجا باشند جایی گم نمی‌شوند.
   </div>
   ${studentsCard}
+  ${attentionCard}
   ${issuesCard}`;
 };
 
@@ -2168,6 +2241,7 @@ PAGES.child = (params) => {
     ${statCard('✅', pct == null ? '—' : fa(pct) + '٪', 'حضور', pct == null ? '' : pct >= 90 ? 'green' : 'amber')}
     ${statCard('📝', fa(grades.length), 'نمره ثبت‌شده')}
   </div>
+  ${insightsCard(k.id)}
   ${card(`<b>کارنامه</b>${rc.length ? `<div class="table-wrap" data-child="report-card" style="margin-top:8px"><table><thead><tr><th>عنوان درس</th><th>میانگین / ارزشیابی</th></tr></thead><tbody>
     ${rc.map(r => `<tr><td>${esc(r.subject)}</td><td><b>${esc(r.value)}</b></td></tr>`).join('')}</tbody></table></div>`
     : '<div class="small muted" data-child="report-empty" style="margin-top:8px">هنوز نمره‌ای ثبت نشده.</div>'}`, 'tight')}
@@ -2486,8 +2560,10 @@ PAGES.cqueue = () => {
   ${rows || empty(isMgr ? 'هنوز دانش‌آموزی به مشاور ارجاع نشده است.' : 'دانش‌آموزی به شما ارجاع نشده است.')}`;
 };
 
-function actCrefAdd(pick) {
-  /* ردیف ۱۹۷ (F19): دبیر فقط دانش‌آموزانِ کلاس‌های خودش */
+function actCrefAdd(pick, presetReason) {
+  /* ردیف ۱۸۷ (F19): دبیر فقط دانش‌آموزانِ کلاس‌های خودش */
+  /* ردیف ۲۲۳: «ارجاع خودکار» — علت از سیگنال‌های تحلیل خودکار پر می‌شود؛ مدیر/دبیر فقط تأیید می‌کند */
+  const preset = String(presetReason || '').trim();
   const mine = S.role === 'teacher' ? myTeachClassIds() : null;
   const studs = sortBy(list('users').filter(u => u.role === 'student' && u.active !== false && (!mine || mine.has(Number(u.class_id)))), 'name');
   S.modalTitle = 'ارجاع به مشاور';
@@ -2495,7 +2571,7 @@ function actCrefAdd(pick) {
     <label class="field"><span>دانش‌آموز</span><select class="input" name="student_id" required>
       <option value="">— انتخاب —</option>${studs.map(k => `<option value="${k.id}" ${Number(k.id) === Number(pick) ? 'selected' : ''}>${esc(k.name)}</option>`).join('')}
     </select></label>
-    <label class="field"><span>علت ارجاع</span><textarea class="input" name="reason" required placeholder="مثلاً تأخیر مکرر در این ماه"></textarea></label>
+    <label class="field"><span>علت ارجاع</span><textarea class="input" name="reason" required placeholder="مثلاً تأخیر مکرر در این ماه">${esc(preset)}</textarea></label>
     <button class="btn primary block">ثبت ارجاع</button>
   </form>`);
 }
@@ -2661,6 +2737,7 @@ PAGES.record = () => {
   <div class="grid">${statCard('✅', pct == null ? '—' : fa(pct) + '٪', 'حضور', pct == null ? '' : pct >= 90 ? 'green' : 'amber')}
     ${statCard('📝', fa(grades.length), 'نمره')}
     <span data-rec="average">${statCard('🎓', avg == null ? '—' : fa1(avg), 'معدل', avg == null ? '' : avg >= 12 ? 'green' : 'amber')}</span></div>
+  ${insightsCard(k.id)}
   ${card(`<b>کارنامه</b>${rc.length ? `<div class="table-wrap" data-rec="report-card" style="margin-top:8px"><table><thead><tr><th>عنوان درس</th><th>میانگین / ارزشیابی</th></tr></thead><tbody>
     ${rc.map(r => `<tr><td>${esc(r.subject)}</td><td><b>${esc(r.value)}</b></td></tr>`).join('')}</tbody></table></div>`
     : '<div class="small muted" data-rec="report-empty" style="margin-top:8px">هنوز نمره‌ای ثبت نشده.</div>'}`, 'tight')}

@@ -1237,6 +1237,13 @@ class _StudentsScreenState extends State<StudentsScreen> {
                             : 'معدل ${faDigits(s.average!.toStringAsFixed(1))}',
                         key: Key('std-avg-${s.user.id}'),
                       ),
+                      // row 223: تحلیل خودکار — نشانِ «نیازمند رسیدگی»
+                      if (s.insights?['needs_attention'] == true)
+                        WebBadge(
+                          '⚠️ نیازمند رسیدگی',
+                          key: Key('std-ins-${s.user.id}'),
+                          tone: WebTone.red,
+                        ),
                       if (c.teacher) ...[
                         WebBtn(
                           'انضباط',
@@ -1359,6 +1366,7 @@ List<Widget> recordBlocks(StudentRecord r, {bool first = true}) => [
       ),
     ],
   ),
+  insightsCard(r, keyPrefix: 'rec'),
   if (r.details.isNotEmpty)
     WebCard(
       key: const Key('rec-details'),
@@ -1619,4 +1627,67 @@ List<Widget> studentHomeBlocks(StudentRecord r, String today) {
       limit: 3,
     ),
   ];
+}
+
+/// Row 223 — کارت «تحلیل خودکار تحصیلی»: ضعف درسی موضوعی، روند نزولی، غیبت بالا؛
+/// موتور خالص (payesh_sync `analyzeStudent`) روی دادهٔ همین دستگاه — آفلاین کامل؛
+/// هیچ توصیه‌ای فراتر از داده نمایش داده نمی‌شود.
+Widget insightsCard(StudentRecord r, {String keyPrefix = 'ins', VoidCallback? onMsg}) {
+  final ins = r.insights;
+  final reasons = (ins?['reasons'] as List?)?.cast<Object?>() ?? const [];
+  final gradeCount = (ins?['grade_count'] as num?) ?? 0;
+  final sessions = (((ins?['attendance'] as Map?)?['sessions']) as num?) ?? 0;
+  final noData = ins == null || (gradeCount == 0 && sessions == 0);
+  final attention = ins != null && ins['needs_attention'] == true;
+  return WebCard(
+    key: Key('$keyPrefix-insights'),
+    child: Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        Padding(
+          padding: const EdgeInsets.only(bottom: 8),
+          child: Text('📈 تحلیل خودکار تحصیلی', style: Web.b),
+        ),
+        if (noData)
+          Text(
+            'هنوز نمره یا حضوری ثبت نشده تا تحلیلی انجام شود.',
+            key: Key('$keyPrefix-ins-nodata'),
+            style: TextStyle(color: Web.muted),
+          )
+        else if (!attention)
+          Text(
+            '✓ سیگنالی از ضعف درسی، روند نزولی یا غیبت بالا دیده نمی‌شود.',
+            key: Key('$keyPrefix-ins-ok'),
+            style: const TextStyle(color: Web.green),
+          )
+        else ...[
+          for (var i = 0; i < reasons.length; i++)
+            Padding(
+              padding: const EdgeInsets.only(bottom: 4),
+              child: Text(
+                '• ${reasons[i]}',
+                key: Key('$keyPrefix-ins-reason-$i'),
+                style: Web.small,
+              ),
+            ),
+          if (onMsg != null) ...[
+            const SizedBox(height: 4),
+            Align(
+              alignment: AlignmentDirectional.centerStart,
+              child: WebBtn(
+                '💬 هماهنگی با مدرسه',
+                key: Key('$keyPrefix-ins-msg'),
+                onPressed: onMsg,
+              ),
+            ),
+          ],
+        ],
+        const SizedBox(height: 6),
+        Text(
+          'بر پایهٔ نمره‌های تأییدشده و حضورِ ثبت‌شدهٔ همین مدرسه است — هیچ توصیهٔ فراتر از این داده‌ها نیست.',
+          style: const TextStyle(fontSize: 12, color: Web.muted),
+        ),
+      ],
+    ),
+  );
 }

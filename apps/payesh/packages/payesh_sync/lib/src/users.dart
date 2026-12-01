@@ -23,6 +23,7 @@ import 'grade_scheme.dart';
 import 'records.dart';
 import 'school_exams.dart';
 import 'school_structure.dart' show SchoolStructure;
+import 'insights.dart';
 import 'staff_access.dart';
 
 /// Web `ROLE_FA`.
@@ -528,13 +529,18 @@ final class SchoolUser {
 
 /// A student row of `PAGES.students`.
 final class StudentRow {
-  const StudentRow(this.user, this.className, this.average, this.gradeCount);
+  const StudentRow(this.user, this.className, this.average, this.gradeCount,
+      [this.insights]);
   final SchoolUser user;
   final String className;
 
   /// Row 197 F24: the mean of the numeric grades, null (shown «—») when there is none.
   final double? average;
   final int gradeCount;
+
+  /// Row 223: «تحلیل خودکار تحصیلی» of this student (pure map, insights.dart), null when
+  /// the caller built the row without it.
+  final Map<String, Object?>? insights;
 }
 
 /// `PAGES.record` for the signed-in student.
@@ -552,6 +558,7 @@ final class StudentRecord {
     this.homework = const [],
     this.exams = const [],
     this.discipline = const [],
+    this.insights,
   });
   final SchoolUser user;
   final String className;
@@ -573,6 +580,11 @@ final class StudentRecord {
 
   /// Row 197 F21: the student's own discipline notes (newest first).
   final List<DisciplineNote> discipline;
+
+  /// Row 223 (Q12): «تحلیل خودکار تحصیلی» — a pure map from [analyzeStudent] over this
+  /// student's approved grades + attendance (weak subject, declining trend, high absence,
+  /// reasons). No claim beyond the data.
+  final Map<String, Object?>? insights;
 
   /// Homework still open on [today]: due today or later, or with no due date and given in
   /// the last two weeks.
@@ -792,12 +804,24 @@ final class UserDirectory {
     final classes = await _classNames();
     // row 200: scores grouped once per student (was a scan of every grade per student)
     final scores = <int, List<num?>>{};
+    final rawGrades = <int, List<Map<String, Object?>>>{};
     for (final x in await db.allOrEmpty('grades')) {
       final sid = SchoolRecords.asInt(x.data['student_id']);
       if (sid == null) continue;
       // row 197 F24: a missing or descriptive score is not a 0
       (scores[sid] ??= []).add(averageScore(x.data));
+      (rawGrades[sid] ??= []).add(x.data);
     }
+    final rawAttendance = <int, List<Map<String, Object?>>>{};
+    for (final x in await db.allOrEmpty('attendance')) {
+      final sid = SchoolRecords.asInt(x.data['student_id']);
+      if (sid == null) continue;
+      (rawAttendance[sid] ??= []).add(x.data);
+    }
+    final insightSubjects = [
+      for (final e in await db.allOrEmpty('subjects'))
+        {'id': e.id, 'name': SchoolRecords.str(e.data['name'])},
+    ];
     final q = query.trim();
     final out = <StudentRow>[];
     for (final r in await db.all(users)) {
@@ -813,7 +837,12 @@ final class UserDirectory {
         continue;
       }
       final g = scores[r.id] ?? const <num?>[];
-      out.add(StudentRow(u, u.className, averageOf(g), g.length));
+      final ins = analyzeStudent({
+        'grades': rawGrades[r.id] ?? const [],
+        'attendance': rawAttendance[r.id] ?? const [],
+        'subjects': insightSubjects,
+      }, r.id);
+      out.add(StudentRow(u, u.className, averageOf(g), g.length, ins));
     }
     out.sort((a, b) => a.user.name.compareTo(b.user.name));
     return out;
@@ -952,6 +981,14 @@ final class UserDirectory {
         studentId: sid,
       ),
       discipline: await notes.discipline(studentIds: {sid}),
+      insights: analyzeStudent({
+        'grades': [for (final g in mine) g.data],
+        'attendance': [for (final a in att) a.data],
+        'subjects': [
+          for (final e in await db.allOrEmpty('subjects'))
+            {'id': e.id, 'name': SchoolRecords.str(e.data['name'])},
+        ],
+      }, sid),
     );
   }
 

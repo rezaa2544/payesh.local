@@ -11,7 +11,7 @@ import '../pulse/d2.dart';
 import '../pulse/pulse.dart';
 import '../pulse/web.dart';
 import '../sync_badge.dart';
-import '../users/users_screen.dart' show disciplineCard, studentHomeBlocks;
+import '../users/users_screen.dart' show disciplineCard, studentHomeBlocks, insightsCard;
 import 'family_controller.dart';
 import 'leave_fields.dart';
 
@@ -843,6 +843,9 @@ List<Widget> _childExtras(
   VoidCallback? onMsg,
 ) => [
   if (rec != null) ...[
+    // row 223 (Q12): «تحلیل خودکار تحصیلی» — موتور insights.dart روی همین داده‌ها (آفلاین)؛
+    // فقط سیگنال‌های موجود در داده؛ هیچ توصیهٔ فراتر از داده نیست.
+    insightsCard(rec, keyPrefix: 'chd', onMsg: onMsg),
     WebCard(
       key: const Key('chd-report-card'),
       child: Column(
@@ -1606,3 +1609,4 @@ class _SlotRow extends StatelessWidget {
     );
   }
 }
+

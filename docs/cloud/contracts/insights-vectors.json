@@ -1,0 +1,419 @@
+{
+  "cases": [
+    {
+      "name": "weak-subject",
+      "input": {
+        "grades": [
+          {
+            "id": 1,
+            "student_id": 1,
+            "subject_id": 1,
+            "score": 8,
+            "status": "approved",
+            "at": "2026-10-01"
+          },
+          {
+            "id": 2,
+            "student_id": 1,
+            "subject_id": 1,
+            "score": 10,
+            "status": "approved",
+            "at": "2026-11-01"
+          },
+          {
+            "id": 3,
+            "student_id": 1,
+            "subject_id": 2,
+            "score": 17,
+            "status": "approved",
+            "at": "2026-10-01"
+          },
+          {
+            "id": 4,
+            "student_id": 1,
+            "subject_id": 2,
+            "score": 19,
+            "status": "approved",
+            "at": "2026-11-01"
+          }
+        ],
+        "subjects": [
+          {
+            "id": 1,
+            "name": "ریاضی"
+          },
+          {
+            "id": 2,
+            "name": "فیزیک"
+          }
+        ],
+        "attendance": []
+      },
+      "expect": {
+        "v": 1,
+        "students": [
+          {
+            "student_id": 1,
+            "avg": 13.5,
+            "grade_count": 4,
+            "weak": [
+              {
+                "subject_id": 1,
+                "name": "ریاضی",
+                "avg": 9,
+                "count": 2
+              }
+            ],
+            "declining": [],
+            "attendance": {
+              "sessions": 0,
+              "absent": 0,
+              "pct": 0
+            },
+            "high_absence": false,
+            "needs_attention": true,
+            "reasons": [
+              "نیاز آموزشی بیشتر در درس «ریاضی» (میانگین 9)"
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "name": "declining-trend",
+      "input": {
+        "grades": [
+          {
+            "id": 11,
+            "student_id": 2,
+            "subject_id": 1,
+            "score": 18,
+            "status": "approved",
+            "at": "2026-01-01"
+          },
+          {
+            "id": 12,
+            "student_id": 2,
+            "subject_id": 1,
+            "score": 17,
+            "status": "approved",
+            "at": "2026-02-01"
+          },
+          {
+            "id": 13,
+            "student_id": 2,
+            "subject_id": 1,
+            "score": 16,
+            "status": "approved",
+            "at": "2026-03-01"
+          },
+          {
+            "id": 14,
+            "student_id": 2,
+            "subject_id": 1,
+            "score": 12,
+            "status": "approved",
+            "at": "2026-04-01"
+          },
+          {
+            "id": 15,
+            "student_id": 2,
+            "subject_id": 1,
+            "score": 11,
+            "status": "approved",
+            "at": "2026-05-01"
+          },
+          {
+            "id": 16,
+            "student_id": 2,
+            "subject_id": 1,
+            "score": 10,
+            "status": "approved",
+            "at": "2026-06-01"
+          }
+        ],
+        "subjects": [
+          {
+            "id": 1,
+            "name": "ریاضی"
+          }
+        ],
+        "attendance": []
+      },
+      "expect": {
+        "v": 1,
+        "students": [
+          {
+            "student_id": 2,
+            "avg": 14,
+            "grade_count": 6,
+            "weak": [],
+            "declining": [
+              {
+                "subject_id": 1,
+                "name": "ریاضی",
+                "first_avg": 17,
+                "last_avg": 11,
+                "drop": 6
+              }
+            ],
+            "attendance": {
+              "sessions": 0,
+              "absent": 0,
+              "pct": 0
+            },
+            "high_absence": false,
+            "needs_attention": true,
+            "reasons": [
+              "روند نمره‌ها در درس «ریاضی» رو به کاهش است (از 17 به 11)"
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "name": "high-absence",
+      "input": {
+        "grades": [],
+        "subjects": [],
+        "attendance": [
+          {
+            "student_id": 3,
+            "status": "absent",
+            "date": "2026-11-01"
+          },
+          {
+            "student_id": 3,
+            "status": "absent",
+            "date": "2026-11-02"
+          },
+          {
+            "student_id": 3,
+            "status": "absent",
+            "date": "2026-11-03"
+          },
+          {
+            "student_id": 3,
+            "status": "present",
+            "date": "2026-11-04"
+          },
+          {
+            "student_id": 3,
+            "status": "present",
+            "date": "2026-11-05"
+          },
+          {
+            "student_id": 3,
+            "status": "present",
+            "date": "2026-11-06"
+          },
+          {
+            "student_id": 3,
+            "status": "present",
+            "date": "2026-11-07"
+          },
+          {
+            "student_id": 3,
+            "status": "present",
+            "date": "2026-11-08"
+          },
+          {
+            "student_id": 3,
+            "status": "present",
+            "date": "2026-11-09"
+          },
+          {
+            "student_id": 3,
+            "status": "present",
+            "date": "2026-11-10"
+          }
+        ]
+      },
+      "expect": {
+        "v": 1,
+        "students": [
+          {
+            "student_id": 3,
+            "avg": null,
+            "grade_count": 0,
+            "weak": [],
+            "declining": [],
+            "attendance": {
+              "sessions": 10,
+              "absent": 3,
+              "pct": 0.3
+            },
+            "high_absence": true,
+            "needs_attention": true,
+            "reasons": [
+              "غیبت بالا: 30٪ از 10 جلسه"
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "name": "healthy",
+      "input": {
+        "grades": [
+          {
+            "id": 21,
+            "student_id": 4,
+            "subject_id": 1,
+            "score": 17,
+            "status": "approved",
+            "at": "2026-10-01"
+          },
+          {
+            "id": 22,
+            "student_id": 4,
+            "subject_id": 1,
+            "score": 18,
+            "status": "approved",
+            "at": "2026-11-01"
+          }
+        ],
+        "subjects": [
+          {
+            "id": 1,
+            "name": "ریاضی"
+          }
+        ],
+        "attendance": [
+          {
+            "student_id": 4,
+            "status": "present",
+            "date": "2026-11-01"
+          },
+          {
+            "student_id": 4,
+            "status": "present",
+            "date": "2026-11-01"
+          },
+          {
+            "student_id": 4,
+            "status": "present",
+            "date": "2026-11-01"
+          },
+          {
+            "student_id": 4,
+            "status": "present",
+            "date": "2026-11-01"
+          },
+          {
+            "student_id": 4,
+            "status": "present",
+            "date": "2026-11-01"
+          },
+          {
+            "student_id": 4,
+            "status": "present",
+            "date": "2026-11-01"
+          },
+          {
+            "student_id": 4,
+            "status": "present",
+            "date": "2026-11-01"
+          },
+          {
+            "student_id": 4,
+            "status": "present",
+            "date": "2026-11-01"
+          },
+          {
+            "student_id": 4,
+            "status": "present",
+            "date": "2026-11-01"
+          },
+          {
+            "student_id": 4,
+            "status": "present",
+            "date": "2026-11-01"
+          }
+        ]
+      },
+      "expect": {
+        "v": 1,
+        "students": [
+          {
+            "student_id": 4,
+            "avg": 17.5,
+            "grade_count": 2,
+            "weak": [],
+            "declining": [],
+            "attendance": {
+              "sessions": 10,
+              "absent": 0,
+              "pct": 0
+            },
+            "high_absence": false,
+            "needs_attention": false,
+            "reasons": []
+          }
+        ]
+      }
+    },
+    {
+      "name": "unapproved-ignored",
+      "input": {
+        "grades": [
+          {
+            "id": 31,
+            "student_id": 5,
+            "subject_id": 1,
+            "score": 0,
+            "status": "pending",
+            "at": "2026-11-01"
+          },
+          {
+            "id": 32,
+            "student_id": 5,
+            "subject_id": 1,
+            "score": 18,
+            "status": "approved",
+            "at": "2026-11-02"
+          }
+        ],
+        "subjects": [
+          {
+            "id": 1,
+            "name": "ریاضی"
+          }
+        ],
+        "attendance": []
+      },
+      "expect": {
+        "v": 1,
+        "students": [
+          {
+            "student_id": 5,
+            "avg": 18,
+            "grade_count": 1,
+            "weak": [],
+            "declining": [],
+            "attendance": {
+              "sessions": 0,
+              "absent": 0,
+              "pct": 0
+            },
+            "high_absence": false,
+            "needs_attention": false,
+            "reasons": []
+          }
+        ]
+      }
+    },
+    {
+      "name": "no-data",
+      "input": {
+        "grades": [],
+        "subjects": [],
+        "attendance": []
+      },
+      "expect": {
+        "v": 1,
+        "students": []
+      }
+    }
+  ]
+}

@@ -3238,7 +3238,7 @@ async function handleActionClick(e, el) {
     case 'leave-add': actLeaveAdd(); return;
     case 'leave-att': actLeaveAttachment(id); return;
     /* ردیف ۱۸۷: صف ارجاع مشاور */
-    case 'cref-add': actCrefAdd(id); return;
+    case 'cref-add': actCrefAdd(id, el.getAttribute('data-reason') || ''); return;
     /* ردیف ۱۹۷ (Q12 / F27، F29): پیام ولی، پاسخ گیرنده، یادداشت مشاور */
     case 'pmsg-add': actPmsgAdd(id); return;
     case 'pmsg-reply': actPmsgReply(id); return;
