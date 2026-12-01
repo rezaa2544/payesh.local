@@ -40,6 +40,9 @@ std::wstring ErrorText(DWORD code);
 
 // Appends a line to <DataDir>\web32-shell.log (kept below ~1 MB).
 void ShellLog(const std::wstring& line);
+const std::wstring& ShellLogFilePath();
+// Copies the shell log to the desktop as payesh-web32-log.txt (field support round-trips).
+void CopyShellLogToDesktop();
 
 // Windows command-line quoting of one argument (MSVCRT rules, like dart:io).
 std::wstring QuoteArg(const std::wstring& arg);

@@ -182,10 +182,11 @@ int Main(HINSTANCE instance) {
   if (!IsSupportedWindows()) {
     ShellLog(L"unsupported windows: " + OsVersionText());
     MessageBoxW(nullptr,
-                L"ویندوز این سیستم برای نسخهٔ ۳۲ بیتی پایش پشتیبانی نمی‌شود.\n"
-                L"حداقل لازم: ویندوز ۷ سرویس‌پک ۱ (SP1) یا بالاتر.\n"
-                L"ویندوز این سیستم: " + OsVersionText() + L"\n\n"
-                L"لطفاً سرویس‌پک ۱ ویندوز ۷ را نصب کنید و دوباره تلاش کنید.",
+                (L"ویندوز این سیستم برای نسخهٔ ۳۲ بیتی پایش پشتیبانی نمی‌شود.\n"
+                 L"حداقل لازم: ویندوز ۷ سرویس‌پک ۱ (SP1) یا بالاتر.\n"
+                 L"ویندوز این سیستم: " + OsVersionText() + L"\n\n"
+                 L"لطفاً سرویس‌پک ۱ ویندوز ۷ را نصب کنید و دوباره تلاش کنید.")
+                    .c_str(),
                 L"پایش", MB_ICONERROR | MB_OK);
     if (mutex) CloseHandle(mutex);
     return 2;
