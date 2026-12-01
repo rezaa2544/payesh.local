@@ -1,6 +1,7 @@
 # Gitleaks baseline - historical findings reviewed 2026-11-28 (CI hardening task).
 # All 52 findings are test vectors/fixtures, third-party sqlite3mc sources, or local sim keys.
 # No real production secret was found. New findings outside this baseline fail the security-scan workflow.
+# 2026-12-01 (دوم): همان فیکسچرهای مرورشده — خط‌ها از 134027b (پایش ناوگان، +۲ خط روی local_platform_test.dart) و از ردیف ۲۲۸ این انتشار (پیش‌دبستانی در LEVELS، +۱ خط روی schools-vectors.json) جلو آمدند؛ هیچ راز/فیکسچر جدیدی نیست.
 # 2026-12-01: فیکسچر مرورشدهٔ tests/fleet-report.js (const SECRET — رمز تست مانیتور دروغین، فقط لوکال) اضافه شد؛ هیچ راز واقعی نیست.
 # 2026-11-29: اثر انگشت grades_wave3_test.dart از خط ۲۰ به ۲۱ منتقل شد (a4f13857 یک خط بالا افزود)؛ همان فیکسچر مرورشده (const secret32 — کلید تست ویجت) است، هیچ فیکسچر/راز جدیدی به baseline اضافه نشد.
 apps/payesh/app/test/attendance_wave2_test.dart:generic-api-key:20
@@ -11,8 +12,10 @@ apps/payesh/app/test/notices_wave4_test.dart:generic-api-key:21
 apps/payesh/app/test/school_support.dart:generic-api-key:14
 apps/payesh/owner/test/local_mode_test.dart:generic-api-key:820
 apps/payesh/owner/test/local_platform_test.dart:generic-api-key:589
+apps/payesh/owner/test/local_platform_test.dart:generic-api-key:591
 apps/payesh/owner/test/local_platform_test.dart:generic-api-key:66
 apps/payesh/owner/test/local_platform_test.dart:generic-api-key:671
+apps/payesh/owner/test/local_platform_test.dart:generic-api-key:673
 apps/payesh/third_party/sqlite3mc-2.6.1/sqlite3ext.h:generic-api-key:429
 apps/payesh/third_party/sqlite3mc-2.6.1/sqlite3ext.h:generic-api-key:585
 apps/payesh/third_party/sqlite3mc-2.6.1/sqlite3ext.h:generic-api-key:677
@@ -37,6 +40,7 @@ docs/cloud/contracts/helper-jobs-vectors.json:generic-api-key:3
 docs/cloud/contracts/helper-jobs-vectors.json:generic-api-key:6
 docs/cloud/contracts/schools-vectors.json:generic-api-key:10
 docs/cloud/contracts/schools-vectors.json:generic-api-key:136
+docs/cloud/contracts/schools-vectors.json:generic-api-key:137
 docs/cloud/reports/evidence/cc15-gate.txt:generic-api-key:27
 docs/cloud/reports/evidence/cc15-raw-drill.txt:generic-api-key:15
 docs/cloud/reports/evidence/load-82-direct-report.json:generic-api-key:11
