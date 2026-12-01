@@ -37,6 +37,14 @@ void main() {
     (tester) async {
       await size(tester, 1366, 900);
       await boot(tester, 'manager');
+      // TEMP-DIAG: dump every nav-* key visible in the tree
+      for (final w in tester.allWidgets) {
+        final k = w.key;
+        if (k is ValueKey && '${k.value}'.startsWith('nav-')) {
+          // ignore: avoid_print
+          print('DIAGKEY ${k.value}');
+        }
+      }
       expect(find.byKey(const Key('pulse-shell')), findsOneWidget);
       final bar = find.byKey(const Key('pulse-sidebar'));
       expect(bar, findsOneWidget);
