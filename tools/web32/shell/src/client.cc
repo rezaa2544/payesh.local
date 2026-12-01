@@ -5,7 +5,9 @@
 
 #include <string>
 
+#include "host_ops.h"
 #include "host_v8.h"
+#include "include/cef_command_line.h"
 #include "util.h"
 
 namespace payesh {
@@ -78,18 +80,49 @@ bool ShellClient::OnBeforeBrowse(CefRefPtr<CefBrowser> browser, CefRefPtr<CefFra
 
 void ShellClient::OnRenderProcessTerminated(CefRefPtr<CefBrowser> browser,
                                             TerminationStatus status) {
-  ShellLog(L"renderer terminated, status " + std::to_wstring(static_cast<int>(status)));
+  last_status_ = static_cast<int>(status);
+  // Memory snapshot: on 32-bit Windows the renderer lives in a 2 GB address space and
+  // old school boxes are short on RAM — this line tells OOM kills apart from crashes
+  // without needing a debugger at the school.
+  MEMORYSTATUSEX ms = {sizeof(ms)};
+  std::wstring mem;
+  if (GlobalMemoryStatusEx(&ms)) {
+    mem = L", availPhysMB " + std::to_wstring(ms.ullAvailPhys / 1048576) + L", availPageFileMB " +
+          std::to_wstring(ms.ullAvailPageFile / 1048576);
+  }
+  ShellLog(L"renderer terminated, status " + std::to_wstring(last_status_) + L" (count " +
+           std::to_wstring(crashes_ + 1) + L")" + mem);
   if (++crashes_ <= 3) {
     browser->GetMainFrame()->LoadURL(kAppUrl);
     return;
   }
+  CopyShellLogToDesktop(); /* the school can send one desktop file, no folder diving */
+  // First give-up: try once more in single-process mode (no separate renderer to die —
+  // covers renderer-process-specific field killers: AV hooks, 32-bit OOM, ...).
+  const bool in_fallback = CefCommandLine::GetGlobalCommandLine()->HasSwitch("payesh-single");
+  if (!in_fallback) {
+    ShellLog(L"renderer died " + std::to_wstring(crashes_) +
+             L" times — relaunching once in single-process fallback");
+    ShellExecuteW(nullptr, L"open", ExePath().c_str(), L"--payesh-single", ExeDir().c_str(),
+                  SW_SHOWNORMAL);
+    RequestExit(4);
+    return;
+  }
   // Never leave the user with a frozen stale window (the Windows 7 field symptom):
-  // say what happened in plain Persian and exit cleanly instead.
-  ShellLog(L"renderer crashed " + std::to_wstring(crashes_) + L" times — exiting with a message");
+  // say what happened in plain Persian, with a tracking code that names the kill
+  // reason (R=deaths, S=termination status, B=OS build) — a photo of THIS dialog is
+  // enough for support to know the cause.
+  const std::wstring code = L"R" + std::to_wstring(crashes_) + L"-S" +
+                            std::to_wstring(last_status_) + L"-B" +
+                            std::to_wstring(WinBuildNumber());
+  ShellLog(L"giving up with tracking code " + code);
   MessageBoxW(nullptr,
-              L"برنامهٔ پایش چند بار پشت‌سرهم متوقف شد و دوباره بالا نیامد.\n"
-              L"لطفاً برنامه را ببندید و دوباره باز کنید.\n"
-              L"اگر این پیام تکرار شد، فایل web32-shell.log را برای پشتیبانی بفرستید.",
+              (L"برنامهٔ پایش چند بار پشت‌سرهم متوقف شد و دوباره بالا نیامد.\n"
+               L"لطفاً برنامه را ببندید و دوباره باز کنید.\n"
+               L"اگر این پیام تکرار شد، فایل payesh-web32-log.txt را از روی میزکار همراه\n"
+               L"این کد برای پشتیبانی بفرستید:\n"
+               L"کد پیگیری: " + code)
+                  .c_str(),
               L"پایش", MB_ICONERROR | MB_OK);
   RequestExit(3);
 }

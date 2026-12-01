@@ -39,6 +39,15 @@ void ShellApp::OnBeforeCommandLineProcessing(const CefString& process_type,
     cl->AppendSwitch("disable-gpu-compositing");
     cl->AppendSwitch("disable-gpu-vsync");
   }
+  // 32-bit renderer on a 32-bit Windows has a 2 GB address space: cap the V8 heap so a
+  // heavy payload makes V8 collect / throw a catchable JS OOM instead of the OS killing
+  // the renderer process (field crash loop, status TS_PROCESS_OOM).
+  cl->AppendSwitchWithValue("js-flags", "--max-old-space-size=640");
+  // Last-resort fallback: after repeated renderer deaths the shell relaunches itself
+  // with --payesh-single; run everything in one process then (no renderer to die).
+  if (CefCommandLine::GetGlobalCommandLine()->HasSwitch("payesh-single")) {
+    cl->AppendSwitch("single-process");
+  }
   cl->AppendSwitch("disable-extensions");
   cl->AppendSwitch("disable-pdf-extension");
   cl->AppendSwitch("disable-spell-checking");

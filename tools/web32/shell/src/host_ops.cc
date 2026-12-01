@@ -573,14 +573,40 @@ std::vector<std::wstring> Resolve(const std::wstring& host, HostErr& e) {
   return out;
 }
 
-bool IsWindows7OrOlder() {
+namespace {
+bool OsInfo(OSVERSIONINFOEXW* out) {
   typedef LONG(WINAPI * RtlGetVersionFn)(OSVERSIONINFOEXW*);
   auto fn = reinterpret_cast<RtlGetVersionFn>(reinterpret_cast<void*>(
       GetProcAddress(GetModuleHandleW(L"ntdll.dll"), "RtlGetVersion")));
-  OSVERSIONINFOEXW v = {};
-  v.dwOSVersionInfoSize = sizeof(v);
-  if (fn) fn(&v);
+  *out = {};
+  out->dwOSVersionInfoSize = sizeof(*out);
+  if (fn) return fn(out) == 0;
+  return false;
+}
+}  // namespace
+
+bool IsWindows7OrOlder() {
+  OSVERSIONINFOEXW v;
+  OsInfo(&v);
   return v.dwMajorVersion < 6 || (v.dwMajorVersion == 6 && v.dwMinorVersion <= 1);
+}
+
+DWORD WinBuildNumber() {
+  OSVERSIONINFOEXW v;
+  OsInfo(&v);
+  return v.dwBuildNumber;
+}
+
+// Chromium 109 — the engine of this edition — needs Windows 7 SP1 (build 7601) at the
+// very least. On an unpatched Win7 (or Vista/XP) it renders a frame or two and then the
+// renderer dies in a loop, exactly the field loop we saw; fail with a clear message
+// instead of a crash loop.
+bool IsSupportedWindows() {
+  OSVERSIONINFOEXW v;
+  OsInfo(&v);
+  if (v.dwMajorVersion > 6) return true;
+  if (v.dwMajorVersion == 6 && v.dwMinorVersion > 1) return true;
+  return v.dwMajorVersion == 6 && v.dwMinorVersion == 1 && v.dwBuildNumber >= 7601;
 }
 
 std::wstring OsVersionText() {

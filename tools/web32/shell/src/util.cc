@@ -90,8 +90,23 @@ std::wstring ErrorText(DWORD code) {
   return out;
 }
 
-void ShellLog(const std::wstring& line) {
+const std::wstring& ShellLogFilePath() {
   static std::wstring path = DataDir() + L"\\web32-shell.log";
+  return path;
+}
+
+// On a give-up crash, put a copy of the log where the school can grab it in one step
+// (field round-trips are expensive: they photograph screens, not folders).
+void CopyShellLogToDesktop() {
+  wchar_t* base = nullptr;
+  if (FAILED(SHGetKnownFolderPath(FOLDERID_Desktop, 0, nullptr, &base))) return;
+  std::wstring dst = std::wstring(base) + L"\\payesh-web32-log.txt";
+  CoTaskMemFree(base);
+  CopyFileW(ShellLogFilePath().c_str(), dst.c_str(), FALSE);
+}
+
+void ShellLog(const std::wstring& line) {
+  const std::wstring& path = ShellLogFilePath();
   WIN32_FILE_ATTRIBUTE_DATA fa;
   if (GetFileAttributesExW(path.c_str(), GetFileExInfoStandard, &fa) &&
       (fa.nFileSizeHigh > 0 || fa.nFileSizeLow > 1024 * 1024)) {

@@ -68,6 +68,7 @@ class ShellClient : public CefClient,
 
  private:
   int crashes_ = 0;
+  int last_status_ = -1; /* cef_termination_status_t of the last renderer death */
   IMPLEMENT_REFCOUNTING(ShellClient);
 };
 
