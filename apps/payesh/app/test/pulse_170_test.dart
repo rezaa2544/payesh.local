@@ -31,77 +31,86 @@ Future<void> boot(WidgetTester tester, String role) => bootSchool(
 ).then((_) => settle(tester));
 
 void main() {
-  testWidgets(
-    'S170-P01 wide window: the web sidebar on the right in the web order (row 172: exactly '
-    '`navConfig`), hero on «داشبورد», pages inside the shell',
-    (tester) async {
-      await size(tester, 1366, 900);
-      await boot(tester, 'manager');
-      // TEMP-DIAG: dump every nav-* key visible in the tree
-      for (final w in tester.allWidgets) {
-        final k = w.key;
-        if (k is ValueKey && '${k.value}'.startsWith('nav-')) {
-          // ignore: avoid_print
-          print('DIAGKEY ${k.value}');
-        }
+  testWidgets('S170-P01 wide window: the web sidebar on the right in the web order (row 172: exactly '
+      '`navConfig`), hero on «داشبورد», pages inside the shell', (tester) async {
+    await size(tester, 1366, 900);
+    await boot(tester, 'manager');
+    // TEMP-DIAG: dump every nav-* key visible in the tree
+    for (final w in tester.allWidgets) {
+      final k = w.key;
+      if (k is ValueKey && '${k.value}'.startsWith('nav-')) {
+        // ignore: avoid_print
+        print('DIAGKEY ${k.value}');
       }
-      expect(find.byKey(const Key('pulse-shell')), findsOneWidget);
-      final bar = find.byKey(const Key('pulse-sidebar'));
-      expect(bar, findsOneWidget);
-      expect(find.byKey(const Key('pulse-bottomnav')), findsNothing);
-      // RTL: the sidebar is the right-hand column
-      expect(tester.getTopLeft(bar).dx, greaterThan(1366 / 2));
-      final order = [
-        'nav-home',
-        'nav-users',
-        'nav-followup',
-        'nav-classes',
-        'nav-schedule',
-        'nav-attendance-report',
-        'nav-reports',
-        'nav-health',
-        'nav-network',
-        'nav-cloud',
-        'nav-system',
-      ];
-      final ys = [
-        for (final k in order) tester.getTopLeft(find.byKey(Key(k))).dy,
-      ];
-      for (var i = 1; i < ys.length; i++) {
-        expect(ys[i], greaterThan(ys[i - 1]), reason: '${order[i]} order');
-      }
-      expect(textOf(tester, 'pulse-school'), isNotEmpty);
-      // row 180 design 2: the foot of the sidebar — avatar, name, role
-      expect(textIn(tester, 'pulse-account'), 'مدیر مدیر');
-      expect(find.byKey(const Key('pulse-nav-search')), findsOneWidget);
-      // the web sidebar has no native sync light / session menu
-      expect(find.byKey(const Key('session-menu')), findsNothing);
-      // «حضور امروز» (design 2 ring card): 1 present of 3 students, 1 absent
-      expect(find.byKey(const Key('pulse-hero')), findsOneWidget);
-      expect(textOf(tester, 'pulse-title'), 'حضور امروز');
-      expect(textOf(tester, 'pulse-of'), '۱ نفر از ۳ دانش‌آموز');
-      expect(textIn(tester, 'pulse-a'), contains('غایب ۱'));
-      expect(textIn(tester, 'pulse-a'), contains('حاضر ۱'));
-      expect(textIn(tester, 'd2-ring-value'), contains('۳۳٪'));
-      // the greeting follows the clock of the run (CI runs at any hour)
-      expect(
-        textOf(tester, 'web-title'),
-        matches(RegExp('^(صبح|ظهر|عصر|شب) بخیر')),
-      );
-      expect(find.byKey(const Key('dash-week')), findsOneWidget);
-      expect(find.byKey(const Key('dash-away')), findsOneWidget);
-      // a page opens inside the shell: the sidebar stays, no back button
-      await tester.tap(find.byKey(const Key('nav-users')));
-      await settle(tester);
-      expect(bar, findsOneWidget);
-      expect(find.byKey(const Key('pulse-page-users')), findsOneWidget);
-      expect(find.byKey(const Key('usr-back')), findsNothing);
-      expect(find.byKey(const Key('pulse-hero')), findsNothing);
-      await tester.tap(find.byKey(const Key('nav-home')));
-      await settle(tester);
-      expect(find.byKey(const Key('pulse-hero')), findsOneWidget);
-    },
-  );
+    }
+    // ignore: avoid_print
+    print(
+      'DIAGFIND nav-home=${find.byKey(const Key('nav-home')).evaluate().length} '
+      'nav-cloud=${find.byKey(const Key('nav-cloud')).evaluate().length} '
+      'nav-system=${find.byKey(const Key('nav-system')).evaluate().length}',
+    );
+    // ignore: avoid_print
+    print('DIAGLIST count=${find.byType(ListView).evaluate().length}');
+    // ignore: avoid_print
+    for (final v in find.byType(ListView).evaluate()) {
+      print('DIAGLIST view=$v');
+    }
+    expect(find.byKey(const Key('pulse-shell')), findsOneWidget);
+    final bar = find.byKey(const Key('pulse-sidebar'));
+    expect(bar, findsOneWidget);
+    expect(find.byKey(const Key('pulse-bottomnav')), findsNothing);
+    // RTL: the sidebar is the right-hand column
+    expect(tester.getTopLeft(bar).dx, greaterThan(1366 / 2));
+    final order = [
+      'nav-home',
+      'nav-users',
+      'nav-followup',
+      'nav-classes',
+      'nav-schedule',
+      'nav-attendance-report',
+      'nav-reports',
+      'nav-health',
+      'nav-network',
+      'nav-cloud',
+      'nav-system',
+    ];
+    final ys = [
+      for (final k in order) tester.getTopLeft(find.byKey(Key(k))).dy,
+    ];
+    for (var i = 1; i < ys.length; i++) {
+      expect(ys[i], greaterThan(ys[i - 1]), reason: '${order[i]} order');
+    }
+    expect(textOf(tester, 'pulse-school'), isNotEmpty);
+    // row 180 design 2: the foot of the sidebar — avatar, name, role
+    expect(textIn(tester, 'pulse-account'), 'مدیر مدیر');
+    expect(find.byKey(const Key('pulse-nav-search')), findsOneWidget);
+    // the web sidebar has no native sync light / session menu
+    expect(find.byKey(const Key('session-menu')), findsNothing);
+    // «حضور امروز» (design 2 ring card): 1 present of 3 students, 1 absent
+    expect(find.byKey(const Key('pulse-hero')), findsOneWidget);
+    expect(textOf(tester, 'pulse-title'), 'حضور امروز');
+    expect(textOf(tester, 'pulse-of'), '۱ نفر از ۳ دانش‌آموز');
+    expect(textIn(tester, 'pulse-a'), contains('غایب ۱'));
+    expect(textIn(tester, 'pulse-a'), contains('حاضر ۱'));
+    expect(textIn(tester, 'd2-ring-value'), contains('۳۳٪'));
+    // the greeting follows the clock of the run (CI runs at any hour)
+    expect(
+      textOf(tester, 'web-title'),
+      matches(RegExp('^(صبح|ظهر|عصر|شب) بخیر')),
+    );
+    expect(find.byKey(const Key('dash-week')), findsOneWidget);
+    expect(find.byKey(const Key('dash-away')), findsOneWidget);
+    // a page opens inside the shell: the sidebar stays, no back button
+    await tester.tap(find.byKey(const Key('nav-users')));
+    await settle(tester);
+    expect(bar, findsOneWidget);
+    expect(find.byKey(const Key('pulse-page-users')), findsOneWidget);
+    expect(find.byKey(const Key('usr-back')), findsNothing);
+    expect(find.byKey(const Key('pulse-hero')), findsNothing);
+    await tester.tap(find.byKey(const Key('nav-home')));
+    await settle(tester);
+    expect(find.byKey(const Key('pulse-hero')), findsOneWidget);
+  });
 
   testWidgets('S170-P02 phone: the web `.bottomnav` (row 172) — same pages inside the shell, hero on the '
       'home, no drawer and no overflow at 400 px', (tester) async {
