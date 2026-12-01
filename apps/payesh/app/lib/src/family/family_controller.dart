@@ -77,6 +77,11 @@ class FamilyController extends ChangeNotifier {
   StudentRecord? childRecord;
   String childToday = '';
   List<EngineRow> childContrib = const [];
+
+  /// Row 222 (parent): the child's assignments with paid/remaining/settled and the total debt
+  /// (read only — like the web «هزینه‌ها و اقساط» card on the child page).
+  List<Map<String, Object?>> childFees = const [];
+  int childFeeDebt = 0;
   List<ParentMsg> childMsgs = const [];
   List<ChildTeacher> childTeachers = const [];
   int? _childId;
@@ -210,6 +215,8 @@ class FamilyController extends ChangeNotifier {
     child = null;
     childError = null;
     childRecord = null;
+    childFees = const [];
+    childFeeDebt = 0;
     childMsgs = const [];
   }
 
@@ -232,6 +239,29 @@ class FamilyController extends ChangeNotifier {
       final x = ChildExtras(db);
       childToday = await x.todayStatus(id);
       childContrib = await x.contributions(id);
+      try {
+        final assigns = <Map<String, Object?>>[];
+        for (final r in await db.allOrEmpty('fee_assignments')) {
+          if (SchoolRecords.asInt(r.data['student_id']) == id) {
+            assigns.add({...r.data, 'id': r.id});
+          }
+        }
+        final pays = <Map<String, Object?>>[];
+        for (final r in await db.allOrEmpty('fee_payments')) {
+          if (SchoolRecords.asInt(r.data['student_id']) == id) {
+            pays.add({...r.data, 'id': r.id});
+          }
+        }
+        childFees = assignmentDebts(assigns, pays);
+        childFees.sort((a, b) {
+          final by = '${a['due_date'] ?? ''}'.compareTo('${b['due_date'] ?? ''}');
+          return by != 0 ? by : (a['id'] as int).compareTo(b['id'] as int);
+        });
+        childFeeDebt = debtOf(childFees, pays).debt;
+      } on Object {
+        childFees = const [];
+        childFeeDebt = 0;
+      }
       final pm = ParentMessages(db);
       childMsgs = await pm.list(studentId: id);
       childTeachers = await pm.teachersOf(id);

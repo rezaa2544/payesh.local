@@ -914,6 +914,72 @@ List<Widget> _childExtras(
       ],
     ),
   ),
+  if (c.childFees.isNotEmpty)
+    WebCard(
+      key: const Key('chd-fees'),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          title('💰 هزینه‌ها و اقساط'),
+          const SizedBox(height: 8),
+          WebTable(
+            head: const ['عنوان', 'سررسید', 'مبلغ (ریال)', 'پرداخت‌شده', 'مانده'],
+            rows: [
+              for (final a in c.childFees)
+                [
+                  Wrap(
+                    spacing: 4,
+                    crossAxisAlignment: WrapCrossAlignment.center,
+                    children: [
+                      Text(
+                        SchoolRecords.str(a['title']).isNotEmpty
+                            ? SchoolRecords.str(a['title'])
+                            : (feeKindFa[SchoolRecords.str(a['kind'])] ?? 'هزینه'),
+                      ),
+                      if (a['status'] == 'waived')
+                        const WebBadge('بخشوده'),
+                    ],
+                  ),
+                  Text(
+                    [
+                      if (SchoolRecords.str(a['due_date']).isNotEmpty)
+                        Web.jdate(SchoolRecords.str(a['due_date'])),
+                      if ((SchoolRecords.asInt(a['installments']) ?? 1) > 1)
+                        '${faNumber(SchoolRecords.asInt(a['installments'])!)} قسط',
+                      if (SchoolRecords.str(a['due_date']).isEmpty &&
+                          (SchoolRecords.asInt(a['installments']) ?? 1) <= 1)
+                        '—',
+                    ].join(' · '),
+                    style: Web.small,
+                  ),
+                  Text(faNumber(SchoolRecords.asInt(a['amount']) ?? 0)),
+                  Text(faNumber(SchoolRecords.asInt(a['paid']) ?? 0)),
+                  Text(
+                    faNumber(SchoolRecords.asInt(a['remaining']) ?? 0),
+                    style: const TextStyle(fontWeight: FontWeight.w700),
+                  ),
+                ],
+            ],
+          ),
+          Padding(
+            padding: const EdgeInsets.only(top: 6),
+            child: Row(
+              mainAxisAlignment: MainAxisAlignment.spaceBetween,
+              children: [
+                Text(
+                  'فقط برای دیدن است؛ ثبت پرداخت با دفتر مدرسه است.',
+                  style: Web.small.copyWith(color: Web.muted),
+                ),
+                Text(
+                  'ماندهٔ کل: ${faNumber(c.childFeeDebt)} ریال',
+                  style: Web.small,
+                ),
+              ],
+            ),
+          ),
+        ],
+      ),
+    ),
   if (c.childContrib.isNotEmpty)
     WebCard(
       key: const Key('chd-contrib'),

@@ -9,8 +9,10 @@ import '../counselor/cqueue_screen.dart';
 import '../counselor/family_counsel_screens.dart';
 import '../flags.dart';
 import '../followup/followup_screen.dart';
+import '../fees/fees_screen.dart';
 import '../finance/finance_screen.dart';
 import '../gate/gate_screen.dart';
+import '../sms/sms_screen.dart';
 import '../pulse/pulse.dart';
 import '../reports/reports_screen.dart';
 import '../system/system_screen.dart';
@@ -350,6 +352,40 @@ final List<SchoolPageSpec> schoolPages = [
       ),
     ),
   ),
+  // Row 222: «هزینه‌ها» — web PAGES.fees (manager). The parent's read-only view lives on
+  // the parent's child page (family_screen), like the web «هزینه‌ها و اقساط» card.
+  SchoolPageSpec(
+    id: 'fees',
+    wave: SchoolWave.reports,
+    label: 'هزینه‌ها',
+    icon: Icons.payments_outlined,
+    roles: const {'manager'},
+    build: (a) => SchoolOwned(
+      create: () => FeesController(source: a.source, role: a.role, uid: a.uid),
+      page: (c) => FeesScreen(
+        controller: c as FeesController,
+        sync: a.sync,
+        onRetry: a.onRetry,
+      ),
+    ),
+  ),
+  // Row 225: «پیامک» — web PAGES.sms (manager); server-enforced daily cap and shutdown by
+  // default; OTP is a separate path and untouched.
+  SchoolPageSpec(
+    id: 'sms',
+    wave: SchoolWave.reports,
+    label: 'پیامک',
+    icon: Icons.sms_outlined,
+    roles: const {'manager'},
+    build: (a) => SchoolOwned(
+      create: () => SmsController(source: a.source, role: a.role, uid: a.uid),
+      page: (c) => SmsScreen(
+        controller: c as SmsController,
+        sync: a.sync,
+        onRetry: a.onRetry,
+      ),
+    ),
+  ),
   SchoolPageSpec(
     id: 'health',
     wave: SchoolWave.server,
@@ -655,6 +691,8 @@ const Map<String, String> schoolPageGroups = {
   'gate': 'daily',
   'contributions': 'school',
   'trustees': 'school',
+  'fees': 'school',
+  'sms': 'school',
   'health': 'system',
   'network': 'system',
   'cloud': 'system',

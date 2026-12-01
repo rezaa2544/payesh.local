@@ -52,6 +52,9 @@ List<(String, String, String, String)> webNavConfig(String? role) =>
         ('cqueue', 'mail', 'ارجاع مشاور', 'cqueue'),
         // ردیف ۱۹۷ (F27): پیام و درخواست ملاقاتِ اولیا
         ('pmsgs', 'mail', 'پیام اولیا', 'pmsgs'),
+        // ردیف ۲۲۲ و ۲۲۵: هزینه‌ها و پیامک (web navConfig is the order)
+        ('fees', 'chart', 'هزینه‌ها', 'fees'),
+        ('sms', 'mail', 'پیامک', 'sms'),
         ('announcements', 'megaphone', 'اطلاعیه‌ها', 'notices'),
         ('health', 'health', 'سلامت', 'health'),
         ('network', 'globe', 'شبکه', 'network'),

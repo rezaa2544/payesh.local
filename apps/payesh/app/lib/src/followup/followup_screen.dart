@@ -9,6 +9,7 @@ import 'package:payesh_sync/payesh_sync.dart';
 import 'package:payesh_ui/payesh_ui.dart';
 
 import '../pulse/web.dart';
+import '../sms/sms_screen.dart';
 import '../school/school_source.dart';
 import '../users/users_controller.dart';
 import '../users/users_screen.dart';
@@ -44,6 +45,22 @@ class FollowupController extends SchoolController {
       run((db) => Followup(db).issueDone(id));
 
   Future<RecordWrite?> issuesClear() => run((db) => Followup(db).issuesClear());
+
+  /// Row 224: the mobile of the first parent of this student that has a valid `09…` (web
+  /// actDisciplineSms) — null when none is on file.
+  Future<String?> parentPhoneOf(int studentId) async {
+    final d = db;
+    if (d == null) return null;
+    for (final l in await d.allOrEmpty('parent_links')) {
+      if (SchoolRecords.asInt(l.data['student_id']) != studentId) continue;
+      final pid = SchoolRecords.asInt(l.data['parent_id']);
+      if (pid == null) continue;
+      final row = await d.get('users', pid);
+      final phone = SchoolRecords.mobile11(row?.data['phone']);
+      if (RegExp(r'^09\d{9}$').hasMatch(phone)) return phone;
+    }
+    return null;
+  }
 
   /// Row 205: (done, total) of the running «ثبت موقت در لیست» of many rows; null = idle.
   (int, int)? tempProgress;
@@ -273,6 +290,42 @@ class _FollowupScreenState extends State<FollowupScreen> {
 
   static bool _canTemp(ImportIssue i) =>
       i.userId == null && i.tempUserId == null;
+
+  /// Row 224: «پیام به ولی» — از هشدار انضباطی با پیش‌پرِ فرم «پیامک» برو (همتای web
+  /// actDisciplineSms: purpose=custom، متن بیرونیِ بی‌جزئیات، تأیید با خودِ مدیر).
+  Future<void> _smsToParent(BuildContext context, Map<String, Object?> alert) async {
+    final sid = SchoolRecords.asInt(alert['student_id']);
+    if (sid == null) return;
+    final to = await c.parentPhoneOf(sid);
+    if (!context.mounted) return;
+    if (to == null) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(
+          content: Text('شمارهٔ همراه هیچ ولی‌ای برای این دانش‌آموز ثبت نشده — از «کاربران» ثبت کنید'),
+        ),
+      );
+      return;
+    }
+    final prefill = {
+      'purpose': 'custom',
+      'to': to,
+      'student': '${alert['name'] ?? ''}',
+      'message': smsDisciplineExternalFa,
+    };
+    await Navigator.of(context).push(
+      MaterialPageRoute<void>(
+        builder: (_) => SchoolOwned(
+          create: () => SmsController(source: c.source, role: c.role, uid: c.uid),
+          page: (sc) => SmsScreen(
+            controller: sc as SmsController,
+            sync: widget.sync,
+            onRetry: widget.onRetry,
+            prefill: prefill,
+          ),
+        ),
+      ),
+    );
+  }
 
   Future<void> _temp(List<ImportIssue> rows) async {
     if (rows.length > 1) {
@@ -882,11 +935,19 @@ class _FollowupScreenState extends State<FollowupScreen> {
                                 ),
                               ],
                               sub: (a['reasons'] as List).join(' · '),
+                              actions: [
+                                WebBtn(
+                                  'پیام به ولی',
+                                  key: Key('fu-alert-sms-${a['student_id']}'),
+                                  size: WebBtnSize.xs,
+                                  onPressed: () => _smsToParent(context, a),
+                                ),
+                              ],
                             ),
                           const SizedBox(height: 6),
                           Text(
-                            'فقط همین‌جا دیده می‌شود (مدیر). پیام به ولی — نسخهٔ بیرونیِ '
-                            'بی‌جزئیات — از پنل پیامک وب و با تأیید شما فرستاده می‌شود؛ در app_settings '
+                            'فقط همین‌جا دیده می‌شود (مدیر). «پیام به ولی» — نسخهٔ بیرونیِ '
+                            'بی‌جزئیات — با تأیید شما از «پیامک» فرستاده می‌شود؛ در app_settings '
                             'قواعد قابل تغییر و خاموش‌اند.',
                             style: Web.small.copyWith(color: Web.muted),
                           ),

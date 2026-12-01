@@ -360,6 +360,91 @@ final class ConnectionStep {
   final String detail;
 }
 
+/// ردیف ۲۲۵: وضعیت «پنل پیامک» — همان بدنهٔ `GET /api/admin/sms/status`.
+final class SmsPanelStatus {
+  const SmsPanelStatus({
+    required this.ready,
+    required this.requestedPrimary,
+    required this.codeLength,
+    required this.consoleMode,
+    required this.purposes,
+    required this.templates,
+    required this.limitPerDay,
+  });
+
+  factory SmsPanelStatus.fromJson(Map<String, Object?> j) {
+    final purposes = <String>[];
+    final rawPurposes = j['purposes'];
+    if (rawPurposes is List) {
+      for (final x in rawPurposes) {
+        if (x is String) purposes.add(x);
+      }
+    }
+    final templates = <String, String>{};
+    final rawTemplates = j['templates'];
+    if (rawTemplates is Map) {
+      rawTemplates.forEach((k, v) {
+        templates['$k'] = '$v';
+      });
+    }
+    return SmsPanelStatus(
+      ready: j['ready'] == true,
+      requestedPrimary: _str(j['requested_primary']),
+      codeLength: _int(j['code_length']),
+      consoleMode: j['console'] == true,
+      purposes: purposes,
+      templates: templates,
+      limitPerDay: _int(j['limit_per_day']),
+    );
+  }
+
+  /// آیا پنل وصل و آمادهٔ ارسال است (پیش‌فرض: خاموش).
+  final bool ready;
+
+  /// «درخواست» پنل اصلی (فقط نمایش؛ توکن این‌جا نیست).
+  final String requestedPrimary;
+  final int codeLength;
+
+  /// حالت کنسول (PAYESH_SMS_CONSOLE=1): ارزیابی بدون شمارهٔ واقعی.
+  final bool consoleMode;
+  final List<String> purposes;
+  final Map<String, String> templates;
+
+  /// سقف پیامک اعلامی هر شماره در روز (OTP سقف جدای خودش را دارد).
+  final int limitPerDay;
+}
+
+/// ردیف ۲۲۵: نتیجهٔ ارسال آزمایشی/دستی — همان `r.ok` / `r.error` سرور.
+final class SmsSendResult {
+  const SmsSendResult({required this.ok, this.error, this.retryAfterSeconds});
+
+  factory SmsSendResult.fromJson(Map<String, Object?> j) {
+    final ra = j['retry_after_s'];
+    return SmsSendResult(
+      ok: j['ok'] == true,
+      error: j['error'] is String ? '${j['error']}' : null,
+      retryAfterSeconds: ra is num ? ra.toInt() : double.tryParse('${ra ?? ''}')?.toInt(),
+    );
+  }
+
+  final bool ok;
+  final String? error;
+  final int? retryAfterSeconds;
+
+  /// پیام فارسیِ خطاهای شناخته‌شدهٔ این مسیر.
+  String get messageFa => switch (error) {
+    null || '' => '',
+    'sms_disabled' => 'پنل پیامک خاموش است — با اتصال پنل («تنظیمات ← پنل پیامک» در پنل مالک) روشن می‌شود',
+    'notify_limit' => 'سقف پیامک اعلامیِ امروز برای این شماره تمام شده (فردا)',
+    'bad_phone' => 'شماره معتبر نیست (فرمت ۰۹…)',
+    'bad_purpose' => 'هدف نامعتبر است',
+    'bad_message' => 'متن معتبر نیست یا خالی است (برای «اطلاعیه» و «متن سفارشی» متن خودتان را بنویسید)',
+    'bad_purpose_or_message' => 'هدف یا متن معتبر نیست',
+    'sms_send_failed' => 'ارسال از سمت مخابرات ناموفق بود — کمی بعد دوباره بزنید',
+    final e => 'انجام نشد: $e',
+  };
+}
+
 abstract interface class ServerAdminApi {
   /// The school server this device talks to.
   Uri get server;
@@ -408,6 +493,29 @@ abstract interface class ServerAdminApi {
   /// Web `loadOutbox(false)` for a server role: `GET /api/outbox/state`; when anything is
   /// waiting, `POST /api/outbox/drain` and read the state again. Returns what still waits.
   Future<int> outboxCheck({bool drain = false});
+
+  /// Row 225 (web PAGES.sms): panel status — `GET /api/admin/sms/status`.
+  /// خاموش بودنِ پیش‌فرض (ready=false) یعنی همه‌چیز غیرفعال است و هیچ خطایی هم نیست.
+  Future<SmsPanelStatus> smsStatus();
+
+  /// Row 225 (web «پیش‌نمایش»): `POST /api/admin/sms/preview` — متن آمادهٔ هدف را برمی‌گرداند.
+  /// هدف نامعتبر یا متن خالی ⇒ [AdminFailure] با «هدف یا متن معتبر نیست».
+  Future<String> smsPreview({
+    required String purpose,
+    Map<String, String> vars = const {},
+    String? message,
+  });
+
+  /// Row 225 (web «ارسال آزمایشی»): `POST /api/admin/sms/test` — فقط مدیر؛ OTP دست‌نخورده.
+  Future<SmsSendResult> smsTest({required String to});
+
+  /// Row 225 (web «ارسال پیامک»): `POST /api/admin/sms/send` — سقف روزانه اعمال می‌شود.
+  Future<SmsSendResult> smsSend({
+    required String to,
+    required String purpose,
+    Map<String, String> vars = const {},
+    String? message,
+  });
 }
 
 /// Row 197 (Q13 / F13): an older server (PORT=0) published «http://192.168.56.1:0» — a
@@ -818,5 +926,60 @@ final class LanServerAdmin implements ServerAdminApi {
       st = await _call('GET', '/api/outbox/state');
     }
     return _int(st['pending']);
+  }
+
+  @override
+  Future<SmsPanelStatus> smsStatus() async =>
+      SmsPanelStatus.fromJson(await _call('GET', '/api/admin/sms/status'));
+
+  @override
+  Future<String> smsPreview({
+    required String purpose,
+    Map<String, String> vars = const {},
+    String? message,
+  }) async {
+    try {
+      final j = await _call('POST', '/api/admin/sms/preview', {
+        'purpose': purpose,
+        'vars': vars,
+        'message': ?message,
+      });
+      return _str(j['message']);
+    } on AdminFailure catch (e) {
+      if (e.detail == 'bad_purpose_or_message') {
+        throw const AdminFailure(AdminError.unknown, 'هدف یا متن معتبر نیست');
+      }
+      rethrow;
+    }
+  }
+
+  @override
+  Future<SmsSendResult> smsTest({required String to}) =>
+      _smsOutcome('/api/admin/sms/test', {'to': to});
+
+  @override
+  Future<SmsSendResult> smsSend({
+    required String to,
+    required String purpose,
+    Map<String, String> vars = const {},
+    String? message,
+  }) => _smsOutcome('/api/admin/sms/send', {
+    'to': to,
+    'purpose': purpose,
+    'vars': vars,
+    'message': ?message,
+  });
+
+  /// POSTهای ارسال: خطای مخابراتی/سهمیه/خاموشی پنل «نتیجه» است نه استثنا (مثل tunnelAction)؛
+  /// فقط قطعی سرور یا غیرادمین بودن استثنا می‌شود.
+  Future<SmsSendResult> _smsOutcome(String path, Map<String, Object?> body) async {
+    try {
+      return SmsSendResult.fromJson(await _call('POST', path, body));
+    } on AdminFailure catch (e) {
+      if (e.kind == AdminError.offline || e.kind == AdminError.notManager) {
+        rethrow;
+      }
+      return SmsSendResult(ok: false, error: e.detail ?? 'unknown');
+    }
   }
 }

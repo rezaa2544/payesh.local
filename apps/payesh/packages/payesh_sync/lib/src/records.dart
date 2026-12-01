@@ -134,6 +134,12 @@ final class SchoolRecords {
     // Row 197 (Q12 / F27): a parent reads the rows of their own children (server row scope).
     'contributions': CollectionRule({'manager'}, {'manager', 'parent'}),
     'trustees': CollectionRule({'manager'}, {'manager'}),
+    // Row 222 (دفتر هزینه): like server/policy.js — تعریف‌ها عمومی‌اند؛ تخصیص/پرداختِ ولی فقط فرزند خودش.
+    'fee_items': CollectionRule({'manager'}),
+    'fee_assignments': CollectionRule({'manager'}, {'manager', 'parent'}),
+    'fee_payments': CollectionRule({'manager'}, {'manager', 'parent'}),
+    // Row 225 (تاریخچهٔ پیامک): فقط مدیر می‌بیند و فقط سرور می‌نویسد.
+    'sms_log': CollectionRule({}, {'manager'}),
     // Row 197 (Q12 / F27، F29): a parent's message / appointment request, answered by its
     // recipient (school → manager, teacher → that teacher, counselor). The server narrows
     // reads to the rows each one may see (server/parent-msgs.js `isRecipient`).
@@ -177,6 +183,16 @@ final class SchoolRecords {
   ];
   static const int idFloor = 1000000000000000;
   static const int idSlotSpan = 100000000000000;
+
+  /// ردیف ۲۲۲: بازه‌های «دفتر هزینه». جز slotهای ردیف-۱۲۸ نیست (جا نمانده) و جدا از
+  /// بازه‌های خانواده (۳e15) و حروف/نمرات (۵e15..۹e15) گرفته شده‌اند؛ سرور ردیف‌ها را با
+  /// کلید (collection, id) نگه می‌دارد، پس هم‌پوشانی عددی با بازهٔ نمره‌ها هیچ تداخلی
+  /// نمی‌سازد؛ سقف ۲^53 برای سرور جاوااسکریپت رعایت شده است.
+  static const Map<String, (int, int)> feeIdRanges = {
+    'fee_items': (6500000000000000, 100000000000000), // [6.5e15, 6.6e15)
+    'fee_assignments': (6600000000000000, 100000000000000), // [6.6e15, 6.7e15)
+    'fee_payments': (6700000000000000, 100000000000000), // [6.7e15, 6.8e15)
+  };
 
   static int idBaseOf(String collection) {
     final i = idSlots.indexOf(collection);
@@ -280,8 +296,11 @@ final class SchoolRecords {
   Future<int> newId(String collection) async {
     // Row 197 (Q10): a notice written beside another record (a day off) takes the notice
     // board's own range, so it can never collide with one published from «اطلاعیه‌ها».
+    final fee = feeIdRanges[collection];
     final (base, span) = collection == NoticeBoard.collection
         ? (NoticeBoard.idBase, NoticeBoard.idSpan)
+        : fee != null
+        ? fee
         : (idBaseOf(collection), idSlotSpan);
     var id = base + _rand(span);
     for (var i = 0; i < 8 && await engine.get(collection, id) != null; i++) {
