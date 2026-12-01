@@ -38,6 +38,7 @@ function normDigitsLocal(v) {
 const update = require('./update');
 const mirror = require('./mirror');
 const replicaPush = require('./replica-push'); /* ردیف ۲۱۴: بکاپ برون‌مرزی */
+const reportEdge = require('./report-edge'); /* گزارش لبه: کارنامهٔ رمزنگاری‌شده روی Pages */
 const tunnel = require('./tunnel');
 const helperJobs = require('./helper-jobs');
 /* ردیف ۱۴۵: مدارس، درخواست ثبت‌نام و اشتراک (برگردان p2) — فهرست مالک در صندوقچه */
@@ -1742,6 +1743,14 @@ async function api(req, res, url, ip) {
   }
 
   /* ── به‌روزرسانی درجا: بررسی، اعمال، بازگشت ─────────────────────── */
+  if (p === '/api/admin/reports/publish-edge' && m === 'POST') {
+    const body = await readBody(req).catch(() => ({}));
+    const r = await reportEdge.publish(store, DATA_DIR, { day: body && body.day, log: (m2) => logger.info('report_edge', { msg: m2 }) });
+    return json(r, r.ok ? 200 : 400);
+  }
+  if (p === '/api/reports/mine' && m === 'GET') {
+    return json({ ok: true, reports: reportEdge.mine(store, actor) });
+  }
   if (p === '/api/admin/update' && m === 'GET') {
     const plan = await update.plan(store, { force: false });
     const last = store.getMeta('update:last', null);

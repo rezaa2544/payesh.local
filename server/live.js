@@ -28,7 +28,7 @@ const s3mem = require('./s3mem');
 const outbox = require('./outbox');
 
 const REV_KEY = 'realtime/rev.json';
-const INTERVAL_MS = 1000;          /* هنگام فعالیت: هر ۱ ثانیه (خواستهٔ قبلی مالک) */
+const INTERVAL_MS = 5000;          /* حکم مالک: هنگام فعالیت ۵ ثانیه */
 const ACTIVE_WINDOW_MS = 120_000;  /* ردیف ۱۷۷: پس از هر فعالیت، ۲ دقیقه سریع */
 const IDLE_MAX_MS = 60_000;        /* بیکار ولی دستگاهی وصل است */
 const ASLEEP_MAX_MS = 300_000;     /* هیچ دستگاهی وصل نیست و فعالیتی نبوده */
