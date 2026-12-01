@@ -6401,6 +6401,22 @@ async function waitFor(fn, ms = 15000) {
     console.log('    ' + r.stdout.trim().split('\n').pop());
   });
 
+  /* ── «پایشِ پایش»: ضربان قلب ناوگان سمت مدرسه (fleet-report) ────────────── */
+  await test('پایشِ پایش: گزارش‌دهندهٔ ناوگان مدرسه — زمان‌بند، payload فقط شمارش (بدون PII)، نگاشت db_state، fail-soft بدون محیط، تحمل مانیتور خاموش/خراب (۶ بررسی)', async () => {
+    const { spawnSync } = require('child_process');
+    const r = spawnSync(process.execPath, [path.join(ROOT, 'tests/fleet-report.js')], { encoding: 'utf8', cwd: ROOT, timeout: 60000 });
+    assert.strictEqual(r.status, 0, 'fleet-report: ' + (r.stdout || '') + (r.stderr || ''));
+    console.log('    ' + r.stdout.trim().split('\n').pop());
+  });
+
+  /* ── «پایشِ پایش»: بک‌اند مالک — GET /health/fleet از سرویس مانیتور کلادفلر ── */
+  await test('پایشِ پایش: بک‌اند مالک — /health/fleet (auth:true) snapshot مانیتور را می‌خواند، بدون پیکربندی configured:false، خطای شبکه fail-soft با summary خالی (۵ بررسی)', async () => {
+    const { spawnSync } = require('child_process');
+    const r = spawnSync(process.execPath, [path.join(ROOT, 'tests/fleet-backend.js')], { encoding: 'utf8', cwd: ROOT, timeout: 60000 });
+    assert.strictEqual(r.status, 0, 'fleet-backend: ' + (r.stdout || '') + (r.stderr || ''));
+    console.log('    ' + r.stdout.trim().split('\n').pop());
+  });
+
   childExited = true;
   child.kill('SIGTERM');
   await new Promise(r => setTimeout(r, 300));
