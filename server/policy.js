@@ -3,6 +3,7 @@ const gradeScheme = require('./grade-scheme');
 const schoolCalendar = require('./school-calendar');
 const finance = require('./school-finance');
 const parentMsgs = require('./parent-msgs');
+const financeFees = require('./school-fees'); /* ردیف ۲۲۲ */
 const yearRollover = require('./year-rollover');
 const examRules = require('./exam-rules');
 /* ───────────────────────────────────────────────────────────────────
@@ -147,6 +148,10 @@ const COLLECTIONS = {
   trustees:         { write: ['manager'], read: ['manager'] },
   /* ردیف ۱۹۷ (Q12 / F27، F29): پیام ولی به مدرسه/دبیر/مشاور و نوبت مشاوره — server/parent-msgs.js */
   parent_msgs:      { write: ['manager', 'teacher', 'counselor', 'parent'], read: ['manager', 'teacher', 'counselor', 'parent'] },
+  /* ردیف ۲۲۲: دفتر هزینهٔ دانش‌آموزی — ثبت/اصلاح فقط مدیر؛ ولی فقط ردیف‌های فرزند خودش را می‌بیند */
+  fee_items:        { write: ['manager'], read: 'all' },
+  fee_assignments:  { write: ['manager'], read: ['manager', 'parent'] },
+  fee_payments:     { write: ['manager'], read: ['manager', 'parent'] },
 };
 
 const PROTECTED = new Set(['audit', 'devices', 'sessions', 'pair_codes', 'sync_log']);
@@ -405,6 +410,12 @@ function rowInScope(scope, collection, row) {
     /* ردیف ۱۹۷ (Q12 / F27): کمک/شهریهٔ ثبت‌شده برای فرزندِ همین ولی */
     case 'contributions':
       return scope.role === 'parent' && row.student_id != null && scope.studentIds.has(Number(row.student_id));
+    /* ردیف ۲۲۲: ولی تخصیص/پرداختِ فرزند خودش را می‌بیند؛ تعریف‌ها (fee_items) عمومی‌اند */
+    case 'fee_items':
+      return true;
+    case 'fee_assignments':
+    case 'fee_payments':
+      return scope.role === 'parent' && row.student_id != null && scope.studentIds.has(Number(row.student_id));
     case 'staff_attendance':
     case 'staff_posts':
     case 'app_settings':
@@ -498,6 +509,21 @@ function canWriteRow(store, user, role, collection, row, existing) {
   if (collection === 'grades' && role !== 'manager' && row && row !== existing &&
       (String(row.exam || '') === 'national' || (existing && String(existing.exam || '') === 'national'))) {
     return { ok: false, error: 'national_readonly' };
+  }
+  /* ردیف ۲۲۲: شکل ردیف‌های دفتر هزینه (برای مدیر هم سنجیده می‌شود) */
+  if (collection === 'fee_items' && row && row !== existing && (row.kind !== undefined || row.title !== undefined || row.amount !== undefined)) {
+    const fi = financeFees.feeItemIssue(row);
+    if (fi) return { ok: false, error: fi };
+  }
+  if (collection === 'fee_assignments' && row && row !== existing && (row.student_id !== undefined || row.amount !== undefined || row.item_id !== undefined)) {
+    const fi = financeFees.feeAssignmentIssue(row);
+    if (fi) return { ok: false, error: fi };
+  }
+  if (collection === 'fee_payments' && row && row !== existing && (row.amount !== undefined || row.receipt_no !== undefined || row.assignment_id !== undefined)) {
+    const fi = financeFees.feePaymentIssue(row);
+    if (fi) return { ok: false, error: fi };
+    const ri = financeFees.receiptNoIssue(row.receipt_no);
+    if (ri) return { ok: false, error: ri };
   }
   /* ردیف ۱۹۷ (Q07): شکل ردیف + «اثر واقعی» نوع مدرسه — شهریه فقط غیرانتفاعی، هیئت امنا فقط دولتی */
   if (collection === 'contributions' && row && row.amount !== undefined) {

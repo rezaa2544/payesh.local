@@ -73,6 +73,7 @@ function navConfig(role) {
   if (role === 'manager') {
     base.push(['home', '🏠', 'داشبورد'], ['users', '👥', 'کاربران'], ['followup', '⚠️', 'پیگیری'], ['classes', '🏛️', 'کلاس‌ها'],
       ['schedule', '🗓️', 'برنامه'], ['attendance-report', '✅', 'حضور'], ['leaves', '📨', 'مرخصی‌ها'], ['reports', '📑', 'گزارش‌ها'], ['cqueue', '📨', 'ارجاع مشاور'], ['pmsgs', '💬', 'پیام اولیا'],
+      ['fees', '💰', 'هزینه‌ها'],
       ['announcements', '📢', 'اطلاعیه‌ها'], ['health', '🩺', 'سلامت'], ['network', '🌐', 'شبکه'],
       ['cloud', '☁️', 'حافظهٔ ابری'], ['system', '⚙️', 'سیستم']);
   } else if (role === 'teacher') {
@@ -1520,6 +1521,213 @@ PAGES.classes = () => {
       </div>`).join('')}</div>` : empty('درسی تعریف نشده.')}`)}`;
 };
 
+/* ══════════════ ردیف ۲۲۲: دفتر هزینهٔ دانش‌آموزی (مدیر + ولی) ══════════════
+   همتای server/school-fees.js — کالکشن‌ها: fee_items · fee_assignments · fee_payments
+   ثبت دستی (بدون درگاه)؛ بدهی = تخصیص − پرداخت؛ «بخشوده» در ردیف تخصیص (status='waived') */
+const FEE_KINDS = ['service', 'camp', 'supplies', 'insurance', 'meal', 'uniform', 'other'];
+const FEE_KIND_FA = { service: 'سرویس', camp: 'اردو', supplies: 'لوازم‌التحریر', insurance: 'بیمه', meal: 'تغذیه', uniform: 'لباس فرم', other: 'سایر' };
+const FEE_APPLIES_FA = { school: 'همهٔ دانش‌آموزان', class: 'یک کلاس', student: 'یک دانش‌آموز' };
+const FEE_METHOD_FA = { cash: 'نقدی', card: 'کارت', transfer: 'واریز', other: 'سایر' };
+
+const feeList = c => list(c).filter(r => r && !r.deleted);
+const feeAssignmentsOf = sid => feeList('fee_assignments').filter(a => Number(a.student_id) === Number(sid));
+const feePaymentsOf = sid => feeList('fee_payments').filter(p => Number(p.student_id) === Number(sid));
+const feeDebtOf = (assignments, payments) => {
+  let assigned = 0, waived = 0, paid = 0;
+  for (const a of assignments) {
+    if (String(a.status) === 'waived') waived += Number(a.amount) || 0;
+    else assigned += Number(a.amount) || 0;
+  }
+  for (const p of payments) paid += Number(p.amount) || 0;
+  return { assigned, waived, paid, debt: Math.max(0, assigned - paid) };
+};
+/* به‌تفکیک تخصیص (ماندهٔ هر کدام) */
+function feeAssignmentDebts(assignments, payments) {
+  const paidBy = new Map();
+  for (const p of payments) {
+    const k = Number(p.assignment_id);
+    if (Number.isInteger(k)) paidBy.set(k, (paidBy.get(k) || 0) + (Number(p.amount) || 0));
+  }
+  return assignments.map(a => {
+    const paid = paidBy.get(Number(a.id)) || 0;
+    const waived = String(a.status) === 'waived';
+    const remaining = waived ? 0 : Math.max(0, (Number(a.amount) || 0) - paid);
+    return Object.assign({}, a, { paid, remaining, settled: waived || remaining === 0 });
+  });
+}
+const feeReceiptNo = () => {
+  const d = new Date();
+  const pad = n => String(n).padStart(2, '0');
+  const ymd = String(d.getFullYear()).slice(2) + pad(d.getMonth() + 1) + pad(d.getDate());
+  return 'R' + ymd + '-' + Math.floor(Math.random() * 0xffff).toString(16).toUpperCase().padStart(4, '0');
+};
+const feeItemTitle = a => {
+  const it = byId('fee_items', Number(a.item_id)) || {};
+  return a.title || it.title || (FEE_KIND_FA[it.kind] || 'هزینه');
+};
+
+/* کارت ولی: هزینه‌ها و بدهکاریِ فلان فرزند (فقط خواندنی) */
+function feeChildCard(k) {
+  const assigns = feeAssignmentDebts(feeAssignmentsOf(k.id), feePaymentsOf(k.id));
+  if (!assigns.length) return '';
+  const t = feeDebtOf(assigns, feePaymentsOf(k.id));
+  return card(`<b data-child="fees">💰 هزینه‌ها و اقساط</b><div class="table-wrap" style="margin-top:8px"><table><thead><tr><th>عنوان</th><th>سررسید</th><th>مبلغ (ریال)</th><th>پرداخت‌شده</th><th>مانده</th></tr></thead><tbody>
+    ${assigns.map(a => `<tr><td>${esc(feeItemTitle(a))}${String(a.status) === 'waived' ? ' <span class="badge">بخشوده</span>' : ''}</td><td class="small">${esc(a.due_date ? jdate(a.due_date) : '—')}${Number(a.installments) > 1 ? ` · ${fa(a.installments)} قسط` : ''}</td><td>${fa(Number(a.amount || 0).toLocaleString('en-US'))}</td><td>${fa(Number(a.paid || 0).toLocaleString('en-US'))}</td><td><b>${fa(Number(a.remaining || 0).toLocaleString('en-US'))}</b></td></tr>`).join('')}
+  </tbody></table></div>
+  <div class="row between" style="margin-top:6px"><span class="small muted">فقط برای دیدن است؛ ثبت پرداخت با دفتر مدرسه است.</span><span class="small">ماندهٔ کل: <b>${fa(t.debt.toLocaleString('en-US'))} ریال</b></span></div>`, 'tight');
+}
+
+PAGES.fees = () => {
+  if (S.role !== 'manager') return pageHead('هزینه‌ها') + empty('دسترسی ندارید.');
+  const items = feeList('fee_items').sort((a, b) => String(b.due_date || '').localeCompare(String(a.due_date || '')));
+  const assigns = feeList('fee_assignments');
+  const pays = feeList('fee_payments');
+  const students = sortBy(list('users').filter(u => u.role === 'student' && u.active !== false), 'name');
+  const classes = sortBy(list('classes').filter(c => String(c.kind || 'class') !== 'room'), 'name');
+  const tot = feeDebtOf(assigns, pays);
+  const openAssigns = feeAssignmentDebts(assigns, pays).filter(a => !a.settled);
+  const payerCount = new Set(assigns.map(a => Number(a.student_id))).size;
+
+  /* ── بخش ۱: تعریف هزینه‌ها ── */
+  const itemsRows = items.map(it => `<tr>
+      <td><b>${esc(it.title || '')}</b><div class="small muted">${esc(FEE_KIND_FA[it.kind] || 'سایر')}${it.mandatory === false ? ' · اختیاری' : ' · اجباری'}</div></td>
+      <td>${fa(Number(it.amount || 0).toLocaleString('en-US'))}</td>
+      <td class="small">${esc(FEE_APPLIES_FA[it.applies] || 'همه')}${it.applies === 'class' ? ' · ' + esc((byId('classes', Number(it.class_id)) || {}).name || '') : ''}${it.applies === 'student' ? ' · ' + esc((byId('users', Number(it.student_id)) || {}).name || '') : ''}</td>
+      <td class="small">${esc(it.due_date ? jdate(it.due_date) : '—')}${Number(it.installments) > 1 ? ` · ${fa(it.installments)} قسط` : ''}</td>
+      <td>${it.active === false ? badge('غیرفعال', 'amber') : badge('فعال', 'green')}</td>
+      <td class="nowrap"><button class="btn sm ghost" data-act="fee-item-edit" data-id="${esc(it.id)}">ویرایش</button>
+        <button class="btn sm ghost" data-act="fee-item-toggle" data-id="${esc(it.id)}">${it.active === false ? 'فعال' : 'غیرفعال'}</button>
+        <button class="btn sm ghost" data-act="fee-item-del" data-id="${esc(it.id)}" style="color:#b91c1c">حذف</button></td>
+    </tr>`).join('');
+  const itemsCard = card(`<div class="row between" style="margin-bottom:8px"><b>تعریف هزینه‌ها</b>
+      <button class="btn sm primary" data-act="fee-item-add">+ هزینهٔ جدید</button></div>
+    ${items.length ? `<div class="table-wrap"><table><thead><tr><th>عنوان</th><th>مبلغ (ریال)</th><th>مشمول</th><th>سررسید</th><th>وضعیت</th><th></th></tr></thead><tbody>${itemsRows}</tbody></table></div>`
+      : '<div class="small muted">هنوز هزینه‌ای تعریف نشده است. «+ هزینهٔ جدید» را بزنید (سرویس، اردو، لوازم، بیمه، تغذیه، لباس فرم یا سایر).</div>'}`);
+
+  /* ── بخش ۲: تخصیص به دانش‌آموزان ── */
+  const assignCard = card(`<div class="row between" style="margin-bottom:8px"><b>تخصیص هزینه</b><span class="small muted">${fa(assigns.length)} تخصیص · ${fa(payerCount)} دانش‌آموز</span></div>
+    <form data-form="fee-assign" class="row" style="gap:8px;flex-wrap:wrap;align-items:end">
+      <label class="field grow" style="min-width:180px"><span>هزینه *</span><select class="input" name="item_id" required>
+        <option value="">— انتخاب —</option>
+        ${items.filter(i => i.active !== false).map(i => `<option value="${esc(i.id)}">${esc(i.title)} — ${fa(Number(i.amount || 0).toLocaleString('en-US'))} ریال</option>`).join('')}
+      </select></label>
+      <label class="field" style="min-width:150px"><span>مشمول *</span><select class="input" name="scope">
+        <option value="school">همهٔ دانش‌آموزان</option>
+        <option value="class">یک کلاس</option>
+        <option value="student">یک دانش‌آموز</option>
+      </select></label>
+      <label class="field" style="min-width:150px"><span>کلاس</span><select class="input" name="class_id">
+        <option value="">—</option>
+        ${classes.map(c => `<option value="${esc(c.id)}">${esc(c.name)}</option>`).join('')}
+      </select></label>
+      <label class="field" style="min-width:180px"><span>دانش‌آموز</span><select class="input" name="student_id">
+        <option value="">—</option>
+        ${students.map(u => `<option value="${esc(u.id)}">${esc(u.name)}</option>`).join('')}
+      </select></label>
+      <button class="btn primary" type="submit">تخصیص بزن</button>
+    </form>
+    <div class="small muted" style="margin-top:6px">برای «همه» یا «کلاس» به ازای هر دانش‌آموز یک تخصیص با همان مبلغِ تعریف‌شده ساخته می‌شود (مبلغ در لحظهٔ تخصیص snapshot می‌شود).</div>`);
+
+  /* ── بخش ۳: ثبت پرداخت ── */
+  const openOptions = openAssigns.slice(0, 400).map(a => {
+    const u = byId('users', Number(a.student_id)) || {};
+    return `<option value="${esc(a.id)}">${esc(u.name || '—')} — ${esc(feeItemTitle(a))} — مانده ${fa(Number(a.remaining || 0).toLocaleString('en-US'))}</option>`;
+  }).join('');
+  const payCard = card(`<b>ثبت پرداخت (دستی)</b>
+    ${openAssigns.length ? `<form data-form="fee-pay" class="row" style="gap:8px;flex-wrap:wrap;align-items:end;margin-top:8px">
+      <label class="field grow" style="min-width:260px"><span>تخصیص باز *</span><select class="input" name="assignment_id" required>
+        <option value="">— انتخاب —</option>${openOptions}
+      </select></label>
+      <label class="field" style="min-width:140px"><span>مبلغ (ریال) *</span><input class="input ltr" name="amount" inputmode="numeric" required placeholder="0"></label>
+      <label class="field" style="min-width:150px"><span>تاریخ</span><input class="input ltr" name="date" type="date" value="${esc(todayISO())}"></label>
+      <label class="field" style="min-width:110px"><span>روش</span><select class="input" name="method">${Object.entries(FEE_METHOD_FA).map(([k, t]) => `<option value="${k}">${esc(t)}</option>`).join('')}</select></label>
+      <label class="field" style="min-width:120px"><span>شمارهٔ رسید</span><input class="input ltr" name="receipt_no" value="${esc(feeReceiptNo())}"></label>
+      <button class="btn primary" type="submit">ثبت پرداخت</button>
+    </form>` : '<div class="small muted" style="margin-top:6px">تخصیصِ پرداخت‌نشده‌ای نیست.</div>'}`);
+
+  /* ── بخش ۴: بدهکاران ── */
+  const perStudent = students.map(u => {
+    const a = feeAssignmentsOf(u.id), p = feePaymentsOf(u.id);
+    const t = feeDebtOf(a, p);
+    return Object.assign({}, u, t, { count: a.length });
+  }).filter(r => r.count > 0).sort((a, b) => b.debt - a.debt);
+  const debtors = perStudent.filter(r => r.debt > 0);
+  const debtRows = perStudent.map(r => `<tr><td>${esc(r.name)}</td><td class="small">${esc((byId('classes', Number(r.class_id)) || {}).name || '—')}</td><td>${fa(r.assigned.toLocaleString('en-US'))}</td><td>${fa(r.paid.toLocaleString('en-US'))}</td><td><b>${fa(r.debt.toLocaleString('en-US'))}</b></td></tr>`).join('');
+  const debtCard = card(`<div class="row between" style="margin-bottom:8px"><b>بدهکاران و تسویه‌ها</b>
+      <button class="btn sm" data-act="print">چاپ</button></div>
+    <div class="small muted" style="margin-bottom:6px">تخصیص ${fa(tot.assigned.toLocaleString('en-US'))} − پرداخت ${fa(tot.paid.toLocaleString('en-US'))} = <b>ماندهٔ ${fa(tot.debt.toLocaleString('en-US'))} ریال</b> (بخشوده ${fa(tot.waived.toLocaleString('en-US'))}) · ${fa(debtors.length)} بدهکار</div>
+    ${perStudent.length ? `<div class="table-wrap"><table><thead><tr><th>دانش‌آموز</th><th>کلاس</th><th>تخصیص (ریال)</th><th>پرداخت‌شده</th><th>مانده</th></tr></thead><tbody>${debtRows}</tbody></table></div>` : '<div class="small muted">هنوز تخصیصی ثبت نشده.</div>'}
+    ${openAssigns.length ? `<div class="table-wrap" style="margin-top:10px"><table><thead><tr><th>دانش‌آموز</th><th>هزینه</th><th>مانده (ریال)</th><th>سررسید</th><th></th></tr></thead><tbody>
+      ${openAssigns.slice(0, 200).map(a => {
+        const u = byId('users', Number(a.student_id)) || {};
+        return `<tr><td>${esc(u.name || '—')}</td><td class="small">${esc(feeItemTitle(a))}${Number(a.installments) > 1 ? ` · ${fa(a.installments)} قسط` : ''}</td><td>${fa(Number(a.remaining || 0).toLocaleString('en-US'))}</td><td class="small">${esc(a.due_date ? jdate(a.due_date) : '—')}</td><td class="nowrap"><button class="btn sm ghost" data-act="fee-item-waive" data-id="${esc(a.id)}">بخشودگی</button> <button class="btn sm ghost" data-act="fee-assign-del" data-id="${esc(a.id)}" style="color:#b91c1c">حذف</button></td></tr>`;
+      }).join('')}
+    </tbody></table></div>` : ''}`);
+
+  return `${pageHead('دفتر هزینهٔ دانش‌آموزی', 'سرویس · اردو · لوازم · بیمه · تغذیه — ثبت دستی؛ بدون درگاه آنلاین', '')}
+  <div class="grid">
+    ${statCard('📌', fa(items.length), 'هزینهٔ تعریف‌شده')}
+    ${statCard('🧾', fa(assigns.length), 'تخصیص')}
+    ${statCard('💰', fa(tot.debt.toLocaleString('en-US')), 'ماندهٔ کل (ریال)', tot.debt > 0 ? 'amber' : 'green')}
+  </div>
+  <div class="flow">${itemsCard}${assignCard}${payCard}${debtCard}</div>`;
+};
+
+/* فرم/عملیات هزینهٔ تازه و ویرایش (مودال) */
+function feeItemFormHtml(it) {
+  const e = it && it.id;
+  const sel = (name, pairs, val) => `<select class="input" name="${name}">${pairs.map(([v, t]) => `<option value="${esc(v)}" ${String(v) === String(val == null ? '' : val) ? 'selected' : ''}>${esc(t)}</option>`).join('')}</select>`;
+  const classes = sortBy(list('classes').filter(c => String(c.kind || 'class') !== 'room'), 'name').map(c => [c.id, c.name]);
+  const students = sortBy(list('users').filter(u => u.role === 'student' && u.active !== false), 'name').map(u => [u.id, u.name]);
+  return `<form data-form="fee-item">
+    ${e ? `<input type="hidden" name="id" value="${esc(it.id)}">` : ''}
+    <div class="row">
+      <label class="field grow"><span>نوع هزینه *</span>${sel('kind', FEE_KINDS.map(k => [k, FEE_KIND_FA[k]]), e ? it.kind : 'service')}</label>
+      <label class="field grow"><span>عنوان *</span><input class="input" name="title" required value="${esc(e ? it.title : '')}" placeholder="مثلاً سرویس مدرسهٔ برگشتی"></label>
+    </div>
+    <div class="row">
+      <label class="field grow"><span>مبلغ (ریال) *</span><input class="input ltr" name="amount" inputmode="numeric" required value="${esc(e ? it.amount : '')}" placeholder="0"></label>
+      <label class="field" style="min-width:120px"><span>سررسید</span><input class="input ltr" name="due_date" type="date" value="${esc(e ? (it.due_date || '') : '')}"></label>
+      <label class="field" style="min-width:100px"><span>اقساط</span><input class="input ltr" name="installments" inputmode="numeric" value="${esc(e ? (it.installments || 1) : 1)}"></label>
+    </div>
+    <div class="row">
+      <label class="field grow"><span>مشمول *</span>${sel('applies', Object.entries(FEE_APPLIES_FA), e ? it.applies : 'school')}</label>
+      <label class="field grow"><span>کلاس (اگر مشمول کلاس است)</span>${sel('class_id', [['', '—'], ...classes], e ? it.class_id : '')}</label>
+      <label class="field grow"><span>دانش‌آموز (اگر مشمول یک نفر است)</span>${sel('student_id', [['', '—'], ...students], e ? it.student_id : '')}</label>
+    </div>
+    <div class="row" style="margin-top:2px">
+      <label class="row small" style="gap:6px;align-items:center"><input type="checkbox" name="mandatory" ${e && it.mandatory === false ? '' : 'checked'}> هزینهٔ اجباری (با برداشتن تیک: اختیاری)</label>
+      <label class="row small" style="gap:6px;align-items:center"><input type="checkbox" name="active" ${e && it.active === false ? '' : 'checked'}> فعال</label>
+    </div>
+    <label class="field"><span>توضیح (اختیاری)</span><input class="input" name="note" value="${esc(e ? (it.note || '') : '')}" maxlength="500"></label>
+    <div class="small muted" style="line-height:2">هزینهٔ خدمتی است (سرویس/اردو/…)؛ این فرم هرگز «شهریه» نمی‌سازد — شهریه فقط برای مدرسهٔ غیردولتی در بخش کمک‌ها ثبت می‌شود (بخشنامهٔ ۱۴۰۵).</div>
+    <button class="btn primary block" style="margin-top:10px">${e ? 'ذخیرهٔ تغییرات' : 'ثبت هزینه'}</button>
+  </form>`;
+}
+function actFeeItemAdd() { S.modalTitle = 'هزینهٔ جدید'; modal(feeItemFormHtml(null)); }
+function actFeeItemEdit(id) {
+  const it = byId('fee_items', Number(id));
+  if (!it) return toast('پیدا نشد', 'err');
+  S.modalTitle = 'ویرایش — ' + (it.title || '');
+  modal(feeItemFormHtml(it));
+}
+function actFeeItemToggle(id) {
+  const it = byId('fee_items', Number(id));
+  if (!it) return;
+  putLocal('fee_items', Object.assign({}, it, { active: it.active === false }));
+  toast(it.active === false ? 'فعال شد' : 'غیرفعال شد', 'ok');
+  saveCache(); render();
+}
+function actFeeItemDel(id) {
+  const it = byId('fee_items', Number(id));
+  if (!it) return;
+  const used = feeList('fee_assignments').filter(a => Number(a.item_id) === Number(it.id)).length;
+  if (used) return toast('این هزینه ' + fa(used) + ' تخصیص دارد؛ اول تخصیص‌ها را حذف کنید یا «غیرفعال» بزنید.', 'err');
+  if (!confirm('هزینهٔ «' + (it.title || '') + '» حذف شود؟')) return;
+  removeLocal('fee_items', it.id);
+  toast('حذف شد', 'ok');
+  saveCache(); render();
+}
 /* ══════════════ برنامه و زنگ ══════════════ */
 PAGES.schedule = () => (typeof window.schedPage === 'function' ? window.schedPage() : empty('برنامه در دسترس نیست.'));
 
@@ -1871,6 +2079,7 @@ PAGES.child = (params) => {
   ${contrib.length ? card(`<b data-child="contrib">💳 کمک‌ها و پرداخت‌های ثبت‌شده</b><div class="table-wrap" style="margin-top:8px"><table><thead><tr><th>تاریخ</th><th>مبلغ (ریال)</th><th>بابت</th></tr></thead><tbody>
     ${contrib.map(c => `<tr><td>${esc(jdate(c.date || ''))}</td><td>${fa(Number(c.amount || 0).toLocaleString('en-US'))}</td><td class="small">${esc(c.purpose || (c.kind === 'tuition' ? 'شهریه' : 'کمک داوطلبانه'))}</td></tr>`).join('')}
   </tbody></table></div><div class="small muted" style="margin-top:6px">فقط برای دیدن است؛ ثبت و اصلاح با دفتر مدرسه است.</div>`, 'tight') : ''}
+  ${feeChildCard(k)}
   ${card(`<b>نمرات</b><div class="table-wrap" style="margin-top:8px"><table><thead><tr><th>درس</th><th>نوبت</th><th>نمره</th><th>وضعیت</th></tr></thead><tbody>
     ${grades.map(g => `<tr><td>${esc((byId('subjects', g.subject_id) || {}).name || '—')}</td><td class="small">${esc(g.term || '')}</td>
       <td><b>${esc(gradeValueText(g))}</b>${g.practical_score != null ? `<span class="small muted"> (عملی ${fa(g.practical_score)})</span>` : ''}</td>

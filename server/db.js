@@ -28,6 +28,9 @@ const INDEXERS = {
   leaves: d => ({ ref1: null, ref2: d.student_id, day: d.date }),
   internships: d => ({ ref1: null, ref2: d.student_id, day: d.date }),
   staff_attendance: d => ({ ref1: null, ref2: d.user_id, day: d.date }),
+  /* ردیف ۲۲۲: اسکوپ ولی روی تخصیص/پرداخت از راه student_id */
+  fee_assignments: d => ({ ref1: d.item_id || null, ref2: d.student_id, day: d.due_date || null }),
+  fee_payments: d => ({ ref1: d.assignment_id || null, ref2: d.student_id, day: d.date || null }),
   announcements: d => ({ ref1: null, ref2: null, day: d.date }),
   devices: d => ({ ref1: d.user_id, ref2: null, day: null }),
 };

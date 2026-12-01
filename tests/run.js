@@ -5824,6 +5824,8 @@ async function waitFor(fn, ms = 15000) {
       const { spawnSync } = require('child_process');
       const r = spawnSync(process.execPath, ['--experimental-sqlite', '--disable-warning=ExperimentalWarning', path.join(ROOT, 'tests/schools-145.js')], { encoding: 'utf8', cwd: ROOT, timeout: 180000 });
       assert.strictEqual(r.status, 0, 'schools-145: ' + (r.stdout || '').split('\n').filter(l => /^FAIL|SCHOOLS-145/.test(l)).join('\n') + (r.stderr || ''));
+      const rFees = spawnSync(process.execPath, [path.join(ROOT, 'tests/school-fees-222.js')], { encoding: 'utf8', cwd: ROOT, timeout: 60000 });
+      assert.strictEqual(rFees.status, 0, 'school-fees-222: ' + (rFees.stdout || '') + (rFees.stderr || ''));
       console.log('    ' + r.stdout.trim().split('\n').pop());
     });
 

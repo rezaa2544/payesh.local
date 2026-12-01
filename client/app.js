@@ -3379,6 +3379,25 @@ async function handleActionClick(e, el) {
       toast('از فهرست پیگیری برداشته شد', 'ok');
       return;
     }
+    /* ── دفتر هزینهٔ دانش‌آموزی (ردیف ۲۲۲) ───────────────────────── */
+    case 'fee-item-add': actFeeItemAdd(); return;
+    case 'fee-item-edit': actFeeItemEdit(id); return;
+    case 'fee-item-toggle': actFeeItemToggle(id); return;
+    case 'fee-item-del': actFeeItemDel(id); return;
+    case 'fee-item-waive': {
+      const a = byId('fee_assignments', Number(id));
+      if (a) { putLocal('fee_assignments', Object.assign({}, a, { status: a.status === 'waived' ? 'open' : 'waived' })); saveCache(); render(); toast(a.status === 'waived' ? 'از بخشودگی خارج شد' : 'تخصیص بخشوده شد', 'ok'); }
+      return;
+    }
+    case 'fee-assign-del': {
+      const a = byId('fee_assignments', Number(id));
+      if (!a) return;
+      const pays = list('fee_payments').filter(x => !x.deleted && Number(x.assignment_id) === Number(a.id));
+      if (pays.length) return toast('این تخصیص ' + fa(pays.length) + ' پرداخت ثبت‌شده دارد؛ اول پرداخت‌ها را حذف کنید.', 'err');
+      if (!confirm('تخصیص حذف شود؟')) return;
+      removeLocal('fee_assignments', a.id); saveCache(); render(); flushQueue();
+      return;
+    }
     case 'def-add': actDefAdd(el.getAttribute('data-kind'), el.getAttribute('data-name')); return;
     case 'def-edit': actDefEdit(id); return;
     case 'def-delete': {
@@ -3656,6 +3675,95 @@ async function deleteStudentWithParents(studentId) {
   return removedNames;
 }
 
+
+/* ردیف ۲۲۲: دفتر هزینهٔ دانش‌آموزی — فرم‌های هزینه/تخصیص/پرداخت */
+async function handleFeeForm(kind, f, recId) {
+  if (kind === 'fee-item') {
+    const id = f.id && f.id.value ? Number(f.id.value) : 0;
+    const title = String(f.title.value || '').trim();
+    if (title.length < 2) return toast('عنوان هزینه را بنویسید (دست‌کم ۲ حرف)', 'err');
+    const amount = Number(digitsOnly(f.amount.value));
+    if (!Number.isInteger(amount) || amount <= 0) return toast('مبلغ باید عددی بزرگ‌تر از صفر (ریال) باشد', 'err');
+    const applies = String(f.applies.value || 'school');
+    const classId = f.class_id && f.class_id.value ? Number(f.class_id.value) : null;
+    const studentId = f.student_id && f.student_id.value ? Number(f.student_id.value) : null;
+    if (applies === 'class' && !classId) return toast('کلاس را انتخاب کنید', 'err');
+    if (applies === 'student' && !studentId) return toast('دانش‌آموز را انتخاب کنید', 'err');
+    const inst = Number(digitsOnly(f.installments.value) || '1');
+    if (!Number.isInteger(inst) || inst < 1 || inst > 36) return toast('اقساط باید بین ۱ تا ۳۶ باشد', 'err');
+    const row = {
+      kind: String(f.kind.value || 'other'), title, amount, applies,
+      class_id: applies === 'class' ? classId : null,
+      student_id: applies === 'student' ? studentId : null,
+      due_date: String(f.due_date.value || '') || null,
+      installments: inst,
+      mandatory: !!(f.mandatory && f.mandatory.checked),
+      active: !!(f.active && f.active.checked),
+      note: String((f.note && f.note.value) || '').trim().slice(0, 500),
+    };
+    if (id) { putLocal('fee_items', Object.assign({}, byId('fee_items', id) || {}, row, { id })); }
+    else putLocal('fee_items', row);
+    closeModal(); saveCache(); render(); await flushQueue();
+    toast(id ? 'تغییرات ذخیره شد' : 'هزینه ثبت شد', 'ok');
+    return true;
+  }
+  if (kind === 'fee-assign') {
+    const itemId = Number(f.item_id.value || 0);
+    const it = byId('fee_items', itemId);
+    if (!it) return toast('هزینه را انتخاب کنید', 'err');
+    const scope = String(f.scope.value || 'school');
+    const classId = Number(f.class_id.value || 0) || null;
+    const studentId = Number(f.student_id.value || 0) || null;
+    let targets = [];
+    const students = list('users').filter(u => u.role === 'student' && u.active !== false);
+    if (scope === 'class') {
+      if (!classId) return toast('کلاس را انتخاب کنید', 'err');
+      targets = students.filter(u => Number(u.class_id) === classId);
+    } else if (scope === 'student') {
+      if (!studentId) return toast('دانش‌آموز را انتخاب کنید', 'err');
+      targets = students.filter(u => Number(u.id) === studentId);
+    } else {
+      targets = students;
+    }
+    if (!targets.length) return toast('هیچ دانش‌آموزی مشمول این تخصیص نیست', 'err');
+    for (const u of targets) {
+      putLocal('fee_assignments', {
+        item_id: it.id, student_id: u.id, class_id: classId || (scope === 'class' ? classId : (u.class_id || null)),
+        title: it.title || '', amount: Number(it.amount) || 0, due_date: it.due_date || null,
+        installments: Number(it.installments) || 1, status: 'open', kind: it.kind || 'other',
+      });
+    }
+    saveCache(); render(); await flushQueue();
+    toast(fa(targets.length) + ' تخصیص ثبت شد', 'ok');
+    return true;
+  }
+  if (kind === 'fee-pay') {
+    const assignmentId = Number(f.assignment_id.value || 0);
+    const a = byId('fee_assignments', assignmentId);
+    if (!a) return toast('تخصیص را انتخاب کنید', 'err');
+    const amount = Number(digitsOnly(f.amount.value));
+    if (!Number.isInteger(amount) || amount <= 0) return toast('مبلغ باید عددی بزرگ‌تر از صفر (ریال) باشد', 'err');
+    const date = String(f.date.value || '').trim();
+    if (!/^\d{4}-\d{2}-\d{2}$/.test(date)) return toast('تاریخ را درست وارد کنید', 'err');
+    const receipt = String(f.receipt_no.value || '').trim();
+    if (!receipt) return toast('شمارهٔ رسید لازم است', 'err');
+    if (list('fee_payments').some(p => !p.deleted && String(p.receipt_no) === receipt)) return toast('این شمارهٔ رسید قبلاً ثبت شده است', 'err');
+    putLocal('fee_payments', {
+      assignment_id: a.id, student_id: Number(a.student_id), amount, date,
+      receipt_no: receipt, method: String(f.method.value || 'cash'), note: '',
+    });
+    /* اگر مانده صفر شد، تخصیص خودکار «پرداخت‌شده» علامت می‌خورد */
+    const paid = list('fee_payments').filter(x => !x.deleted && Number(x.assignment_id) === Number(a.id)).reduce((s2, x) => s2 + (Number(x.amount) || 0), 0);
+    if (paid >= (Number(a.amount) || 0) && String(a.status) !== 'waived') {
+      putLocal('fee_assignments', Object.assign({}, a, { status: 'paid' }));
+    }
+    saveCache(); render(); await flushQueue();
+    toast('پرداخت ثبت شد — رسید ' + receipt, 'ok');
+    return true;
+  }
+  return false;
+}
+
 /* گروه ثبت‌نام = پایه + رشته. در متوسطهٔ دوم همین کافی است؛ «کلاس/اتاق»
    فقط در برنامهٔ هفتگی تعیین می‌شود، نه در بخش کاربران. */
 function ensureGroup(grade, branch) {
@@ -3701,6 +3809,7 @@ async function handleSubmit(form) {
   if (window.SCHED_FORMS && typeof window.SCHED_FORMS[kind] === 'function') {
     return window.SCHED_FORMS[kind](f, form);
   }
+  if (kind === 'fee-item' || kind === 'fee-assign' || kind === 'fee-pay') return handleFeeForm(kind, f);
 
   if (kind === 'scan-code') {
     const code = String((f.code && f.code.value) || '').trim();
