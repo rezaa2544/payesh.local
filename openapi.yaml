@@ -600,6 +600,36 @@ paths:
           $ref: '#/components/responses/Error'
         '403':
           $ref: '#/components/responses/Error'
+  /api/admin/reports/publish-edge:
+    post:
+      operationId: postApiAdminReportsPublishEdge
+      tags: [admin]
+      summary: "admin: POST admin/reports/publish-edge — ساخت بستهٔ کارنامهٔ رمزنگاری‌شدهٔ هر دانش‌آموز (gzip + AES‑256‑GCM با HKDF هر دانش‌آموز/دوره) و انتشار به Cloudflare Pages؛ اشاره‌گرها در مجموعهٔ گزارش لبه (خارج از pull پیش‌فرض). بدون PAYESH_REPORTS_CF_* چیزی ارسال نمی‌شود (ردیف شبیه‌سازی ۳۰ مدرسه، S9/S10)"
+      x-source: server/index.js:1746
+      requestBody:
+        required: false
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                day:
+                  type: string
+                  description: "برچسب دوره/ترم (ASCII یا فارسی؛ غیراسکی به d<sha256-10> تبدیل می‌شود)"
+              additionalProperties: false
+      responses:
+        '200':
+          $ref: '#/components/responses/Ok'
+        '400':
+          description: "fail-closed وقتی Cloudflare پیکربندی نشده: { ok:false, error:not_configured }"
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '401':
+          $ref: '#/components/responses/Error'
+        '403':
+          $ref: '#/components/responses/Error'
   /api/admin/restore-replica:
     post:
       operationId: postApiAdminRestoreReplica
@@ -2858,6 +2888,35 @@ paths:
       responses:
         '200':
           $ref: '#/components/responses/Ok'
+  /api/reports/mine:
+    get:
+      operationId: getApiReportsMine
+      tags: [ops]
+      summary: "کارنامه‌های من: اشاره‌گرهای گزارش لبهٔ خودِ کاربر (دانش‌آموز: خودش؛ ولی: فرزندانش؛ مدیر: همه) — url + کلید دوره + هش؛ محتوا فقط رمزگشایی محلی است"
+      x-source: server/index.js:1751
+      responses:
+        '200':
+          description: "{ ok:true, reports:[{ student_id, day, url, key, sha256, bytes }] }"
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  ok:
+                    type: boolean
+                  reports:
+                    type: array
+                    items:
+                      type: object
+                      properties:
+                        student_id: { type: integer }
+                        day: { type: string }
+                        url: { type: string }
+                        key: { type: string, description: "کلید AES‑256‑GCM بسته (base64)؛ فقط برای خودِ همین والد/دانش‌آموز/مدیر" }
+                        sha256: { type: string }
+                        bytes: { type: integer }
+        '401':
+          $ref: '#/components/responses/Error'
   /api/setup:
     post:
       operationId: postApiSetup
