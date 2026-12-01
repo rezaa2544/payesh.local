@@ -66,6 +66,10 @@ std::vector<std::wstring> Resolve(const std::wstring& host, HostErr& e);
 std::wstring OsVersionText();
 // Windows 7 / older (NT <= 6.1): used to force Chromium's software GL path and to log.
 bool IsWindows7OrOlder();
+DWORD WinBuildNumber();
+// Chromium 109 needs at least Windows 7 SP1 (build 7601); below that refuse to start
+// with a clear message instead of a renderer crash loop.
+bool IsSupportedWindows();
 std::wstring LocaleName();
 std::wstring HostName();
 std::wstring TempDir();

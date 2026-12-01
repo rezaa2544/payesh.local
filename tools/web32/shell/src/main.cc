@@ -176,6 +176,21 @@ int Main(HINSTANCE instance) {
     return 0;
   }
 
+  // Chromium 109 (this edition's engine) needs Windows 7 SP1 at the least. On an
+  // unpatched Win7 / Vista / XP it paints a frame or two and then the renderer dies in
+  // a loop — fail with a clear Persian message instead (field row 169, school photo 2).
+  if (!IsSupportedWindows()) {
+    ShellLog(L"unsupported windows: " + OsVersionText());
+    MessageBoxW(nullptr,
+                L"ویندوز این سیستم برای نسخهٔ ۳۲ بیتی پایش پشتیبانی نمی‌شود.\n"
+                L"حداقل لازم: ویندوز ۷ سرویس‌پک ۱ (SP1) یا بالاتر.\n"
+                L"ویندوز این سیستم: " + OsVersionText() + L"\n\n"
+                L"لطفاً سرویس‌پک ۱ ویندوز ۷ را نصب کنید و دوباره تلاش کنید.",
+                L"پایش", MB_ICONERROR | MB_OK);
+    if (mutex) CloseHandle(mutex);
+    return 2;
+  }
+
   const std::wstring data = DataDir();
   CefSettings s;
   s.no_sandbox = true;
