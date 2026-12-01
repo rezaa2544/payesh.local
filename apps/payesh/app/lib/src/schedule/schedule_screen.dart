@@ -1573,11 +1573,7 @@ class _SlotFormPageState extends State<SlotFormPage> {
         'slot-f-${pre}subject',
         '$label — درس',
         b.subject,
-        [
-          (null, '— انتخاب درس —'),
-          ...subjects,
-          (addNew, '＋ تعریف درس تازه…'),
-        ],
+        [(null, '— انتخاب درس —'), ...subjects, (addNew, '＋ تعریف درس تازه…')],
         (v) {
           if (v == addNew) {
             _targetKey = part;
@@ -1622,9 +1618,7 @@ class _SlotFormPageState extends State<SlotFormPage> {
                     _row(part)!.roomId == null &&
                     _row(part)!.room.isNotEmpty
                 ? 'مکان قبلی: ${_row(part)!.room}'
-                : (widget.classBased
-                      ? '— اتاق خود کلاس —'
-                      : '— انتخاب محل —'),
+                : (widget.classBased ? '— اتاق خود کلاس —' : '— انتخاب محل —'),
           ),
           ...rooms,
           (addNew, '＋ افزودن محل تازه…'),
@@ -1689,7 +1683,9 @@ class _SlotFormPageState extends State<SlotFormPage> {
             h2: cellBlock('h2'),
             w0: cellBlock('w0'),
             w1: cellBlock('w1'),
-            editingId: full?.id,
+            editingId:
+                full?.id ??
+                (widget.cell.isNotEmpty ? widget.cell.first.id : null),
             prevDay: _originDay,
             prevPeriod: _originPeriod,
           ),
@@ -1830,7 +1826,6 @@ class _SlotFormPageState extends State<SlotFormPage> {
     );
   }
 }
-
 
 /// Form `workdays` (`workdays-edit`).
 class WorkdaysPage extends StatefulWidget {

@@ -601,7 +601,10 @@ void main() {
       await choose(tester, 'slot-f-h1-subject', 'فیزیک');
       await choose(tester, 'slot-f-h1-teacher', '🟢 دبیر فیزیک');
       await tapKey(tester, 'slot-save'); // NEG: نیمهٔ دوم خالی
-      expect(textOf(tester, 'slot-form-error'), 'درسِ نیمهٔ دوم را انتخاب کنید');
+      expect(
+        textOf(tester, 'slot-form-error'),
+        'درسِ نیمهٔ دوم را انتخاب کنید',
+      );
       await choose(tester, 'slot-f-h2-subject', 'ریاضی');
       await choose(tester, 'slot-f-h2-teacher', '🟢 دبیر ریاضی');
       await tapKey(tester, 'slot-save');
@@ -617,10 +620,9 @@ void main() {
         for (final r in rows!)
           if (r.data['weekday'] == 1 && r.data['bell_order'] == 1) r,
       ];
-      expect(
-        [for (final r in inCell) r.data['part']],
-        containsAll(['h1', 'h2']),
-      );
+      expect([
+        for (final r in inCell) r.data['part'],
+      ], containsAll(['h1', 'h2']));
     },
   );
 
@@ -670,11 +672,7 @@ void main() {
     (tester) async {
       await openSchedule(tester);
       await tapKey(tester, 'sch-cell-4-1'); // چهارشنبه زنگ ۱
-      await choose(
-        tester,
-        'slot-f-format',
-        'بیکار (هیچ درسی در این زنگ نیست)',
-      );
+      await choose(tester, 'slot-f-format', 'بیکار (هیچ درسی در این زنگ نیست)');
       expect(find.byKey(const Key('slot-f-idle-hint')), findsOneWidget);
       expect(find.byKey(const Key('slot-f-subject')), findsNothing);
       await tapKey(tester, 'slot-save');
@@ -709,15 +707,12 @@ void main() {
         'تک‌زنگ (زنگ نصف می‌شود و دو درس در آن است)',
       );
       await tapKey(tester, 'slot-f-h1-teacher');
-      expect(
-        find.text('🔴 دبیر فیزیک — در این ساعت مشغول'),
-        findsOneWidget,
-      );
+      expect(find.text('🔴 دبیر فیزیک — در این ساعت مشغول'), findsOneWidget);
       await tester.tap(find.text('🔴 دبیر فیزیک — در این ساعت مشغول').last);
       await settle(tester);
       await choose(tester, 'slot-f-h1-subject', 'ریاضی');
       await choose(tester, 'slot-f-h2-subject', 'فیزیک');
-      await choose(tester, 'slot-f-h2-teacher', '🟢 دبیر ریاضی');
+      await choose(tester, 'slot-f-h2-teacher', '🟢 دبیر فیزیک');
       await tapKey(tester, 'slot-save');
       expect(textOf(tester, 'slot-form-error'), contains('تداخل ساعت'));
       // همان خانه، همین دبیر اما نیمهٔ دوم (اتم‌های متفاوت) ⇒ تداخل نیست
@@ -725,15 +720,14 @@ void main() {
       await choose(tester, 'slot-f-h2-teacher', '🟢 دبیر فیزیک');
       await tapKey(tester, 'slot-save');
       expect(find.byKey(const Key('slot-save')), findsNothing);
-      final rows = await tester.runAsync(() => s.engine.list('schedule', limit: 100));
-      expect(
-        [
-          for (final r in rows!)
-            if (r.data['weekday'] == 3 && r.data['bell_order'] == 1)
-              '${r.data['grade']}|${r.data['part']}|${r.data['teacher_id']}',
-        ],
-        containsAll(['هفتم|h1|10', 'هفتم|h2|11']),
+      final rows = await tester.runAsync(
+        () => s.engine.list('schedule', limit: 100),
       );
+      expect([
+        for (final r in rows!)
+          if (r.data['weekday'] == 3 && r.data['bell_order'] == 1)
+            '${r.data['grade']}|${r.data['part']}|${r.data['teacher_id']}',
+      ], containsAll(['هفتم|h1|10', 'هفتم|h2|11']));
     },
   );
 
