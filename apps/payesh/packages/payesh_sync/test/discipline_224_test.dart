@@ -16,8 +16,8 @@ DisciplineRules caseRules(Map<String, Object?> x) =>
 
 void main() {
   test('D224-01 shared vectors = client/discipline-rules.js', () {
-    final v = jsonDecode(File(vectors).readAsStringSync())
-        as Map<String, Object?>;
+    final v =
+        jsonDecode(File(vectors).readAsStringSync()) as Map<String, Object?>;
     for (final x in (v['cases']! as List).cast<Map>()) {
       final c = x.cast<String, Object?>();
       final got = analyzeDisciplineAll(caseInput(c), caseRules(c));
@@ -25,25 +25,32 @@ void main() {
     }
   });
 
-  test('D224-02 rule toggles: warn and critical can be switched off separately', () {
-    final input = <String, Object?>{
-      'now': '2026-12-01',
-      'discipline': [
-        for (var i = 0; i < 5; i++)
-          {'student_id': 1, 'kind': 'negative', 'date': '2026-11-0${i + 3}'},
-      ],
-      'attendance': [
-        for (var i = 0; i < 4; i++)
-          {'student_id': 1, 'status': 'absent', 'date': '2026-11-1${i + 1}'},
-      ],
-    };
-    final allOff = analyzeDisciplineAll(
-        input, const DisciplineRules(warnEnabled: false, criticalEnabled: false));
-    expect((allOff['students'] as List).first['level'], 'none');
-    final noCritical = analyzeDisciplineAll(
-        input, const DisciplineRules(warnReminders: 2, criticalEnabled: false));
-    expect((noCritical['students'] as List).first['level'], 'warn');
-  });
+  test(
+    'D224-02 rule toggles: warn and critical can be switched off separately',
+    () {
+      final input = <String, Object?>{
+        'now': '2026-12-01',
+        'discipline': [
+          for (var i = 0; i < 5; i++)
+            {'student_id': 1, 'kind': 'negative', 'date': '2026-11-0${i + 3}'},
+        ],
+        'attendance': [
+          for (var i = 0; i < 4; i++)
+            {'student_id': 1, 'status': 'absent', 'date': '2026-11-1${i + 1}'},
+        ],
+      };
+      final allOff = analyzeDisciplineAll(
+        input,
+        const DisciplineRules(warnEnabled: false, criticalEnabled: false),
+      );
+      expect((allOff['students'] as List).first['level'], 'none');
+      final noCritical = analyzeDisciplineAll(
+        input,
+        const DisciplineRules(warnReminders: 2, criticalEnabled: false),
+      );
+      expect((noCritical['students'] as List).first['level'], 'warn');
+    },
+  );
 
   test('D224-03 external message is present only when flagged and carries no internals', () {
     final flagged = analyzeDisciplineAll({
@@ -69,20 +76,23 @@ void main() {
     expect((quiet['students'] as List).first['external'], '');
   });
 
-  test('D224-04 declining subject (row 223) appears only alongside an alert', () {
-    final report = analyzeDisciplineAll({
-      'now': '2026-12-01',
-      'discipline': [
-        {'student_id': 1, 'kind': 'negative', 'date': '2026-11-05'},
-      ],
-      'attendance': [],
-      'insights': {
-        '1': ['ریاضی'],
-      },
-    });
-    final s = (report['students'] as List).first as Map;
-    expect(s['level'], 'none');
-    expect(s['declining'], isEmpty);
-    expect(s['reasons'], isEmpty);
-  });
+  test(
+    'D224-04 declining subject (row 223) appears only alongside an alert',
+    () {
+      final report = analyzeDisciplineAll({
+        'now': '2026-12-01',
+        'discipline': [
+          {'student_id': 1, 'kind': 'negative', 'date': '2026-11-05'},
+        ],
+        'attendance': [],
+        'insights': {
+          '1': ['ریاضی'],
+        },
+      });
+      final s = (report['students'] as List).first as Map;
+      expect(s['level'], 'none');
+      expect(s['declining'], isEmpty);
+      expect(s['reasons'], isEmpty);
+    },
+  );
 }

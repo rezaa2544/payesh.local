@@ -293,7 +293,10 @@ class _FollowupScreenState extends State<FollowupScreen> {
 
   /// Row 224: «پیام به ولی» — از هشدار انضباطی با پیش‌پرِ فرم «پیامک» برو (همتای web
   /// actDisciplineSms: purpose=custom، متن بیرونیِ بی‌جزئیات، تأیید با خودِ مدیر).
-  Future<void> _smsToParent(BuildContext context, Map<String, Object?> alert) async {
+  Future<void> _smsToParent(
+    BuildContext context,
+    Map<String, Object?> alert,
+  ) async {
     final sid = SchoolRecords.asInt(alert['student_id']);
     if (sid == null) return;
     final to = await c.parentPhoneOf(sid);
@@ -301,7 +304,9 @@ class _FollowupScreenState extends State<FollowupScreen> {
     if (to == null) {
       ScaffoldMessenger.of(context).showSnackBar(
         const SnackBar(
-          content: Text('شمارهٔ همراه هیچ ولی‌ای برای این دانش‌آموز ثبت نشده — از «کاربران» ثبت کنید'),
+          content: Text(
+            'شمارهٔ همراه هیچ ولی‌ای برای این دانش‌آموز ثبت نشده — از «کاربران» ثبت کنید',
+          ),
         ),
       );
       return;
@@ -310,12 +315,13 @@ class _FollowupScreenState extends State<FollowupScreen> {
       'purpose': 'custom',
       'to': to,
       'student': '${alert['name'] ?? ''}',
-      'message': smsDisciplineExternalFa,
+      'message': externalDisciplineMessage,
     };
     await Navigator.of(context).push(
       MaterialPageRoute<void>(
         builder: (_) => SchoolOwned(
-          create: () => SmsController(source: c.source, role: c.role, uid: c.uid),
+          create: () =>
+              SmsController(source: c.source, role: c.role, uid: c.uid),
           page: (sc) => SmsScreen(
             controller: sc as SmsController,
             sync: widget.sync,

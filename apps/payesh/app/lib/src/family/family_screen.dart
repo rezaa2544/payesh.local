@@ -11,7 +11,8 @@ import '../pulse/d2.dart';
 import '../pulse/pulse.dart';
 import '../pulse/web.dart';
 import '../sync_badge.dart';
-import '../users/users_screen.dart' show disciplineCard, studentHomeBlocks, insightsCard;
+import '../users/users_screen.dart'
+    show disciplineCard, studentHomeBlocks, insightsCard;
 import 'family_controller.dart';
 import 'leave_fields.dart';
 
@@ -923,7 +924,13 @@ List<Widget> _childExtras(
           title('💰 هزینه‌ها و اقساط'),
           const SizedBox(height: 8),
           WebTable(
-            head: const ['عنوان', 'سررسید', 'مبلغ (ریال)', 'پرداخت‌شده', 'مانده'],
+            head: const [
+              'عنوان',
+              'سررسید',
+              'مبلغ (ریال)',
+              'پرداخت‌شده',
+              'مانده',
+            ],
             rows: [
               for (final a in c.childFees)
                 [
@@ -934,10 +941,10 @@ List<Widget> _childExtras(
                       Text(
                         SchoolRecords.str(a['title']).isNotEmpty
                             ? SchoolRecords.str(a['title'])
-                            : (feeKindFa[SchoolRecords.str(a['kind'])] ?? 'هزینه'),
+                            : (feeKindFa[SchoolRecords.str(a['kind'])] ??
+                                  'هزینه'),
                       ),
-                      if (a['status'] == 'waived')
-                        const WebBadge('بخشوده'),
+                      if (a['status'] == 'waived') const WebBadge('بخشوده'),
                     ],
                   ),
                   Text(
@@ -1675,4 +1682,3 @@ class _SlotRow extends StatelessWidget {
     );
   }
 }
-

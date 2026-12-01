@@ -1810,172 +1810,158 @@ void main() {
   }, skip: skip);
   // ───────────────── W222/W225 — دفتر هزینه و پنل پیامک (ردیف‌های ۲۲۲ و ۲۲۵) ─────────────────
 
-  test(
-    'W222-IT-01 the fee book end to end: offline define + assign + pay → queued → server; '
-    'a second manager device computes the same debt; the parent pulls only own child rows; '
-    'a teacher pulls none of it',
-    () async {
-      final other = Device(server, managerLogin, seed: 21);
-      await other.pull();
-      final b = FeesBook(other.db);
-      final item = await b.addItem(
-        kind: 'service',
-        title: 'سرویس تست ۲۲۲',
-        amount: 1500000,
-        applies: 'student',
-        studentId: w10Student,
-        dueDate: '2026-12-10',
-        installments: 2,
-      );
-      expect(
-        item.id,
-        isNotNull,
-        reason: 'fee_items is in the row-128 id range slot',
-      );
-      expect((await other.sync()).waiting, 0);
-      final srvItem = await serverRow('fee_items', item.id!);
-      expect(srvItem, isNotNull);
-      expect(srvItem!['amount'], 1500000);
-      expect(srvItem['installments'], 2);
+  test('W222-IT-01 the fee book end to end: offline define + assign + pay → queued → server; '
+      'a second manager device computes the same debt; the parent pulls only own child rows; '
+      'a teacher pulls none of it', () async {
+    final other = Device(server, managerLogin, seed: 21);
+    await other.pull();
+    final b = FeesBook(other.db);
+    final item = await b.addItem(
+      kind: 'service',
+      title: 'سرویس تست ۲۲۲',
+      amount: 1500000,
+      applies: 'student',
+      studentId: w10Student,
+      dueDate: '2026-12-10',
+      installments: 2,
+    );
+    expect(
+      item.id,
+      isNotNull,
+      reason: 'fee_items is in the row-128 id range slot',
+    );
+    expect((await other.sync()).waiting, 0);
+    final srvItem = await serverRow('fee_items', item.id!);
+    expect(srvItem, isNotNull);
+    expect(srvItem!['amount'], 1500000);
+    expect(srvItem['installments'], 2);
 
-      await FeesBook(other.db).assignScope(
-        itemId: item.id!,
-        scope: 'student',
-        studentId: w10Student,
-      );
-      expect((await other.sync()).waiting, 0);
-      final assigns = [
-        for (final r in await serverRows('fee_assignments'))
-          if (r['student_id'] == w10Student) r,
-      ];
-      expect(assigns, isNotEmpty);
-      final assignId = (assigns.last['id'] as num).toInt();
-      expect(assigns.last['title'], 'سرویس تست ۲۲۲');
-      expect(assigns.last['status'], 'open');
+    await FeesBook(other.db)
+        .assignScope(itemId: item.id!, scope: 'student', studentId: w10Student);
+    expect((await other.sync()).waiting, 0);
+    final assigns = [
+      for (final r in await serverRows('fee_assignments'))
+        if (r['student_id'] == w10Student) r,
+    ];
+    expect(assigns, isNotEmpty);
+    final assignId = (assigns.last['id'] as num).toInt();
+    expect(assigns.last['title'], 'سرویس تست ۲۲۲');
+    expect(assigns.last['status'], 'open');
 
-      final pay = await FeesBook(other.db).addPayment(
-        assignmentId: assignId,
-        amount: 500000,
-        date: '2026-12-01',
-        receiptNo: 'TEST-222-1',
-        method: 'cash',
-      );
-      expect((await other.sync()).waiting, 0);
-      final srvPay = await serverRow('fee_payments', pay.id!);
-      expect(srvPay, isNotNull);
-      expect(srvPay!['amount'], 500000);
+    final pay = await FeesBook(other.db).addPayment(
+      assignmentId: assignId,
+      amount: 500000,
+      date: '2026-12-01',
+      receiptNo: 'TEST-222-1',
+      method: 'cash',
+    );
+    expect((await other.sync()).waiting, 0);
+    final srvPay = await serverRow('fee_payments', pay.id!);
+    expect(srvPay, isNotNull);
+    expect(srvPay!['amount'], 500000);
 
-      // a second manager device: same debt from its own pulled copy (۱٫۵۰۰٫۰۰۰ − ۵۰۰٫۰۰۰)
-      final second = Device(server, managerLogin, seed: 22);
-      await second.pull();
-      final money = debtOf(
-        [
-          {...assigns.last, 'id': assignId},
-        ],
-        [
-          {...srvPay, 'id': pay.id!},
-        ],
-      );
-      expect(money.debt, 1000000);
+    // a second manager device: same debt from its own pulled copy (۱٫۵۰۰٫۰۰۰ − ۵۰۰٫۰۰۰)
+    final second = Device(server, managerLogin, seed: 22);
+    await second.pull();
+    final money = debtOf(
+      [
+        {...assigns.last, 'id': assignId},
+      ],
+      [
+        {...srvPay, 'id': pay.id!},
+      ],
+    );
+    expect(money.debt, 1000000);
 
-      // the father signs in; he pulls his child's rows, and never a teacher's view of them
-      final fatherRow = (await serverRows('users'))
-          .firstWhere((u) => u['phone'] == '09351110129');
-      final fatherId = (fatherRow['id'] as num).toInt();
-      final m = accountsOf(managerLogin);
-      await m.setCredentials(fatherId, password: 'pedar-222');
-      final fatherLogin = await lan.login(
-        server: server,
-        phone: '09351110129',
-        password: 'pedar-222',
-        deviceName: 'it-w222-father',
-      );
-      expect(fatherLogin.role, 'parent');
-      final dad = Device(server, fatherLogin, seed: 23);
-      await dad.pull();
-      final assignOnDad = await dad.db.get('fee_assignments', assignId);
-      expect(assignOnDad, isNotNull);
-      expect(
-        await dad.db.get('fee_payments', pay.id!),
-        isNotNull,
-        reason: 'a parent reads the payments of their own child',
-      );
+    // the father signs in; he pulls his child's rows, and never a teacher's view of them
+    final fatherRow = (await serverRows('users'))
+        .firstWhere((u) => u['phone'] == '09351110129');
+    final fatherId = (fatherRow['id'] as num).toInt();
+    final m = accountsOf(managerLogin);
+    await m.setCredentials(fatherId, password: 'pedar-222');
+    final fatherLogin = await lan.login(
+      server: server,
+      phone: '09351110129',
+      password: 'pedar-222',
+      deviceName: 'it-w222-father',
+    );
+    expect(fatherLogin.role, 'parent');
+    final dad = Device(server, fatherLogin, seed: 23);
+    await dad.pull();
+    final assignOnDad = await dad.db.get('fee_assignments', assignId);
+    expect(assignOnDad, isNotNull);
+    expect(
+      await dad.db.get('fee_payments', pay.id!),
+      isNotNull,
+      reason: 'a parent reads the payments of their own child',
+    );
 
-      // NEG: a teacher pulls the same server — the fee rows never reach their device
-      await teacher.pull();
-      expect(await teacher.db.get('fee_assignments', assignId), isNull);
-      expect(await teacher.db.get('fee_payments', pay.id!), isNull);
-      // NEG: a teacher cannot define a fee on the device either
-      await expectLater(
-        FeesBook(teacher.db).addItem(
-          kind: 'camp',
-          title: 'اردو نباید برود',
-          amount: 1000,
+    // NEG: a teacher pulls the same server — the fee rows never reach their device
+    await teacher.pull();
+    expect(await teacher.db.get('fee_assignments', assignId), isNull);
+    expect(await teacher.db.get('fee_payments', pay.id!), isNull);
+    // NEG: a teacher cannot define a fee on the device either
+    await expectLater(
+      FeesBook(teacher.db)
+          .addItem(kind: 'camp', title: 'اردو نباید برود', amount: 1000),
+      throwsA(
+        isA<RecordFailure>().having((f) => f.code, 'code', 'not_allowed'),
+      ),
+    );
+    expect(teacher.outbox.list(), isEmpty);
+    negatives += 2;
+
+    // waive → the debt of that assignment becomes zero on a fresh pull
+    await FeesBook(other.db).waiveAssignment(assignId);
+    expect((await other.sync()).waiting, 0);
+    expect((await serverRow('fee_assignments', assignId))!['status'], 'waived');
+    passed++;
+  }, skip: skip);
+
+  test('W225-IT-01 the SMS panel: purposes + the 20/day cap + preview render; with the panel off '
+      'every send (even the test SMS) is a disabled result, never a crash; NEG a teacher is refused', () async {
+    final m = adminOf(managerLogin);
+    final st = await m.smsStatus();
+    expect(st.purposes, containsAll(['absent', 'late', 'fee_due', 'custom']));
+    expect(st.limitPerDay, 20);
+
+    final preview = await m.smsPreview(
+      purpose: 'fee_due',
+      vars: const {
+        'student': 'کیوان واردشده',
+        'title': 'سرویس تست ۲۲۲',
+        'amount': '۱٬۵۰۰٬۰۰۰',
+        'date': '۲۰ آذر ۱۴۰۵',
+      },
+    );
+    expect(preview, contains('کیوان واردشده'));
+    expect(preview, contains('سرویس تست ۲۲۲'));
+
+    // the panel is off by default — the result is «disabled», and no SMS is sent
+    final send = await m.smsSend(
+      to: '09120000000',
+      purpose: 'notice',
+      message: 'تست ۲۲۵',
+    );
+    expect(send.ok, isFalse);
+    expect(send.error, 'sms_disabled');
+    expect(send.messageFa, contains('خاموش'));
+    final testSms = await m.smsTest(to: '09120000000');
+    expect(testSms.ok, isFalse);
+    expect(testSms.error, 'sms_disabled');
+
+    // NEG: a teacher can neither read nor use the panel
+    await expectLater(
+      adminOf(teacherLogin).smsStatus(),
+      throwsA(
+        isA<AdminFailure>().having(
+          (f) => f.kind,
+          'kind',
+          AdminError.notManager,
         ),
-        throwsA(
-          isA<RecordFailure>().having((f) => f.code, 'code', 'not_allowed'),
-        ),
-      );
-      expect(teacher.outbox.list(), isEmpty);
-      negatives += 2;
-
-      // waive → the debt of that assignment becomes zero on a fresh pull
-      await FeesBook(other.db).waiveAssignment(assignId);
-      expect((await other.sync()).waiting, 0);
-      expect((await serverRow('fee_assignments', assignId))!['status'], 'waived');
-      passed++;
-    },
-    skip: skip,
-  );
-
-  test(
-    'W225-IT-01 the SMS panel: purposes + the 20/day cap + preview render; with the panel off '
-    'every send (even the test SMS) is a disabled result, never a crash; NEG a teacher is refused',
-    () async {
-      final m = adminOf(managerLogin);
-      final st = await m.smsStatus();
-      expect(st.purposes, containsAll(['absent', 'late', 'fee_due', 'custom']));
-      expect(st.limitPerDay, 20);
-
-      final preview = await m.smsPreview(
-        purpose: 'fee_due',
-        vars: const {
-          'student': 'کیوان واردشده',
-          'title': 'سرویس تست ۲۲۲',
-          'amount': '۱٬۵۰۰٬۰۰۰',
-          'date': '۲۰ آذر ۱۴۰۵',
-        },
-      );
-      expect(preview, contains('کیوان واردشده'));
-      expect(preview, contains('سرویس تست ۲۲۲'));
-
-      // the panel is off by default — the result is «disabled», and no SMS is sent
-      final send = await m.smsSend(
-        to: '09120000000',
-        purpose: 'notice',
-        message: 'تست ۲۲۵',
-      );
-      expect(send.ok, isFalse);
-      expect(send.error, 'sms_disabled');
-      expect(send.messageFa, contains('خاموش'));
-      final testSms = await m.smsTest(to: '09120000000');
-      expect(testSms.ok, isFalse);
-      expect(testSms.error, 'sms_disabled');
-
-      // NEG: a teacher can neither read nor use the panel
-      await expectLater(
-        adminOf(teacherLogin).smsStatus(),
-        throwsA(
-          isA<AdminFailure>().having(
-            (f) => f.kind,
-            'kind',
-            AdminError.notManager,
-          ),
-        ),
-      );
-      negatives++;
-      passed++;
-    },
-    skip: skip,
-  );
+      ),
+    );
+    negatives++;
+    passed++;
+  }, skip: skip);
 }

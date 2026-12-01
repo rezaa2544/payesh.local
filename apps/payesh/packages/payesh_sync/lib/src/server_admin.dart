@@ -423,7 +423,9 @@ final class SmsSendResult {
     return SmsSendResult(
       ok: j['ok'] == true,
       error: j['error'] is String ? '${j['error']}' : null,
-      retryAfterSeconds: ra is num ? ra.toInt() : double.tryParse('${ra ?? ''}')?.toInt(),
+      retryAfterSeconds: ra is num
+          ? ra.toInt()
+          : double.tryParse('${ra ?? ''}')?.toInt(),
     );
   }
 
@@ -440,7 +442,8 @@ final class SmsSendResult {
     'bad_purpose' => 'هدف نامعتبر است',
     'bad_message' => 'متن معتبر نیست یا خالی است (برای «اطلاعیه» و «متن سفارشی» متن خودتان را بنویسید)',
     'bad_purpose_or_message' => 'هدف یا متن معتبر نیست',
-    'sms_send_failed' => 'ارسال از سمت مخابرات ناموفق بود — کمی بعد دوباره بزنید',
+    'sms_send_failed' =>
+      'ارسال از سمت مخابرات ناموفق بود — کمی بعد دوباره بزنید',
     final e => 'انجام نشد: $e',
   };
 }
@@ -972,7 +975,10 @@ final class LanServerAdmin implements ServerAdminApi {
 
   /// POSTهای ارسال: خطای مخابراتی/سهمیه/خاموشی پنل «نتیجه» است نه استثنا (مثل tunnelAction)؛
   /// فقط قطعی سرور یا غیرادمین بودن استثنا می‌شود.
-  Future<SmsSendResult> _smsOutcome(String path, Map<String, Object?> body) async {
+  Future<SmsSendResult> _smsOutcome(
+    String path,
+    Map<String, Object?> body,
+  ) async {
     try {
       return SmsSendResult.fromJson(await _call('POST', path, body));
     } on AdminFailure catch (e) {

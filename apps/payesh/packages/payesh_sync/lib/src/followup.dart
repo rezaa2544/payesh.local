@@ -14,8 +14,7 @@ import 'school_structure.dart' show SchoolStructure;
 import 'records.dart';
 import 'school_import.dart' show importFieldOk, importProblemFields;
 import 'insights.dart' show analyzeAll;
-import 'discipline_rules.dart'
-    show analyzeDisciplineAll, DisciplineRules;
+import 'discipline_rules.dart' show analyzeDisciplineAll, DisciplineRules;
 
 final class FollowupStudent {
   const FollowupStudent({
@@ -203,7 +202,9 @@ final class Followup {
           return DisciplineRules.fromJson(r.data);
         }
       }
-    } catch (_) {/* fail-soft: defaults */}
+    } catch (_) {
+      /* fail-soft: defaults */
+    }
     return const DisciplineRules();
   }
 
@@ -239,15 +240,12 @@ final class Followup {
           }
         }
       }
-      final rep2 = analyzeDisciplineAll(
-        {
-          'now': _todayIso(),
-          'discipline': [for (final d in discRows) d.data],
-          'attendance': [for (final a in attRows) a.data],
-          'insights': declines,
-        },
-        await _disciplineRules(),
-      );
+      final rep2 = analyzeDisciplineAll({
+        'now': _todayIso(),
+        'discipline': [for (final d in discRows) d.data],
+        'attendance': [for (final a in attRows) a.data],
+        'insights': declines,
+      }, await _disciplineRules());
       final nameOf = {for (final u in users) u.id: _s(u.data['name'])};
       return [
         for (final a in (rep2['students'] as List))

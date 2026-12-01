@@ -52,7 +52,8 @@ num? scoreOf(Map<String, Object?>? g) {
   return _num(g['score']);
 }
 
-double? _avgNums(List<num> xs) => xs.isEmpty ? null : xs.reduce((a, b) => a + b) / xs.length;
+double? _avgNums(List<num> xs) =>
+    xs.isEmpty ? null : xs.reduce((a, b) => a + b) / xs.length;
 
 List<Map<String, Object?>> approvedGrades(List<Map<String, Object?>> rows) =>
     rows.where((g) => scoreOf(g) != null).toList(growable: false);
@@ -85,10 +86,12 @@ Map<String, Object?> analyzeStudent(
   InsightRules rules = const InsightRules(),
 ]) {
   final sid = (_num(studentId) ?? 0).toInt();
-  final grades = approvedGrades((input['grades'] as List? ?? [])
-      .cast<Map>()
-      .map((g) => g.cast<String, Object?>())
-      .toList());
+  final grades = approvedGrades(
+    (input['grades'] as List? ?? [])
+        .cast<Map>()
+        .map((g) => g.cast<String, Object?>())
+        .toList(),
+  );
   final subjects = (input['subjects'] as List? ?? [])
       .cast<Map>()
       .map((s) => s.cast<String, Object?>())
@@ -109,7 +112,8 @@ Map<String, Object?> analyzeStudent(
     rows.sort(_byChronological);
     final scores = rows.map((r) => scoreOf(r)!).toList();
     final mean = _avgNums(scores);
-    if (mean != null && scores.length >= rules.minGrades &&
+    if (mean != null &&
+        scores.length >= rules.minGrades &&
         mean < rules.weakBelow) {
       weak.add({
         'subject_id': subjId,
@@ -136,22 +140,30 @@ Map<String, Object?> analyzeStudent(
   });
   weak.sort((a, b) {
     final c = (a['avg'] as num).compareTo(b['avg'] as num);
-    return c != 0 ? c : (a['subject_id'] as int).compareTo(b['subject_id'] as int);
+    return c != 0
+        ? c
+        : (a['subject_id'] as int).compareTo(b['subject_id'] as int);
   });
   declining.sort((a, b) {
     final c = (b['drop'] as num).compareTo(a['drop'] as num);
-    return c != 0 ? c : (a['subject_id'] as int).compareTo(b['subject_id'] as int);
+    return c != 0
+        ? c
+        : (a['subject_id'] as int).compareTo(b['subject_id'] as int);
   });
 
   final sessions = (input['attendance'] as List? ?? [])
       .cast<Map>()
       .map((a) => a.cast<String, Object?>())
-      .where((a) => (_num(a['student_id']) ?? -1).toInt() == sid &&
-          a['deleted'] != true)
+      .where(
+        (a) =>
+            (_num(a['student_id']) ?? -1).toInt() == sid &&
+            a['deleted'] != true,
+      )
       .toList();
   final absent = sessions.where((a) => _str(a['status']) == 'absent').length;
   final pct = sessions.isEmpty ? 0.0 : absent / sessions.length;
-  final highAbsence = sessions.length >= rules.absenceMinSessions &&
+  final highAbsence =
+      sessions.length >= rules.absenceMinSessions &&
       pct >= rules.absenceHighPct;
 
   final overall = _avgNums(mine.map((g) => scoreOf(g)!).toList());
@@ -176,8 +188,7 @@ Map<String, Object?> analyzeStudent(
       'pct': _round2(pct),
     },
     'high_absence': highAbsence,
-    'needs_attention':
-        weak.isNotEmpty || declining.isNotEmpty || highAbsence,
+    'needs_attention': weak.isNotEmpty || declining.isNotEmpty || highAbsence,
     'reasons': reasons,
   };
 }
@@ -198,9 +209,7 @@ Map<String, Object?> analyzeAll(
   final sorted = ids.toList()..sort();
   return {
     'v': 1,
-    'students': [
-      for (final id in sorted) analyzeStudent(input, id, rules),
-    ],
+    'students': [for (final id in sorted) analyzeStudent(input, id, rules)],
   };
 }
 

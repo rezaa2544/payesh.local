@@ -1632,7 +1632,11 @@ List<Widget> studentHomeBlocks(StudentRecord r, String today) {
 /// Row 223 — کارت «تحلیل خودکار تحصیلی»: ضعف درسی موضوعی، روند نزولی، غیبت بالا؛
 /// موتور خالص (payesh_sync `analyzeStudent`) روی دادهٔ همین دستگاه — آفلاین کامل؛
 /// هیچ توصیه‌ای فراتر از داده نمایش داده نمی‌شود.
-Widget insightsCard(StudentRecord r, {String keyPrefix = 'ins', VoidCallback? onMsg}) {
+Widget insightsCard(
+  StudentRecord r, {
+  String keyPrefix = 'ins',
+  VoidCallback? onMsg,
+}) {
   final ins = r.insights;
   final reasons = (ins?['reasons'] as List?)?.cast<Object?>() ?? const [];
   final gradeCount = (ins?['grade_count'] as num?) ?? 0;

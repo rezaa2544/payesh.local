@@ -261,7 +261,8 @@ class _SchoolsRegistrySectionState extends State<SchoolsRegistrySection>
   Future<void> _approve(Map<String, Object?> r) async {
     final id = '${r['id']}';
     /* ردیف ۲۲۸: درخواست «از سایت» نام‌کاربری/رمز ندارد ⇒ فرم تأیید آن‌ها را می‌سازد */
-    final needsCreds = '${r['from'] ?? ''}' == 'website' ||
+    final needsCreds =
+        '${r['from'] ?? ''}' == 'website' ||
         !'${r['password_hash'] ?? ''}'.startsWith('pbkdf2\$');
     final res = await showSchoolForm(
       context,
@@ -461,7 +462,8 @@ class _SchoolsRegistrySectionState extends State<SchoolsRegistrySection>
                 mainAxisSize: MainAxisSize.min,
                 children: [
                   Text('${r['manager_name'] ?? '—'}'),
-                  if ('${r['username'] ?? ''}'.isNotEmpty) Code('${r['username']}'),
+                  if ('${r['username'] ?? ''}'.isNotEmpty)
+                    Code('${r['username']}'),
                 ],
               ),
               widget.canManage

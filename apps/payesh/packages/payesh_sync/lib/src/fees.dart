@@ -86,7 +86,9 @@ String? feeItemIssue(Map<String, Object?> row) {
   if (title.length < 2 || title.length > 120) return 'title';
   final amount = _intOrNull(row['amount']);
   if (amount == null || amount <= 0 || amount > maxFeeAmount) return 'amount';
-  final applies = _str(row['applies']).isEmpty ? 'school' : _str(row['applies']);
+  final applies = _str(row['applies']).isEmpty
+      ? 'school'
+      : _str(row['applies']);
   if (!feeApplies.contains(applies)) return 'applies';
   if (applies == 'class' && _intOrNull(row['class_id']) == null) {
     return 'class_id';
@@ -196,7 +198,12 @@ const Map<String, String> feesIssueFa = {
     paid += _intOrNull(p['amount']) ?? 0;
   }
   final debt = assigned - paid;
-  return (assigned: assigned, waived: waived, paid: paid, debt: debt < 0 ? 0 : debt);
+  return (
+    assigned: assigned,
+    waived: waived,
+    paid: paid,
+    debt: debt < 0 ? 0 : debt,
+  );
 }
 
 /// بدهی به‌تفکیک تخصیص (همان server `assignmentDebts`): روی هر ردیف
@@ -219,7 +226,12 @@ List<Map<String, Object?>> assignmentDebts(
     final waived = _str(a['status']) == 'waived';
     final gross = _intOrNull(a['amount']) ?? 0;
     final remaining = waived ? 0 : max(0, gross - paid);
-    out.add({...a, 'paid': paid, 'remaining': remaining, 'settled': waived || remaining == 0});
+    out.add({
+      ...a,
+      'paid': paid,
+      'remaining': remaining,
+      'settled': waived || remaining == 0,
+    });
   }
   return out;
 }
@@ -232,11 +244,15 @@ final class FeeItemRow {
 
   int get id => row.id;
   Map<String, Object?> get data => row.data;
-  String get kind => SchoolRecords.str(data['kind']).isEmpty ? 'other' : SchoolRecords.str(data['kind']);
+  String get kind => SchoolRecords.str(data['kind']).isEmpty
+      ? 'other'
+      : SchoolRecords.str(data['kind']);
   String get kindFa => feeKindFa[kind] ?? 'سایر';
   String get title => SchoolRecords.str(data['title']);
   int get amount => SchoolRecords.asInt(data['amount']) ?? 0;
-  String get applies => SchoolRecords.str(data['applies']).isEmpty ? 'school' : SchoolRecords.str(data['applies']);
+  String get applies => SchoolRecords.str(data['applies']).isEmpty
+      ? 'school'
+      : SchoolRecords.str(data['applies']);
   int? get classId => SchoolRecords.asInt(data['class_id']);
   int? get studentId => SchoolRecords.asInt(data['student_id']);
   String get dueDate => SchoolRecords.str(data['due_date']);
@@ -260,7 +276,9 @@ final class FeeAssignmentRow {
   int get amount => SchoolRecords.asInt(data['amount']) ?? 0;
   String get dueDate => SchoolRecords.str(data['due_date']);
   int get installments => SchoolRecords.asInt(data['installments']) ?? 1;
-  String get status => SchoolRecords.str(data['status']).isEmpty ? 'open' : SchoolRecords.str(data['status']);
+  String get status => SchoolRecords.str(data['status']).isEmpty
+      ? 'open'
+      : SchoolRecords.str(data['status']);
   bool get waived => status == 'waived';
   String get note => SchoolRecords.str(data['note']);
 }
@@ -303,14 +321,16 @@ final class FeesBook {
 
   Future<List<FeeAssignmentRow>> assignmentList({int? studentId}) async {
     final q = db.queuedIds(feeAssignments);
-    final out = [
-      for (final r in await db.allOrEmpty(feeAssignments))
-        if (studentId == null || SchoolRecords.asInt(r.data['student_id']) == studentId)
-          FeeAssignmentRow(row: r, queued: q.contains(r.id)),
-    ]..sort((a, b) {
-        final d = b.dueDate.compareTo(a.dueDate);
-        return d != 0 ? d : b.row.id.compareTo(a.row.id);
-      });
+    final out =
+        [
+          for (final r in await db.allOrEmpty(feeAssignments))
+            if (studentId == null ||
+                SchoolRecords.asInt(r.data['student_id']) == studentId)
+              FeeAssignmentRow(row: r, queued: q.contains(r.id)),
+        ]..sort((a, b) {
+          final d = b.dueDate.compareTo(a.dueDate);
+          return d != 0 ? d : b.row.id.compareTo(a.row.id);
+        });
     return out;
   }
 
@@ -318,7 +338,8 @@ final class FeesBook {
     final q = db.queuedIds(feePayments);
     final out = [
       for (final r in await db.allOrEmpty(feePayments))
-        if (studentId == null || SchoolRecords.asInt(r.data['student_id']) == studentId)
+        if (studentId == null ||
+            SchoolRecords.asInt(r.data['student_id']) == studentId)
           FeePaymentRow(row: r, queued: q.contains(r.id)),
     ]..sort((a, b) => b.date.compareTo(a.date));
     return out;
@@ -406,7 +427,11 @@ final class FeesBook {
       throw RecordFailure(issue, feesIssueFa[issue] ?? issue, feeItems);
     }
     final k = await db.put(feeItems, id, data, prev: prev);
-    return RecordWrite('تغییرات «${_str(data['title'])}» ذخیره شد', id: id, keys: [k]);
+    return RecordWrite(
+      'تغییرات «${_str(data['title'])}» ذخیره شد',
+      id: id,
+      keys: [k],
+    );
   }
 
   Future<RecordWrite> removeItem(int id) async {
@@ -433,7 +458,8 @@ final class FeesBook {
       'amount': amount ?? (SchoolRecords.asInt(it.data['amount']) ?? 0),
       if ((dueDate ?? SchoolRecords.str(it.data['due_date'])).isNotEmpty)
         'due_date': dueDate ?? SchoolRecords.str(it.data['due_date']),
-      'installments': installments ?? (SchoolRecords.asInt(it.data['installments']) ?? 1),
+      'installments':
+          installments ?? (SchoolRecords.asInt(it.data['installments']) ?? 1),
       'status': 'open',
       if (note.trim().isNotEmpty) 'note': note.trim(),
       'by_id': db.uid,
@@ -462,10 +488,16 @@ final class FeesBook {
       );
     }
     if (scope == 'class' && classId == null) {
-      throw const RecordFailure('class_id', 'برای «یک کلاس»، کلاس را انتخاب کنید');
+      throw const RecordFailure(
+        'class_id',
+        'برای «یک کلاس»، کلاس را انتخاب کنید',
+      );
     }
     if (scope == 'student' && studentId == null) {
-      throw const RecordFailure('student_id', 'برای «یک دانش‌آموز»، دانش‌آموز را انتخاب کنید');
+      throw const RecordFailure(
+        'student_id',
+        'برای «یک دانش‌آموز»، دانش‌آموز را انتخاب کنید',
+      );
     }
     final users = await db.allOrEmpty('users');
     final target = <int>{
@@ -479,9 +511,12 @@ final class FeesBook {
           u.id,
     };
     if (target.isEmpty) {
-      throw const RecordFailure('scope_empty', 'هیچ دانش‌آموزی مشمول این تخصیص نیست');
+      throw const RecordFailure(
+        'scope_empty',
+        'هیچ دانش‌آموزی مشمول این تخصیص نیست',
+      );
     }
-    await db.requireRoom(target.length);
+    db.requireRoom(target.length);
     var made = 0;
     for (final sid in target) {
       await addAssignment(itemId: itemId, studentId: sid);

@@ -1302,7 +1302,9 @@ final class SchoolRegistry {
       throw const SchoolsFailure('invalid', 'درخواست معتبر نیست.');
     }
     final fromWebsite =
-        '${request['from'] ?? ''}' == 'website' || hash.isEmpty || hash == 'null';
+        '${request['from'] ?? ''}' == 'website' ||
+        hash.isEmpty ||
+        hash == 'null';
     final m = fields['manager'] is Map
         ? (fields['manager']! as Map).cast<String, Object?>()
         : <String, Object?>{};
@@ -1321,7 +1323,11 @@ final class SchoolRegistry {
         );
       }
       m['username'] = user;
-      return createSchool({...fields, 'manager': m}, password: password, requestId: id);
+      return createSchool(
+        {...fields, 'manager': m},
+        password: password,
+        requestId: id,
+      );
     }
     if (!hash.startsWith('pbkdf2\$')) {
       throw const SchoolsFailure('invalid', 'درخواست معتبر نیست.');
@@ -1537,9 +1543,10 @@ final class SchoolRegistry {
         str('at'),
       ),
       'active' => _setActiveNow(str('id'), c['active'] == true),
-      'reject' => _rejectNow(str('id'), str('reason')).then(
-        (_) => _deleteRequestFile(str('id')),
-      ),
+      'reject' => _rejectNow(
+        str('id'),
+        str('reason'),
+      ).then((_) => _deleteRequestFile(str('id'))),
       _ => Future<void>.error(
         const SchoolsFailure('invalid', 'دستور ناشناخته.'),
       ),

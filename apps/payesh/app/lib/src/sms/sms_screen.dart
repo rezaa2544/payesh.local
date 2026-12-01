@@ -30,11 +30,9 @@ const Map<String, String> smsPurposeFa = {
 /// همتای web `SMS_TEMPLATES` — وقتی سرور آماده باشد، قالب‌های خودِ سرور (sms/status) نشان
 /// داده می‌شود؛ این‌ها فقط پیش‌فرضِ نمایشی‌اند.
 const Map<String, String> smsTemplatesFa = {
-  'absent':
-      'پایش — {student} امروز در {class} غایب ثبت شد. برای علت با مدرسه هماهنگ کنید.',
+  'absent': 'پایش — {student} امروز در {class} غایب ثبت شد. برای علت با مدرسه هماهنگ کنید.',
   'late': 'پایش — {student} امروز با تأخیر وارد {class} شد.',
-  'fee_due':
-      'پایش — برای {student} هزینهٔ «{title}» به مبلغ {amount} ریال ثبت شده؛ سررسید: {date}.',
+  'fee_due': 'پایش — برای {student} هزینهٔ «{title}» به مبلغ {amount} ریال ثبت شده؛ سررسید: {date}.',
   'exam_tomorrow': 'پایش — {student} فردا ({date}) امتحان «{subject}» دارد.',
   'dayoff': 'پایش — فردا ({date}) مدرسه تعطیل است.',
 };
@@ -53,7 +51,8 @@ final class SmsSendFailure implements Exception {
 
 String _todayJalali() => JalaliDate.fromDateTime(DateTime.now()).slash;
 
-String _faDay(JalaliDate j) => '${Web.fa(j.day)} ${j.monthName} ${Web.fa(j.year)}';
+String _faDay(JalaliDate j) =>
+    '${Web.fa(j.day)} ${j.monthName} ${Web.fa(j.year)}';
 
 String _grp(int n) {
   final s = n.abs().toString();
@@ -65,8 +64,9 @@ String _grp(int n) {
   return b.toString();
 }
 
-String _maskPhone(String to) =>
-    to.length >= 7 ? '${to.substring(0, 4)}***${to.substring(to.length - 3)}' : to;
+String _maskPhone(String to) => to.length >= 7
+    ? '${to.substring(0, 4)}***${to.substring(to.length - 3)}'
+    : to;
 
 class SmsController extends SchoolController {
   SmsController({
@@ -106,8 +106,9 @@ class SmsController extends SchoolController {
   }
 
   /// قالب‌های نمایشی: سرورِ وصل‌شده اول (همان چیزی که واقعاً پر می‌شود)، وگرنه پیش‌فرض.
-  Map<String, String> get templates =>
-      (panel?.templates.isNotEmpty ?? false) ? panel!.templates : smsTemplatesFa;
+  Map<String, String> get templates => (panel?.templates.isNotEmpty ?? false)
+      ? panel!.templates
+      : smsTemplatesFa;
 
   @override
   Future<void> read(SchoolRecords db) async {
@@ -181,7 +182,8 @@ class SmsController extends SchoolController {
     if (dateJalali.trim().isNotEmpty && jalaliToIso(dateJalali) == null) {
       return 'تاریخ را مثل ۱۴۰۵/۰۹/۰۶ بنویسید';
     }
-    if ((purpose == 'notice' || purpose == 'custom') && message.trim().isEmpty) {
+    if ((purpose == 'notice' || purpose == 'custom') &&
+        message.trim().isEmpty) {
       return 'برای «اطلاعیه» و «متن سفارشی» متن خودتان را بنویسید';
     }
     return null;
@@ -519,13 +521,23 @@ class _SendFormState extends State<_SendForm> {
 
   @override
   void dispose() {
-    for (final x in [to, student, className, date, title, amount, message, testTo]) {
+    for (final x in [
+      to,
+      student,
+      className,
+      date,
+      title,
+      amount,
+      message,
+      testTo,
+    ]) {
       x.dispose();
     }
     super.dispose();
   }
 
-  int get _amountValue => int.tryParse(SchoolRecords.digitsOnly(amount.text)) ?? 0;
+  int get _amountValue =>
+      int.tryParse(SchoolRecords.digitsOnly(amount.text)) ?? 0;
 
   Future<void> _preview() async {
     final ctrl = widget.controller;
@@ -603,17 +615,34 @@ class _SendFormState extends State<_SendForm> {
                 runSpacing: 0,
                 crossAxisAlignment: WrapCrossAlignment.end,
                 children: [
-                  SchoolField('sms-f-to', 'شماره (۰۹…) *', to,
-                      numeric: true, width: kFieldDigits),
+                  SchoolField(
+                    'sms-f-to',
+                    'شماره (۰۹…) *',
+                    to,
+                    numeric: true,
+                    width: kFieldDigits,
+                  ),
                   SchoolField('sms-f-student', 'دانش‌آموز', student),
-                  SchoolField('sms-f-class', 'کلاس', className,
-                      width: kFieldFilter),
-                  SchoolField('sms-f-date', 'تاریخ', date,
-                      width: kFieldFilter),
-                  SchoolField('sms-f-title', 'درس/عنوان', title,
-                      width: kFieldFilter),
-                  SchoolField('sms-f-amount', 'مبلغ (ریال)', amount,
-                      numeric: true, width: kFieldDigits),
+                  SchoolField(
+                    'sms-f-class',
+                    'کلاس',
+                    className,
+                    width: kFieldFilter,
+                  ),
+                  SchoolField('sms-f-date', 'تاریخ', date, width: kFieldFilter),
+                  SchoolField(
+                    'sms-f-title',
+                    'درس/عنوان',
+                    title,
+                    width: kFieldFilter,
+                  ),
+                  SchoolField(
+                    'sms-f-amount',
+                    'مبلغ (ریال)',
+                    amount,
+                    numeric: true,
+                    width: kFieldDigits,
+                  ),
                 ],
               ),
               const SizedBox(height: 10),
@@ -656,8 +685,13 @@ class _SendFormState extends State<_SendForm> {
                 runSpacing: 8,
                 crossAxisAlignment: WrapCrossAlignment.end,
                 children: [
-                  SchoolField('sms-t-to', 'پیامک آزمایشی به (۰۹…)', testTo,
-                      numeric: true, width: kFieldDigits),
+                  SchoolField(
+                    'sms-t-to',
+                    'پیامک آزمایشی به (۰۹…)',
+                    testTo,
+                    numeric: true,
+                    width: kFieldDigits,
+                  ),
                   WebBtn(
                     'ارسال آزمایشی',
                     key: const Key('sms-test'),
@@ -720,7 +754,9 @@ class _LogCard extends StatelessWidget {
                     'همه (${Web.fa(logs.length)})',
                     key: const Key('sms-filter-all'),
                     size: WebBtnSize.xs,
-                    kind: c.filter.isEmpty ? WebBtnKind.primary : WebBtnKind.normal,
+                    kind: c.filter.isEmpty
+                        ? WebBtnKind.primary
+                        : WebBtnKind.normal,
                     onPressed: () => c.setFilter(''),
                   ),
                   for (final (k, t) in smsPurposes)

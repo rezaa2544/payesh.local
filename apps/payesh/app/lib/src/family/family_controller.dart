@@ -254,7 +254,9 @@ class FamilyController extends ChangeNotifier {
         }
         childFees = assignmentDebts(assigns, pays);
         childFees.sort((a, b) {
-          final by = '${a['due_date'] ?? ''}'.compareTo('${b['due_date'] ?? ''}');
+          final by = '${a['due_date'] ?? ''}'.compareTo(
+            '${b['due_date'] ?? ''}',
+          );
           return by != 0 ? by : (a['id'] as int).compareTo(b['id'] as int);
         });
         childFeeDebt = debtOf(childFees, pays).debt;

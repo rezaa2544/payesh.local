@@ -80,9 +80,9 @@ class SchoolFormDialog extends StatefulWidget {
 
 class _SchoolFormDialogState extends State<SchoolFormDialog> {
   final Map<String, TextEditingController> _c = {};
+
   /// ردیف ۲۲۸: در تأیید «از سایت»، نام کاربری و رمز مثل «تعریف مدرسه» لازم‌اند
-  bool get _credsNeeded =>
-      widget.mode == 'approve' && widget.needsCredentials;
+  bool get _credsNeeded => widget.mode == 'approve' && widget.needsCredentials;
   late String _province;
   late String _county;
   late String _areaKind;
@@ -483,7 +483,9 @@ class _SchoolFormDialogState extends State<SchoolFormDialog> {
                   ltr: true,
                   enabled: !approve || credsNeeded,
                   hint: 'مثلاً 09121234567',
-                  helper: approve && !credsNeeded ? null : 'پیش‌فرض: تلفن همراه مدیر',
+                  helper: approve && !credsNeeded
+                      ? null
+                      : 'پیش‌فرض: تلفن همراه مدیر',
                 ),
                 if (!approve || credsNeeded)
                   _text(

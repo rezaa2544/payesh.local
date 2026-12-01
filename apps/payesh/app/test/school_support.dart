@@ -352,11 +352,22 @@ final class FakeAdmin implements ServerAdminApi {
     requestedPrimary: '',
     codeLength: 5,
     consoleMode: true,
-    purposes: ['absent', 'late', 'fee_due', 'exam_tomorrow', 'dayoff', 'notice', 'custom'],
+    purposes: [
+      'absent',
+      'late',
+      'fee_due',
+      'exam_tomorrow',
+      'dayoff',
+      'notice',
+      'custom',
+    ],
     templates: {'absent': 'پایش — {student} امروز در {class} غایب ثبت شد.'},
     limitPerDay: 20,
   );
-  SmsSendResult smsOutcome = const SmsSendResult(ok: false, error: 'sms_disabled');
+  SmsSendResult smsOutcome = const SmsSendResult(
+    ok: false,
+    error: 'sms_disabled',
+  );
 
   @override
   Uri get server => Uri.parse('http://192.168.1.5:8080');

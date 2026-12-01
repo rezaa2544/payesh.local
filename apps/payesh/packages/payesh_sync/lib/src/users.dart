@@ -529,8 +529,13 @@ final class SchoolUser {
 
 /// A student row of `PAGES.students`.
 final class StudentRow {
-  const StudentRow(this.user, this.className, this.average, this.gradeCount,
-      [this.insights]);
+  const StudentRow(
+    this.user,
+    this.className,
+    this.average,
+    this.gradeCount, [
+    this.insights,
+  ]);
   final SchoolUser user;
   final String className;
 

@@ -50,8 +50,7 @@ class DisciplineRules {
     var wd = intOf('windowDays', 30);
     if (wd < 7) wd = 7;
     if (wd > 90) wd = 90;
-    int atLeastOne(String k, int d) =>
-        intOf(k, d) < 1 ? 1 : intOf(k, d);
+    int atLeastOne(String k, int d) => intOf(k, d) < 1 ? 1 : intOf(k, d);
     return DisciplineRules(
       windowDays: wd,
       warnReminders: atLeastOne('warnReminders', 3),
@@ -81,8 +80,7 @@ DateTime? _parseDay(Object? v) {
   final t = _str(v);
   final m = RegExp(r'^(\d{4})-(\d{2})-(\d{2})').firstMatch(t);
   if (m == null) return null;
-  final d = DateTime.utc(
-      int.parse(m[1]!), int.parse(m[2]!), int.parse(m[3]!));
+  final d = DateTime.utc(int.parse(m[1]!), int.parse(m[2]!), int.parse(m[3]!));
   return d;
 }
 
@@ -97,8 +95,11 @@ String _isoOf(DateTime d) =>
 DateTime? _rowDay(Map<String, Object?> r) =>
     _parseDay(r['date'] ?? r['at'] ?? r['created_at']);
 
-int _rank(String level) =>
-    level == 'critical' ? 0 : level == 'warn' ? 1 : 2;
+int _rank(String level) => level == 'critical'
+    ? 0
+    : level == 'warn'
+    ? 1
+    : 2;
 
 /// An alert for one student. [level] is 'none' when the rules give nothing — such rows are
 /// kept only by [analyzeAll]; the UI filters them out.
@@ -118,20 +119,24 @@ Map<String, Object?> analyzeDisciplineStudent(
   final reminders = (input['discipline'] as List? ?? [])
       .cast<Map>()
       .map((d) => d.cast<String, Object?>())
-      .where((d) =>
-          d['deleted'] != true &&
-          (_num(d['student_id']) ?? -1).toInt() == sid &&
-          _str(d['kind']) == 'negative' &&
-          inWindow(d))
+      .where(
+        (d) =>
+            d['deleted'] != true &&
+            (_num(d['student_id']) ?? -1).toInt() == sid &&
+            _str(d['kind']) == 'negative' &&
+            inWindow(d),
+      )
       .length;
   final absences = (input['attendance'] as List? ?? [])
       .cast<Map>()
       .map((a) => a.cast<String, Object?>())
-      .where((a) =>
-          a['deleted'] != true &&
-          (_num(a['student_id']) ?? -1).toInt() == sid &&
-          _str(a['status']) == 'absent' &&
-          inWindow(a))
+      .where(
+        (a) =>
+            a['deleted'] != true &&
+            (_num(a['student_id']) ?? -1).toInt() == sid &&
+            _str(a['status']) == 'absent' &&
+            inWindow(a),
+      )
       .length;
 
   /* پیوند با درسِ افت‌کرده (ردیف ۲۲۳): input['insights'] = { '<id>': ['ریاضی', ...] } */

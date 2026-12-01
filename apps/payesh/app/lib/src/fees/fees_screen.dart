@@ -35,18 +35,19 @@ final class FeeAssignmentView {
     required this.settled,
   });
 
-  factory FeeAssignmentView.fromMap(Map<String, Object?> m) => FeeAssignmentView(
-    id: SchoolRecords.asInt(m['id']) ?? 0,
-    studentId: SchoolRecords.asInt(m['student_id']) ?? 0,
-    title: SchoolRecords.str(m['title']),
-    amount: SchoolRecords.asInt(m['amount']) ?? 0,
-    dueDate: SchoolRecords.str(m['due_date']),
-    installments: SchoolRecords.asInt(m['installments']) ?? 1,
-    waived: SchoolRecords.str(m['status']) == 'waived',
-    paid: SchoolRecords.asInt(m['paid']) ?? 0,
-    remaining: SchoolRecords.asInt(m['remaining']) ?? 0,
-    settled: m['settled'] == true,
-  );
+  factory FeeAssignmentView.fromMap(Map<String, Object?> m) =>
+      FeeAssignmentView(
+        id: SchoolRecords.asInt(m['id']) ?? 0,
+        studentId: SchoolRecords.asInt(m['student_id']) ?? 0,
+        title: SchoolRecords.str(m['title']),
+        amount: SchoolRecords.asInt(m['amount']) ?? 0,
+        dueDate: SchoolRecords.str(m['due_date']),
+        installments: SchoolRecords.asInt(m['installments']) ?? 1,
+        waived: SchoolRecords.str(m['status']) == 'waived',
+        paid: SchoolRecords.asInt(m['paid']) ?? 0,
+        remaining: SchoolRecords.asInt(m['remaining']) ?? 0,
+        settled: m['settled'] == true,
+      );
 
   final int id;
   final int studentId;
@@ -118,11 +119,15 @@ class FeesController extends SchoolController {
   List<FeeStudentDebt> get perStudent {
     final byStudent = <int, List<Map<String, Object?>>>{};
     for (final a in _assignMaps) {
-      byStudent.putIfAbsent(SchoolRecords.asInt(a['student_id']) ?? 0, () => []).add(a);
+      byStudent
+          .putIfAbsent(SchoolRecords.asInt(a['student_id']) ?? 0, () => [])
+          .add(a);
     }
     final payByStudent = <int, List<Map<String, Object?>>>{};
     for (final p in _payMaps) {
-      payByStudent.putIfAbsent(SchoolRecords.asInt(p['student_id']) ?? 0, () => []).add(p);
+      payByStudent
+          .putIfAbsent(SchoolRecords.asInt(p['student_id']) ?? 0, () => [])
+          .add(p);
     }
     final out = <FeeStudentDebt>[];
     for (final e in byStudent.entries) {
@@ -169,7 +174,8 @@ class FeesController extends SchoolController {
     _usersCache = {for (final u in users) u.id: u.data};
     students = {
       for (final u in users)
-        if (SchoolRecords.str(u.data['role']) == 'student' && u.data['active'] != false)
+        if (SchoolRecords.str(u.data['role']) == 'student' &&
+            u.data['active'] != false)
           u.id: SchoolRecords.str(u.data['name']),
     };
     classes = {
@@ -267,9 +273,8 @@ class FeesController extends SchoolController {
     return r != null;
   }
 
-  Future<void> toggleItem(FeeItemRow it) => run(
-    (db) => FeesBook(db).updateItem(it.id, active: !it.active),
-  );
+  Future<void> toggleItem(FeeItemRow it) =>
+      run((db) => FeesBook(db).updateItem(it.id, active: !it.active));
 
   Future<void> removeItem(FeeItemRow it) =>
       run((db) => FeesBook(db).removeItem(it.id));
@@ -417,7 +422,8 @@ class _FeesScreenState extends State<FeesScreen> {
           sync: widget.sync,
           onRetry: widget.onRetry,
           body: const SizedBox.shrink(),
-          sub: 'تخصیص ${faNumber(totals.assigned)} − پرداخت ${faNumber(totals.paid)}'
+          sub:
+              'تخصیص ${faNumber(totals.assigned)} − پرداخت ${faNumber(totals.paid)}'
               ' = ماندهٔ ${faNumber(totals.debt)} ریال',
           subKey: const Key('fee-total'),
           headActions: [
@@ -484,7 +490,10 @@ class _FeesScreenState extends State<FeesScreen> {
                   const WebBadge('اجباری')
                 else
                   const WebBadge('اختیاری', tone: WebTone.amber),
-                WebBadge(it.active ? 'فعال' : 'غیرفعال', tone: it.active ? WebTone.green : WebTone.amber),
+                WebBadge(
+                  it.active ? 'فعال' : 'غیرفعال',
+                  tone: it.active ? WebTone.green : WebTone.amber,
+                ),
                 if (it.queued) const WebBadge('در صف ارسال'),
               ],
               sub: [
@@ -544,10 +553,19 @@ class _FeesScreenState extends State<FeesScreen> {
           ),
         ),
         if (perStudent.isEmpty)
-          const WebEmpty('هنوز تخصیصی ثبت نشده است.', key: Key('fee-debtors-empty'))
+          const WebEmpty(
+            'هنوز تخصیصی ثبت نشده است.',
+            key: Key('fee-debtors-empty'),
+          )
         else
           WebTable(
-            head: const ['دانش‌آموز', 'کلاس', 'تخصیص (ریال)', 'پرداخت‌شده', 'مانده'],
+            head: const [
+              'دانش‌آموز',
+              'کلاس',
+              'تخصیص (ریال)',
+              'پرداخت‌شده',
+              'مانده',
+            ],
             rows: [
               for (final r in perStudent)
                 [
@@ -599,15 +617,16 @@ class _FeesScreenState extends State<FeesScreen> {
     ),
   );
 
-  Widget _cardHead(BuildContext context, String text, {Widget? trailing}) => Padding(
-    padding: const EdgeInsets.only(bottom: 8),
-    child: Row(
-      children: [
-        Expanded(child: Text(text, style: Web.b)),
-        ?trailing,
-      ],
-    ),
-  );
+  Widget _cardHead(BuildContext context, String text, {Widget? trailing}) =>
+      Padding(
+        padding: const EdgeInsets.only(bottom: 8),
+        child: Row(
+          children: [
+            Expanded(child: Text(text, style: Web.b)),
+            ?trailing,
+          ],
+        ),
+      );
 }
 
 Widget _drop<T>({
@@ -868,7 +887,8 @@ class _PaymentCardState extends State<_PaymentCard> {
                       label: 'روش',
                       value: method,
                       items: [
-                        for (final e in feePayMethodFa.entries) (e.key, e.value),
+                        for (final e in feePayMethodFa.entries)
+                          (e.key, e.value),
                       ],
                       onChanged: (v) => setState(() => method = v ?? 'cash'),
                     ),
