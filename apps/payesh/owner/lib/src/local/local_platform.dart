@@ -981,6 +981,10 @@ final class LocalPlatform implements OwnerHttp {
     final st = _st!;
     final p = '/${seg.join('/')}';
     switch (p) {
+      case '/health/fleet':
+        // حالت مستقل: سرویس مانیتور ناوگان (کلادفلر) وجود ندارد — صفحهٔ سلامت
+        // به‌جای خطا، راهنمای پیکربندی نشان می‌دهد.
+        return {'ok': true, 'configured': false, 'source': 'local'};
       case '/dashboard':
         return {
           'ok': true,

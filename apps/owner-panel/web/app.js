@@ -163,6 +163,21 @@
     pending: ['منتظر تأیید', 'warn'], provisioning: ['در حال ساخت', 'warn'], approved: ['تأییدشده، در مهلت', 'warn'], executed: ['اجراشده (داده نگه‌داری می‌شود)', 'bad'],
   };
 
+  /* «پایشِ پایش»: برچسب وضعیت پایگاه دادهٔ هر مدرسه (هم‌نام با app دارت). */
+  var DB_LABEL = {
+    synced: 'همگام', pending: 'در انتظار', error: 'خطا',
+    not_configured: 'تعریف‌نشده', unknown: 'نامشخص',
+  };
+  function faAgo(ms) {
+    if (!isFinite(ms) || ms <= 0) return '—';
+    var min = Math.floor(ms / 60000);
+    if (min < 1) return 'همین حالا';
+    if (min < 60) return faNum(min) + ' دقیقه';
+    var h = Math.floor(min / 60);
+    if (h < 24) return faNum(h) + ' ساعت';
+    return faNum(Math.floor(h / 24)) + ' روز';
+  }
+
   /* ── ردیف ۱۲۳: برچسب‌های صفحهٔ «زیرساخت» ─────────────────────────────
      هر عددی که منبع واقعی ندارد «نامعلوم» نمایش داده می‌شود، نه صفر یا عدد ساختگی.
      هیچ Secret خامی در UI وارد یا نمایش داده نمی‌شود؛ فقط نام ارجاع `secret:NAME`. */
@@ -678,9 +693,52 @@
       },
 
       health: function (body) {
+        var fleetBox = h('div');
+        body.appendChild(card('وضعیت زندهٔ ناوگان (کلادفلر)', [fleetBox]));
         var box = h('div'); body.appendChild(card('سلامت API پلتفرم (فقط فراداده)', [box]));
+        setState(fleetBox, 'loading', 'در حال خواندن وضعیت ناوگان…');
         setState(box, 'loading', 'در حال بررسی سلامت…');
-        return api('GET', '/health/summary').then(function (r) {
+        var fleetReq = api('GET', '/health/fleet').then(function (r) {
+          if (!r.ok) return setState(fleetBox, 'error', errText(r));
+          var x = r.body || {};
+          if (x.configured !== true) {
+            return setState(fleetBox, 'empty', 'سرویس مانیتور ناوگان پیکربندی نشده است. برای دیدن وضعیت زندهٔ همهٔ مدارس، PAYESH_MONITOR_URL و PAYESH_MONITOR_OWNER_TOKEN را در محیط بک‌اند مالک تنظیم کنید.');
+          }
+          var kids = [];
+          if (x.reachable !== true) kids.push(h('p', { class: 'notice', 'data-fleet': 'unreachable', text: 'سرویس مانیتور کلادفلر در دسترس نیست؛ دادهٔ زیر ممکن است کهنه یا خالی باشد.' }));
+          var s = x.summary || {};
+          kids.push(table(['شاخص', 'مقدار'], [
+            ['مدارس', faNum(s.schools_online) + ' آنلاین از ' + faNum(s.schools_total)],
+            ['دانش‌آموزان', faNum(s.students_total)],
+            ['کاربران فعال', faNum(s.users_active_total)],
+            ['زیرساخت', faNum(s.infra_ok) + ' سالم از ' + faNum(s.infra_total)],
+            ['آخرین به‌روزرسانی', faDate(x.generated_at ? new Date(Number(x.generated_at)).toISOString() : null)],
+          ], function (row) { return row; }));
+          var schools = x.schools || [];
+          if (!schools.length) {
+            kids.push(h('p', { class: 'notice', 'data-fleet': 'no-schools', text: 'هنوز هیچ مدرسه‌ای ضربان قلب نفرستاده است. وقتی سرور مدارس با PAYESH_MONITOR_URL و PAYESH_MONITOR_SECRET بالا بیاید، این جدول پر می‌شود.' }));
+          } else {
+            kids.push(table(['مدرسه', 'نسخه', 'دانش‌آموز', 'کاربر', 'رله', 'پایگاه', 'وضعیت'], schools, function (v) {
+              return [h('code', { title: v.school_id, text: v.name || shortId(v.school_id) }), h('code', { text: String(v.version || '—') }),
+                faNum(v.students), faNum(v.users_active),
+                h('span', { class: 'badge ' + (v.relay_state === 'connected' ? 'ok' : v.relay_state === 'connecting' ? 'warn' : 'info'), text: String(v.relay_state || '—') }),
+                h('span', { class: 'badge ' + (v.db_state === 'synced' ? 'ok' : v.db_state === 'pending' ? 'warn' : 'bad'), text: DB_LABEL[v.db_state] || String(v.db_state || 'نامشخص') }),
+                v.online === true ? h('span', { class: 'badge ok', 'data-fleet': 'online', text: 'آنلاین' })
+                  : h('span', { class: 'badge bad', text: 'آفلاین · ' + faAgo(Number(v.stale_ms || 0)) })];
+            }));
+          }
+          var infra = x.infra || [];
+          if (infra.length) {
+            kids.push(table(['سرویس', 'وضعیت', 'کد', 'تأخیر', 'آخرین بررسی'], infra, function (it) {
+              return [h('code', { title: it.url || '', text: String(it.name || '—') }),
+                it.ok === true ? h('span', { class: 'badge ok', text: 'سالم' }) : h('span', { class: 'badge bad', text: 'قطع' }),
+                faNum(it.status), faNum(it.ms) + ' ms',
+                faDate(it.checked_at ? new Date(Number(it.checked_at)).toISOString() : null)];
+            }));
+          }
+          clear(fleetBox); kids.forEach(function (k) { fleetBox.appendChild(k); });
+        })['catch'](function (e) { setState(fleetBox, 'error', String((e && e.message) || e)); });
+        var healthReq = api('GET', '/health/summary').then(function (r) {
           if (!r.ok) return setState(box, 'error', errText(r));
           var x = r.body;
           clear(box).appendChild(table(['شاخص', 'مقدار'], [
@@ -689,8 +747,8 @@
             ['پیش‌فرض محتوا', h('span', { class: 'badge ok', text: x.content_default === 'deny' ? 'رد (Default Deny)' : String(x.content_default) })],
             ['وضعیت امنیت', h('span', { class: 'badge warn', 'data-health': 'security', text: String(x.security || 'UNKNOWN') })],
           ], function (row) { return row; }));
-          box.appendChild(h('p', { class: 'notice', text: 'سلامت جداگانهٔ هر مدرسه (آخرین همگام‌سازی، نسخه، خطاها) هنوز در API وجود ندارد.' }));
         });
+        return Promise.all([fleetReq, healthReq]).then(function () { return undefined; });
       },
 
       operators: function (body, caps) {

@@ -1,0 +1,30 @@
+name = "payesh-monitor"
+main = "worker.js"
+compatibility_date = "2026-11-27"
+workers_dev = true
+
+# Payesh Fleet Monitor: live status of the whole fleet for the owner panel.
+# Free plan (no card, no D1): a single SQLite-backed Durable Object holds all state.
+# Schools POST /ingest (header x-payesh-ingest = INGEST_SECRET); owner GET /api/fleet
+# (header x-payesh-owner = OWNER_TOKEN). A cron probes public infrastructure.
+#
+# Deploy:  npx wrangler deploy
+# Secrets (never in repo):
+#   npx wrangler secret put INGEST_SECRET      # shared by all school servers
+#   npx wrangler secret put OWNER_TOKEN        # owner backend read token
+#
+# Custom domain (needs a token with Zone DNS edit; see docs/cloud):
+#   [[routes]]
+#   pattern = "monitor.payeshschool.ir"
+#   custom_domain = true
+
+[[durable_objects.bindings]]
+name = "FLEET"
+class_name = "FleetStore"
+
+[[migrations]]
+tag = "v1"
+new_sqlite_classes = ["FleetStore"]
+
+[triggers]
+crons = ["*/5 * * * *"]

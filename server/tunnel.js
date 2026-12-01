@@ -354,6 +354,15 @@ function relayUrl(store) {
   return inst ? inst.publicUrl() : null;
 }
 
+/* وضعیت همگام و ارزان رلهٔ پایدار (برای گزارش ناوگان) — بدون اجرای هیچ bin.
+   'connected'/'connecting'/'off'/'unknown' از خودِ نمونهٔ رله خوانده می‌شود. */
+function relayState() {
+  try {
+    if (mgr.relay && typeof mgr.relay.status === 'function') return mgr.relay.status().state || 'unknown';
+    return relayWanted() ? 'off' : 'disabled';
+  } catch (e) { return 'unknown'; }
+}
+
 function cfMod() { return mgr.cloudflare || (mgr.cloudflare = require('./quick-tunnel')); }
 
 async function ensureCloudflare() {
@@ -489,7 +498,7 @@ function purgeStalePublicUrl(store) {
 }
 
 module.exports = {
-  MODES, connectMode, setConnectMode, publicUrls, connectInfo, reconcile, relayUrl,
+  MODES, connectMode, setConnectMode, publicUrls, connectInfo, reconcile, relayUrl, relayState,
   __mgrForTest: () => mgr,
   funnelEnableUrl, hint,
   purgeStalePublicUrl,

@@ -201,6 +201,10 @@ class OwnerApi {
   Future<ApiResult> usage(String tenantId) =>
       _get('/tenants/${seg(tenantId)}/usage');
   Future<ApiResult> healthSummary() => _get('/health/summary');
+
+  /// «پایشِ پایش»: snapshot زندهٔ کل ناوگان (مدارس، زیرساخت، کاربران) از
+  /// سرویس مانیتور کلادفلر. `body` شامل summary/schools/infra و `configured`/`reachable`.
+  Future<ApiResult> fleetSummary() => _get('/health/fleet');
   Future<ApiResult> platformUsers() => _get('/platform-users');
   Future<ApiResult> supportGrants() => _get('/support-grants');
   Future<ApiResult> audit() => _get('/audit');

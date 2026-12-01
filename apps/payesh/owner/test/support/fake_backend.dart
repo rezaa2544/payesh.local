@@ -255,6 +255,76 @@ final class FakeBackend implements OwnerHttp {
             'content_default': 'deny',
             'security': 'NOT VERIFIED',
           });
+        case '/health/fleet':
+          // «پایشِ پایش»: snapshot زندهٔ ناوگان از سرویس مانیتور کلادفلر.
+          return _j(200, {
+            'configured': true,
+            'reachable': true,
+            'source': 'cloudflare-monitor',
+            'generated_at': 1730000000000,
+            'stale_ms': 900000,
+            'summary': {
+              'schools_total': 2,
+              'schools_online': 1,
+              'schools_offline': 1,
+              'students_total': 750,
+              'users_active_total': 30,
+              'infra_total': 2,
+              'infra_ok': 2,
+              'infra_down': 0,
+              'versions': {'0.9.111': 2},
+            },
+            'schools': [
+              {
+                'school_id': 'school-01',
+                'name': 'مدرسهٔ نمونه ۱',
+                'version': '0.9.111',
+                'students': 375,
+                'teachers': 24,
+                'users_active': 20,
+                'db_state': 'synced',
+                'uptime_s': 86400,
+                'relay_state': 'connected',
+                'latency_ms': 12,
+                'online': true,
+                'stale_ms': 60000,
+              },
+              {
+                'school_id': 'school-02',
+                'name': 'مدرسهٔ نمونه ۲',
+                'version': '0.9.111',
+                'students': 375,
+                'teachers': 20,
+                'users_active': 10,
+                'db_state': 'pending',
+                'uptime_s': 3600,
+                'relay_state': 'connecting',
+                'latency_ms': 40,
+                'online': false,
+                'stale_ms': 3600000,
+              },
+            ],
+            'infra': [
+              {
+                'name': 'relay',
+                'url': 'https://payesh-relay.example/health',
+                'ok': true,
+                'status': 200,
+                'ms': 30,
+                'checked_at': 1730000000000,
+                'fresh': true,
+              },
+              {
+                'name': 'reports',
+                'url': 'https://payesh-reports.example/',
+                'ok': true,
+                'status': 200,
+                'ms': 45,
+                'checked_at': 1730000000000,
+                'fresh': true,
+              },
+            ],
+          });
         case '/platform-users':
           return _j(200, {'users': users});
         case '/support-grants':

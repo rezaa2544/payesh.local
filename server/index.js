@@ -26,6 +26,8 @@ const events = require('./events');
 const processing = require('./processing');
 const tenancy = require('./tenancy');
 const metrics = require('./metrics');
+/* «پایشِ پایش»: گزارش‌دهندهٔ ناوگان به سرویس مانیتور کلادفلر (خاموش به‌پیش‌فرض) */
+const fleetReport = require('./fleet-report');
 /* row 85: structured JSON logs (request_id + school_id, no PII) */
 const logger = require('./logger');
 
@@ -460,7 +462,37 @@ function readinessChecks() {
   return { checks, ready };
 }
 
+/* ═══════════════ «پایشِ پایش» — snapshot زندهٔ ناوگان ═══════════════
+   یک تابع، یک منبع: همان داده‌هایی که /metrics و /api/readyz می‌سازند، به
+   علاوهٔ شمارش دانش‌آموز/معلم و وضعیت رله. گزارش‌دهندهٔ ناوگان این را هر
+   چند دقیقه به سرویس مانیتور کلادفلر می‌فرستد. هیچ دادهٔ هویتی/رازی نیست؛
+   فقط شمارش و وضعیت. هر بخش با try/c guarded است تا هرگز سرور را نیندازد. */
+function fleetSnapshot() {
+  const snap = { version: RUNNING_VERSION, uptime_s: Math.round(process.uptime()) };
+  try { snap.name = (store.get('schools', 1) || {}).name || ''; } catch (e) { snap.name = ''; }
+  try { const r = readinessChecks(); snap.ready = r.ready; snap.checks = r.checks; } catch (e) { snap.ready = false; snap.checks = {}; }
+  try { snap.students = store.count('students'); } catch (e) { snap.students = 0; }
+  try { snap.teachers = store.count('teachers'); } catch (e) { snap.teachers = 0; }
+  /* کاربران فعال ≈ دستگاه‌های همگام‌سازی‌شدهٔ غیرباطل‌شده (همان معیار /metrics) */
+  try {
+    const rows = store.db.prepare('SELECT COUNT(*) AS n FROM devices WHERE revoked_at IS NULL').get();
+    snap.users_active = Number(rows && rows.n) || 0;
+  } catch (e) { snap.users_active = 0; }
+  try { snap.records_total = store.count('records'); } catch (e) { /* noop */ }
+  try {
+    const lr = require('./load-route').snapshot();
+    snap.latency_ms = (lr && lr.db && lr.db.p95) || 0;
+    snap.route_level = (lr && lr.route && lr.route.level) || 0;
+  } catch (e) { snap.latency_ms = 0; }
+  try { snap.queue_depth = fs.readdirSync(path.join(DATA_DIR, 'outbox', 'pending')).filter(f => f.endsWith('.json')).length; } catch (e) { snap.queue_depth = 0; }
+  try { snap.relay_state = require('./tunnel').relayState(); } catch (e) { snap.relay_state = 'unknown'; }
+  try { const mf = readManifest(); snap.restart_pending = mf.version !== RUNNING_VERSION; } catch (e) { /* noop */ }
+  snap.central = process.env.PAYESH_CENTRAL === '1';
+  return snap;
+}
+
 const mreg = metrics.create();
+let fleetReporter = null; /* نمونهٔ گزارش‌دهندهٔ ناوگان (اگر فعال شود) */
 
 /* سنجه‌هایی که در هر scrape از وضعیت واقعی خوانده می‌شوند. */
 mreg.onCollect(() => {
@@ -2832,6 +2864,18 @@ server.listen(PORT, HOST, () => {
   /* همگام‌سازی زنده: هر ۱ ثانیه — تغییرها به حافظهٔ مشترک می‌روند و
      تغییرهای گوشی‌ها همان‌جا برداشته می‌شوند. */
   try { live.start(store, { everyMs: Number(process.env.PAYESH_LIVE_MS || live.INTERVAL_MS) }); } catch (e) { logger.error('start_failed', { component: 'live', detail: e.message }); }
+
+  /* «پایشِ پایش»: گزارش ضربان قلب ناوگان به سرویس مانیتور کلادفلر.
+     خاموش به‌پیش‌فرض — فقط با PAYESH_MONITOR_URL + PAYESH_MONITOR_SECRET فعال
+     می‌شود، پس نصب موجود هیچ رفتارش عوض نمی‌شود. کاملاً fail-soft. */
+  try {
+    fleetReporter = fleetReport.create({
+      getSnapshot: () => fleetSnapshot(),
+      instanceId: () => { try { return cfg.instanceId(store); } catch (e) { return ''; } },
+      log: (lvl, msg, extra) => { try { logger[lvl === 'error' ? 'error' : 'info']('fleet_report_' + msg, Object.assign({ component: 'fleet' }, extra || {})); } catch (e) { /* noop */ } },
+    });
+    fleetReporter.start();
+  } catch (e) { logger.error('start_failed', { component: 'fleet', detail: e.message }); }
 
   /* بررسی خودکار نسخهٔ منتشرشده (اگر «نصب خودکار» روشن باشد، خودش اعمال می‌کند) */
   try {

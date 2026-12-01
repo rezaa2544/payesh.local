@@ -101,9 +101,44 @@ function err(status, error, extra = {}) {
   return { status, body: Object.assign({ ok: false, error }, extra) };
 }
 
+/* summary خالی برای وقتی مانیتور در دسترس نیست — شکل ثابت می‌ماند تا پنل نشکند. */
+function emptyFleetSummary() {
+  return { schools_total: 0, schools_online: 0, schools_offline: 0, students_total: 0,
+    users_active_total: 0, infra_total: 0, infra_ok: 0, infra_down: 0, versions: {} };
+}
+
+/* خواندن JSON از یک نشانی https (بدون وابستگی؛ همان الگوی infra.checkEndpoint).
+   برای «پایشِ پایش»: بک‌اند مالک snapshot ناوگان را از Worker مانیتور می‌خواند. */
+function httpsGetJson(target, headers, timeoutMs = 12000) {
+  return new Promise((resolve) => {
+    let u; try { u = new URL(target); } catch (e) { return resolve({ ok: false, error: 'bad_url' }); }
+    const mod = u.protocol === 'https:' ? require('node:https') : require('node:http');
+    const req = mod.request({
+      method: 'GET', protocol: u.protocol, hostname: u.hostname,
+      port: u.port || (u.protocol === 'http:' ? 80 : 443),
+      path: (u.pathname || '/') + (u.search || ''),
+      headers: Object.assign({ 'accept': 'application/json' }, headers || {}),
+      timeout: timeoutMs,
+    }, (res) => {
+      let buf = '';
+      res.setEncoding('utf8');
+      res.on('data', (d) => { if (buf.length < 2 * 1024 * 1024) buf += d; });
+      res.on('end', () => {
+        let body = null; try { body = JSON.parse(buf); } catch (e) { /* non-json */ }
+        resolve({ ok: res.statusCode >= 200 && res.statusCode < 300, status: res.statusCode, body });
+      });
+    });
+    req.on('timeout', () => { try { req.destroy(new Error('timeout')); } catch (e) { /* noop */ } });
+    req.on('error', (e) => resolve({ ok: false, error: String(e && e.message || e).slice(0, 120) }));
+    try { req.end(); } catch (e) { resolve({ ok: false, error: 'request_failed' }); }
+  });
+}
+
 /* ── قرارداد مسیرها (منبع واحد برای router و OpenAPI) ─────────────────── */
 const PLATFORM_ROUTES = [
   { method: 'GET',    path: '/health/summary',                              auth: false, handler: 'healthSummary' },
+  /* «پایشِ پایش»: وضعیت زندهٔ ناوگان از سرویس مانیتور کلادفلر (owner-only) */
+  { method: 'GET',    path: '/health/fleet',                                auth: true,  handler: 'fleetSummary' },
   { method: 'GET',    path: '/openapi.json',                               auth: false, handler: 'openapi' },
   /* ردیف ۹۸ / D‑45 — ورود انسانی: رمز + TOTP، بدون توکن قبلی */
   { method: 'POST',   path: '/auth/login',                                 auth: false, handler: 'authLogin' },
@@ -254,6 +289,28 @@ const HANDLERS = {
     return ok({ ok: true, namespace: PREFIX, instance: ctx.instance,
       configured: true, auth: 'platform.v1 HMAC token (separate from school auth)',
       content_default: 'deny', security: 'UNKNOWN' });
+  },
+
+  /* «پایشِ پایش» — snapshot زندهٔ کل ناوگان از سرویس مانیتور کلادفلر.
+     بک‌اند مالک این را با توکن اختصاصی می‌خواند و بدون تغییر حساس به پنل می‌دهد.
+     اگر مانیتور پیکربندی نشده باشد ⇒ configured:false (نه خطا) تا پنل gracefully بگوید. */
+  async fleetSummary(_q, _ctx) {
+    const url = String(process.env.PAYESH_MONITOR_URL || '').replace(/\/+$/, '');
+    const token = String(process.env.PAYESH_MONITOR_OWNER_TOKEN || process.env.PAYESH_OWNER_TOKEN || '');
+    if (!url || !token) {
+      return ok({ ok: true, configured: false, source: 'cloudflare-monitor',
+        detail: 'سرویس مانیتور ناوگان پیکربندی نشده است. PAYESH_MONITOR_URL و PAYESH_MONITOR_OWNER_TOKEN را در محیط بک‌اند مالک تنظیم کنید.' });
+    }
+    const r = await httpsGetJson(url + '/api/fleet', { 'x-payesh-owner': token });
+    if (!r.ok || !r.body || r.body.ok !== true) {
+      return ok({ ok: true, configured: true, reachable: false, source: 'cloudflare-monitor',
+        status: r.status || 0, error: r.error || 'monitor_unreachable', generated_at: null,
+        summary: emptyFleetSummary(), schools: [], infra: [] });
+    }
+    const b = r.body;
+    return ok({ ok: true, configured: true, reachable: true, source: 'cloudflare-monitor',
+      generated_at: b.generated_at || null, stale_ms: b.stale_ms || null,
+      summary: b.summary || emptyFleetSummary(), schools: b.schools || [], infra: b.infra || [] });
   },
   openapi(_q, ctx) { return ok(ctx.openapi); },
 
@@ -1069,4 +1126,6 @@ module.exports = {
   PREFIX, TOKEN_PREFIX, ROLES, PLATFORM_ROUTES, FIELDS,
   signPlatformToken, verifyPlatformToken, createPlatformApi,
   createPgAdapter, project, projectRows, auditPayload, canonical, stable,
+  /* «پایشِ پایش»: helperهای خواندن از مانیتور کلادفلر (برای آزمون آفلاین) */
+  httpsGetJson, emptyFleetSummary,
 };

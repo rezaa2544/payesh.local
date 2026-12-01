@@ -6,6 +6,13 @@ import '../format.dart';
 import '../widgets.dart';
 import 'base.dart';
 
+/// صفحهٔ سلامت — «پایشِ پایش».
+///
+/// دو بخش دارد:
+///   ۱) وضعیت زندهٔ ناوگان: snapshot واقعی همهٔ مدارس (نسخه، دانش‌آموز، کاربر
+///      فعال، وضعیت پایگاه و رله، آنلاین/آفلاین) + سلامت زیرساخت کلادفلر، که از
+///      سرویس مانیتور (Worker + Durable Object) می‌آید و بک‌اند مالک آن را می‌خواند.
+///   ۲) سلامت API پلتفرم (فقط فراداده) — همان بخش پیشین.
 class HealthPage extends StatefulWidget {
   const HealthPage({super.key});
   @override
@@ -13,77 +20,156 @@ class HealthPage extends StatefulWidget {
 }
 
 class _HealthPageState extends OwnerPageState<HealthPage> {
-  ApiResult? _r;
+  ApiResult? _platform;
+  ApiResult? _fleet;
 
   @override
-  Future<void> load() async => _r = await api.healthSummary();
+  Future<void> load() async {
+    final rs = await Future.wait([api.healthSummary(), api.fleetSummary()]);
+    _platform = rs[0];
+    _fleet = rs[1];
+  }
 
   @override
   Widget build(BuildContext context) {
-    final r = _r;
-    Widget content;
-    if (loading || r == null) {
-      content = const StateBox.loading('در حال بررسی سلامت…');
-    } else if (!r.ok) {
-      content = StateBox.error(r.message);
-    } else {
-      final x = r.body!;
-      final configured = x['configured'] == true;
-      content = Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: [
-          OwnerTable(
-            columns: const ['شاخص', 'مقدار'],
-            rows: [
-              [
-                'پیکربندی',
-                Pill(
-                  configured ? 'پیکربندی‌شده' : 'پیکربندی‌نشده',
-                  key: const Key('health-configured'),
-                  tone: configured ? PayeshTone.success : PayeshTone.danger,
-                ),
-              ],
-              [
-                'نمونهٔ سرور',
-                x['mode'] == 'local'
-                    ? const Pill(
-                        'سرور مستقل',
-                        key: Key('health-local'),
-                        tone: PayeshTone.success,
-                      )
-                    : Code('${x['instance'] ?? '—'}'),
-              ],
-              [
-                'پیش‌فرض محتوا',
-                Pill(
-                  x['content_default'] == 'deny'
-                      ? 'رد (Default Deny)'
-                      : '${x['content_default']}',
-                  tone: PayeshTone.success,
-                ),
-              ],
-              [
-                'وضعیت امنیت',
-                Pill(
-                  '${x['security'] ?? 'UNKNOWN'}',
-                  key: const Key('health-security'),
-                  tone: PayeshTone.warning,
-                ),
-              ],
-            ],
-          ),
-          if (x['database'] is Map) ..._databaseRows(x),
-          if (x['database'] is! Map)
-            const Notice(
-              'سلامت جداگانهٔ هر مدرسه (آخرین همگام‌سازی، نسخه، خطاها) هنوز در API وجود ندارد.',
-            ),
-        ],
-      );
-    }
     return PageList(
       onRefresh: reload,
       children: [
-        PayeshSection(title: 'سلامت API پلتفرم (فقط فراداده)', child: content),
+        PayeshSection(title: 'وضعیت زندهٔ ناوگان', child: _fleetSection()),
+        PayeshSection(title: 'سلامت API پلتفرم (فقط فراداده)', child: _platformSection()),
+      ],
+    );
+  }
+
+  /* ── بخش ۱: ناوگان زنده ─────────────────────────────────────────── */
+  Widget _fleetSection() {
+    final r = _fleet;
+    if (loading || r == null) {
+      return const StateBox.loading('در حال خواندن وضعیت ناوگان…');
+    }
+    if (!r.ok) return StateBox.error(r.message);
+    final x = r.body!;
+    if (x['configured'] != true) {
+      return const Notice(
+        'سرویس مانیتور ناوگان (کلادفلر) پیکربندی نشده است. برای دیدن وضعیت زندهٔ '
+        'همهٔ مدارس، PAYESH_MONITOR_URL و PAYESH_MONITOR_OWNER_TOKEN را در محیط '
+        'بک‌اند مالک تنظیم کنید.',
+      );
+    }
+    final reachable = x['reachable'] == true;
+    final summary = (x['summary'] as Map?)?.cast<String, Object?>() ?? const <String, Object?>{};
+    final schools = r.list('schools');
+    final infra = r.list('infra');
+
+    final children = <Widget>[
+      if (!reachable)
+        const Notice('سرویس مانیتور کلادفلر در دسترس نیست؛ دادهٔ زیر ممکن است کهنه یا خالی باشد.'),
+      OwnerTable(
+        key: const Key('fleet-summary'),
+        columns: const ['شاخص', 'مقدار'],
+        rows: [
+          ['مدارس', '${faNumber(_int(summary['schools_online']))} آنلاین از ${faNumber(_int(summary['schools_total']))}'],
+          ['دانش‌آموزان', faNumber(_int(summary['students_total']))],
+          ['کاربران فعال', faNumber(_int(summary['users_active_total']))],
+          ['زیرساخت', '${faNumber(_int(summary['infra_ok']))} سالم از ${faNumber(_int(summary['infra_total']))}'],
+          ['آخرین به‌روزرسانی', _at(x['generated_at'])],
+        ],
+      ),
+    ];
+
+    if (schools.isNotEmpty) {
+      children.add(const SizedBox(height: 12));
+      children.add(OwnerTable(
+        key: const Key('fleet-schools'),
+        columns: const ['مدرسه', 'نسخه', 'دانش‌آموز', 'کاربر', 'رله', 'پایگاه', 'وضعیت'],
+        rows: [
+          for (final s in schools)
+            [
+              '${s['name'] ?? '—'}',
+              Code('${s['version'] ?? '—'}'),
+              faNumber(_int(s['students'])),
+              faNumber(_int(s['users_active'])),
+              Pill('${s['relay_state'] ?? '—'}', tone: _relayTone('${s['relay_state']}')),
+              Pill(_dbLabel('${s['db_state']}'), tone: _dbTone('${s['db_state']}')),
+              s['online'] == true
+                  ? const Pill('آنلاین', tone: PayeshTone.success)
+                  : Pill('آفلاین · ${_ago(_int(s['stale_ms']))}', tone: PayeshTone.danger),
+            ],
+        ],
+      ));
+    } else {
+      children.add(const Notice(
+        'هنوز هیچ مدرسه‌ای ضربان قلب نفرستاده است. وقتی سرور مدارس با '
+        'PAYESH_MONITOR_URL و PAYESH_MONITOR_SECRET بالا بیاید، این جدول پر می‌شود.',
+      ));
+    }
+
+    if (infra.isNotEmpty) {
+      children.add(const SizedBox(height: 12));
+      children.add(OwnerTable(
+        key: const Key('fleet-infra'),
+        columns: const ['سرویس', 'وضعیت', 'کد', 'تأخیر', 'آخرین بررسی'],
+        rows: [
+          for (final it in infra)
+            [
+              '${it['name'] ?? '—'}',
+              it['ok'] == true
+                  ? const Pill('سالم', tone: PayeshTone.success)
+                  : const Pill('قطع', tone: PayeshTone.danger),
+              faNumber(_int(it['status'])),
+              '${faNumber(_int(it['ms']))} ms',
+              _at(it['checked_at']),
+            ],
+        ],
+      ));
+    }
+
+    return Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: children);
+  }
+
+  /* ── بخش ۲: سلامت API پلتفرم (همان بخش پیشین) ───────────────────── */
+  Widget _platformSection() {
+    final r = _platform;
+    if (loading || r == null) {
+      return const StateBox.loading('در حال بررسی سلامت…');
+    }
+    if (!r.ok) return StateBox.error(r.message);
+    final x = r.body!;
+    final configured = x['configured'] == true;
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        OwnerTable(
+          columns: const ['شاخص', 'مقدار'],
+          rows: [
+            [
+              'پیکربندی',
+              Pill(
+                configured ? 'پیکربندی‌شده' : 'پیکربندی‌نشده',
+                key: const Key('health-configured'),
+                tone: configured ? PayeshTone.success : PayeshTone.danger,
+              ),
+            ],
+            [
+              'نمونهٔ سرور',
+              x['mode'] == 'local'
+                  ? const Pill('سرور مستقل', key: Key('health-local'), tone: PayeshTone.success)
+                  : Code('${x['instance'] ?? '—'}'),
+            ],
+            [
+              'پیش‌فرض محتوا',
+              Pill(
+                x['content_default'] == 'deny' ? 'رد (Default Deny)' : '${x['content_default']}',
+                tone: PayeshTone.success,
+              ),
+            ],
+            [
+              'وضعیت امنیت',
+              Pill('${x['security'] ?? 'UNKNOWN'}', key: const Key('health-security'), tone: PayeshTone.warning),
+            ],
+          ],
+        ),
+        if (x['database'] is Map) ..._databaseRows(x),
       ],
     );
   }
@@ -107,14 +193,11 @@ List<Widget> _databaseRows(Map<String, Object?> x) {
       key: const Key('health-db'),
       columns: const ['دیتابیس پنل', 'مقدار'],
       rows: [
-        [
-          'وضعیت',
-          Pill(st.$1, key: Key('health-db-${d['state']}'), tone: st.$2),
-        ],
+        ['وضعیت', Pill(st.$1, key: Key('health-db-${d['state']}'), tone: st.$2)],
         ['صندوقچه', Code('${d['bucket'] ?? '—'}')],
         ['آخرین همگام‌سازی', faDate(d['last_sync_at'])],
         if (d['error'] is String) ['خطا', '${d['error']}'],
-        ['سرورهای مدرسهٔ پیرو', servers is num ? faNum(servers) : '—'],
+        ['سرورهای مدرسهٔ پیرو', servers is num ? faNumber(servers.toInt()) : '—'],
       ],
     ),
     Notice(
@@ -123,4 +206,47 @@ List<Widget> _databaseRows(Map<String, Object?> x) {
           : 'همهٔ بخش‌ها روی همین دستگاه کار می‌کنند و هر تغییر به‌صورت رمزشده در همین صندوقچه هم ذخیره می‌شود.',
     ),
   ];
+}
+
+/* ── helperهای نمایشی (همه با رقم فارسی) ─────────────────────────────── */
+int _int(Object? v) => v is num ? v.toInt() : (int.tryParse('$v') ?? 0);
+
+PayeshTone _dbTone(String s) => switch (s) {
+  'synced' => PayeshTone.success,
+  'pending' => PayeshTone.warning,
+  'error' => PayeshTone.danger,
+  _ => PayeshTone.neutral,
+};
+
+String _dbLabel(String s) => switch (s) {
+  'synced' => 'همگام',
+  'pending' => 'در انتظار',
+  'error' => 'خطا',
+  'not_configured' => 'تعریف‌نشده',
+  _ => 'نامشخص',
+};
+
+PayeshTone _relayTone(String s) => switch (s) {
+  'connected' => PayeshTone.success,
+  'connecting' => PayeshTone.warning,
+  'off' || 'disabled' => PayeshTone.neutral,
+  _ => PayeshTone.warning,
+};
+
+/// epoch-ms → «تاریخ شمسی، ساعت …» (بدون مقدار ⇒ «—»).
+String _at(Object? epochMs) {
+  final ms = _int(epochMs);
+  if (ms <= 0) return '—';
+  return faDate(DateTime.fromMillisecondsSinceEpoch(ms).toIso8601String());
+}
+
+/// مدت نسبی بر حسب میلی‌ثانیه (برای «آفلاین از کی»).
+String _ago(int ms) {
+  if (ms <= 0) return '—';
+  final min = ms ~/ 60000;
+  if (min < 1) return 'همین حالا';
+  if (min < 60) return '${faNumber(min)} دقیقه';
+  final h = min ~/ 60;
+  if (h < 24) return '${faNumber(h)} ساعت';
+  return '${faNumber(h ~/ 24)} روز';
 }

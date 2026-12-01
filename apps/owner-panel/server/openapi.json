@@ -35,6 +35,9 @@
     "/health/summary": {
       "get": { "summary": "وضعیت پیکربندی namespace (بدون داده)", "security": [], "responses": { "200": { "description": "ok" } } }
     },
+    "/health/fleet": {
+      "get": { "summary": "«پایشِ پایش»: snapshot زندهٔ ناوگان از سرویس مانیتور کلادفلر (Worker + Durable Object) — فقط platform_owner؛ بدون پیکربندی ⇒ configured:false؛ خطای شبکه ⇒ reachable:false با summary خالی (fail-soft)", "responses": { "200": { "description": "ok (configured, reachable, generated_at, stale_ms, summary, schools, infra)" }, "401": { "description": "unauthorized" }, "403": { "description": "role_forbidden" }, "429": { "description": "rate_limited" } } }
+    },
     "/openapi.json": {
       "get": { "summary": "همین قرارداد", "security": [], "responses": { "200": { "description": "OpenAPI document" } } }
     },
