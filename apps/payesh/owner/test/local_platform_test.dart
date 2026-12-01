@@ -79,6 +79,7 @@ final class Device {
     FakeSecureStore? store,
     DateTime Function()? now,
     EndpointChecker? checker,
+    FleetFetcher? fleetFetch,
   }) : secure = store ?? FakeSecureStore(),
        bucket = bucket ?? MemBucket() {
     platform = LocalPlatform(
@@ -86,6 +87,7 @@ final class Device {
       s3Factory: () => MemS3(this.bucket),
       now: now ?? () => _t0,
       checker: checker,
+      fleetFetch: fleetFetch,
     );
     api = OwnerApi(
       origin: Uri.parse('https://local.payesh.invalid'),
@@ -688,5 +690,147 @@ void main() {
       isTrue,
     );
     expect(controlKid('ak-test-1'), hasLength(16));
+  });
+
+  group('local fleet monitor proxy (read-only, owner-only, fail-soft)', () {
+    // fetch ساختگی: هر مسیر /api/fleet… را با بدنهٔ از پیش تعیین‌شده پاسخ می‌دهد
+    // و توکن ارسالی را ثبت می‌کند تا مطمئن شویم هدر مالک پاس شده است.
+    FleetFetcher fakeFetch({
+      int status = 200,
+      Map<String, Object?>? body,
+      List<Uri>? seen,
+      List<String>? seenTokens,
+    }) => (url, headers) async {
+      seen?.add(url);
+      final t = headers['x-payesh-owner'];
+      if (t != null) seenTokens?.add(t);
+      return FleetHttp(status: status, body: body);
+    };
+
+    test(
+      'no token yet: configured=false with guidance, panel never breaks',
+      () async {
+        final d = Device('rezaa254');
+        final r = await d.api.fleetSummary();
+        expect(r.status, 200);
+        final b = r.body!;
+        expect(b['ok'], isTrue);
+        expect(b['configured'], isFalse);
+        expect(b['reachable'], isFalse);
+        expect(b['source'], 'local');
+        expect('${b['detail']}', contains('پایش ناوگان'));
+        // شکل ثابت باقی می‌ماند (summary خالی) تا ویجت سلامت نشکند
+        expect((b['summary'] as Map)['schools_total'], 0);
+      },
+    );
+
+    test(
+      'saved token: live fleet data passes through with owner header',
+      () async {
+        final seen = <Uri>[];
+        final seenTokens = <String>[];
+        final d = Device(
+          'rezaa254',
+          fleetFetch: fakeFetch(
+            body: {
+              'ok': true,
+              'v': 2,
+              'kpi': {'schools_total': 30, 'schools_online': 28},
+            },
+            seen: seen,
+            seenTokens: seenTokens,
+          ),
+        );
+        await MonitorSettings(
+          url: Uri.parse('https://monitor.payeshschool.ir'),
+          token: 'tok-owner-1',
+        ).save(d.secure);
+
+        final r = await d.api.fleetReport();
+        expect(r.status, 200);
+        final b = r.body!;
+        expect(b['ok'], isTrue);
+        expect(b['configured'], isTrue);
+        expect(b['reachable'], isTrue);
+        expect(b['source'], 'cloudflare-monitor');
+        expect((b['kpi'] as Map)['schools_total'], 30);
+        // درخواست به مسیر درست و با توکن مالک رفته است
+        expect(seen.single.path, '/api/fleet/report');
+        expect(seenTokens.single, 'tok-owner-1');
+      },
+    );
+
+    test(
+      'monitor down/unreachable: reachable=false with empty body (fail-soft)',
+      () async {
+        final d = Device(
+          'rezaa254',
+          fleetFetch: fakeFetch(status: 0), // شبکه/DNS/تایم‌اوت
+        );
+        await MonitorSettings(
+          url: Uri.parse('https://monitor.payeshschool.ir'),
+          token: 'tok',
+        ).save(d.secure);
+
+        final r = await d.api.fleetSummary();
+        expect(r.status, 200, reason: 'پروکسی هرگز 5xx نمی‌دهد؛ پنل نشکند');
+        final b = r.body!;
+        expect(b['ok'], isTrue);
+        expect(b['configured'], isTrue);
+        expect(b['reachable'], isFalse);
+        expect(b['error'], 'monitor_unreachable');
+        expect((b['summary'] as Map)['schools_total'], 0);
+      },
+    );
+
+    test(
+      'bad token (401): still 200 + reachable=false, error surfaced',
+      () async {
+        final d = Device('rezaa254', fleetFetch: fakeFetch(status: 401));
+        await MonitorSettings(
+          url: Uri.parse('https://monitor.payeshschool.ir'),
+          token: 'wrong',
+        ).save(d.secure);
+        final b = (await d.api.fleetSummary()).body!;
+        expect(b['configured'], isTrue);
+        expect(b['reachable'], isFalse);
+        expect(b['status'], 401);
+      },
+    );
+
+    test('query params forwarded (history/events)', () async {
+      final seen = <Uri>[];
+      final d = Device(
+        'rezaa254',
+        fleetFetch: fakeFetch(
+          body: {'ok': true, 'buckets': <Object?>[]},
+          seen: seen,
+        ),
+      );
+      await MonitorSettings(
+        url: Uri.parse('https://monitor.payeshschool.ir'),
+        token: 'tok',
+      ).save(d.secure);
+
+      await d.api.fleetHistory('sim-07', hours: 48);
+      await d.api.fleetEvents(limit: 25);
+      expect(seen[0].path, '/api/fleet/history');
+      expect(seen[0].queryParameters, {'school_id': 'sim-07', 'hours': '48'});
+      expect(seen[1].path, '/api/fleet/events');
+      expect(seen[1].queryParameters, {'limit': '25'});
+    });
+
+    test('blank stored token decodes to null (configured=false)', () {
+      expect(
+        MonitorSettings.decode('{"v":1,"url":"https://x","token":"  "}'),
+        isNull,
+      );
+      expect(
+        MonitorSettings.decode('{"v":1,"token":"t"}')?.url.host,
+        isNotEmpty,
+      );
+      expect(MonitorSettings.decode('garbage'), isNull);
+      expect(MonitorSettings.decode(null), isNull);
+    });
   });
 }

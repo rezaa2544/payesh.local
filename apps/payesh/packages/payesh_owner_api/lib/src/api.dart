@@ -99,7 +99,16 @@ class OwnerApi {
     return _session != null;
   }
 
-  Uri _url(String path) => origin.replace(path: '$prefix$path');
+  /// [path] may carry a query string (`/x?a=1&b=2`); split it so `?`/`&` stay
+  /// delimiters instead of being percent-encoded into the path segment.
+  Uri _url(String path) {
+    final q = path.indexOf('?');
+    if (q < 0) return origin.replace(path: '$prefix$path');
+    return origin.replace(
+      path: '$prefix${path.substring(0, q)}',
+      query: path.substring(q + 1),
+    );
+  }
 
   static String seg(Object? v) => Uri.encodeComponent('${v ?? ''}');
 
@@ -205,6 +214,18 @@ class OwnerApi {
   /// «پایشِ پایش»: snapshot زندهٔ کل ناوگان (مدارس، زیرساخت، کاربران) از
   /// سرویس مانیتور کلادفلر. `body` شامل summary/schools/infra و `configured`/`reachable`.
   Future<ApiResult> fleetSummary() => _get('/health/fleet');
+
+  /// گزارش تجمیعی KPI ناوگان (مانیتورینگ v2): آپ‌تایم ۲۴ ساعت/۷ روز، توزیع نسخه،
+  /// مدارس قدیمی، وضعیت پایگاه/رله، سلامت زیرساخت و هشدارهای باز.
+  Future<ApiResult> fleetReport() => _get('/health/fleet/report');
+
+  /// تاریخچهٔ ضربان‌های یک مدرسه: `hours=24` نمونهٔ دقیقه‌ای، بیشتر ⇒ ساعتی.
+  Future<ApiResult> fleetHistory(String schoolId, {int hours = 24}) =>
+      _get('/health/fleet/history?school_id=${seg(schoolId)}&hours=$hours');
+
+  /// خوراک رویدادها: آنلاین/آفلاین/تغییر نسخه/وضعیت پایگاه/قطع زیرساخت.
+  Future<ApiResult> fleetEvents({int limit = 100}) =>
+      _get('/health/fleet/events?limit=$limit');
   Future<ApiResult> platformUsers() => _get('/platform-users');
   Future<ApiResult> supportGrants() => _get('/support-grants');
   Future<ApiResult> audit() => _get('/audit');
