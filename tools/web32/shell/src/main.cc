@@ -10,6 +10,7 @@
 
 #include "app.h"
 #include "client.h"
+#include "host_ops.h"
 #include "include/cef_app.h"
 #include "include/cef_browser.h"
 #include "include/cef_command_line.h"
@@ -188,6 +189,7 @@ int Main(HINSTANCE instance) {
   s.persist_session_cookies = true;
 
   ShellLog(L"start " + ExePath());
+  ShellLog(std::wstring(L"os-win7-or-older: ") + (IsWindows7OrOlder() ? L"yes (software GL)" : L"no"));
   if (!CefInitialize(args, s, app.get(), nullptr)) {
     ShellLog(L"CefInitialize failed");
     MessageBoxW(nullptr, L"برنامه نتوانست شروع شود (CEF). لطفاً دوباره نصب کنید.", id.title,
@@ -205,6 +207,10 @@ int Main(HINSTANCE instance) {
 }  // namespace payesh
 
 int APIENTRY wWinMain(HINSTANCE instance, HINSTANCE, LPWSTR cmd_line, int show) {
+  // Every process of this program (browser AND Chromium children): failures go to
+  // web32-shell.log / OnRenderProcessTerminated, never to the Windows "has stopped
+  // working" dialog that scared the school on Windows 7. Inherited by child processes.
+  SetErrorMode(SEM_FAILCRITICALERRORS | SEM_NOGPFAULTERRORBOX | SEM_NOOPENFILEERRORBOX);
 #if defined(ARCH_CPU_32_BITS)
   // CEF's main thread needs a bigger stack than the 32-bit default: run on a fiber.
   int fiber = CefRunWinMainWithPreferredStackSize(wWinMain, instance, cmd_line, show);

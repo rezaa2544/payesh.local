@@ -5,6 +5,7 @@
 
 #include <string>
 
+#include "host_ops.h"
 #include "host_v8.h"
 #include "include/cef_command_line.h"
 #include "include/cef_origin_whitelist.h"
@@ -30,6 +31,14 @@ void ShellApp::OnBeforeCommandLineProcessing(const CefString& process_type,
   // CORS headers). Safe here: every frame can only ever show the app's own origin
   // (client.cc OnBeforeBrowse), popups are refused, there is no address bar.
   cl->AppendSwitch("disable-web-security");
+  // School Windows 7 boxes ship ancient GPU drivers; a dying GPU process takes the whole
+  // app down there (field crash, row 169). Chromium 109's software path is fast enough for
+  // this UI, so on NT 6.1 and older we never touch the GPU at all.
+  if (IsWindows7OrOlder()) {
+    cl->AppendSwitch("disable-gpu");
+    cl->AppendSwitch("disable-gpu-compositing");
+    cl->AppendSwitch("disable-gpu-vsync");
+  }
   cl->AppendSwitch("disable-extensions");
   cl->AppendSwitch("disable-pdf-extension");
   cl->AppendSwitch("disable-spell-checking");

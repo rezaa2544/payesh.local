@@ -7,6 +7,7 @@
 #include <wincrypt.h>
 
 #include <map>
+#include <memory>
 #include <mutex>
 #include <set>
 
@@ -99,13 +100,22 @@ struct PipeReader {
   std::string data;
 };
 
+// The reader thread owns its state through a heap shared_ptr: a grandchild (service
+// starter, conhost, an AV hook — all common on Windows 7 school machines) can keep the
+// pipe's write end open longer than RunProcess is willing to wait. The previous version
+// passed a pointer to a STACK object and, when the thread outlived the frame, wrote into
+// dead stack => renderer crash in the field ("payesh_app.exe has stopped working" while
+// working, main window left frozen on its last frame).
 DWORD WINAPI ReadPipeThread(LPVOID p) {
-  auto* r = static_cast<PipeReader*>(p);
+  std::unique_ptr<std::shared_ptr<PipeReader>> holder(
+      static_cast<std::shared_ptr<PipeReader>*>(p));
+  PipeReader& r = **holder;
   char buf[8192];
   DWORD n = 0;
-  while (ReadFile(r->pipe, buf, sizeof(buf), &n, nullptr) && n > 0) {
-    if (r->data.size() < 64u * 1024u * 1024u) r->data.append(buf, n);
+  while (ReadFile(r.pipe, buf, sizeof(buf), &n, nullptr) && n > 0) {
+    if (r.data.size() < 64u * 1024u * 1024u) r.data.append(buf, n);
   }
+  if (r.pipe) CloseHandle(r.pipe);
   return 0;
 }
 
@@ -463,34 +473,40 @@ HostRunResult RunProcess(const std::wstring& exe, const std::vector<std::wstring
     e.Set(startErr, L"" + exe);
     return r;
   }
-  PipeReader ro{outR, {}}, re{errR, {}};
-  HANDLE threads[2] = {CreateThread(nullptr, 0, ReadPipeThread, &ro, 0, nullptr),
-                       CreateThread(nullptr, 0, ReadPipeThread, &re, 0, nullptr)};
+  auto ro = std::make_shared<PipeReader>();
+  ro->pipe = outR;
+  auto re = std::make_shared<PipeReader>();
+  re->pipe = errR;
+  auto* ho = new std::shared_ptr<PipeReader>(ro);
+  auto* he = new std::shared_ptr<PipeReader>(re);
+  HANDLE threads[2] = {CreateThread(nullptr, 0, ReadPipeThread, ho, 0, nullptr),
+                       CreateThread(nullptr, 0, ReadPipeThread, he, 0, nullptr)};
+  if (!threads[0]) { delete ho; CloseHandle(outR); }
+  if (!threads[1]) { delete he; CloseHandle(errR); }
   r.pid = pi.dwProcessId;
   if (WaitForSingleObject(pi.hProcess, timeoutMs) == WAIT_TIMEOUT) {
     TerminateProcess(pi.hProcess, 1);
     WaitForSingleObject(pi.hProcess, 5000);
-    re.data += "\r\n[payesh web32] process timed out";
+    re->data += "\r\n[payesh web32] process timed out";
   }
   DWORD code = 0;
   GetExitCodeProcess(pi.hProcess, &code);
   r.code = static_cast<int32_t>(code);
   // Grandchildren may keep the pipes open (e.g. `cmd /c start`): give the readers a moment.
+  // A reader still blocked after the cancel is DETACHED on purpose: its state lives on the
+  // heap and it closes the pipe itself, so it can never touch a dead stack frame.
   for (HANDLE t : threads) {
-    if (t && WaitForSingleObject(t, 2000) == WAIT_TIMEOUT) {
+    if (!t) continue;
+    if (WaitForSingleObject(t, 2000) == WAIT_TIMEOUT) {
       CancelSynchronousIo(t);
       WaitForSingleObject(t, 2000);
     }
+    CloseHandle(t);
   }
-  for (HANDLE t : threads) {
-    if (t) CloseHandle(t);
-  }
-  CloseHandle(outR);
-  CloseHandle(errR);
   CloseHandle(pi.hThread);
   CloseHandle(pi.hProcess);
-  r.out = DecodeOutput(ro.data);
-  r.err = DecodeOutput(re.data);
+  r.out = DecodeOutput(ro->data);
+  r.err = DecodeOutput(re->data);
   return r;
 }
 
@@ -555,6 +571,16 @@ std::vector<std::wstring> Resolve(const std::wstring& host, HostErr& e) {
   }
   FreeAddrInfoW(res);
   return out;
+}
+
+bool IsWindows7OrOlder() {
+  typedef LONG(WINAPI * RtlGetVersionFn)(OSVERSIONINFOEXW*);
+  auto fn = reinterpret_cast<RtlGetVersionFn>(reinterpret_cast<void*>(
+      GetProcAddress(GetModuleHandleW(L"ntdll.dll"), "RtlGetVersion")));
+  OSVERSIONINFOEXW v = {};
+  v.dwOSVersionInfoSize = sizeof(v);
+  if (fn) fn(&v);
+  return v.dwMajorVersion < 6 || (v.dwMajorVersion == 6 && v.dwMinorVersion <= 1);
 }
 
 std::wstring OsVersionText() {

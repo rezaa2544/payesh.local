@@ -64,6 +64,8 @@ std::vector<std::wstring> Resolve(const std::wstring& host, HostErr& e);
 
 // Platform facts for info().
 std::wstring OsVersionText();
+// Windows 7 / older (NT <= 6.1): used to force Chromium's software GL path and to log.
+bool IsWindows7OrOlder();
 std::wstring LocaleName();
 std::wstring HostName();
 std::wstring TempDir();

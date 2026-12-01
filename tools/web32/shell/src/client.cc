@@ -79,7 +79,19 @@ bool ShellClient::OnBeforeBrowse(CefRefPtr<CefBrowser> browser, CefRefPtr<CefFra
 void ShellClient::OnRenderProcessTerminated(CefRefPtr<CefBrowser> browser,
                                             TerminationStatus status) {
   ShellLog(L"renderer terminated, status " + std::to_wstring(static_cast<int>(status)));
-  if (++crashes_ <= 3) browser->GetMainFrame()->LoadURL(kAppUrl);
+  if (++crashes_ <= 3) {
+    browser->GetMainFrame()->LoadURL(kAppUrl);
+    return;
+  }
+  // Never leave the user with a frozen stale window (the Windows 7 field symptom):
+  // say what happened in plain Persian and exit cleanly instead.
+  ShellLog(L"renderer crashed " + std::to_wstring(crashes_) + L" times — exiting with a message");
+  MessageBoxW(nullptr,
+              L"برنامهٔ پایش چند بار پشت‌سرهم متوقف شد و دوباره بالا نیامد.\n"
+              L"لطفاً برنامه را ببندید و دوباره باز کنید.\n"
+              L"اگر این پیام تکرار شد، فایل web32-shell.log را برای پشتیبانی بفرستید.",
+              L"پایش", MB_ICONERROR | MB_OK);
+  RequestExit(3);
 }
 
 void ShellClient::OnTitleChange(CefRefPtr<CefBrowser> browser, const CefString& title) {
