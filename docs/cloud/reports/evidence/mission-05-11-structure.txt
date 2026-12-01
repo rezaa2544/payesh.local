@@ -1,11 +1,11 @@
-base_sha=2be9489ca8b887f47218b4be2dcbadb740b0e6a0
-date_utc=2026-12-01T17:06:14Z
+base_sha=f67357df4a85864ca1e010c187fde6e4823d712b
+date_utc=2026-12-01T17:55:49Z
 command=bash docs/cloud/reports/evidence/gen-audit-evidence.sh
 # شاهد ساختاری ممیزی ۰۵–۱۱
 # تولید: bash docs/cloud/reports/evidence/gen-audit-evidence.sh
-# تاریخ اجرای آزمون (از لاگ خام): 2026-12-01T17:00:44Z
-# SHA اجرای آزمون (از لاگ خام): 2be9489ca8b887f47218b4be2dcbadb740b0e6a0
-# اثر انگشت کد محصول (log / HEAD): 41f4e7c2399ad02ef2d152548ab68cff8c920dfac8818e5ed078dbdb011aea54 / 41f4e7c2399ad02ef2d152548ab68cff8c920dfac8818e5ed078dbdb011aea54
+# تاریخ اجرای آزمون (از لاگ خام): 2026-12-01T17:50:03Z
+# SHA اجرای آزمون (از لاگ خام): f67357df4a85864ca1e010c187fde6e4823d712b
+# اثر انگشت کد محصول (log / HEAD): e26ecc1feef7e94e3cd3f274b8c0ea366a87a10e4d5aa6b9bcd99d4938e6e208 / e26ecc1feef7e94e3cd3f274b8c0ea366a87a10e4d5aa6b9bcd99d4938e6e208
 # هش بدنهٔ خام (بازمحاسبه‌شده): e0c38a8c9905c217c130c49d5b88da9b18f11b22d68c4cf39782efedf48b735b
 # شمارش بدنه: 199 ✓ / 0 ✗ — SUMMARY: SUMMARY pass=199 fail=0
 # آزمون‌های ثبت‌شده: 199 · گزارش‌شده: 199
