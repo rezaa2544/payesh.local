@@ -53,10 +53,13 @@ class _HealthPageState extends OwnerPageState<HealthPage> {
     if (!r.ok) return StateBox.error(r.message);
     final x = r.body!;
     if (x['configured'] != true) {
-      return const Notice(
-        'سرویس مانیتور ناوگان (کلادفلر) پیکربندی نشده است. برای دیدن وضعیت زندهٔ '
-        'همهٔ مدارس، PAYESH_MONITOR_URL و PAYESH_MONITOR_OWNER_TOKEN را در محیط '
-        'بک‌اند مالک تنظیم کنید.',
+      final detail = '${x['detail'] ?? ''}';
+      return Notice(
+        detail.isNotEmpty
+            ? detail
+            : 'سرویس پایش ناوگان (کلادفلر) پیکربندی نشده است. در «تنظیمات ← پایش ناوگان» '
+                  'نشانی سرویس و توکن مالک را وارد کنید تا وضعیت زندهٔ همهٔ مدارس اینجا '
+                  'نشان داده شود.',
       );
     }
     final reachable = x['reachable'] == true;

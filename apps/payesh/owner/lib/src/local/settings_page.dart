@@ -4,6 +4,8 @@ import 'package:payesh_secure/payesh_secure.dart';
 import 'package:payesh_ui/payesh_ui.dart';
 
 import 'cloud_control.dart';
+import 'local_platform.dart'
+    show MonitorSettings, FleetFetcher, defaultFleetFetch;
 import 's3_client.dart';
 
 /// صفحهٔ «تنظیمات» داخل برنامه: دیتابیس (فضای ابری S3) و سرور پلتفرم.
@@ -642,6 +644,222 @@ class _ServerSettingsPanelState extends State<ServerSettingsPanel> {
             ),
           ),
         ],
+      ],
+    );
+  }
+}
+
+/// «پایش ناوگان» — نشانی سرویس پایش (Worker کلادفلر روی دامنهٔ اختصاصی) و توکن
+/// مالک. توکن هرگز در بسته پخته نیست (D‑23): مالک یک بار اینجا وارد می‌کند و فقط
+/// در انبار امن دستگاه (DPAPI/Keystore) ذخیره می‌شود — همان الگوی کلید دیتابیس.
+/// بدون آن، صفحهٔ سلامت راهنما نشان می‌دهد و با آن، وضعیت زندهٔ همهٔ مدارس.
+class MonitorSettingsPanel extends StatefulWidget {
+  const MonitorSettingsPanel({
+    super.key,
+    required this.secure,
+    this.fetch,
+    this.onChanged,
+  });
+
+  final SecureStore secure;
+
+  /// برای آزمون: HTTP واقعی را با یک fetch ساختگی جایگزین می‌کند.
+  final FleetFetcher? fetch;
+
+  /// پس از ذخیره/پاک کردن تا صفحهٔ سلامت دوباره خوانده شود.
+  final VoidCallback? onChanged;
+
+  @override
+  State<MonitorSettingsPanel> createState() => _MonitorSettingsPanelState();
+}
+
+class _MonitorSettingsPanelState extends State<MonitorSettingsPanel> {
+  final _url = TextEditingController(text: MonitorSettings.defaultUrl);
+  final _token = TextEditingController();
+  bool _loading = true;
+  bool _busy = false;
+  bool _showToken = false;
+  bool _saved = false;
+  String? _message;
+  bool _messageOk = false;
+
+  FleetFetcher get _fetch => widget.fetch ?? defaultFleetFetch;
+
+  @override
+  void initState() {
+    super.initState();
+    _load();
+  }
+
+  Future<void> _load() async {
+    final s = await MonitorSettings.load(widget.secure);
+    if (!mounted) return;
+    setState(() {
+      _loading = false;
+      if (s != null) {
+        _url.text = '${s.url}';
+        _token.text = s.token;
+        _saved = true;
+        _message = 'تنظیمات ذخیره‌شدهٔ پایش بارگذاری شد.';
+        _messageOk = true;
+      }
+    });
+  }
+
+  @override
+  void dispose() {
+    _url.dispose();
+    _token.dispose();
+    super.dispose();
+  }
+
+  /// نشانی معتبر (https، مطلق) + توکن غیرخالی؛ یا null با پیام خطا.
+  MonitorSettings? _form() {
+    final rawUrl = _url.text.trim();
+    final u = Uri.tryParse(
+      rawUrl.isEmpty ? MonitorSettings.defaultUrl : rawUrl,
+    );
+    final tok = _token.text.trim();
+    if (u == null || !u.isAbsolute || u.scheme != 'https') {
+      setState(() {
+        _message = 'نشانی باید https و کامل باشد (مثل https://monitor.payeshschool.ir).';
+        _messageOk = false;
+      });
+      return null;
+    }
+    if (tok.isEmpty) {
+      setState(() {
+        _message = 'توکن مالک سرویس پایش را وارد کنید.';
+        _messageOk = false;
+      });
+      return null;
+    }
+    return MonitorSettings(url: u, token: tok);
+  }
+
+  Future<void> _test() async {
+    if (_busy) return;
+    final s = _form();
+    if (s == null) return;
+    setState(() {
+      _busy = true;
+      _message = 'در حال آزمایش اتصال به ${s.url.host} …';
+      _messageOk = true;
+    });
+    final r = await _fetch(s.url.replace(path: '/api/fleet/report'), {
+      'x-payesh-owner': s.token,
+    });
+    final ok = r.status == 200 && r.body != null && r.body!['ok'] == true;
+    if (!mounted) return;
+    setState(() {
+      _busy = false;
+      _messageOk = ok;
+      _message = ok
+          ? 'اتصال برقرار است — دادهٔ زندهٔ ناوگان خوانده شد.'
+          : (r.status == 0
+                ? 'سرویس پایش در دسترس نیست (شبکه/DNS). دوباره تلاش کنید.'
+                : 'سرویس پاسخ داد ولی توکن پذیرفته نشد (HTTP ${r.status}). توکن مالک را بررسی کنید.');
+    });
+  }
+
+  Future<void> _save() async {
+    if (_busy) return;
+    final s = _form();
+    if (s == null) return;
+    setState(() {
+      _busy = true;
+      _message = 'در حال ذخیرهٔ امن تنظیمات …';
+      _messageOk = true;
+    });
+    try {
+      await s.save(widget.secure);
+      widget.onChanged?.call();
+      if (!mounted) return;
+      setState(() {
+        _busy = false;
+        _saved = true;
+        _messageOk = true;
+        _message = 'ذخیره شد. صفحهٔ «سلامت» از این پس وضعیت زندهٔ ناوگان را از سرویس پایش می‌خواند.';
+      });
+    } on SecureStoreException {
+      if (!mounted) return;
+      setState(() {
+        _busy = false;
+        _messageOk = false;
+        _message = 'ذخیرهٔ امن تنظیمات ممکن نشد.';
+      });
+    }
+  }
+
+  Future<void> _clear() async {
+    if (_busy) return;
+    await MonitorSettings.clear(widget.secure);
+    widget.onChanged?.call();
+    if (!mounted) return;
+    setState(() {
+      _saved = false;
+      _messageOk = true;
+      _message = 'تنظیمات پایش پاک شد؛ صفحهٔ سلامت دوباره راهنما نشان می‌دهد.';
+    });
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    if (_loading) {
+      return const SettingsSection(
+        title: 'پایش ناوگان',
+        subtitle: 'در حال بارگذاری …',
+        children: [SizedBox.shrink()],
+      );
+    }
+    return SettingsSection(
+      title: 'پایش ناوگان',
+      subtitle:
+          'نشانی سرویس پایش (کلادفلر) و توکن مالک. توکن فقط روی همین دستگاه و رمزشده '
+          'نگه داشته می‌شود و هرگز در بستهٔ برنامه نیست.',
+      children: [
+        _msg(context, 'monitor-msg', _message, _messageOk),
+        _input(
+          'monitor-url',
+          _url,
+          'نشانی سرویس پایش',
+          hint: MonitorSettings.defaultUrl,
+        ),
+        _input(
+          'monitor-token',
+          _token,
+          'توکن مالک',
+          secret: !_showToken,
+          suffix: IconButton(
+            key: const Key('monitor-show'),
+            tooltip: _showToken ? 'پنهان کن' : 'نشان بده',
+            icon: Icon(_showToken ? Icons.visibility_off : Icons.visibility),
+            onPressed: () => setState(() => _showToken = !_showToken),
+          ),
+        ),
+        const SizedBox(height: 8),
+        Wrap(
+          spacing: 8,
+          runSpacing: 8,
+          children: [
+            FilledButton(
+              key: const Key('monitor-save'),
+              onPressed: _busy ? null : _save,
+              child: const Text('ذخیرهٔ امن'),
+            ),
+            OutlinedButton(
+              key: const Key('monitor-test'),
+              onPressed: _busy ? null : _test,
+              child: const Text('آزمایش اتصال'),
+            ),
+            if (_saved)
+              TextButton(
+                key: const Key('monitor-clear'),
+                onPressed: _busy ? null : _clear,
+                child: const Text('پاک کردن'),
+              ),
+          ],
+        ),
       ],
     );
   }

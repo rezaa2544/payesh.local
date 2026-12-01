@@ -784,6 +784,12 @@ class _OwnerAppState extends State<OwnerApp> {
           if (widget.updater != null) UpdateCard(updater: widget.updater!),
           // ردیف ۱۶۰: روش ورود اول کاربران و پنل پیامکِ کل سامانه
           if (_schools != null) LoginMethodsSection(registry: _schools!),
+          // «پایش ناوگان»: در حالت مستقل، نشانی سرویس پایش و توکن مالک (انبار امن).
+          if (_localMode)
+            MonitorSettingsPanel(
+              secure: widget.secure!,
+              onChanged: () => setState(() {}),
+            ),
         ],
         server: ServerSettingsPanel(
           key: ValueKey('srv-${_origin ?? ''}'),

@@ -203,6 +203,118 @@ Future<CheckOutcome> defaultEndpointCheck(Map<String, Object?> e) async {
   }
 }
 
+/// کلید انبار امن برای تنظیمات سرویس پایش ناوگان.
+const String monitorSettingsKey = 'owner.monitor.settings';
+
+/// تنظیمات سرویس پایش ناوگان (Worker کلادفلر روی دامنهٔ اختصاصی).
+///
+/// توکن هرگز در بسته پخته نمی‌شود (D‑23): مالک آن را یک بار در «تنظیمات» وارد
+/// می‌کند و فقط در انبار امن دستگاه (DPAPI/Keystore) نگه داشته می‌شود — همان
+/// الگویی که کلید Secret دیتابیس دارد. بدون توکن، صفحهٔ سلامت راهنما نشان می‌دهد.
+final class MonitorSettings {
+  const MonitorSettings({required this.url, required this.token});
+
+  /// نشانی پیش‌فرض = دامنهٔ اختصاصی مانیتور (گزارش کلادفلر §۲؛ workers.dev فیلتر است).
+  static const String defaultUrl = 'https://monitor.payeshschool.ir';
+
+  final Uri url;
+  final String token;
+
+  String encode() => jsonEncode({'v': 1, 'url': '$url', 'token': token});
+
+  static MonitorSettings? decode(String? text) {
+    if (text == null || text.isEmpty) return null;
+    final Object? j;
+    try {
+      j = jsonDecode(text);
+    } on FormatException {
+      return null;
+    }
+    if (j is! Map<String, Object?> || j['v'] != 1) return null;
+    final t = j['token'];
+    if (t is! String || t.trim().isEmpty) return null;
+    final raw = (j['url'] as String?)?.trim() ?? '';
+    final u = Uri.tryParse(raw.isEmpty ? defaultUrl : raw);
+    if (u == null || !u.isAbsolute || u.scheme != 'https') return null;
+    return MonitorSettings(url: u, token: t.trim());
+  }
+
+  static Future<MonitorSettings?> load(SecureStore store) async {
+    try {
+      return decode(await store.read(monitorSettingsKey));
+    } on SecureStoreException {
+      return null;
+    } on FormatException {
+      return null;
+    }
+  }
+
+  Future<void> save(SecureStore store) =>
+      store.write(monitorSettingsKey, encode());
+
+  static Future<void> clear(SecureStore store) =>
+      store.delete(monitorSettingsKey);
+}
+
+/// نتیجهٔ یک GET به سرویس مانیتور (برای تزریق در آزمون).
+final class FleetHttp {
+  const FleetHttp({required this.status, this.body});
+  final int status;
+  final Map<String, Object?>? body;
+}
+
+typedef FleetFetcher = Future<FleetHttp> Function(
+  Uri url,
+  Map<String, String> headers,
+);
+
+/// خواندن JSON از سرویس مانیتور با [HttpClient] (همان الگوی [defaultEndpointCheck]).
+/// هر خطا/تایم‌اوت ⇒ status=0 تا پروکسی fail-soft بماند و پنل نشکند.
+Future<FleetHttp> defaultFleetFetch(
+  Uri url,
+  Map<String, String> headers,
+) async {
+  const limit = Duration(seconds: 8);
+  try {
+    final client = HttpClient(context: ownerTrustContext())
+      ..connectionTimeout = limit;
+    try {
+      final req = await client.getUrl(url).timeout(limit);
+      headers.forEach(req.headers.set);
+      req.followRedirects = false;
+      final res = await req.close().timeout(limit);
+      final text = await res.transform(utf8.decoder).join().timeout(limit);
+      Map<String, Object?>? body;
+      try {
+        final j = jsonDecode(text);
+        if (j is Map<String, Object?>) body = j;
+      } on FormatException {
+        body = null;
+      }
+      return FleetHttp(status: res.statusCode, body: body);
+    } finally {
+      client.close(force: true);
+    }
+  } on Object {
+    return const FleetHttp(status: 0);
+  }
+}
+
+/// summary خالی وقتی مانیتور در دسترس نیست — شکل ثابت می‌ماند تا پنل نشکند
+/// (همان [emptyFleetSummary] در بک‌اند apps/owner-panel/server/platform-api.js).
+Map<String, Object?> _emptyFleetSummary() => <String, Object?>{
+  'schools_total': 0,
+  'schools_online': 0,
+  'schools_offline': 0,
+  'students_total': 0,
+  'teachers_total': 0,
+  'users_active_total': 0,
+  'infra_total': 0,
+  'infra_ok': 0,
+  'infra_down': 0,
+  'versions': <String, Object?>{},
+};
+
 /// پیاده‌سازی درون‌برنامه‌ای `/api/platform/v1` (همان [OwnerHttp] که [OwnerApi] می‌خواهد).
 final class LocalPlatform implements OwnerHttp {
   LocalPlatform({
@@ -210,11 +322,13 @@ final class LocalPlatform implements OwnerHttp {
     required this.s3Factory,
     DateTime Function()? now,
     EndpointChecker? checker,
+    FleetFetcher? fleetFetch,
     this.syncTimeout = const Duration(seconds: 8),
     Random? random,
     this.instance = 'local',
   }) : _now = now ?? DateTime.now,
        _checker = checker ?? defaultEndpointCheck,
+       _fleetFetch = fleetFetch ?? defaultFleetFetch,
        _rnd = random ?? Random.secure();
 
   final SecureStore secure;
@@ -223,6 +337,7 @@ final class LocalPlatform implements OwnerHttp {
   final String instance;
   final DateTime Function() _now;
   final EndpointChecker _checker;
+  final FleetFetcher _fleetFetch;
   final Random _rnd;
 
   Map<String, Object?>? _st;
@@ -711,6 +826,15 @@ final class LocalPlatform implements OwnerHttp {
       await _ensure();
       final ctx = _Ctx(claims.sub, claims.role.wire, b);
       final seg = path.split('/').where((x) => x.isNotEmpty).toList();
+      // «پایشِ پایش»: ناوگان زنده از سرویس مانیتور کلادفلر (پروکسی در حالت مستقل).
+      // فقط-خواندنی و owner-only (بالای همین بلاک توکن بررسی شده است).
+      if (method == 'GET' &&
+          seg.length >= 2 &&
+          seg[0] == 'health' &&
+          seg[1] == 'fleet') {
+        final sub = seg.length > 2 ? seg[2] : '';
+        return _Reply(200, await _fleet(sub, url.queryParameters));
+      }
       if (method == 'GET') {
         await _refreshIfStale();
         if (_seed()) await _commit();
@@ -977,14 +1101,94 @@ final class LocalPlatform implements OwnerHttp {
     };
   }
 
+  /// پروکسی «پایشِ پایش» در حالت مستقل: دادهٔ زندهٔ ناوگان را از سرویس مانیتور
+  /// کلادفلر (Worker روی دامنهٔ اختصاصی) می‌خواند. نشانی و توکن از انبار امن
+  /// دستگاه می‌آید (مالک یک بار در «تنظیمات» وارد کرده؛ هرگز در بسته پخته نیست —
+  /// D‑23). fail-soft: بدون توکن ⇒ configured:false؛ مانیتور خاموش/دور ⇒
+  /// reachable:false با بدنهٔ پیش‌فرض، تا صفحهٔ سلامت هرگز نشکند.
+  Future<Map<String, Object?>> _fleet(
+    String sub,
+    Map<String, String> query,
+  ) async {
+    final apiPath = switch (sub) {
+      '' => '/api/fleet',
+      'report' => '/api/fleet/report',
+      'history' => '/api/fleet/history',
+      'events' => '/api/fleet/events',
+      _ => null,
+    };
+    if (apiPath == null) {
+      return {'ok': false, 'error': 'not_found'};
+    }
+    final s = await MonitorSettings.load(secure);
+    if (s == null) {
+      return {
+        'ok': true,
+        'configured': false,
+        'reachable': false,
+        'source': 'local',
+        'detail':
+            'برای دیدن وضعیت زندهٔ ناوگان، نشانی سرویس پایش و توکن مالک را در '
+            '«تنظیمات ← پایش ناوگان» وارد کنید.',
+        ..._fleetEmptyBody(sub, query),
+      };
+    }
+    final u = s.url.replace(
+      path: apiPath,
+      queryParameters: query.isEmpty ? null : query,
+    );
+    final r = await _fleetFetch(u, {'x-payesh-owner': s.token});
+    final b = r.body;
+    if (r.status < 200 || r.status >= 300 || b == null || b['ok'] != true) {
+      return {
+        'ok': true,
+        'configured': true,
+        'reachable': false,
+        'source': 'cloudflare-monitor',
+        'status': r.status,
+        'error': 'monitor_unreachable',
+        ..._fleetEmptyBody(sub, query),
+      };
+    }
+    // بدنهٔ مانیتور را بدون تغییر حساس عبور می‌دهیم (generated_at/summary/schools/
+    // infra/kpi/worst/events/buckets/…)؛ فقط پوشش fail-soft را اضافه می‌کنیم.
+    final out = Map<String, Object?>.of(b)
+      ..['ok'] = true
+      ..['configured'] = true
+      ..['reachable'] = true
+      ..['source'] = 'cloudflare-monitor';
+    return out;
+  }
+
+  /// بدنهٔ پیش‌فرض تهی برای هر زیرمسیر (شکل ثابت می‌ماند تا پنل نشکند).
+  Map<String, Object?> _fleetEmptyBody(String sub, Map<String, String> query) =>
+      switch (sub) {
+        'report' => {
+          'generated_at': null,
+          'kpi': null,
+          'worst': <Object?>[],
+          'events': <Object?>[],
+          'infra': <Object?>[],
+        },
+        'history' => {
+          'school_id': query['school_id'] ?? '',
+          'hours': int.tryParse(query['hours'] ?? '') ?? 24,
+          'generated_at': null,
+          'buckets': <Object?>[],
+        },
+        'events' => {'generated_at': null, 'events': <Object?>[]},
+        _ => {
+          'generated_at': null,
+          'summary': _emptyFleetSummary(),
+          'schools': <Object?>[],
+          'infra': <Object?>[],
+        },
+      };
+
   Map<String, Object?> _get(List<String> seg, _Ctx c) {
     final st = _st!;
     final p = '/${seg.join('/')}';
     switch (p) {
-      case '/health/fleet':
-        // حالت مستقل: سرویس مانیتور ناوگان (کلادفلر) وجود ندارد — صفحهٔ سلامت
-        // به‌جای خطا، راهنمای پیکربندی نشان می‌دهد.
-        return {'ok': true, 'configured': false, 'source': 'local'};
       case '/dashboard':
         return {
           'ok': true,
