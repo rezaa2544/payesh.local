@@ -1,0 +1,9 @@
+name = "payesh-reports-edge"
+main = "worker.js"
+compatibility_date = "2026-12-01"
+workers_dev = true
+
+# دامنهٔ اختصاصی کارنامه‌ها (گزارش کلادفلر §۲) — proxy به پروژهٔ Pages «payesh-reports».
+[[routes]]
+pattern = "reports.payeshschool.ir"
+custom_domain = true

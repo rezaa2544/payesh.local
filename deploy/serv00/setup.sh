@@ -67,7 +67,7 @@ setkv() {
   printf '%s=%s\n' "$1" "$2" >> "$TMPD/env"
   cat "$TMPD/env" > "$ENVF"
 }
-for k in PAYESH_S3_ACCESS_KEY PAYESH_S3_SECRET; do
+for k in PAYESH_S3_ACCESS_KEY PAYESH_S3_SECRET PAYESH_MONITOR_URL PAYESH_MONITOR_SECRET PAYESH_MONITOR_OWNER_TOKEN; do
   eval "v=\${$k:-}"
   [ -n "$v" ] && setkv "$k" "$v"
 done

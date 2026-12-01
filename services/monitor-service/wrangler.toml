@@ -3,6 +3,11 @@ main = "worker.js"
 compatibility_date = "2026-11-27"
 workers_dev = true
 
+# دامنهٔ اختصاصی پایش ناوگان — workers.dev در ایران فیلتر است؛ این مسیر اصلی است.
+[[routes]]
+pattern = "monitor.payeshschool.ir"
+custom_domain = true
+
 # Payesh Fleet Monitor: live status of the whole fleet for the owner panel.
 # Free plan (no card, no D1): a single SQLite-backed Durable Object holds all state.
 # Schools POST /ingest (header x-payesh-ingest = INGEST_SECRET); owner GET /api/fleet
@@ -18,13 +23,15 @@ workers_dev = true
 #   pattern = "monitor.payeshschool.ir"
 #   custom_domain = true
 
+# v2: کلاس FleetStore2 — به‌جای D1 (پیشنهاد ۳ گزارش کلادفلر) و برای بازسازی کامل
+# مانیتورینگ (تاریخچه/رویداد/گزارش/CSV). دادهٔ کلاس قدیمی (FleetStore) موقتی بود.
 [[durable_objects.bindings]]
 name = "FLEET"
-class_name = "FleetStore"
+class_name = "FleetStore2"
 
 [[migrations]]
 tag = "v1"
-new_sqlite_classes = ["FleetStore"]
+new_sqlite_classes = ["FleetStore2"]
 
 [triggers]
 crons = ["*/5 * * * *"]

@@ -65,6 +65,11 @@ jobs:
       SERV00_DOMAIN: ${{ secrets.SERV00_DOMAIN }}
       PAYESH_S3_ACCESS_KEY: ${{ secrets.PAYESH_S3_ACCESS_KEY }}
       PAYESH_S3_SECRET: ${{ secrets.PAYESH_S3_SECRET }}
+      # «پایش ناوگان»: سرور مرکزی هم ضربان قلب می‌فرستد و هم بک‌اند پنل مالک
+      # آنجا گزارش ناوگان را می‌خواند (گزارش کلادفلر، پیشنهاد ۲).
+      PAYESH_MONITOR_URL: ${{ secrets.PAYESH_MONITOR_URL }}
+      PAYESH_MONITOR_SECRET: ${{ secrets.PAYESH_MONITOR_SECRET }}
+      PAYESH_MONITOR_OWNER_TOKEN: ${{ secrets.PAYESH_MONITOR_OWNER_TOKEN }}
       PAYESH_VERSION: ${{ github.event.inputs.version }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -78,7 +83,7 @@ jobs:
           fi
           q() { printf "'%s'" "$(printf '%s' "$1" | sed "s/'/'\\\\''/g")"; }
           {
-            for k in PAYESH_S3_ACCESS_KEY PAYESH_S3_SECRET PAYESH_VERSION; do
+            for k in PAYESH_S3_ACCESS_KEY PAYESH_S3_SECRET PAYESH_MONITOR_URL PAYESH_MONITOR_SECRET PAYESH_MONITOR_OWNER_TOKEN PAYESH_VERSION; do
               v="${!k}"; [ -n "$v" ] && printf 'export %s=%s\n' "$k" "$(q "$v")"
             done
             [ -n "$SERV00_DOMAIN" ] && printf 'export PAYESH_DOMAIN=%s\n' "$(q "$SERV00_DOMAIN")"

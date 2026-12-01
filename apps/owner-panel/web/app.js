@@ -146,6 +146,22 @@
     if (x >= 1024) return faNum((x / 1024).toFixed(1)) + ' کیلوبایت';
     return faNum(x) + ' بایت';
   }
+  /* «۳ دقیقه پیش» — زمان نسبی فارسی برای آخرین ضربان قلب/رویدادها (epoch ms). */
+  function faAgo(ms) {
+    var x = Number(ms);
+    if (!isFinite(x) || x < 0) return '—';
+    if (x < 45000) return 'همین حالا';
+    var m = Math.round(x / 60000);
+    if (m < 60) return faNum(m) + ' دقیقه پیش';
+    var hh = Math.round(m / 60);
+    if (hh < 24) return faNum(hh) + ' ساعت پیش';
+    return faNum(Math.round(hh / 24)) + ' روز پیش';
+  }
+  function faClock(ms) {
+    var d = new Date(Number(ms));
+    if (isNaN(d.getTime())) return '—';
+    try { return new Intl.DateTimeFormat('fa-IR-u-ca-persian', { timeStyle: 'short' }).format(d); } catch (e) { return '—'; }
+  }
   function normDigits(s) {
     return String(s || '').replace(/[۰-۹]/g, function (d) { return String(d.charCodeAt(0) - 0x06F0); })
       .replace(/[٠-٩]/g, function (d) { return String(d.charCodeAt(0) - 0x0660); });
@@ -185,6 +201,14 @@
     set_credential_ref: 'تغییر ارجاع Secret', disable_endpoint: 'غیرفعال‌سازی Endpoint',
   };
   var INFRA_CHANGE_STATUS = { pending: ['منتظر تأیید مالک', 'warn'], executed: ['اجراشده', 'ok'], rejected: ['ردشده', 'bad'] };
+  /* ── «پایش ناوگان» (بازسازی مانیتورینگ — گزارش کلادفلر، پیشنهاد ۲) ─────
+     برچسب‌های وضعیت/رویداد سرویس مانیتور کلادفلر؛ هر مقدار ناشناخته «نامعلوم». */
+  var FLEET_DB_LABEL = { synced: ['همگام', 'ok'], pending: ['در انتظار', 'warn'], error: ['خطا', 'bad'], unknown: ['نامعلوم', ''] };
+  var FLEET_RELAY_LABEL = { connected: ['وصل', 'ok'], connecting: ['در حال اتصال', 'warn'], disconnected: ['قطع', 'bad'], disabled: ['غیرفعال', ''], unknown: ['نامعلوم', ''] };
+  var FLEET_EVENT_LABEL = {
+    registered: 'اولین شناسایی', online: 'آنلاین شد', offline: 'آفلاین شد', version: 'تغییر نسخه',
+    db_state: 'وضعیت پایگاه داده', relay_state: 'وضعیت رله', infra_up: 'زیرساخت وصل شد', infra_down: 'زیرساخت قطع شد',
+  };
   var CREDENTIAL_REF_RE = /^secret:[A-Z][A-Z0-9_]{2,63}$/;
   var CODE_RE = /^[a-z0-9][a-z0-9_-]{1,39}$/;
   var SLUG_RE = /^[a-z0-9][a-z0-9-]{2,39}$/;
@@ -199,6 +223,9 @@
     var current = 'dashboard';
     var flashMsg = null;
     var pending = Promise.resolve();
+    /* تایمر تازه‌سازی خودکار «پایش ناوگان»؛ در هر render پاک می‌شود تا صفحهٔ
+       دیگر درخواست بی‌جا نزند و هیچ handle بازی نماند. */
+    var fleetTimer = null;
 
     /* ── DOM ─────────────────────────────────────────────────────────── */
     function h(tag, attrs, kids) {
@@ -338,6 +365,7 @@
     }
 
     function render() {
+      if (fleetTimer !== null) { try { win.clearInterval(fleetTimer); } catch (e) { /* noop */ } fleetTimer = null; }
       clear(root);
       if (!session) { renderLogin(); pending = Promise.resolve(); return pending; }
       var caps = capsFor(session.role);
@@ -538,6 +566,30 @@
       ]);
     }
 
+    /* کارت فشردهٔ «پایش ناوگان» برای داشبورد — از گزارش تجمیعی مانیتور کلادفلر.
+       هیچ .notice و هیچ .state ندارد (داشبورد طبق آزمون، notice نمی‌گیرد). */
+    function fleetStrip(rep) {
+      var k = rep.kpi || {};
+      var stat = function (label, value, sub, metric) {
+        return h('div', { class: 'stat', 'data-metric': metric }, [h('span', { text: label }), h('b', { text: value }), h('small', { class: 'delta', text: sub })]);
+      };
+      var alertBadge = Number(k.alerts_open) > 0
+        ? h('span', { class: 'badge bad', 'data-fleet': 'alerts', text: faNum(k.alerts_open) + ' هشدار باز' })
+        : h('span', { class: 'badge ok', 'data-fleet': 'alerts', text: 'بدون هشدار' });
+      return h('section', { class: 'card', id: 'dash-fleet' }, [
+        h('div', { class: 'card-h' }, [h('h2', { text: 'پایش ناوگان' }), alertBadge,
+          h('button', { type: 'button', class: 'lnk', 'data-action': 'fleet-open', onclick: function () { show('health'); } },
+            [h('span', { text: 'گزارش کامل' }), icon('M15 18l-6-6 6-6')])]),
+        h('div', { class: 'stats' }, [
+          stat('مدارس آنلاین', faNum(k.schools_online) + ' / ' + faNum(k.schools_total), 'از کل ناوگان', 'fleet-online'),
+          stat('پوشش ۲۴ ساعت', faNum(k.fleet_uptime_pct_24h) + '٪', 'ضربان قلب مدارس', 'fleet-uptime24'),
+          stat('دانش‌آموزان', faNum(k.students_total), 'روی سرویس مدارس', 'fleet-students'),
+          stat('کاربران فعال', faNum(k.users_active_total), 'دستگاه همگام', 'fleet-users'),
+          stat('سلامت زیرساخت', faNum(k.infra_ok) + ' / ' + faNum(k.infra_total), 'سرویس‌های کلادفلر', 'fleet-infra'),
+        ]),
+      ]);
+    }
+
     /* ── صفحه‌ها ───────────────────────────────────────────────────── */
     var LOADERS = {
       dashboard: function (body) {
@@ -561,6 +613,13 @@
           /* بدون مسدود کردن KPIها: کارت مدارس وقتی فهرست رسید اضافه می‌شود (خطا ⇒ بدون کارت) */
           api('GET', '/tenants').then(function (t) {
             if (t && t.ok && box.isConnected !== false) box.appendChild(schoolsCard((t.body && t.body.tenants) || []));
+          });
+          /* «پایش ناوگان» در داشبورد: فقط وقتی دادهٔ واقعی هست (reachable) کارت
+             اضافه می‌شود؛ بدون پیکربندی/خطا داشبورد شلوغ نمی‌شود. */
+          api('GET', '/health/fleet/report').then(function (f) {
+            if (f && f.ok && f.body && f.body.reachable === true && f.body.kpi && box.isConnected !== false) {
+              box.appendChild(fleetStrip(f.body));
+            }
           });
         });
       },
@@ -677,20 +736,274 @@
         });
       },
 
+      /* «پایش ناوگان» — بازسازی کامل مانیتورینگ پنل مدیریت (گزارش کلادفلر، پیشنهاد ۲).
+         دادهٔ زنده از سرویس مانیتور کلادفلر (Worker + Durable Object روی دامنهٔ اختصاصی
+         monitor.payeshschool.ir) می‌آید و بک‌اند مالک آن را پروکسی می‌کند:
+           • گزارش KPI: پوشش ۲۴ ساعت/۷ روز، توزیع نسخه، مدارس قدیمی، هشدارهای باز
+           • جدول مدارس با وضعیت زنده و پوشش آپ‌تایم هر مدرسه
+           • نمودار ضربان قلب ۲۴ ساعت هر مدرسه (SVG درون‌خطی، بدون کتابخانه)
+           • خوراک رویدادها (آنلاین/آفلاین/نسخه/پایگاه/رله/زیرساخت)
+           • سلامت زیرساخت کلادفلر + خروجی CSV/JSON + تازه‌سازی خودکار ۳۰ ثانیه
+         بدون PAYESH_MONITOR_OWNER_TOKEN در محیط بک‌اند ⇒ configured:false و
+         راهنمای تنظیم نمایش داده می‌شود (نه خطا). */
       health: function (body) {
-        var box = h('div'); body.appendChild(card('سلامت API پلتفرم (فقط فراداده)', [box]));
-        setState(box, 'loading', 'در حال بررسی سلامت…');
-        return api('GET', '/health/summary').then(function (r) {
-          if (!r.ok) return setState(box, 'error', errText(r));
-          var x = r.body;
-          clear(box).appendChild(table(['شاخص', 'مقدار'], [
-            ['پیکربندی', h('span', { class: 'badge ' + (x.configured ? 'ok' : 'bad'), 'data-health': 'configured', text: x.configured ? 'پیکربندی‌شده' : 'پیکربندی‌نشده' })],
-            ['نمونهٔ سرور', h('code', { text: String(x.instance || '—') })],
-            ['پیش‌فرض محتوا', h('span', { class: 'badge ok', text: x.content_default === 'deny' ? 'رد (Default Deny)' : String(x.content_default) })],
-            ['وضعیت امنیت', h('span', { class: 'badge warn', 'data-health': 'security', text: String(x.security || 'UNKNOWN') })],
-          ], function (row) { return row; }));
-          box.appendChild(h('p', { class: 'notice', text: 'سلامت جداگانهٔ هر مدرسه (آخرین همگام‌سازی، نسخه، خطاها) هنوز در API وجود ندارد.' }));
-        });
+        var repBox = h('div');
+        var schoolsBox = h('div');
+        var chartBox = h('div');
+        var evBox = h('div');
+        var infraBox = h('div');
+        var apiBox = h('div');
+        var lastSchools = [];
+        var lastReport = null;
+
+        var refreshBtn = h('button', { type: 'button', class: 'btn primary', 'data-action': 'fleet-refresh', text: 'تازه‌سازی', onclick: function () { pending = loadAll(false); } });
+        var csvBtn = h('button', { type: 'button', class: 'btn', 'data-action': 'fleet-csv', text: 'خروجی CSV', onclick: function () { exportFleet('csv'); } });
+        var jsonBtn = h('button', { type: 'button', class: 'btn', 'data-action': 'fleet-json', text: 'خروجی JSON', onclick: function () { exportFleet('json'); } });
+        body.appendChild(card('پایش ناوگان — وضعیت زندهٔ مدارس', [h('div', { class: 'actions' }, [refreshBtn, csvBtn, jsonBtn]), repBox]));
+        body.appendChild(card('مدارس ناوگان', [schoolsBox, chartBox]));
+        body.appendChild(card('رویدادها و هشدارها', [evBox]));
+        body.appendChild(card('سلامت زیرساخت کلادفلر', [infraBox]));
+        body.appendChild(card('سلامت API پلتفرم (فقط فراداده)', [apiBox]));
+
+        function pctBadge(p) {
+          var v = Number(p) || 0;
+          var kind = v >= 95 ? 'ok' : (v >= 80 ? 'warn' : 'bad');
+          return h('span', { class: 'badge ' + kind, 'data-uptime': String(v), text: faNum(v) + '٪' });
+        }
+        function statTile(metric, label, value, sub) {
+          return h('div', { class: 'stat', 'data-metric': metric }, [h('span', { text: label }), h('b', { text: value }), h('small', { class: 'delta', text: sub })]);
+        }
+        function download(name, text, mime) {
+          try {
+            if (typeof win.Blob !== 'function' || !win.URL || typeof win.URL.createObjectURL !== 'function') return false;
+            var u = win.URL.createObjectURL(new win.Blob([text], { type: mime }));
+            var a = h('a', { href: u, download: name });
+            doc.body.appendChild(a); a.click(); doc.body.removeChild(a);
+            setTimeout(function () { try { win.URL.revokeObjectURL(u); } catch (e) { /* noop */ } }, 2000);
+            return true;
+          } catch (e) { return false; }
+        }
+        function exportFleet(kind) {
+          if (!lastSchools.length) { flash('error', 'داده‌ای برای خروجی گرفتن نیست.'); render(); return; }
+          var day = new Date().toISOString().slice(0, 10);
+          var done;
+          if (kind === 'csv') {
+            var head = ['school_id', 'name', 'online', 'last_seen_iso', 'stale_min', 'version', 'students', 'teachers', 'users_active', 'db_state', 'relay_state', 'latency_ms', 'uptime_pct_24h', 'uptime_pct_7d', 'region'];
+            var esc = function (v) { return '"' + String(v === null || v === undefined ? '' : v).replace(/"/g, '""') + '"'; };
+            var lines = lastSchools.map(function (s) {
+              return [s.school_id, s.name, s.online ? 1 : 0, new Date(Number(s.seen_at)).toISOString(), Math.round(Number(s.stale_ms) / 60000),
+                s.version, s.students, s.teachers, s.users_active, s.db_state, s.relay_state, s.latency_ms, s.uptime_pct_24h, s.uptime_pct_7d, s.region].map(esc).join(',');
+            });
+            done = download('payesh-fleet-' + day + '.csv', [head.join(',')].concat(lines).join('\n') + '\n', 'text/csv;charset=utf-8');
+          } else {
+            done = download('payesh-fleet-' + day + '.json', JSON.stringify({ generated_at: Date.now(), kpi: lastReport && lastReport.kpi, schools: lastSchools }, null, 1), 'application/json');
+          }
+          if (!done) { flash('error', 'مرورگر اجازهٔ ساخت فایل خروجی نداد.'); render(); }
+        }
+
+        function paintReport(rep) {
+          lastReport = rep;
+          var k = rep.kpi || {};
+          clear(repBox);
+          repBox.appendChild(h('div', { class: 'stats' }, [
+            statTile('fleet-online', 'مدارس آنلاین', faNum(k.schools_online) + ' / ' + faNum(k.schools_total), 'ضربان قلب ۱۵ دقیقهٔ اخیر'),
+            statTile('fleet-uptime24', 'پوشش ۲۴ ساعت', faNum(k.fleet_uptime_pct_24h) + '٪', 'میانگین ناوگان'),
+            statTile('fleet-uptime7d', 'پوشش ۷ روز', faNum(k.fleet_uptime_pct_7d) + '٪', 'میانگین ناوگان'),
+            statTile('fleet-students', 'دانش‌آموزان', faNum(k.students_total), 'روی سرویس مدارس'),
+            statTile('fleet-users', 'کاربران فعال', faNum(k.users_active_total), 'دستگاه همگام‌شده'),
+            statTile('fleet-latency', 'میانگین تأخیر', faNum(k.avg_latency_ms) + ' ms', 'مدارس آنلاین'),
+            statTile('fleet-alerts', 'هشدارهای باز', faNum(k.alerts_open), Number(k.alerts_open) > 0 ? 'قطعی مدرسه یا زیرساخت' : 'همه‌چیز سبز است'),
+            statTile('fleet-infra', 'زیرساخت کلادفلر', faNum(k.infra_ok) + ' / ' + faNum(k.infra_total), 'پروب هر ۵ دقیقه'),
+          ]));
+          var versions = k.versions || {};
+          var vkeys = Object.keys(versions).sort();
+          repBox.appendChild(h('div', { class: 'actions' }, [h('b', { text: 'توزیع نسخه: ' })].concat(vkeys.length ? vkeys.map(function (v) {
+            return h('span', { class: 'badge ' + (v === k.latest_version ? 'ok' : 'warn'), 'data-version': v, text: v + ' × ' + faNum(versions[v]) });
+          }) : [h('span', { text: '—' })])));
+          if ((k.outdated || []).length) {
+            repBox.appendChild(h('p', { class: 'notice', 'data-fleet': 'outdated',
+              text: 'مدارس پشت نسخهٔ ' + String(k.latest_version || '?') + ': ' + k.outdated.map(function (o) { return (o.name || o.school_id) + ' (' + o.version + ')'; }).join('، ') }));
+          }
+          if (rep.definitions && rep.definitions.uptime) {
+            repBox.appendChild(h('p', { class: 'notice', 'data-fleet': 'definition', text: 'تعریف پوشش: ' + rep.definitions.uptime + ' — آفلاین: ' + (rep.definitions.offline || '') }));
+          }
+          if ((rep.worst || []).length) {
+            repBox.appendChild(table(['کمترین پوشش ۲۴ ساعت', 'وضعیت'], rep.worst, function (w) {
+              return [(w.name || w.school_id) + ' — ' + faNum(w.uptime_pct_24h) + '٪',
+                w.online ? h('span', { class: 'badge ok', text: 'آنلاین' }) : h('span', { class: 'badge bad', text: 'آفلاین' })];
+            }));
+          }
+        }
+
+        function paintSchools(snap) {
+          lastSchools = snap.schools || [];
+          if (!lastSchools.length) { setState(schoolsBox, 'empty', 'هنوز مدرسه‌ای ضربان قلب نفرستاده است.'); return; }
+          var rows = lastSchools.slice().sort(function (a, b) {
+            if (!!a.online !== !!b.online) return a.online ? 1 : -1;
+            return Number(b.seen_at) - Number(a.seen_at);
+          });
+          clear(schoolsBox).appendChild(table(
+            ['وضعیت', 'مدرسه', 'نسخه', 'دانش‌آموز', 'کاربر فعال', 'پایگاه داده', 'رله', 'آخرین ضربان', 'پوشش ۲۴س', 'پوشش ۷ر', 'تأخیر', 'نمودار'],
+            rows, function (s) {
+              var dbL = FLEET_DB_LABEL[s.db_state] || FLEET_DB_LABEL.unknown;
+              var rlL = FLEET_RELAY_LABEL[s.relay_state] || FLEET_RELAY_LABEL.unknown;
+              return [
+                s.online ? h('span', { class: 'badge ok', 'data-fleet-state': 'online', text: 'آنلاین' })
+                  : h('span', { class: 'badge bad', 'data-fleet-state': 'offline', text: 'آفلاین' }),
+                h('span', { class: 'sch' }, [h('span', { class: 'av', text: String(s.name || s.school_id || 'م').slice(0, 1) }),
+                  h('span', {}, [h('b', { text: s.name || s.school_id }), ' ', h('code', { title: s.school_id, text: shortId(s.school_id) })])]),
+                h('code', { text: s.version || '—' }), faNum(s.students), faNum(s.users_active),
+                h('span', { class: 'badge ' + dbL[1], 'data-db-state': s.db_state, text: dbL[0] }),
+                h('span', { class: 'badge ' + rlL[1], 'data-relay-state': s.relay_state, text: rlL[0] }),
+                h('span', { title: faDate(new Date(Number(s.seen_at)).toISOString()), text: faAgo(Number(s.stale_ms)) }),
+                pctBadge(s.uptime_pct_24h), pctBadge(s.uptime_pct_7d),
+                faNum(s.latency_ms) + ' ms',
+                h('button', { type: 'button', class: 'btn sm', 'data-action': 'fleet-chart', 'data-school': s.school_id, text: '۲۴ ساعت',
+                  onclick: function () { loadChart(s.school_id, s.name || s.school_id); } }),
+              ];
+            }));
+        }
+
+        function loadChart(schoolId, title) {
+          setState(chartBox, 'loading', 'در حال دریافت تاریخچهٔ ' + title + '…');
+          pending = api('GET', '/health/fleet/history?school_id=' + encodeURIComponent(schoolId) + '&hours=24').then(function (r) {
+            if (!r.ok) return setState(chartBox, 'error', errText(r));
+            if (r.body.reachable !== true) return setState(chartBox, 'empty', 'تاریخچه در دسترس نیست.');
+            var buckets = r.body.buckets || [];
+            clear(chartBox);
+            chartBox.appendChild(h('h3', { text: 'پوشش ۲۴ ساعت — ' + title }));
+            if (!buckets.length) { chartBox.appendChild(h('p', { class: 'notice', text: 'در ۲۴ ساعت گذشته ضربان قلبی ثبت نشده است.' })); return; }
+            chartBox.appendChild(timelineSvg(buckets, Number(r.body.hours) || 24));
+          });
+        }
+
+        function timelineSvg(buckets, hours) {
+          var NS = 'http://www.w3.org/2000/svg';
+          var slots = 144;
+          var now = Date.now();
+          var span = hours * 3600 * 1000;
+          var slotMs = span / slots;
+          var mark = new Array(slots).fill(0);
+          buckets.forEach(function (b) {
+            var idx = Math.floor((Number(b.t) - (now - span)) / slotMs);
+            if (idx < 0) idx = 0; if (idx >= slots) idx = slots - 1;
+            var v = Number(b.ok) || 0;
+            if (v >= 1) mark[idx] = 2; else if (v > 0) mark[idx] = Math.max(mark[idx], 1);
+          });
+          var svg = doc.createElementNS(NS, 'svg');
+          svg.setAttribute('viewBox', '0 0 720 48');
+          svg.setAttribute('preserveAspectRatio', 'none');
+          svg.setAttribute('role', 'img');
+          svg.setAttribute('aria-label', 'نمودار پوشش ضربان قلب در ' + faNum(hours) + ' ساعت اخیر');
+          svg.setAttribute('class', 'fleet-chart');
+          svg.setAttribute('width', '100%');
+          svg.setAttribute('height', '48');
+          for (var i = 0; i < slots; i++) {
+            var rect = doc.createElementNS(NS, 'rect');
+            var hh = mark[i] === 2 ? 38 : (mark[i] === 1 ? 22 : 6);
+            rect.setAttribute('x', String(i * 5));
+            rect.setAttribute('y', String(44 - hh));
+            rect.setAttribute('width', '4');
+            rect.setAttribute('height', String(hh));
+            rect.setAttribute('rx', '1');
+            rect.style.fill = mark[i] === 2 ? 'var(--primary, #0d9488)' : (mark[i] === 1 ? 'var(--warn, #d97706)' : 'var(--line, #e4e4e7)');
+            svg.appendChild(rect);
+          }
+          var wrap = h('div', { 'data-fleet': 'chart' }, [svg,
+            h('div', { class: 'actions' }, [
+              h('small', { text: faClock(now - span) }),
+              h('small', { text: 'چپ: ' + faNum(hours) + ' ساعت پیش — راست: اکنون' }),
+              h('small', { text: faClock(now) }),
+            ])]);
+          return wrap;
+        }
+
+        function paintEvents(rep, evs) {
+          var list = (evs && evs.length ? evs : (rep && rep.events) || []);
+          if (!list.length) { setState(evBox, 'empty', 'رویدادی ثبت نشده است.'); return; }
+          clear(evBox).appendChild(table(['زمان', 'مدرسه', 'رویداد', 'تغییر', 'توضیح'], list, function (e) {
+            var schoolCell = e.school_id ? h('code', { title: e.school_id, text: String(e.school_id) }) : h('span', { text: '—' });
+            var label = FLEET_EVENT_LABEL[e.kind] || String(e.kind || '—');
+            var kind = (e.kind === 'offline' || e.kind === 'infra_down') ? 'bad' : (e.kind === 'online' || e.kind === 'infra_up') ? 'ok' : 'warn';
+            return [h('span', { title: faDate(new Date(Number(e.ts)).toISOString()), text: faAgo(now_() - Number(e.ts)) }),
+              schoolCell, h('span', { class: 'badge ' + kind, 'data-event': String(e.kind), text: label }),
+              (e.from || e.to) ? h('code', { text: (e.from || '—') + ' ← ' + (e.to || '—') }) : '—',
+              e.note || '—'];
+          }));
+        }
+        function now_() { return Date.now(); }
+
+        function paintInfra(rows) {
+          if (!rows || !rows.length) { setState(infraBox, 'empty', 'پروب زیرساخت هنوز اجرا نشده است (هر ۵ دقیقه).'); return; }
+          clear(infraBox).appendChild(table(['سرویس', 'نشانی', 'وضعیت', 'کد HTTP', 'تأخیر', 'آخرین پروب'], rows, function (i2) {
+            var up = !!i2.ok && i2.fresh !== false;
+            return [String(i2.name), h('code', { dir: 'ltr', text: String(i2.url) }),
+              up ? h('span', { class: 'badge ok', 'data-infra': String(i2.name), text: 'سالم' })
+                : h('span', { class: 'badge bad', 'data-infra': String(i2.name), text: 'قطع/کهنگه' }),
+              faNum(i2.status), faNum(i2.ms) + ' ms', faAgo(now_() - Number(i2.checked_at))];
+          }));
+        }
+
+        function loadAll(silent) {
+          if (!silent) {
+            setState(repBox, 'loading', 'در حال دریافت گزارش ناوگان…');
+            setState(schoolsBox, 'loading', 'در حال دریافت مدارس…');
+            setState(evBox, 'loading', 'در حال دریافت رویدادها…');
+            setState(infraBox, 'loading', 'در حال دریافت زیرساخت…');
+            setState(apiBox, 'loading', 'در حال بررسی سلامت…');
+          }
+          return Promise.all([
+            api('GET', '/health/fleet/report'),
+            api('GET', '/health/fleet'),
+            api('GET', '/health/fleet/events?limit=50'),
+            api('GET', '/health/summary'),
+          ]).then(function (rs) {
+            var rep = rs[0], snap = rs[1], evs = rs[2], sum = rs[3];
+
+            if (!sum.ok) setState(apiBox, 'error', errText(sum));
+            else {
+              var x = sum.body;
+              clear(apiBox).appendChild(table(['شاخص', 'مقدار'], [
+                ['پیکربندی', h('span', { class: 'badge ' + (x.configured ? 'ok' : 'bad'), 'data-health': 'configured', text: x.configured ? 'پیکربندی‌شده' : 'پیکربندی‌نشده' })],
+                ['نمونهٔ سرور', h('code', { text: String(x.instance || '—') })],
+                ['پیش‌فرض محتوا', h('span', { class: 'badge ok', text: x.content_default === 'deny' ? 'رد (Default Deny)' : String(x.content_default) })],
+                ['وضعیت امنیت', h('span', { class: 'badge warn', 'data-health': 'security', text: String(x.security || 'UNKNOWN') })],
+              ], function (row) { return row; }));
+            }
+
+            if (!rep.ok) {
+              setState(repBox, 'error', errText(rep));
+              setState(schoolsBox, 'error', errText(rep));
+              setState(evBox, 'error', errText(rep));
+              setState(infraBox, 'error', errText(rep));
+              return;
+            }
+            if (rep.body.configured === false) {
+              var detail = String(rep.body.detail || 'سرویس مانیتور ناوگان پیکربندی نشده است.');
+              [repBox, schoolsBox, evBox, infraBox].forEach(function (b) { setState(b, 'empty', detail); });
+              return;
+            }
+            if (rep.body.reachable !== true) {
+              setState(repBox, 'error', 'سرویس مانیتور کلادفلر در دسترس نیست (monitor.payeshschool.ir) — ' + String(rep.body.error || 'monitor_unreachable'));
+              setState(schoolsBox, 'empty', 'داده‌ای از مانیتور نرسید.');
+              setState(evBox, 'empty', 'داده‌ای از مانیتور نرسید.');
+              setState(infraBox, 'empty', 'داده‌ای از مانیتور نرسید.');
+              return;
+            }
+            paintReport(rep.body);
+            if (snap.ok && snap.body && snap.body.reachable === true) paintSchools(snap.body);
+            else setState(schoolsBox, 'empty', 'snapshot مدارس در دسترس نیست.');
+            paintEvents(rep.body, evs.ok && evs.body && evs.body.reachable === true ? evs.body.events : null);
+            paintInfra((rep.body.infra || []));
+            /* تازه‌سازی خودکار فقط وقتی دادهٔ واقعی هست؛ render() تایمر را پاک می‌کند. */
+            if (fleetTimer === null && typeof win.setInterval === 'function') {
+              fleetTimer = win.setInterval(function () {
+                if (current === 'health' && doc.body && doc.body.isConnected !== false) loadAll(true);
+              }, 30000);
+            }
+          });
+        }
+        return loadAll(false);
       },
 
       operators: function (body, caps) {

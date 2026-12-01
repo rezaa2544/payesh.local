@@ -59,8 +59,8 @@
     { "name": "PAYESH_PLATFORM_MIGRATION_URL", "need": "admin", "secret": true, "default": "", "fa": "فقط اجرای مستقیم create-operator.js؛ admin.cjs به جای آن PAYESH_PG_ADMIN را می‌خواند." },
     { "name": "PAYESH_TENANCY_ADMIN_URL", "need": "admin", "secret": true, "default": "", "fa": "فقط اجرای مستقیم node server/tenancy.js --migrate؛ admin.cjs migrate جایگزین آن است." },
     { "name": "PAYESH_TENANCY_CONFIRM", "need": "admin", "secret": false, "default": "", "fa": "تأیید rollback در اجرای مستقیم tenancy.js." },
-    { "name": "PAYESH_MONITOR_URL", "need": "optional", "secret": false, "default": "", "fa": "نشانی سرویس مانیتور ناوگان (Worker کلادفلر). بدون آن GET /health/fleet پاسخ configured:false می‌دهد و پنل وضعیت زندهٔ مدارس را نشان نمی‌دهد." },
-    { "name": "PAYESH_MONITOR_OWNER_TOKEN", "need": "optional", "secret": true, "default": "", "fa": "توکن مالک سرویس مانیتور ناوگان (هدر x-payesh-owner). فقط برای خواندن snapshot از /api/fleet استفاده می‌شود." },
+    { "name": "PAYESH_MONITOR_URL", "need": "optional", "secret": false, "default": "https://monitor.payeshschool.ir", "fa": "نشانی سرویس مانیتور ناوگان (Worker کلادفلر روی دامنهٔ اختصاصی). پیش‌فرض در کد هست؛ بدون PAYESH_MONITOR_SECRET (سمت مدرسه) یا PAYESH_MONITOR_OWNER_TOKEN (سمت پنل مالک) هیچ داده‌ای ردوبدل نمی‌شود." },
+    { "name": "PAYESH_MONITOR_OWNER_TOKEN", "need": "optional", "secret": true, "default": "", "fa": "توکن مالک سرویس مانیتور ناوگان (هدر x-payesh-owner). بک‌اند پنل مالک با آن گزارش/تاریخچه/رویدادها را از /api/fleet* می‌خواند." },
     { "name": "PAYESH_OWNER_TOKEN", "need": "optional", "secret": true, "default": "", "fa": "نام جایگزین PAYESH_MONITOR_OWNER_TOKEN؛ فقط اگر آن خالی باشد خوانده می‌شود." },
     { "name": "PLATFORM_API_DEBUG", "need": "internal", "secret": false, "default": "", "fa": "فقط توسعه: چاپ خطای داخلی API پنل. در تولید روشن نکنید." }
   ]

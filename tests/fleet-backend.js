@@ -11,6 +11,10 @@
    FB-03  مانیتور خاموش ⇒ ok:false با error (نه throw)
    FB-04  emptyFleetSummary شکل ثابت و کامل دارد (پنل نشکند)
    FB-05  مسیر /health/fleet در قرارداد مسیرها ثبت و auth:true است
+   FB-06  مسیرهای گزارش v2 (report/history/events) ثبت و auth:true هستند
+   FB-07  fleetProxy بدون توکن ⇒ configured:false و نشانی پیش‌فرض دامنهٔ اختصاصی است
+   FB-08  fleetProxy با مانیتور دروغین ⇒ reachable:true و نگاشت بدنه
+   FB-09  fleetProxy با مانیتور خاموش ⇒ reachable:false با بدنهٔ پیش‌فرض
 
    خروج: 0 موفق / 1 ناموفق
    ═══════════════════════════════════════════════════════════════════ */
@@ -77,6 +81,63 @@ const SNAPSHOT = { ok: true, generated_at: 1, stale_ms: 900000,
     assert.strictEqual(route.method, 'GET');
     assert.strictEqual(route.auth, true, 'فقط مالک');
     assert.strictEqual(route.handler, 'fleetSummary');
+  });
+
+  await check('FB-06 مسیرهای گزارش v2 ثبت و auth:true', () => {
+    const want = { '/health/fleet/report': 'fleetReport', '/health/fleet/history': 'fleetHistory', '/health/fleet/events': 'fleetEvents' };
+    for (const [p, hnd] of Object.entries(want)) {
+      const route = api.PLATFORM_ROUTES.find((r) => r.path === p);
+      assert.ok(route, p + ' باید وجود داشته باشد');
+      assert.strictEqual(route.method, 'GET');
+      assert.strictEqual(route.auth, true, p + ' فقط مالک');
+      assert.strictEqual(route.handler, hnd);
+    }
+  });
+
+  await check('FB-07 بدون توکن ⇒ configured:false؛ نشانی پیش‌فرض دامنهٔ اختصاصی', async () => {
+    assert.strictEqual(api.DEFAULT_MONITOR_URL, 'https://monitor.payeshschool.ir', 'پیش‌فرض باید دامنهٔ اختصاصی باشد (workers.dev فیلتر است)');
+    const savedUrl = process.env.PAYESH_MONITOR_URL, savedTok = process.env.PAYESH_MONITOR_OWNER_TOKEN, savedOwn = process.env.PAYESH_OWNER_TOKEN;
+    try {
+      delete process.env.PAYESH_MONITOR_URL; delete process.env.PAYESH_MONITOR_OWNER_TOKEN; delete process.env.PAYESH_OWNER_TOKEN;
+      const out = await api.fleetProxy('/api/fleet', null, () => ({}), {});
+      assert.strictEqual(out.status, 200);
+      assert.strictEqual(out.body.configured, false, 'بدون توکن نباید ادعای پیکربندی کند');
+      assert.strictEqual(out.body.ok, true, 'خطا نیست؛ راهنماست');
+    } finally {
+      const restore = (k, v) => { if (v === undefined) delete process.env[k]; else process.env[k] = v; };
+      restore('PAYESH_MONITOR_URL', savedUrl); restore('PAYESH_MONITOR_OWNER_TOKEN', savedTok); restore('PAYESH_OWNER_TOKEN', savedOwn);
+    }
+  });
+
+  await check('FB-08 مانیتور دروغین ⇒ reachable:true و نگاشت بدنه', async () => {
+    const m = await startMock({ ok: true, generated_at: 7, kpi: { schools_total: 3 }, worst: [], events: [], infra: [] }, { requireOwner: 'TOK2' });
+    const savedUrl = process.env.PAYESH_MONITOR_URL, savedTok = process.env.PAYESH_MONITOR_OWNER_TOKEN;
+    try {
+      process.env.PAYESH_MONITOR_URL = 'http://127.0.0.1:' + m.port;
+      process.env.PAYESH_MONITOR_OWNER_TOKEN = 'TOK2';
+      const out = await api.fleetProxy('/api/fleet/report', null, (b) => ({ kpi: b.kpi || null, worst: b.worst || [], events: b.events || [], infra: b.infra || [] }), { kpi: null, worst: [], events: [], infra: [] });
+      assert.strictEqual(out.body.reachable, true);
+      assert.strictEqual(out.body.kpi.schools_total, 3);
+    } finally {
+      m.srv.close();
+      const restore = (k, v) => { if (v === undefined) delete process.env[k]; else process.env[k] = v; };
+      restore('PAYESH_MONITOR_URL', savedUrl); restore('PAYESH_MONITOR_OWNER_TOKEN', savedTok);
+    }
+  });
+
+  await check('FB-09 مانیتور خاموش ⇒ reachable:false با بدنهٔ پیش‌فرض', async () => {
+    const savedUrl = process.env.PAYESH_MONITOR_URL, savedTok = process.env.PAYESH_MONITOR_OWNER_TOKEN;
+    try {
+      process.env.PAYESH_MONITOR_URL = 'http://127.0.0.1:1';
+      process.env.PAYESH_MONITOR_OWNER_TOKEN = 'TOK3';
+      const out = await api.fleetProxy('/api/fleet/report', null, () => ({ kpi: { x: 1 } }), { kpi: null, worst: [], events: [], infra: [] });
+      assert.strictEqual(out.body.reachable, false, 'fail-soft');
+      assert.strictEqual(out.body.kpi, null, 'بدنهٔ پیش‌فرض');
+      assert.ok(out.body.error, 'خطا ثبت می‌شود');
+    } finally {
+      const restore = (k, v) => { if (v === undefined) delete process.env[k]; else process.env[k] = v; };
+      restore('PAYESH_MONITOR_URL', savedUrl); restore('PAYESH_MONITOR_OWNER_TOKEN', savedTok);
+    }
   });
 
   console.log(results.join('\n'));

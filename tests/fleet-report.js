@@ -7,10 +7,11 @@
 
    FR-01  ضربان قلب معتبر ⇒ POST /ingest با هدر x-payesh-ingest و payload درست
    FR-02  رمز اشتباه ⇒ مانیتور ۴۰۱ می‌دهد و reportOnce شکست را نرم برمی‌گرداند
-   FR-03  بدون PAYESH_MONITOR_URL ⇒ غیرفعال، هیچ درخواستی زده نمی‌شود
+   FR-03  بدون PAYESH_MONITOR_SECRET ⇒ غیرفعال، هیچ درخواستی زده نمی‌شود
    FR-04  مانیتور خاموش/دسترس‌ناپذیر ⇒ fail-soft (خطا برمی‌گردد، throw نمی‌شود)
    FR-05  نگاشت dbStateOf: ready→synced، db=false→error، disk کم→pending
    FR-06  buildPayload فقط شمارش/وضعیت دارد (بدون راز) + فیلدهای extra
+   FR-07  نشانی پیش‌فرض = دامنهٔ اختصاصی monitor.payeshschool.ir؛ PAYESH_MONITOR=0 خاموش می‌کند
 
    خروج: 0 موفق / 1 ناموفق
    ═══════════════════════════════════════════════════════════════════ */
@@ -83,10 +84,10 @@ const SNAP = {
     assert.strictEqual(mock.seen.length, 1, 'درخواست با رمز اشتباه در seen ثبت نمی‌شود');
   });
 
-  await check('FR-03 بدون نشانی ⇒ غیرفعال، هیچ درخواستی نمی‌رود', async () => {
+  await check('FR-03 بدون رمز ⇒ غیرفعال، هیچ درخواستی نمی‌رود', async () => {
     const before = mock.seen.length;
-    const fr = fleet.create({ monitorUrl: '', secret: SECRET, schoolId: 'school-03', getSnapshot: () => SNAP, log: () => {} });
-    assert.strictEqual(fr.enabled(), false, 'بدون URL باید غیرفعال باشد');
+    const fr = fleet.create({ monitorUrl: base, secret: '', schoolId: 'school-03', getSnapshot: () => SNAP, log: () => {} });
+    assert.strictEqual(fr.enabled(), false, 'بدون secret باید غیرفعال باشد');
     const r = await fr.reportOnce();
     assert.strictEqual(r.ok, false);
     assert.strictEqual(r.error, 'disabled');
@@ -121,6 +122,17 @@ const SNAP = {
     assert.strictEqual(p.extra.records_total, 51000);
     const json = JSON.stringify(p);
     assert.ok(json.length < 32 * 1024, 'payload باید کوچک بماند');
+  });
+
+  await check('FR-07 نشانی پیش‌فرض دامنهٔ اختصاصی است؛ PAYESH_MONITOR=0 خاموش می‌کند', () => {
+    const fr = fleet.create({ secret: SECRET, schoolId: 'school-07', getSnapshot: () => SNAP, log: () => {} });
+    assert.strictEqual(fr.status().url, 'https://monitor.payeshschool.ir', 'پیش‌فرض باید دامنهٔ اختصاصی باشد (workers.dev فیلتر است)');
+    assert.strictEqual(fr.enabled(), true, 'با رمز و schoolId فعال است');
+    const prev = process.env.PAYESH_MONITOR;
+    try {
+      process.env.PAYESH_MONITOR = '0';
+      assert.strictEqual(fr.enabled(), false, 'کلید خاموش باید کار کند');
+    } finally { if (prev === undefined) delete process.env.PAYESH_MONITOR; else process.env.PAYESH_MONITOR = prev; }
   });
 
   mock.srv.close();

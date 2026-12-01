@@ -134,11 +134,37 @@ function httpsGetJson(target, headers, timeoutMs = 12000) {
   });
 }
 
+/* پروکسی مشترک «پایشِ پایش» (v2): یک تابع برای همهٔ endpointهای مانیتور.
+   نشانی پیش‌فرض دامنهٔ اختصاصی مانیتور است؛ بدون توکن مالک ⇒ configured:false؛
+   مانیتور دسترس‌ناپذیر ⇒ reachable:false با بدنهٔ پیش‌فرض (fail-soft، پنل نشکند). */
+const DEFAULT_MONITOR_URL = 'https://monitor.payeshschool.ir';
+async function fleetProxy(path, query, mapOk, defaults) {
+  const url = String(process.env.PAYESH_MONITOR_URL || DEFAULT_MONITOR_URL).replace(/\/+$/, '');
+  const token = String(process.env.PAYESH_MONITOR_OWNER_TOKEN || process.env.PAYESH_OWNER_TOKEN || '');
+  if (!token) {
+    return ok({ ok: true, configured: false, source: 'cloudflare-monitor',
+      detail: 'سرویس مانیتور ناوگان پیکربندی نشده است. PAYESH_MONITOR_OWNER_TOKEN را در محیط بک‌اند مالک تنظیم کنید (نشانی پیش‌فرض: monitor.payeshschool.ir).' });
+  }
+  const qs = query ? Object.entries(query).filter(([, v]) => v !== undefined && v !== null && v !== '')
+    .map(([k, v]) => encodeURIComponent(k) + '=' + encodeURIComponent(v)).join('&') : '';
+  const r = await httpsGetJson(url + path + (qs ? '?' + qs : ''), { 'x-payesh-owner': token });
+  if (!r.ok || !r.body || r.body.ok !== true) {
+    return ok(Object.assign({ ok: true, configured: true, reachable: false, source: 'cloudflare-monitor',
+      status: r.status || 0, error: r.error || 'monitor_unreachable' }, defaults));
+  }
+  return ok(Object.assign({ ok: true, configured: true, reachable: true, source: 'cloudflare-monitor' }, mapOk(r.body)));
+}
+
 /* ── قرارداد مسیرها (منبع واحد برای router و OpenAPI) ─────────────────── */
 const PLATFORM_ROUTES = [
   { method: 'GET',    path: '/health/summary',                              auth: false, handler: 'healthSummary' },
   /* «پایشِ پایش»: وضعیت زندهٔ ناوگان از سرویس مانیتور کلادفلر (owner-only) */
   { method: 'GET',    path: '/health/fleet',                                auth: true,  handler: 'fleetSummary' },
+  /* گزارش‌های مانیتورینگ v2 (بازسازی داشبورد ناوگان): KPI تجمیعی، تاریخچهٔ یک
+     مدرسه و خوراک رویدادها — همه پروکسی read-only به سرویس مانیتور کلادفلر. */
+  { method: 'GET',    path: '/health/fleet/report',                         auth: true,  handler: 'fleetReport' },
+  { method: 'GET',    path: '/health/fleet/history',                        auth: true,  handler: 'fleetHistory' },
+  { method: 'GET',    path: '/health/fleet/events',                         auth: true,  handler: 'fleetEvents' },
   { method: 'GET',    path: '/openapi.json',                               auth: false, handler: 'openapi' },
   /* ردیف ۹۸ / D‑45 — ورود انسانی: رمز + TOTP، بدون توکن قبلی */
   { method: 'POST',   path: '/auth/login',                                 auth: false, handler: 'authLogin' },
@@ -293,24 +319,42 @@ const HANDLERS = {
 
   /* «پایشِ پایش» — snapshot زندهٔ کل ناوگان از سرویس مانیتور کلادفلر.
      بک‌اند مالک این را با توکن اختصاصی می‌خواند و بدون تغییر حساس به پنل می‌دهد.
-     اگر مانیتور پیکربندی نشده باشد ⇒ configured:false (نه خطا) تا پنل gracefully بگوید. */
+     اگر توکن مالک تنظیم نشده باشد ⇒ configured:false (نه خطا) تا پنل gracefully بگوید.
+     نشانی پیش‌فرض: دامنهٔ اختصاصی monitor.payeshschool.ir (گزارش کلادفلر §۲ —
+     workers.dev در ایران فیلتر است). */
   async fleetSummary(_q, _ctx) {
-    const url = String(process.env.PAYESH_MONITOR_URL || '').replace(/\/+$/, '');
-    const token = String(process.env.PAYESH_MONITOR_OWNER_TOKEN || process.env.PAYESH_OWNER_TOKEN || '');
-    if (!url || !token) {
-      return ok({ ok: true, configured: false, source: 'cloudflare-monitor',
-        detail: 'سرویس مانیتور ناوگان پیکربندی نشده است. PAYESH_MONITOR_URL و PAYESH_MONITOR_OWNER_TOKEN را در محیط بک‌اند مالک تنظیم کنید.' });
-    }
-    const r = await httpsGetJson(url + '/api/fleet', { 'x-payesh-owner': token });
-    if (!r.ok || !r.body || r.body.ok !== true) {
-      return ok({ ok: true, configured: true, reachable: false, source: 'cloudflare-monitor',
-        status: r.status || 0, error: r.error || 'monitor_unreachable', generated_at: null,
-        summary: emptyFleetSummary(), schools: [], infra: [] });
-    }
-    const b = r.body;
-    return ok({ ok: true, configured: true, reachable: true, source: 'cloudflare-monitor',
+    return fleetProxy('/api/fleet', null, (b) => ({
       generated_at: b.generated_at || null, stale_ms: b.stale_ms || null,
-      summary: b.summary || emptyFleetSummary(), schools: b.schools || [], infra: b.infra || [] });
+      summary: b.summary || emptyFleetSummary(), schools: b.schools || [], infra: b.infra || [],
+    }), { generated_at: null, summary: emptyFleetSummary(), schools: [], infra: [] });
+  },
+
+  /* گزارش تجمیعی KPI (نسخهٔ بازسازی‌شدهٔ مانیتورینگ v2): درصد پوشش ناوگان،
+     توزیع نسخه، مدارس قدیمی، وضعیت پایگاه/رله، سلامت زیرساخت، هشدارهای باز. */
+  async fleetReport(_q, _ctx) {
+    return fleetProxy('/api/fleet/report', null, (b) => ({
+      generated_at: b.generated_at || null, stale_ms: b.stale_ms || null,
+      kpi: b.kpi || null, worst: b.worst || [], events: b.events || [],
+      infra: b.infra || [], definitions: b.definitions || null,
+    }), { generated_at: null, kpi: null, worst: [], events: [], infra: [] });
+  },
+
+  /* تاریخچهٔ ضربان‌های یک مدرسه: hours=24 ⇒ نمونهٔ دقیقه‌ای، بیشتر ⇒ ساعتی. */
+  async fleetHistory(_q, ctx) {
+    const sid = String((ctx.query && ctx.query.school_id) || '').slice(0, 64);
+    const hours = Math.min(336, Math.max(1, parseInt((ctx.query && ctx.query.hours) || '24', 10) || 24));
+    return fleetProxy('/api/fleet/history', { school_id: sid, hours: String(hours) }, (b) => ({
+      school_id: b.school_id || sid, hours: b.hours || hours, granularity: b.granularity || null,
+      generated_at: b.generated_at || null, buckets: b.buckets || [],
+    }), { school_id: sid, hours, buckets: [] });
+  },
+
+  /* خوراک رویدادها: آنلاین/آفلاین/تغییر نسخه/وضعیت پایگاه/قطع زیرساخت. */
+  async fleetEvents(_q, ctx) {
+    const limit = Math.min(500, Math.max(1, parseInt((ctx.query && ctx.query.limit) || '100', 10) || 100));
+    return fleetProxy('/api/fleet/events', { limit: String(limit) }, (b) => ({
+      generated_at: b.generated_at || null, events: b.events || [],
+    }), { generated_at: null, events: [] });
   },
   openapi(_q, ctx) { return ok(ctx.openapi); },
 
@@ -1127,5 +1171,5 @@ module.exports = {
   signPlatformToken, verifyPlatformToken, createPlatformApi,
   createPgAdapter, project, projectRows, auditPayload, canonical, stable,
   /* «پایشِ پایش»: helperهای خواندن از مانیتور کلادفلر (برای آزمون آفلاین) */
-  httpsGetJson, emptyFleetSummary,
+  httpsGetJson, emptyFleetSummary, fleetProxy, DEFAULT_MONITOR_URL,
 };

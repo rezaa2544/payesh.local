@@ -10,13 +10,14 @@
      • خروجی و بدون نیاز به بازکردن پورت (CGNAT-friendly) — مثل رله.
      • fail-soft: اگر مانیتور در دسترس نبود یا خطا داد، هیچ‌وقت سرور مدرسه
        را مختل نمی‌کند؛ فقط یک تلاش ناموفق ثبت می‌شود و بعدی ادامه می‌یابد.
-     • خاموش به‌پیش‌فرض: بدون PAYESH_MONITOR_URL هیچ کاری نمی‌کند ⇒ نصب
-       موجود رفتارش عوض نمی‌شود (ارتقا، نه خراب‌کاری).
+     • خاموش به‌پیش‌فرض: بدون PAYESH_MONITOR_SECRET هیچ کاری نمی‌کند ⇒ نصب
+       موجود رفتارش عوض نمی‌شود (ارتقا، نه خراب‌کاری). نشانی پیش‌فرض، دامنهٔ
+       اختصاصی مانیتور است (workers.dev در ایران فیلتر است — گزارش کلادفلر §۲).
      • بدون وابستگی خارجی: از ماژول https/http خودِ Node استفاده می‌کند، نه
        fetch جهانی (سازگاری با Node قدیمی ویندوز ۷).
      • هیچ رازی در payload نیست: فقط شمارش‌ها و وضعیت‌ها (مثل /metrics).
 
-   PAYESH_MONITOR_URL      نشانی سرویس (مثلاً https://payesh-monitor.<sub>.workers.dev)
+   PAYESH_MONITOR_URL      نشانی سرویس (پیش‌فرض https://monitor.payeshschool.ir)
    PAYESH_MONITOR_SECRET   همان INGEST_SECRET سمت Worker (هدر x-payesh-ingest)
    PAYESH_MONITOR_EVERY_MS فاصلهٔ ارسال (پیش‌فرض ۳۰۰۰۰۰ = ۵ دقیقه)
    PAYESH_MONITOR=0        خاموش کردن کامل
@@ -26,6 +27,8 @@ const https = require('https');
 const { URL } = require('url');
 
 const DEFAULT_EVERY_MS = 5 * 60 * 1000;
+/* دامنهٔ اختصاصی مانیتور (گزارش کلادفلر §۲) — workers.dev در ایران فیلتر است. */
+const DEFAULT_URL = 'https://monitor.payeshschool.ir';
 const TIMEOUT_MS = 15000;
 const MAX_BYTES = 32 * 1024;
 
@@ -74,7 +77,7 @@ function create(opts) {
   const o = opts || {};
   const log = o.log || (() => {});
   const getSnapshot = typeof o.getSnapshot === 'function' ? o.getSnapshot : () => ({});
-  const monitorUrl = (o.monitorUrl || process.env.PAYESH_MONITOR_URL || '').replace(/\/+$/, '');
+  const monitorUrl = (o.monitorUrl || process.env.PAYESH_MONITOR_URL || DEFAULT_URL).replace(/\/+$/, '');
   const secret = o.secret || process.env.PAYESH_MONITOR_SECRET || '';
   const everyMs = Number(o.intervalMs || process.env.PAYESH_MONITOR_EVERY_MS || DEFAULT_EVERY_MS) || DEFAULT_EVERY_MS;
   const schoolId = () => String(o.schoolId || (typeof o.instanceId === 'function' ? o.instanceId() : '') || '');
@@ -138,7 +141,7 @@ function create(opts) {
   function start() {
     if (started) return { started: true, enabled: enabled() };
     started = true;
-    if (!enabled()) { log('info', 'disabled', { reason: 'no PAYESH_MONITOR_URL/secret or no school id' }); return { started: true, enabled: false }; }
+    if (!enabled()) { log('info', 'disabled', { reason: 'no PAYESH_MONITOR_SECRET or no school id' }); return { started: true, enabled: false }; }
     // تلاش زودهنگام، سپس زمان‌بندی; هیچ‌وقت همزمان اجرا نشود.
     setTimeout(() => { reportOnce().catch(() => {}); }, 3000);
     timer = setInterval(() => { reportOnce().catch(() => {}); }, Math.max(30000, everyMs));

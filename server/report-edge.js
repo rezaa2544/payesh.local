@@ -52,9 +52,14 @@ function cfConfig(env) {
   const tokenFile = String(e.PAYESH_REPORTS_CF_TOKEN_FILE || '').trim();
   const account = String(e.PAYESH_REPORTS_CF_ACCOUNT || '').trim();
   const project = String(e.PAYESH_REPORTS_PROJECT || 'payesh-reports').trim();
+  /* نشانی عمومی کارنامه‌ها: دامنهٔ اختصاصی reports.payeshschool.ir (پروکسی لبهٔ
+     payesh-reports-edge به همان پروژهٔ Pages) — pages.dev تضمین دسترسی از ایران
+     ندارد (گزارش کلادفلر §۲). با PAYESH_REPORTS_PUBLIC_BASE قابل جایگزینی. */
+  const publicBase = String(e.PAYESH_REPORTS_PUBLIC_BASE
+    || (project === 'payesh-reports' ? 'https://reports.payeshschool.ir' : `https://${project}.pages.dev`)).replace(/\/+$/, '');
   let token = String(e.PAYESH_REPORTS_CF_TOKEN || '').trim();
   if (!token && tokenFile) { try { token = String(fs.readFileSync(tokenFile, 'utf8')).trim(); } catch (err) {} }
-  return { token, account, project, enabled: !!(token && account) };
+  return { token, account, project, publicBase, enabled: !!(token && account) };
 }
 
 /* آپلود مستقیم Pages — همان جریان wrangler:
@@ -136,7 +141,7 @@ async function publish(store, dataDir, { day, log } = {}) {
     const fname = `${slug}/s${st.id}-${crypto.createHash('sha256').update(key).digest('hex').slice(0, 10)}.json`;
     fs.writeFileSync(path.join(www, fname), enc);
     filesMap[fname] = enc;
-    rows.push({ student_id: st.id, day: tag, url: `https://${cfg.project}.pages.dev/${fname}`, key: key.toString('base64'), sha256: crypto.createHash('sha256').update(enc).digest('hex'), bytes: enc.length });
+    rows.push({ student_id: st.id, day: tag, url: `${cfg.publicBase}/${fname}`, key: key.toString('base64'), sha256: crypto.createHash('sha256').update(enc).digest('hex'), bytes: enc.length });
   }
   /* همهٔ فایل‌های دوره‌های قبل هم در استقرار باید باشند (Pages اسنپ‌شات کامل می‌خواهد) */
   const walk = (dir, base) => {
@@ -153,7 +158,7 @@ async function publish(store, dataDir, { day, log } = {}) {
     const old = store.all(COLL).find(x => x.student_id === r.student_id && x.day === r.day);
     if (old) store.update(COLL, old.id, r); else store.insert(COLL, r);
   }
-  logger(`منتشر شد: ${rows.length} بسته (${Object.keys(filesMap).length} فایل) → ${cfg.project}.pages.dev استقرار ${dep && dep.id}`);
+  logger(`منتشر شد: ${rows.length} بسته (${Object.keys(filesMap).length} فایل) → ${cfg.publicBase} استقرار ${dep && dep.id}`);
   return { ok: true, count: rows.length, deployment: dep && dep.id, day: tag };
 }
 

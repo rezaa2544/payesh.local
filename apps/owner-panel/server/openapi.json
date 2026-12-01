@@ -38,6 +38,15 @@
     "/health/fleet": {
       "get": { "summary": "«پایشِ پایش»: snapshot زندهٔ ناوگان از سرویس مانیتور کلادفلر (Worker + Durable Object) — فقط platform_owner؛ بدون پیکربندی ⇒ configured:false؛ خطای شبکه ⇒ reachable:false با summary خالی (fail-soft)", "responses": { "200": { "description": "ok (configured, reachable, generated_at, stale_ms, summary, schools, infra)" }, "401": { "description": "unauthorized" }, "403": { "description": "role_forbidden" }, "429": { "description": "rate_limited" } } }
     },
+    "/health/fleet/report": {
+      "get": { "summary": "گزارش تجمیعی مانیتورینگ ناوگان (v2): KPI (پوشش ۲۴ساعت/۷روز، دانش‌آموزان، کاربران فعال، میانگین تأخیر)، توزیع نسخه و مدارس قدیمی، وضعیت پایگاه/رله، سلامت زیرساخت، هشدارهای باز و بدترین مدارس — پروکسی read-only؛ فقط platform_owner؛ fail-soft مثل /health/fleet", "responses": { "200": { "description": "ok (configured, reachable, generated_at, kpi, worst, events, infra, definitions)" }, "401": { "description": "unauthorized" }, "403": { "description": "role_forbidden" }, "429": { "description": "rate_limited" } } }
+    },
+    "/health/fleet/history": {
+      "get": { "summary": "تاریخچهٔ ضربان‌های یک مدرسه (نمودار پوشش/آپ‌تایم داشبورد ناوگان): دقیقه‌ای تا ۲۴ ساعت، ساعتی بیش از آن — فقط platform_owner", "parameters": [{ "name": "school_id", "in": "query", "required": true, "schema": { "type": "string", "pattern": "^[A-Za-z0-9_-]{1,64}$" } }, { "name": "hours", "in": "query", "required": false, "schema": { "type": "integer", "minimum": 1, "maximum": 336, "default": 24 } }], "responses": { "200": { "description": "ok (configured, reachable, school_id, hours, granularity, buckets)" }, "401": { "description": "unauthorized" }, "403": { "description": "role_forbidden" }, "429": { "description": "rate_limited" } } }
+    },
+    "/health/fleet/events": {
+      "get": { "summary": "خوراک رویدادهای ناوگان: آنلاین/آفلاین/تغییر نسخه/وضعیت پایگاه یا رله/قطع و وصل زیرساخت — فقط platform_owner", "parameters": [{ "name": "limit", "in": "query", "required": false, "schema": { "type": "integer", "minimum": 1, "maximum": 500, "default": 100 } }], "responses": { "200": { "description": "ok (configured, reachable, generated_at, events)" }, "401": { "description": "unauthorized" }, "403": { "description": "role_forbidden" }, "429": { "description": "rate_limited" } } }
+    },
     "/openapi.json": {
       "get": { "summary": "همین قرارداد", "security": [], "responses": { "200": { "description": "OpenAPI document" } } }
     },

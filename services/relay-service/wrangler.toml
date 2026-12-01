@@ -3,6 +3,12 @@ main = "worker.js"
 compatibility_date = "2026-11-27"
 workers_dev = true
 
+# دامنهٔ اختصاصی (رفع خطر فیلترینگ workers.dev) — ردیف «اقدام فوری» گزارش کلادفلر.
+# workers.dev فقط به‌عنوان مسیر جایگزین باقی می‌ماند.
+[[routes]]
+pattern = "relay.payeshschool.ir"
+custom_domain = true
+
 # Payesh Relay: outbound-WebSocket tunnel per school (CGNAT-friendly), no domain required.
 # Free plan (no card): SQLite-backed Durable Objects only.
 # Deploy:  npx wrangler deploy

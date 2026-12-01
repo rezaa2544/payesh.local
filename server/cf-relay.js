@@ -27,7 +27,10 @@ const crypto = require('crypto');
 /* بدون وابستگی: نسخهٔ ویندوز هیچ node_modules ای ندارد؛ کلاینت RFC 6455 داخلی کافی است */
 const MiniWebSocket = require('./relay-ws-mini');
 
-const DEFAULT_URL = 'wss://payesh-relay.0skttfw1vayxk0lghrl.workers.dev';
+/* دامنهٔ اختصاصی رله (گزارش کلادفلر §۲ — workers.dev در ایران فیلتر است).
+   مسیر جایگزین قدیمی فقط با PAYESH_RELAY_URL قابل انتخاب است:
+   wss://payesh-relay.0skttfw1vayxk0lghrl.workers.dev */
+const DEFAULT_URL = 'wss://relay.payeshschool.ir';
 const MAX_CHUNK = 256 * 1024;
 const FS_HIGH_WATER = 8 * 1024 * 1024;
 const FS_LOW_WATER = 2 * 1024 * 1024;

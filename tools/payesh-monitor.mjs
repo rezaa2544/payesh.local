@@ -10,6 +10,10 @@ const TARGETS = [
   { name: 'web-app', url: 'https://app.payeshschool.ir/', expect: 'http200' },
   { name: 'school-servers', url: 'https://payeshschool.ir/payesh/pub/school-servers.json', expect: 'servers-json' },
   { name: 'status-worker', url: 'https://payesh-status.0skttfw1vayxk0lghrl.workers.dev/health', expect: 'http200' },
+  /* دامنه‌های اختصاصی (گزارش کلادفلر §۲) — مسیرهای اصلی از ایران؛ workers.dev فقط جایگزین است */
+  { name: 'relay-custom-domain', url: 'https://relay.payeshschool.ir/health', expect: 'http200' },
+  { name: 'monitor-custom-domain', url: 'https://monitor.payeshschool.ir/health', expect: 'http200' },
+  { name: 'reports-custom-domain', url: 'https://reports.payeshschool.ir/health', expect: 'http200' },
 ];
 
 async function check(t) {
