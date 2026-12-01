@@ -1,6 +1,6 @@
 {
   "version": "0.9.110",
-  "built_at": "2026-12-01T03:53:17.507Z",
+  "built_at": "2026-12-01T04:35:09.067Z",
   "notes": [
     "نسخهٔ وب مدرسه حالا یک PWA واقعی است: سرویس‌ورکر شل برنامه را کش می‌کند تا برنامه آفلاین باز شود و آیکون نصب‌پذیر دارد (قبلاً sw.js خالی بود)؛ آپدیت دلتا مثل قبل است."
   ],
@@ -389,8 +389,8 @@
     {
       "path": "server/index.js",
       "kind": "server",
-      "sha256": "b1f772782071ff0c8deb72bf26084222d03232b647217595729bc5e797f5a57f",
-      "size": 170242
+      "sha256": "37d45358f732d12730f8a541762463023214348cb140fa0ae03b984da6d35b58",
+      "size": 170794
     },
     {
       "path": "server/kill-switch.js",
@@ -407,8 +407,8 @@
     {
       "path": "server/live.js",
       "kind": "server",
-      "sha256": "34415ab2277c2c8e5a60a7acd00c6d1904bb8c29c15201da1a9acd129b135783",
-      "size": 13011
+      "sha256": "b0624ef88f45344b7ddaa5ce3da7ff9187a56a03bc16daf016b49ebbc9736f51",
+      "size": 12987
     },
     {
       "path": "server/load-route.js",
@@ -511,6 +511,12 @@
       "kind": "server",
       "sha256": "0bf287367aed83337e664465fbafcc7d24e11594e0595f924c4f6bde306166af",
       "size": 12104
+    },
+    {
+      "path": "server/report-edge.js",
+      "kind": "server",
+      "sha256": "00076f9a5ab75c3e2d0b48e09f8bfbd7d5692efbfb7d3803c5e60b007b906f69",
+      "size": 11813
     },
     {
       "path": "server/s3-https.js",
@@ -645,6 +651,18 @@
       "size": 4254
     },
     {
+      "path": "server/vendor/README.md",
+      "kind": "server",
+      "sha256": "0ab57522352b3497cbaff723bfe1987db713e29023267b0757448c08fed41a94",
+      "size": 542
+    },
+    {
+      "path": "server/vendor/blake3.umd.min.js",
+      "kind": "server",
+      "sha256": "a474fa8dfc7fb5db92ca5f2534bef28bcac02a19c5b622cd27852444f50ff9dc",
+      "size": 21722
+    },
+    {
       "path": "server/year-rollover.js",
       "kind": "server",
       "sha256": "181522cfff67b7195ee8fde3fd1c8394b0ffe687f14fd487695af51fdffe4323",
@@ -671,9 +689,9 @@
   ],
   "counts": {
     "client": 34,
-    "server": 76
+    "server": 79
   },
   "client_size": 1694022,
-  "server_size": 1244262,
-  "total_size": 2938284
+  "server_size": 1278867,
+  "total_size": 2972889
 }
