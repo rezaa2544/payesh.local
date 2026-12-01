@@ -35,26 +35,6 @@ void main() {
       '`navConfig`), hero on «داشبورد», pages inside the shell', (tester) async {
     await size(tester, 1366, 900);
     await boot(tester, 'manager');
-    // TEMP-DIAG: dump every nav-* key visible in the tree
-    for (final w in tester.allWidgets) {
-      final k = w.key;
-      if (k is ValueKey && '${k.value}'.startsWith('nav-')) {
-        // ignore: avoid_print
-        print('DIAGKEY ${k.value}');
-      }
-    }
-    // ignore: avoid_print
-    print(
-      'DIAGFIND nav-home=${find.byKey(const Key('nav-home')).evaluate().length} '
-      'nav-cloud=${find.byKey(const Key('nav-cloud')).evaluate().length} '
-      'nav-system=${find.byKey(const Key('nav-system')).evaluate().length}',
-    );
-    // ignore: avoid_print
-    print('DIAGLIST count=${find.byType(ListView).evaluate().length}');
-    // ignore: avoid_print
-    for (final v in find.byType(ListView).evaluate()) {
-      print('DIAGLIST view=$v');
-    }
     expect(find.byKey(const Key('pulse-shell')), findsOneWidget);
     final bar = find.byKey(const Key('pulse-sidebar'));
     expect(bar, findsOneWidget);
@@ -74,8 +54,13 @@ void main() {
       'nav-cloud',
       'nav-system',
     ];
+    // Lazy-list sliver children keep a layout offset far past the viewport, but
+    // finders skip offscreen sliver children by default — pass skipOffstage: false
+    // (the sidebar's cacheExtent keeps every tile built and laid out) and compare
+    // the real render offsets.
     final ys = [
-      for (final k in order) tester.getTopLeft(find.byKey(Key(k))).dy,
+      for (final k in order)
+        tester.getTopLeft(find.byKey(Key(k), skipOffstage: false)).dy,
     ];
     for (var i = 1; i < ys.length; i++) {
       expect(ys[i], greaterThan(ys[i - 1]), reason: '${order[i]} order');

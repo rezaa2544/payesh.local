@@ -179,7 +179,8 @@ class PulseSidebar extends StatelessWidget {
       child: WebText(
         child: ListView(
           // row 172: every nav entry stays in the semantics tree (the sidebar is ~a dozen
-          // short tiles) — a screen reader and the widget tests must see the whole order
+          // short tiles) — keep them all built and laid out past the fold; widget tests
+          // locate offscreen tiles with finders(skipOffstage: false)
           scrollCacheExtent: const ScrollCacheExtent.pixels(4096),
           padding: const EdgeInsets.all(14),
           children: [
