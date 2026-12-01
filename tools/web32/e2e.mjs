@@ -210,6 +210,25 @@ if (APP === 'app') {
   ok('E2E-08', `encrypted database ${fs.statSync(db).size} B, header not plaintext, DPAPI store present`);
 }
 
+// ── field-crash regression (Windows 7 schools): a grandchild keeps the stdout pipe of an
+// already-finished `run` target open past the reader's grace window (service starters,
+// conhost, AV hooks do exactly this there). The old shell let the pipe-reader thread write
+// into a dead stack frame => renderer crash in the field ("payesh_app.exe has stopped
+// working" while working, window frozen). The shell must return from run(), survive the
+// detached/blocked reader and keep answering host calls.
+{
+  const t0 = Date.now();
+  const inner = JSON.stringify(['/d', '/c', 'start', '/b', 'cmd', '/c', 'ping', '-n', '12', '127.0.0.1', '>', 'nul']);
+  const rr = await evalJs(`JSON.parse(payeshHost.run('cmd.exe', ${JSON.stringify(inner)}, '', 20000)).code`);
+  if (rr !== 0) fail('run() with a pipe-holding grandchild returned code ' + rr);
+  const secs = (Date.now() - t0) / 1000;
+  if (secs > 9) fail('run() waited for the grandchild pipe: ' + secs.toFixed(1) + 's');
+  await sleep(6000); /* grace+cancel+grace elapse while the grandchild still holds the pipe */
+  const alive = await evalJs(`payeshHost.info() ? 'yes' : 'no'`).catch((e) => 'dead: ' + e.message);
+  if (alive !== 'yes') fail('renderer died after run() whose grandchild kept the pipe (field crash regression)');
+  ok('E2E-10', `survived pipe-holding grandchild (run returned in ${secs.toFixed(1)}s, renderer alive)`);
+}
+
 // ── exit through the host (same path the updater uses) ──────────────────────
 await evalJs('payeshHost.exit(0), true').catch(() => true);
 let exited = !child;
