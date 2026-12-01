@@ -30,6 +30,8 @@ const BIG = (col) => `(case when r.data->>'${col}' ~ '^[0-9]{1,18}$' then (r.dat
 const OPEN_COLLECTIONS = [
   'schools', 'school_years', 'subjects', 'bell_schedules',
   'calendar', 'exams', 'homework',
+  /* ردیف ۲۲۲: تعریف‌های هزینه برای همهٔ مدرسه عمومی‌اند (policy: read: 'all') */
+  'fee_items',
 ];
 const STUDENT_COLLECTIONS = ['attendance', 'grades', 'internships', 'discipline'];
 
@@ -192,6 +194,12 @@ function rowInScope(scope, collection, row) {
       return parentMsgs.isRecipient(scope.role, uid, data);
     case 'contributions':
       return scope.role === 'parent' && data.student_id != null && has(scope.studentIds, data.student_id);
+    /* ردیف ۲۲۲: آینهٔ policy.rowInScope — تعریف‌ها عمومی؛ تخصیص/پرداخت فقط ولیِ فرزند خودش */
+    case 'fee_items':
+      return true;
+    case 'fee_assignments':
+    case 'fee_payments':
+      return scope.role === 'parent' && data.student_id != null && has(scope.studentIds, data.student_id);
     case 'staff_attendance':
     case 'staff_posts':
     case 'app_settings':
@@ -201,6 +209,8 @@ function rowInScope(scope, collection, row) {
     case 'visitors':
     /* ردیف ۱۹۷ (Q07): هیئت امنا — فقط مدیر (کمک‌ها بالا: ولی برای فرزند خودش) */
     case 'trustees':
+    /* ردیف ۲۲۵: تاریخچهٔ پیامک — فقط مدیر (cloud: مدیر scope.all دارد؛ دیگران مطلقاً بسته‌اند) */
+    case 'sms_log':
       return false;
     /* ردیف ۱۹۷ (F19): اطلاعیهٔ کلاس فقط برای همان کلاس و نویسنده (مدیر all) */
     case 'announcements':
@@ -449,6 +459,11 @@ function sqlPredicate(scope, startIndex = 1) {
   }
   if (readable.includes('contributions') && role === 'parent') {
     pieces.push(`(r.collection = 'contributions' and ${BIG('student_id')} = any(${ph(scope.studentIds)}::bigint[]))`);
+  }
+  /* ردیف ۲۲۲: آینهٔ policy.rowInScope — ولی فقط تخصیص/پرداختِ فرزند خودش (تعریف‌ها از OPEN_COLLECTIONS می‌آیند) */
+  const feeCols = ['fee_assignments', 'fee_payments'].filter(c => readable.includes(c));
+  if (feeCols.length && role === 'parent') {
+    pieces.push(`(r.collection in (${feeCols.map(c => `'${c}'`).join(',')}) and ${BIG('student_id')} = any(${ph(scope.studentIds)}::bigint[]))`);
   }
 
   return { sql: pieces.length ? '(' + pieces.join(' or ') + ')' : 'false', params };

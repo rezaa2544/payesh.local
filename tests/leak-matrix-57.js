@@ -11,19 +11,21 @@ const collections = [
   'parent_links', 'internships', 'staff_attendance', 'staff_posts', 'counselor_refs',
   'counselor_notes', 'discipline', 'homework', 'exams', 'calendar', 'app_settings',
   'import_issues', 'conflicts', 'visitors', 'contributions', 'trustees', 'parent_msgs',
+  // ردیف ۲۲۲ (دفتر هزینه) و ۲۲۵ (تاریخچهٔ پیامک) — به policy.COLLECTIONS افزوده شدند
+  'fee_items', 'fee_assignments', 'fee_payments', 'sms_log',
 ];
 const readByRole = {
   manager: collections.filter((c) => c !== 'counselor_notes'),
   // row 197 (F19): the teacher refers their own students to the counselor and reads back only the
   // referrals they made (row scope below: referred_by === self) — never counselor_notes
-  teacher: collections.filter((c) => !['parent_links', 'staff_attendance', 'counselor_notes', 'app_settings', 'import_issues', 'conflicts', 'visitors', 'contributions', 'trustees'].includes(c)),
+  teacher: collections.filter((c) => !['parent_links', 'staff_attendance', 'counselor_notes', 'app_settings', 'import_issues', 'conflicts', 'visitors', 'contributions', 'trustees', 'fee_assignments', 'fee_payments', 'sms_log'].includes(c)),
   // row 197 (Q12 / F27): the parent reads the contributions recorded for their own child and the
   // messages/appointments of their own children (row scope below: student_id ∈ children)
-  parent: collections.filter((c) => !['staff_attendance', 'staff_posts', 'counselor_refs', 'counselor_notes', 'app_settings', 'import_issues', 'conflicts', 'visitors', 'trustees'].includes(c)),
+  parent: collections.filter((c) => !['staff_attendance', 'staff_posts', 'counselor_refs', 'counselor_notes', 'app_settings', 'import_issues', 'conflicts', 'visitors', 'trustees', 'sms_log'].includes(c)),
   // row 197 (F21): the student reads their own discipline notes (row scope below: own student_id only)
-  student: collections.filter((c) => !['parent_links', 'staff_attendance', 'staff_posts', 'counselor_refs', 'counselor_notes', 'app_settings', 'import_issues', 'conflicts', 'visitors', 'contributions', 'trustees', 'parent_msgs'].includes(c)),
-  counselor: collections.filter((c) => !['parent_links', 'staff_attendance', 'staff_posts', 'app_settings', 'import_issues', 'conflicts', 'visitors', 'contributions', 'trustees'].includes(c)),
-  guard: collections.filter((c) => ['schools', 'school_years', 'users', 'classes', 'subjects', 'lookups', 'schedule', 'bell_schedules', 'substitutions', 'attendance', 'grades', 'announcements', 'leaves', 'internships', 'homework', 'exams', 'calendar'].includes(c)),
+  student: collections.filter((c) => !['parent_links', 'staff_attendance', 'staff_posts', 'counselor_refs', 'counselor_notes', 'app_settings', 'import_issues', 'conflicts', 'visitors', 'contributions', 'trustees', 'parent_msgs', 'fee_assignments', 'fee_payments', 'sms_log'].includes(c)),
+  counselor: collections.filter((c) => !['parent_links', 'staff_attendance', 'staff_posts', 'app_settings', 'import_issues', 'conflicts', 'visitors', 'contributions', 'trustees', 'fee_assignments', 'fee_payments', 'sms_log'].includes(c)),
+  guard: collections.filter((c) => ['schools', 'school_years', 'users', 'classes', 'subjects', 'lookups', 'schedule', 'bell_schedules', 'substitutions', 'attendance', 'grades', 'announcements', 'leaves', 'internships', 'homework', 'exams', 'calendar', 'fee_items'].includes(c)),
 };
 // row 187 (p2): کارمند and اجرایی read exactly what the guard reads
 readByRole.staff = readByRole.guard;
@@ -50,14 +52,15 @@ const rows = {
   homework: { id: 1 }, exams: { id: 1 }, calendar: { id: 1 }, app_settings: { id: 1 },
   import_issues: { id: 1 }, conflicts: { id: 1 }, visitors: { id: 1 }, contributions: { id: 1, student_id: 3 }, trustees: { id: 1 },
   parent_msgs: { id: 1, student_id: 3, to: 'counselor', kind: 'appointment' },
+  fee_items: { id: 1, title: 'x' }, fee_assignments: { id: 1, student_id: 3 }, fee_payments: { id: 1, student_id: 3 }, sms_log: { id: 1 },
 };
 const readScopeByRole = {
   manager: collections,
-  teacher: ['schools', 'school_years', 'users', 'classes', 'subjects', 'schedule', 'bell_schedules', 'substitutions', 'attendance', 'grades', 'announcements', 'leaves', 'internships', 'discipline', 'homework', 'exams', 'calendar'],
-  parent: ['schools', 'school_years', 'users', 'classes', 'subjects', 'schedule', 'bell_schedules', 'substitutions', 'attendance', 'grades', 'announcements', 'leaves', 'parent_links', 'internships', 'discipline', 'homework', 'exams', 'calendar', 'contributions', 'parent_msgs'],
-  student: ['schools', 'school_years', 'users', 'classes', 'subjects', 'schedule', 'bell_schedules', 'substitutions', 'attendance', 'grades', 'announcements', 'leaves', 'internships', 'discipline', 'homework', 'exams', 'calendar'],
-  counselor: ['schools', 'school_years', 'users', 'classes', 'subjects', 'schedule', 'bell_schedules', 'substitutions', 'attendance', 'grades', 'announcements', 'leaves', 'internships', 'counselor_refs', 'counselor_notes', 'discipline', 'homework', 'exams', 'calendar', 'parent_msgs'],
-  guard: ['schools', 'school_years', 'subjects', 'bell_schedules', 'announcements', 'homework', 'exams', 'calendar'],
+  teacher: ['schools', 'school_years', 'users', 'classes', 'subjects', 'schedule', 'bell_schedules', 'substitutions', 'attendance', 'grades', 'announcements', 'leaves', 'internships', 'discipline', 'homework', 'exams', 'calendar', 'fee_items'],
+  parent: ['schools', 'school_years', 'users', 'classes', 'subjects', 'schedule', 'bell_schedules', 'substitutions', 'attendance', 'grades', 'announcements', 'leaves', 'parent_links', 'internships', 'discipline', 'homework', 'exams', 'calendar', 'contributions', 'parent_msgs', 'fee_items', 'fee_assignments', 'fee_payments'],
+  student: ['schools', 'school_years', 'users', 'classes', 'subjects', 'schedule', 'bell_schedules', 'substitutions', 'attendance', 'grades', 'announcements', 'leaves', 'internships', 'discipline', 'homework', 'exams', 'calendar', 'fee_items'],
+  counselor: ['schools', 'school_years', 'users', 'classes', 'subjects', 'schedule', 'bell_schedules', 'substitutions', 'attendance', 'grades', 'announcements', 'leaves', 'internships', 'counselor_refs', 'counselor_notes', 'discipline', 'homework', 'exams', 'calendar', 'parent_msgs', 'fee_items'],
+  guard: ['schools', 'school_years', 'subjects', 'bell_schedules', 'announcements', 'homework', 'exams', 'calendar', 'fee_items'],
 };
 readScopeByRole.staff = readScopeByRole.guard;
 readScopeByRole.office = readScopeByRole.guard;
@@ -184,7 +187,15 @@ try {
     assert.equal(rs(conv(scopes.parent), 'contributions', { id: 6, student_id: 77 }), false, mirror + ": parent must not see another child's contribution");
     assert.equal(rs(conv(scopes.parent), 'contributions', { id: 7 }), false, mirror + ': parent must not see a contribution with no child');
     assert.equal(rs(conv(scopes.teacher), 'contributions', rows.contributions), false, mirror + ': teacher never sees contributions');
+    /* ردیف ۲۲۲: تعریف‌های هزینه عمومی؛ ولی فقط تخصیص/پرداختِ فرزند خودش — لوکال و کلاد */
+    assert.equal(rs(conv(scopes.parent), 'fee_assignments', { student_id: 3 }), true, mirror + ': parent sees own child fee row');
+    assert.equal(rs(conv(scopes.parent), 'fee_payments', { student_id: 77 }), false, mirror + ": parent must not see another child's payment");
+    assert.equal(rs(conv(scopes.teacher), 'fee_assignments', { student_id: 3 }), false, mirror + ': teacher never sees fee assignments');
+    assert.equal(rs(conv(scopes.student), 'fee_items', rows.fee_items), true, mirror + ': fee definitions are school-wide');
+    assert.equal(rs(conv(scopes.parent), 'sms_log', rows.sms_log), false, mirror + ': parent never sees the SMS log');
   }
+  /* ۵ assert در هر آینه (لوکال + کلاد) */
+  matrixChecks += 10;
   assert.equal(policy.canRead('student', 'parent_msgs'), false, 'student never reads parent messages');
   console.log('PASS  F27/F29 parent_msgs: teacher own=1 colleague=0 school=0; counselor teacher-msg=0; parent other-child=0; contributions other/none=0 (local+cloud)');
   checkUserFields();

@@ -5,6 +5,7 @@
 // می‌نویسد) با سقف روزانه. پیش‌فرض خاموش است؛ وقتی پنل وصل نباشد هیچ پیامکی — حتی
 // آزمایشی — ارسال نمی‌شود. ورود با کد پیامکی (OTP) همیشه همان مسیر خودش را دارد و از
 // این صفحه مستقل است (دست‌نخورده). همهٔ دکمه‌ها برای هر مدیر یک‌سان کار می‌کنند.
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:payesh_sync/payesh_sync.dart';
 import 'package:payesh_ui/payesh_ui.dart';
@@ -23,7 +24,7 @@ const List<(String, String)> smsPurposes = [
   ('custom', 'متن سفارشی'),
 ];
 
-const Map<String, String> smsPurposeFa = {
+final Map<String, String> smsPurposeFa = {
   for (final (k, t) in smsPurposes) k: t,
 };
 
@@ -802,9 +803,9 @@ class _LogCard extends StatelessWidget {
                           : const WebBadge('ناموفق', tone: WebTone.red),
                     ],
                 ],
-                empty: const Text(
+                empty: Text(
                   'هنوز پیامکی ثبت نشده است.',
-                  key: Key('sms-log-empty'),
+                  key: const Key('sms-log-empty'),
                   style: TextStyle(color: Web.muted),
                 ),
               ),

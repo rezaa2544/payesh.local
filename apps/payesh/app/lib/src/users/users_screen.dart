@@ -1662,7 +1662,7 @@ Widget insightsCard(
           Text(
             '✓ سیگنالی از ضعف درسی، روند نزولی یا غیبت بالا دیده نمی‌شود.',
             key: Key('$keyPrefix-ins-ok'),
-            style: const TextStyle(color: Web.green),
+            style: TextStyle(color: Web.green),
           )
         else ...[
           for (var i = 0; i < reasons.length; i++)
@@ -1689,7 +1689,7 @@ Widget insightsCard(
         const SizedBox(height: 6),
         Text(
           'بر پایهٔ نمره‌های تأییدشده و حضورِ ثبت‌شدهٔ همین مدرسه است — هیچ توصیهٔ فراتر از این داده‌ها نیست.',
-          style: const TextStyle(fontSize: 12, color: Web.muted),
+          style: TextStyle(fontSize: 12, color: Web.muted),
         ),
       ],
     ),
