@@ -9,13 +9,13 @@ import 'package:test/test.dart';
 const vectors = '../../../../docs/cloud/contracts/insights-vectors.json';
 
 Map<String, Object?> caseInput(Map<String, Object?> x) =>
-    (x['input']! as Map).cast<String, Object?>();
+    (x['input']! as Map<dynamic, dynamic>).cast<String, Object?>();
 
 void main() {
   test('I223-01 shared vectors = client/insights.js', () {
     final v =
         jsonDecode(File(vectors).readAsStringSync()) as Map<String, Object?>;
-    for (final x in (v['cases']! as List).cast<Map>()) {
+    for (final x in (v['cases']! as List).cast<Map<dynamic, dynamic>>()) {
       final c = x.cast<String, Object?>();
       final got = analyzeAll(caseInput(c));
       expect(got, c['expect'], reason: '${c['name']}');
@@ -45,25 +45,34 @@ void main() {
       ];
       /* one grade only ⇒ not weak yet (minGrades=2) */
       final oneGrade = g(5, 5).sublist(0, 1);
-      var one = analyzeAll({
+      final one = analyzeAll({
         'grades': oneGrade,
         'subjects': [],
         'attendance': [],
       });
-      expect((one['students'] as List).first['weak'], isEmpty);
+      expect(
+        ((one['students'] as List).first as Map<String, Object?>)['weak'],
+        isEmpty,
+      );
       /* two 11s ⇒ weak; weakBelow=10 ⇒ not weak */
-      var two = analyzeAll({
+      final two = analyzeAll({
         'grades': g(11, 11),
         'subjects': [],
         'attendance': [],
       });
-      expect((two['students'] as List).first['weak'], hasLength(1));
-      var relaxed = analyzeAll({
+      expect(
+        ((two['students'] as List).first as Map<String, Object?>)['weak'],
+        hasLength(1),
+      );
+      final relaxed = analyzeAll({
         'grades': g(11, 11),
         'subjects': [],
         'attendance': [],
       }, const InsightRules(weakBelow: 10));
-      expect((relaxed['students'] as List).first['weak'], isEmpty);
+      expect(
+        ((relaxed['students'] as List).first as Map<String, Object?>)['weak'],
+        isEmpty,
+      );
       /* only 10 sessions and 30% absence ⇒ high absence */
       final att = [
         for (var i = 0; i < 10; i++)
@@ -73,14 +82,26 @@ void main() {
             'date': '2026-11-${(i + 1).toString().padLeft(2, '0')}',
           },
       ];
-      var high = analyzeAll({'grades': [], 'subjects': [], 'attendance': att});
-      expect((high['students'] as List).first['high_absence'], isTrue);
-      var strict = analyzeAll({
+      final high = analyzeAll({
+        'grades': [],
+        'subjects': [],
+        'attendance': att,
+      });
+      expect(
+        ((high['students'] as List).first
+            as Map<String, Object?>)['high_absence'],
+        isTrue,
+      );
+      final strict = analyzeAll({
         'grades': [],
         'subjects': [],
         'attendance': att,
       }, const InsightRules(absenceMinSessions: 12));
-      expect((strict['students'] as List).first['high_absence'], isFalse);
+      expect(
+        ((strict['students'] as List).first
+            as Map<String, Object?>)['high_absence'],
+        isFalse,
+      );
     },
   );
 
@@ -122,7 +143,7 @@ void main() {
       },
     ];
     final r = analyzeAll({'grades': rows, 'subjects': [], 'attendance': []});
-    final s = (r['students'] as List).first as Map;
+    final s = (r['students'] as List).first as Map<String, Object?>;
     expect(s['grade_count'], 1);
     expect(s['avg'], 18);
     expect(s['weak'], isEmpty);

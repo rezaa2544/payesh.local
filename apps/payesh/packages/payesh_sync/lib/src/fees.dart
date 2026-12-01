@@ -151,7 +151,7 @@ String? receiptNoIssue(Object? v) {
 /// شمارهٔ رسید تازه (کلاینت آفلاین هم می‌سازد؛ تصادف برای یکتایی کافی است).
 String makeReceiptNo({DateTime? now, Random? random}) {
   final d = now ?? DateTime.now();
-  final pad = (int n) => '$n'.padLeft(2, '0');
+  String pad(int n) => '$n'.padLeft(2, '0');
   final ymd = '${d.year % 100}${pad(d.month)}${pad(d.day)}';
   final r = random ?? Random();
   final rnd = r.nextInt(0xffff).toRadixString(16).toUpperCase().padLeft(4, '0');

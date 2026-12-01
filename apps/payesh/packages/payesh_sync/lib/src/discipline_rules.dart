@@ -69,7 +69,7 @@ const String externalDisciplineMessage =
 num? _num(Object? v) {
   if (v == null) return null;
   if (v is num) return v;
-  var t = '$v'.trim();
+  final t = '$v'.trim();
   if (t.isEmpty) return null;
   return num.tryParse(t);
 }
@@ -109,7 +109,7 @@ Map<String, Object?> analyzeDisciplineStudent(
   DisciplineRules rules = const DisciplineRules(),
 ]) {
   final sid = (_num(studentId) ?? 0).toInt();
-  var now = _parseDay(input['now']) ?? _todayUtc();
+  final now = _parseDay(input['now']) ?? _todayUtc();
   final start = now.subtract(Duration(days: rules.windowDays - 1));
   bool inWindow(Map<String, Object?> r) {
     final t = _rowDay(r);
@@ -117,7 +117,7 @@ Map<String, Object?> analyzeDisciplineStudent(
   }
 
   final reminders = (input['discipline'] as List? ?? [])
-      .cast<Map>()
+      .cast<Map<dynamic, dynamic>>()
       .map((d) => d.cast<String, Object?>())
       .where(
         (d) =>
@@ -128,7 +128,7 @@ Map<String, Object?> analyzeDisciplineStudent(
       )
       .length;
   final absences = (input['attendance'] as List? ?? [])
-      .cast<Map>()
+      .cast<Map<dynamic, dynamic>>()
       .map((a) => a.cast<String, Object?>())
       .where(
         (a) =>

@@ -299,9 +299,7 @@ final class SchoolRecords {
     final fee = feeIdRanges[collection];
     final (base, span) = collection == NoticeBoard.collection
         ? (NoticeBoard.idBase, NoticeBoard.idSpan)
-        : fee != null
-        ? fee
-        : (idBaseOf(collection), idSlotSpan);
+        : fee ?? (idBaseOf(collection), idSlotSpan);
     var id = base + _rand(span);
     for (var i = 0; i < 8 && await engine.get(collection, id) != null; i++) {
       id = base + _rand(span);

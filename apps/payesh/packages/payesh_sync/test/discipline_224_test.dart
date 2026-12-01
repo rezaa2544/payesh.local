@@ -9,7 +9,7 @@ import 'package:test/test.dart';
 const vectors = '../../../../docs/cloud/contracts/discipline-vectors.json';
 
 Map<String, Object?> caseInput(Map<String, Object?> x) =>
-    (x['input']! as Map).cast<String, Object?>();
+    (x['input']! as Map<dynamic, dynamic>).cast<String, Object?>();
 
 DisciplineRules caseRules(Map<String, Object?> x) =>
     DisciplineRules.fromJson(x['rules']);
@@ -18,7 +18,7 @@ void main() {
   test('D224-01 shared vectors = client/discipline-rules.js', () {
     final v =
         jsonDecode(File(vectors).readAsStringSync()) as Map<String, Object?>;
-    for (final x in (v['cases']! as List).cast<Map>()) {
+    for (final x in (v['cases']! as List).cast<Map<dynamic, dynamic>>()) {
       final c = x.cast<String, Object?>();
       final got = analyzeDisciplineAll(caseInput(c), caseRules(c));
       expect(got, c['expect'], reason: '${c['name']}');
@@ -43,12 +43,19 @@ void main() {
         input,
         const DisciplineRules(warnEnabled: false, criticalEnabled: false),
       );
-      expect((allOff['students'] as List).first['level'], 'none');
+      expect(
+        ((allOff['students'] as List).first as Map<String, Object?>)['level'],
+        'none',
+      );
       final noCritical = analyzeDisciplineAll(
         input,
         const DisciplineRules(warnReminders: 2, criticalEnabled: false),
       );
-      expect((noCritical['students'] as List).first['level'], 'warn');
+      expect(
+        ((noCritical['students'] as List).first
+            as Map<String, Object?>)['level'],
+        'warn',
+      );
     },
   );
 
@@ -62,7 +69,10 @@ void main() {
       ],
       'attendance': [],
     });
-    final ext = (flagged['students'] as List).first['external'] as String;
+    final ext =
+        ((flagged['students'] as List).first
+                as Map<String, Object?>)['external']
+            as String;
     expect(ext, externalDisciplineMessage);
     expect(ext.contains('تذکر'), isFalse);
     expect(ext.contains('غیبت'), isFalse);
@@ -73,7 +83,10 @@ void main() {
       ],
       'attendance': [],
     });
-    expect((quiet['students'] as List).first['external'], '');
+    expect(
+      ((quiet['students'] as List).first as Map<String, Object?>)['external'],
+      '',
+    );
   });
 
   test(
@@ -89,7 +102,7 @@ void main() {
           '1': ['ریاضی'],
         },
       });
-      final s = (report['students'] as List).first as Map;
+      final s = (report['students'] as List).first as Map<String, Object?>;
       expect(s['level'], 'none');
       expect(s['declining'], isEmpty);
       expect(s['reasons'], isEmpty);

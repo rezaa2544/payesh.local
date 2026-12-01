@@ -30,7 +30,7 @@ const excludedGradeKinds = ['descriptive', 'module'];
 num? _num(Object? v) {
   if (v == null) return null;
   if (v is num) return v;
-  var t = '$v'.trim();
+  final t = '$v'.trim();
   if (t.isEmpty) return null;
   return num.tryParse(t);
 }
@@ -88,12 +88,12 @@ Map<String, Object?> analyzeStudent(
   final sid = (_num(studentId) ?? 0).toInt();
   final grades = approvedGrades(
     (input['grades'] as List? ?? [])
-        .cast<Map>()
+        .cast<Map<dynamic, dynamic>>()
         .map((g) => g.cast<String, Object?>())
         .toList(),
   );
   final subjects = (input['subjects'] as List? ?? [])
-      .cast<Map>()
+      .cast<Map<dynamic, dynamic>>()
       .map((s) => s.cast<String, Object?>())
       .toList();
   final mine = grades
@@ -152,7 +152,7 @@ Map<String, Object?> analyzeStudent(
   });
 
   final sessions = (input['attendance'] as List? ?? [])
-      .cast<Map>()
+      .cast<Map<dynamic, dynamic>>()
       .map((a) => a.cast<String, Object?>())
       .where(
         (a) =>

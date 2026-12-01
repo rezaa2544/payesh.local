@@ -189,7 +189,7 @@ final class Followup {
 
   static String _todayIso() {
     final n = DateTime.now();
-    final p = (int x) => x.toString().padLeft(2, '0');
+    String p(int x) => x.toString().padLeft(2, '0');
     return '${n.year}-${p(n.month)}-${p(n.day)}';
   }
 
