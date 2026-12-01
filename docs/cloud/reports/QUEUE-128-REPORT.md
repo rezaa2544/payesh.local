@@ -71,3 +71,9 @@
 
 - ردیف ۱۲۹: انتشار نصب‌کننده‌های بومی و سرویس داده، حذف WebView مدرسه از انتشار، و به‌روزرسانی IN‑04.
 - [M]: آزمون روی دستگاه و سرور واقعی مدرسه پس از وجود کلیدها (ردیف ۹۱ و Authenticode).
+
+## ۶. به‌روزرسانی ماتریس با ردیف‌های ۲۲۲/۲۲۵/۲۲۴ (۲۰۲۶‑۱۲‑۰۱)
+
+- کلاینت وب شش صفحه/فرم/عمل تازه گرفت: دفتر هزینهٔ دانش‌آموزی (`page:fees`، `form:fee-item`، `form:fee-assign`، `form:fee-pay`، `act:fee-item-*`، `act:fee-assign-del`، `act:fee-item-waive`)، پنل پیامک (`page:sms`، `form:sms-send`، `form:sms-test`، `act:sms-filter`، `act:sms-preview`) و دکمهٔ «پیام به ولی» روی هشدار انضباطی (`act:disc-sms`). همه در اپ بومی موجود و آزمون‌دار هستند (فایل‌های `fees/`، `sms/`، `followup/followup_screen.dart` + `fees_sms_222_225_test.dart`، `school_admin_it_test.dart` W222‑IT‑01/W225‑IT‑01، و تازه‌ترین `discipline_sms_224_test.dart` W224‑T01).
+- شمارش فعلی: **۲۲۰ مورد — native=۱۷۵، retired=۳۸، ui=۶، planned=۱**. تک مورد planned: `form:disc-rules` (فرم «قواعد هشدار انضباطی» در «تنظیمات» وب) — قابلیت در وب زنده و توسط اپ بومی از همان `app_settings.discipline_rules` خوانده می‌شود؛ ساختِ نسخهٔ مدیریتی بومی به موج W10 موکول شد تا `--final` صادق بماند. یعنی `parity-128.mjs --final` اکنون با P‑08 قرمز می‌شود و ردیف ۱۲۸ تا آن موج «بستهٔ نهایی» نیست.
+- CI (`tests/run.js`) `parity-128.mjs` را بدون `--final` اجرا می‌کند (همان gate گزارش بالا)؛ P‑01..P‑07 و ۱۵ جهش اعمال می‌شوند و در اینجا سبز هستند.

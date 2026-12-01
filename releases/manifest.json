@@ -1,18 +1,23 @@
 {
-  "version": "0.9.113",
-  "built_at": "2026-12-01T20:00:29.141Z",
+  "version": "0.9.114",
+  "built_at": "2026-12-01T22:27:20.423Z",
   "notes": [
-    "گزارش‌دهی ناوگان حالا به سرویس پایش روی دامنهٔ اختصاصی monitor.payeshschool.ir می‌رود و اتصال رله به‌طور پیش‌فرض wss://relay.payeshschool.ir است؛ هر دو با کلید محیطی و بدون تغییر در کار مدرسه. با PAYESH_MONITOR=0 گزارش‌دهی خاموش می‌شود."
+    "دفتر هزینهٔ دانش‌آموزی (اپ مدرسه و وب): مدیر می‌تواند هزینه‌ها (سرویس، اردو، لوازم‌التحریر، …) را ثبت، به دانش‌آموزان تخصیص دهد و پرداخت‌ها را ثبت‌شده و مانده‌ها را ببیند؛ ولی هزینه‌ها و پرداخت‌های فرزند خودش را می‌بیند.",
+    "تحلیل خودکار تحصیلی: کارت «تحلیل خودکار» در پروندهٔ هر دانش‌آموز — ضعف درسی و روند نزولی و غیبت بالا از روی نمره‌های تأییدشده و حضورِ خود مدرسه؛ نشانِ «نیازمند رسیدگی» در فهرست دانش‌آموزان و ارجاع به مشاور فقط با تأیید شما.",
+    "هشدار انضباطی خودکار برای مدیر: «نیازمند پیگیری» تذکرها و غیبت‌های ۳۰ روز اخیر را می‌سنجد (هشدار / بحرانی) و اگر درسی هم افت کرده باشد همان‌جا نشان می‌دهد؛ قواعد از «تنظیمات» (وب) قابل تغییر و خاموش‌کردن‌اند و اپ‌ها همان را می‌خوانند. ولی و دانش‌آموز این هشدار را نمی‌بینند؛ پیام به ولی، نسخهٔ جداگانهٔ بی‌جزئیات است که شما پیش از ارسال می‌بینید.",
+    "پنل پیامک مدیر (اپ مدرسه و وب): ارسال «غیبت / تأخیر / سررسید هزینه / امتحان فردا / تعطیلی» با قالب آماده، پیش‌نمایش، ارسال آزمایشی و تاریخچهٔ فقط-مدیر با سقف روزانه؛ تا وقتی پنل وصل نشده همه‌چیز خاموش است و کد پیامکی ورود دست‌نخورده باقی می‌ماند.",
+    "ثبت‌نام آنلاین مدرسهٔ جدید از سایت: فرم عمومی ← درخواست ثبت‌نام؛ هیچ مدرسه‌ای بدون تأیید مالک فعال نمی‌شود.",
+    "اگر بعد از به‌روزرسانی صفحه‌ای جور درنمی‌آید، یک‌بار مرورگر را تازه کنید (Ctrl+Shift+R یا Cmd+Shift+R)."
   ],
   "shell": {
-    "android": "0.9.113"
+    "android": "0.9.114"
   },
   "files": [
     {
       "path": "client/app.js",
       "kind": "client",
-      "sha256": "8afb610b41a870a7c4c58b4cf1f8315cacb2abd4b894030aed1c8211ce5f7f5d",
-      "size": 251152
+      "sha256": "be3f19ec05b3945b92aebbb00c1c28df6e548e1cc96832c164e50f67bab24a00",
+      "size": 264051
     },
     {
       "path": "client/authz.js",
@@ -31,6 +36,12 @@
       "kind": "client",
       "sha256": "dd6bc267e7cc81a2514e5b58b647fdfa399fa9c41a55f64605b1ad2d41c25c58",
       "size": 35256
+    },
+    {
+      "path": "client/discipline-rules.js",
+      "kind": "client",
+      "sha256": "91f8027cc0ec4387178e5c83486c1f46fd1ced2e57852d17f1534f7e69a6fe98",
+      "size": 8121
     },
     {
       "path": "client/engine-web.js",
@@ -89,8 +100,14 @@
     {
       "path": "client/index.html",
       "kind": "client",
-      "sha256": "a240ee9f895dd2d6844b3bce5144d8e4e057365794fdafdb126295703932818e",
-      "size": 1895
+      "sha256": "69ba040f42f29199c1874a2a3d7f1bd201a271c6cfd345e3624783e394144292",
+      "size": 1977
+    },
+    {
+      "path": "client/insights.js",
+      "kind": "client",
+      "sha256": "7f84cedbd1211e92ea62003f3cc9e5a089c5e3407489674865ccfe66f5a140f3",
+      "size": 7829
     },
     {
       "path": "client/install.html",
@@ -143,8 +160,8 @@
     {
       "path": "client/pages.js",
       "kind": "client",
-      "sha256": "c1fe1ca643ee2f0005811e1e52982cc0fc6382d5ad81213d198f33b4cefe841c",
-      "size": 279607
+      "sha256": "65beff2252cdbde31c1a3ef841649ca8aca921fe6a9169b95fb962c8f4221a2d",
+      "size": 320101
     },
     {
       "path": "client/provider-postgrest.js",
@@ -191,8 +208,8 @@
     {
       "path": "client/sw.js",
       "kind": "client",
-      "sha256": "51e44f2d6e101e7451f5655d52f75908abba76572b150df76edfc791c8178853",
-      "size": 8656
+      "sha256": "c2aa17dd3e1ca5061e238a156a7f22c1788d8ec5ee6b15c519af9bcb1384b6fa",
+      "size": 8698
     },
     {
       "path": "client/sync-schedule.js",
@@ -221,7 +238,7 @@
     {
       "path": "package.json",
       "kind": "server",
-      "sha256": "c659b52c849352af178d8a1e9d958b1d78c3403eefa9ab09f0a0c5785d613fc3",
+      "sha256": "7633dc16611499caf82f07cf8dcaaff84d2c8c7d3ed1aecbcf7975f016c8548f",
       "size": 8707
     },
     {
@@ -293,8 +310,8 @@
     {
       "path": "server/db.js",
       "kind": "server",
-      "sha256": "fff37f4e19a9030aec2732e07dc014a4790129c3f058d12779b84aeb1fc49e99",
-      "size": 21966
+      "sha256": "11123cb9670b71b28c9a38ac634f94515dbbc419cedecf57ac45929af0f3ec9a",
+      "size": 22262
     },
     {
       "path": "server/directory-api.js",
@@ -395,8 +412,8 @@
     {
       "path": "server/index.js",
       "kind": "server",
-      "sha256": "b1586067ed86d0b70ec00f97c20659d6a2b1893a56673d0d27faa5893d4b12c0",
-      "size": 174224
+      "sha256": "e115133079fc1e5523c3a6f609bcc3474f43c2579ce0d0063ee309cfaf277d0b",
+      "size": 178412
     },
     {
       "path": "server/kill-switch.js",
@@ -467,8 +484,8 @@
     {
       "path": "server/policy.js",
       "kind": "server",
-      "sha256": "e7fe0f1afbd138b70ebc59c126ed9d7c5beb5d376937cb7e61d80f24c0327bc5",
-      "size": 44273
+      "sha256": "f11be9759f88375f8a85c1b475580f1074f2aa2a7181fca02bc7b9dd9a94ccdc",
+      "size": 46264
     },
     {
       "path": "server/privacy.js",
@@ -549,6 +566,12 @@
       "size": 3346
     },
     {
+      "path": "server/school-fees.js",
+      "kind": "server",
+      "sha256": "74896c3ef2f199b714ee0e6ea7f49d321f979984dc86bae7c5543efce8a23e04",
+      "size": 9060
+    },
+    {
       "path": "server/school-finance.js",
       "kind": "server",
       "sha256": "90699df6dc8980332e3929c02af9c51f9e613207132189b058b3ad73ed5032a5",
@@ -557,20 +580,20 @@
     {
       "path": "server/school-profile.js",
       "kind": "server",
-      "sha256": "10b59802b053beebab7690031400c97b0231ea60cfc434ca4309489fd63b7ae7",
-      "size": 9862
+      "sha256": "53dd9e2b7199513ed8ce89bd31dc8544dafad3311f02a815c49fd66e332b7288",
+      "size": 9889
     },
     {
       "path": "server/school-registry.js",
       "kind": "server",
-      "sha256": "cc55df46e68cdde855eb829f07fa8c52b5575496091fcdc009dbfc9da75fc724",
-      "size": 70069
+      "sha256": "c2f40af7209a15ab4486bc1ea2d90c5eaab62944fe1d503af7ecaa7dd52d39c4",
+      "size": 73679
     },
     {
       "path": "server/scope.js",
       "kind": "server",
-      "sha256": "7cd71883a8c135439b65fea3ca0d76788f4a739e2f8e29ad697e071c1422431d",
-      "size": 28346
+      "sha256": "95fc79e44dd26d940f3ab18869da64d4fe51f254fa2c4b12dc269d393a4e6e6e",
+      "size": 29478
     },
     {
       "path": "server/seed.js",
@@ -587,8 +610,8 @@
     {
       "path": "server/sms.js",
       "kind": "server",
-      "sha256": "0cd7a0a16c41171756b85cd61867eb4f99e8a0aa94d204263e956f1d9538515c",
-      "size": 14844
+      "sha256": "dbd41085aad50ba3bccba5ef1f6997b3162bd36f20604f0a27b1df4cdbd7f298",
+      "size": 20083
     },
     {
       "path": "server/start.js",
@@ -611,8 +634,8 @@
     {
       "path": "server/sync.js",
       "kind": "server",
-      "sha256": "81871ffefd735fabb35fe65484babae6c849ce0e9cb7a4dfa777eac127a993af",
-      "size": 24391
+      "sha256": "a54000556589fb80078622b4eccabf354f3a1d71c13459a7516ffa5c7edf456f",
+      "size": 24897
     },
     {
       "path": "server/tenancy.js",
@@ -694,10 +717,10 @@
     }
   ],
   "counts": {
-    "client": 34,
-    "server": 80
+    "client": 36,
+    "server": 81
   },
-  "client_size": 1709707,
-  "server_size": 1292849,
-  "total_size": 3002556
+  "client_size": 1779174,
+  "server_size": 1318898,
+  "total_size": 3098072
 }

@@ -319,6 +319,7 @@ jobs:
         env:
           PAYESH_PG_ADMIN: postgres://postgres@127.0.0.1:5432/payesh_c64
           DS108_REQUIRE_PG: '1'
+          DS108_TO: 0011_direct_fees_sms
         run: |
           set -o pipefail
           node --experimental-sqlite --disable-warning=ExperimentalWarning tests/direct-sync-108.js | tee -a native-contract.txt
@@ -327,14 +328,14 @@ jobs:
       # no token, quota bypass F1..F5 (fixed by migration 0005); every control is
       # reverted by a mutant and its attack must then succeed. Row 108 is re-run on
       # top of 0005 (write tickets must not break the protocol). Both run on the
-      # head migration (0010 since row 197 Q12: InitPlan, telemetry and the visitors/finance/parent_msgs allow-lists change nothing).
+      # head migration (0011 since row 222/225: the fees/sms allow-list — InitPlan, telemetry and the visitors/finance/parent_msgs/fees/sms allow-lists change nothing).
       - name: RLS pentest (row 109, real postgres:16)
         env:
           PAYESH_PG_ADMIN: postgres://postgres@127.0.0.1:5432/payesh_c64
           RP109_REQUIRE_PG: '1'
           DS108_REQUIRE_PG: '1'
-          DS108_TO: 0010_direct_parent_msgs
-          RLS109_TO: 0010_direct_parent_msgs
+          DS108_TO: 0011_direct_fees_sms
+          RLS109_TO: 0011_direct_fees_sms
           DS108_RUNS: '4'
         run: |
           set -o pipefail

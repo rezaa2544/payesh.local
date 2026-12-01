@@ -734,6 +734,108 @@ paths:
           $ref: '#/components/responses/Error'
         '403':
           $ref: '#/components/responses/Error'
+  /api/admin/sms/status:
+    get:
+      operationId: getApiAdminSmsStatus
+      tags: [admin]
+      summary: "admin: GET admin/sms/status — وضعیت پنل پیامک (ردیف ۲۲۵؛ قالب‌ها، سقف روزانه؛ فقط مدیر)"
+      x-source: server/index.js:1783
+      responses:
+        '200':
+          $ref: '#/components/responses/Ok'
+        '401':
+          $ref: '#/components/responses/Error'
+        '403':
+          $ref: '#/components/responses/Error'
+  /api/admin/sms/preview:
+    post:
+      operationId: postApiAdminSmsPreview
+      tags: [admin]
+      summary: "admin: POST admin/sms/preview — پیش‌نمایش پیام قالب با متغیرها (ردیف ۲۲۵؛ فقط مدیر؛ چیزی ارسال نمی‌شود)"
+      x-source: server/index.js:1789
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                purpose:
+                  type: string
+                vars:
+                  type: object
+                  additionalProperties: true
+                message:
+                  type: string
+              additionalProperties: true
+      responses:
+        '200':
+          $ref: '#/components/responses/Ok'
+        '400':
+          $ref: '#/components/responses/Error'
+        '401':
+          $ref: '#/components/responses/Error'
+        '403':
+          $ref: '#/components/responses/Error'
+  /api/admin/sms/test:
+    post:
+      operationId: postApiAdminSmsTest
+      tags: [admin]
+      summary: "admin: POST admin/sms/test — پیامک آزمایشی مدیر (ردیف ۲۲۵؛ فقط مدیر؛ لاگ sms_log)"
+      x-source: server/index.js:1796
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                to:
+                  type: string
+              additionalProperties: true
+      responses:
+        '200':
+          $ref: '#/components/responses/Ok'
+        '429':
+          $ref: '#/components/responses/RateLimited'
+        '502':
+          $ref: '#/components/responses/Error'
+        '503':
+          $ref: '#/components/responses/Error'
+  /api/admin/sms/send:
+    post:
+      operationId: postApiAdminSmsSend
+      tags: [admin]
+      summary: "admin: POST admin/sms/send — ارسال دستی/قالب‌دار با سقف روزانه (ردیف ۲۲۵؛ فقط مدیر؛ لاگ sms_log)"
+      x-source: server/index.js:1805
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                to:
+                  type: string
+                purpose:
+                  type: string
+                vars:
+                  type: object
+                  additionalProperties: true
+                message:
+                  type: string
+              additionalProperties: true
+      responses:
+        '200':
+          $ref: '#/components/responses/Ok'
+        '400':
+          $ref: '#/components/responses/Error'
+        '429':
+          $ref: '#/components/responses/RateLimited'
+        '502':
+          $ref: '#/components/responses/Error'
+        '503':
+          $ref: '#/components/responses/Error'
   /api/admin/stats:
     get:
       operationId: getApiAdminStats
@@ -2868,6 +2970,31 @@ paths:
           $ref: '#/components/responses/Error'
         '429':
           $ref: '#/components/responses/RateLimited'
+  /api/public/register-school:
+    post:
+      operationId: postApiPublicRegisterSchool
+      tags: [public]
+      summary: "POST public/register-school — ثبت‌نام آنلاین مدرسهٔ جدید از سایت (ردیف ۲۲۸؛ بی‌نشست، با تلهٔ ربات و سقف IP؛ نیازمند تأیید مالک)"
+      x-source: server/index.js:665
+      security: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              additionalProperties: true
+      responses:
+        '200':
+          $ref: '#/components/responses/Ok'
+        '400':
+          $ref: '#/components/responses/Error'
+        '403':
+          $ref: '#/components/responses/Error'
+        '429':
+          $ref: '#/components/responses/RateLimited'
+        '503':
+          $ref: '#/components/responses/Error'
   /api/qr:
     get:
       operationId: getApiQr

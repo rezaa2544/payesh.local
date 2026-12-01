@@ -5,7 +5,12 @@
 /// docs/cloud/contracts/school-profile-vectors.json — هر دو سمت «کد خطا» می‌دهند.
 library;
 
-const List<String> schoolLevels = ['ابتدایی', 'متوسطه اول', 'متوسطه دوم'];
+const List<String> schoolLevels = [
+  'پیش‌دبستانی',
+  'ابتدایی',
+  'متوسطه اول',
+  'متوسطه دوم',
+];
 const List<String> schoolGenders = ['پسرانه', 'دخترانه'];
 
 /// ردیف ۱۶۶: «چرخشی» = کل مدرسه یک هفته صبح و هفتهٔ بعد بعدازظهر.

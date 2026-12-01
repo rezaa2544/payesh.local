@@ -20,7 +20,12 @@ import 'package:payesh_core/net.dart';
 /// (SHA-256) فرستاده می‌شود و سرور دوباره آن را درهم می‌کند — «آزمایشی فقط یک بار برای هر دستگاه».
 
 /// مقطع‌ها (p2؛ همان LEVELS سرور).
-const List<String> signupLevels = ['ابتدایی', 'متوسطه اول', 'متوسطه دوم'];
+const List<String> signupLevels = [
+  'پیش‌دبستانی',
+  'ابتدایی',
+  'متوسطه اول',
+  'متوسطه دوم',
+];
 
 /// ۳۱ استان کشور (همان فهرست فرم مدرسهٔ پنل مالک).
 const List<String> signupProvinces = [

@@ -2533,7 +2533,7 @@ const baseHandler = async (req, res) => {
      نصبی (x-payesh-client / x-payesh-api / x-device-id) و cache-control هم باید مجاز باشند. */
   const origin = String(req.headers.origin || '');
   /* ردیف ۲۲۸: مسیر عمومی ثبت‌نام «از سایت» — فقط دامنهٔ سایت (و نسخهٔ GitHub Pages) می‌تواند فراخوانی کند */
-  const isPublicRegister = url.pathname === '/api/public/register-school';
+  const isPublicRegister = '/api/public/register-school' === url.pathname;
   const PUBLIC_REGISTER_ORIGINS = ['https://payeshschool.ir', 'https://www.payeshschool.ir', 'https://rezaa2544.github.io'];
   const publicRegisterOrigin = origin && PUBLIC_REGISTER_ORIGINS.includes(origin) ? origin : null;
   if (isPublicRegister && origin && !publicRegisterOrigin) {

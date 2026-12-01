@@ -4215,6 +4215,276 @@
      "has": "'FC197-W05"
     }
    ]
+  },
+  {
+   "id": "page:fees",
+   "status": "native",
+   "native": [
+    {
+     "file": "apps/payesh/app/lib/src/fees/fees_screen.dart",
+     "has": "Key('fee-add')"
+    }
+   ],
+   "tests": [
+    {
+     "file": "apps/payesh/app/test/fees_sms_222_225_test.dart",
+     "has": "'F222-T01"
+    }
+   ]
+  },
+  {
+   "id": "page:sms",
+   "status": "native",
+   "native": [
+    {
+     "file": "apps/payesh/app/lib/src/sms/sms_screen.dart",
+     "has": "Key('sms-status-card')"
+    }
+   ],
+   "tests": [
+    {
+     "file": "apps/payesh/app/test/fees_sms_222_225_test.dart",
+     "has": "'F225-T01"
+    },
+    {
+     "file": "apps/payesh/packages/payesh_sync/test/school_admin_it_test.dart",
+     "has": "'W225-IT-01"
+    }
+   ]
+  },
+  {
+   "id": "form:fee-item",
+   "status": "native",
+   "native": [
+    {
+     "file": "apps/payesh/app/lib/src/fees/fees_screen.dart",
+     "has": "SchoolField('fee-f-title'"
+    }
+   ],
+   "tests": [
+    {
+     "file": "apps/payesh/app/test/fees_sms_222_225_test.dart",
+     "has": "'F222-T01"
+    }
+   ]
+  },
+  {
+   "id": "form:fee-assign",
+   "status": "native",
+   "native": [
+    {
+     "file": "apps/payesh/app/lib/src/fees/fees_screen.dart",
+     "has": "Key('fee-assign-submit')"
+    }
+   ],
+   "tests": [
+    {
+     "file": "apps/payesh/app/test/fees_sms_222_225_test.dart",
+     "has": "'F222-T01"
+    }
+   ]
+  },
+  {
+   "id": "form:fee-pay",
+   "status": "native",
+   "native": [
+    {
+     "file": "apps/payesh/app/lib/src/fees/fees_screen.dart",
+     "has": "Key('fee-pay-submit')"
+    }
+   ],
+   "tests": [
+    {
+     "file": "apps/payesh/app/test/fees_sms_222_225_test.dart",
+     "has": "'F222-T01"
+    }
+   ]
+  },
+  {
+   "id": "form:sms-send",
+   "status": "native",
+   "native": [
+    {
+     "file": "apps/payesh/app/lib/src/sms/sms_screen.dart",
+     "has": "Key('sms-send')"
+    }
+   ],
+   "tests": [
+    {
+     "file": "apps/payesh/app/test/fees_sms_222_225_test.dart",
+     "has": "'F225-T01"
+    },
+    {
+     "file": "apps/payesh/packages/payesh_sync/test/school_admin_it_test.dart",
+     "has": "'W225-IT-01"
+    }
+   ]
+  },
+  {
+   "id": "form:sms-test",
+   "status": "native",
+   "native": [
+    {
+     "file": "apps/payesh/app/lib/src/sms/sms_screen.dart",
+     "has": "Key('sms-test')"
+    }
+   ],
+   "tests": [
+    {
+     "file": "apps/payesh/app/test/fees_sms_222_225_test.dart",
+     "has": "'F225-T01"
+    }
+   ]
+  },
+  {
+   "id": "form:disc-rules",
+   "status": "planned",
+   "wave": "W10",
+   "reason_fa": "فرم «قواعد هشدار انضباطی» (پنجره، آستانه‌ها، روشن/خاموش) هنوز بومی نشده؛ وب در «تنظیمات» مدیر آن را ذخیره می‌کند و اپ بومی همان app_settings.discipline_rules را می‌خواند. ساخت نسخهٔ بومی در موج W10 پیگیری می‌شود."
+  },
+  {
+   "id": "act:disc-sms",
+   "status": "native",
+   "native": [
+    {
+     "file": "apps/payesh/app/lib/src/followup/followup_screen.dart",
+     "has": "Key('fu-alert-sms-"
+    }
+   ],
+   "tests": [
+    {
+     "file": "apps/payesh/app/test/discipline_sms_224_test.dart",
+     "has": "'W224-T01"
+    }
+   ]
+  },
+  {
+   "id": "act:fee-item-add",
+   "status": "native",
+   "native": [
+    {
+     "file": "apps/payesh/app/lib/src/fees/fees_screen.dart",
+     "has": "Key('fee-add')"
+    }
+   ],
+   "tests": [
+    {
+     "file": "apps/payesh/app/test/fees_sms_222_225_test.dart",
+     "has": "'F222-T01"
+    }
+   ]
+  },
+  {
+   "id": "act:fee-item-edit",
+   "status": "native",
+   "native": [
+    {
+     "file": "apps/payesh/app/lib/src/fees/fees_screen.dart",
+     "has": "Key('fee-item-edit-"
+    }
+   ],
+   "tests": [
+    {
+     "file": "apps/payesh/app/test/fees_sms_222_225_test.dart",
+     "has": "'F222-T01"
+    }
+   ]
+  },
+  {
+   "id": "act:fee-item-del",
+   "status": "native",
+   "native": [
+    {
+     "file": "apps/payesh/app/lib/src/fees/fees_screen.dart",
+     "has": "Key('fee-item-del-"
+    }
+   ],
+   "tests": [
+    {
+     "file": "apps/payesh/app/test/fees_sms_222_225_test.dart",
+     "has": "'F222-T01"
+    }
+   ]
+  },
+  {
+   "id": "act:fee-item-toggle",
+   "status": "native",
+   "native": [
+    {
+     "file": "apps/payesh/app/lib/src/fees/fees_screen.dart",
+     "has": "Key('fee-item-toggle-"
+    }
+   ],
+   "tests": [
+    {
+     "file": "apps/payesh/app/test/fees_sms_222_225_test.dart",
+     "has": "'F222-T01"
+    }
+   ]
+  },
+  {
+   "id": "act:fee-item-waive",
+   "status": "native",
+   "native": [
+    {
+     "file": "apps/payesh/app/lib/src/fees/fees_screen.dart",
+     "has": "Key('fee-waive-"
+    }
+   ],
+   "tests": [
+    {
+     "file": "apps/payesh/app/test/fees_sms_222_225_test.dart",
+     "has": "'F222-T01"
+    }
+   ]
+  },
+  {
+   "id": "act:fee-assign-del",
+   "status": "native",
+   "native": [
+    {
+     "file": "apps/payesh/app/lib/src/fees/fees_screen.dart",
+     "has": "Key('fee-assign-del-"
+    }
+   ],
+   "tests": [
+    {
+     "file": "apps/payesh/app/test/fees_sms_222_225_test.dart",
+     "has": "'F222-T01"
+    }
+   ]
+  },
+  {
+   "id": "act:sms-filter",
+   "status": "native",
+   "native": [
+    {
+     "file": "apps/payesh/app/lib/src/sms/sms_screen.dart",
+     "has": "Key('sms-filter-all')"
+    }
+   ],
+   "tests": [
+    {
+     "file": "apps/payesh/app/test/fees_sms_222_225_test.dart",
+     "has": "'F225-T01"
+    }
+   ]
+  },
+  {
+   "id": "act:sms-preview",
+   "status": "native",
+   "native": [
+    {
+     "file": "apps/payesh/app/lib/src/sms/sms_screen.dart",
+     "has": "Key('sms-preview')"
+    }
+   ],
+   "tests": [
+    {
+     "file": "apps/payesh/app/test/fees_sms_222_225_test.dart",
+     "has": "'F225-T01"
+    }
+   ]
   }
  ]
 }

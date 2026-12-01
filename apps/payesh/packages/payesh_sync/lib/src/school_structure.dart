@@ -10,7 +10,12 @@ import 'records.dart';
 import 'classes.dart' show gradeLevel, normName;
 
 /// p2 `LEVELS`.
-const List<String> schoolLevelsFa = ['ابتدایی', 'متوسطه اول', 'متوسطه دوم'];
+const List<String> schoolLevelsFa = [
+  'پیش‌دبستانی',
+  'ابتدایی',
+  'متوسطه اول',
+  'متوسطه دوم',
+];
 
 /// p2 `GRADES_OF_LEVEL`.
 const Map<String, List<String>> levelGrades = {
