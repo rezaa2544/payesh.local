@@ -40,10 +40,7 @@ void main() {
             'role': 'parent',
             'phone': '09121234567',
           });
-          await s.put('parent_links', 41, {
-            'parent_id': 31,
-            'student_id': 21,
-          });
+          await s.put('parent_links', 41, {'parent_id': 31, 'student_id': 21});
           for (var i = 0; i < 3; i++) {
             await s.put('discipline', 51 + i, {
               'student_id': 21,
@@ -65,13 +62,15 @@ void main() {
       expect(s.outbox.list(), isEmpty);
 
       expect(find.byKey(const Key('sms-send')), findsOneWidget);
-      final message =
-          tester.widget<TextField>(find.byKey(const Key('sms-f-message')));
+      final message = tester.widget<TextField>(
+        find.byKey(const Key('sms-f-message')),
+      );
       expect(message.controller!.text, externalDisciplineMessage);
       final to = tester.widget<TextField>(find.byKey(const Key('sms-f-to')));
       expect(to.controller!.text, '09121234567');
-      final student =
-          tester.widget<TextField>(find.byKey(const Key('sms-f-student')));
+      final student = tester.widget<TextField>(
+        find.byKey(const Key('sms-f-student')),
+      );
       expect(student.controller!.text, 'هشداردار');
       // NEG: the internal alert text (counts/reminder notes) must not leak into the
       // outbound message — the external preset carries no details

@@ -98,7 +98,12 @@ void main() {
       expect(SchoolSignup.fieldOfError('username_taken'), 'username');
       expect(SchoolSignup.fieldOfError('registry_unreachable'), isNull);
       expect(signupProvinces.length, 31);
-      expect(signupLevels, ['پیش‌دبستانی', 'ابتدایی', 'متوسطه اول', 'متوسطه دوم']);
+      expect(signupLevels, [
+        'پیش‌دبستانی',
+        'ابتدایی',
+        'متوسطه اول',
+        'متوسطه دوم',
+      ]);
     });
 
     test('S145-U03 user-name login + new server errors', () {
