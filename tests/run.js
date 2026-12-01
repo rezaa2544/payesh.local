@@ -5828,6 +5828,8 @@ async function waitFor(fn, ms = 15000) {
       assert.strictEqual(rFees.status, 0, 'school-fees-222: ' + (rFees.stdout || '') + (rFees.stderr || ''));
       const rReg = spawnSync(process.execPath, [path.join(ROOT, 'tests/school-register-228.js')], { encoding: 'utf8', cwd: ROOT, timeout: 60000 });
       assert.strictEqual(rReg.status, 0, 'school-register-228: ' + (rReg.stdout || '') + (rReg.stderr || ''));
+      const rSms = spawnSync(process.execPath, [path.join(ROOT, 'tests/sms-225.js')], { encoding: 'utf8', cwd: ROOT, timeout: 60000 });
+      assert.strictEqual(rSms.status, 0, 'sms-225: ' + (rSms.stdout || '') + (rSms.stderr || ''));
       console.log('    ' + r.stdout.trim().split('\n').pop());
     });
 

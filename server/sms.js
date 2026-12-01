@@ -34,8 +34,23 @@ const crypto = require('crypto');
 const { normalizeMobile } = require('./util');
 
 const PRIMARY = ['password', 'mobile'];
-const PURPOSES = ['login', 'reset'];
+/* ردیف ۲۲۵: هدف‌های پیامک — login/reset همان OTP (دست‌نخوردنی)؛ بقیه «اعلامی»اند */
+const PURPOSES = ['login', 'reset', 'absent', 'late', 'fee_due', 'exam_tomorrow', 'dayoff', 'notice', 'custom'];
+const NOTIFY_PURPOSES = ['absent', 'late', 'fee_due', 'exam_tomorrow', 'dayoff', 'notice', 'custom'];
 const DEFAULT_MESSAGE = 'پایش — کد ورود شما: {code}\nاین کد {minutes} دقیقه اعتبار دارد؛ آن را به کسی ندهید.';
+/* قالب‌های پیش‌فرض هدف‌های اعلامی؛ مدیر در پنل می‌تواند متن را ببیند و برای «notice/custom» متن خودش را بفرستد.
+   جای‌نگهدارها: {student} {class} {date} {amount} {title} {subject} {message} — فیلدهای خالی در خروجی حذف نمی‌شوند،
+   پس فراخوان باید مقدار بدهد (پنل نمونهٔ آماده دارد). */
+const NOTIFY_TEMPLATES = Object.freeze({
+  absent: 'پایش — {student} امروز در {class} غایب ثبت شد. برای علت با مدرسه هماهنگ کنید.',
+  late: 'پایش — {student} امروز با تأخیر وارد {class} شد.',
+  fee_due: 'پایش — برای {student} هزینهٔ «{title}» به مبلغ {amount} ریال ثبت شده؛ سررسید: {date}.',
+  exam_tomorrow: 'پایش — {student} فردا ({date}) امتحان «{subject}» دارد.',
+  dayoff: 'پایش — فردا ({date}) مدرسه تعطیل است.',
+  notice: '{message}',
+  custom: '{message}',
+});
+const NOTIFY_LIMIT_PER_DAY = 20;   /* سقف اعلامی هر شماره در روز (OTP سقف جدای خودش را دارد) */
 const LIMITS = Object.freeze({
   ttlMs: 120_000,
   resendMs: 60_000,
@@ -265,6 +280,67 @@ function verify(store, input = {}, ctx = {}) {
   return { ok: true, uid: rec.uid, mobile, purpose };
 }
 
+/* ── ردیف ۲۲۵: پیامک اعلامی (غیبت/تأخیر/بدهکاری/امتحان/تعطیلی/اطلاعیه/سفارشی) ──
+   پیش‌فرض خاموش؛ با روشن شدن واقعی (url پنل) یا PAYESH_SMS_CONSOLE=1 کار می‌کند.
+   هر ارسال — موفق یا نه — در کالکشن sms_log (فقط مدیر) ثبت می‌شود. */
+const notifyMetaKey = (mobile) => 'smsnotify:' + crypto.createHash('sha256').update('payesh/notify/v1:' + mobile).digest('hex').slice(0, 40);
+
+function notifyLimitOk(store, mobile, now) {
+  const key = notifyMetaKey(mobile);
+  const rec = store.getMeta(key, null) || { sent: [] };
+  const today = new Date(now).toISOString().slice(0, 10);
+  const sent = (Array.isArray(rec.sent) ? rec.sent : []).filter(t => {
+    const at = Number(t && t.at != null ? t.at : t);
+    return Number.isFinite(at) && new Date(at).toISOString().slice(0, 10) === today;
+  });
+  if (sent.length >= NOTIFY_LIMIT_PER_DAY) return { ok: false, retry_after_s: 3600 };
+  sent.push({ at: now });
+  store.setMeta(key, { sent: sent.slice(-NOTIFY_LIMIT_PER_DAY) });
+  return { ok: true };
+}
+
+function fillNotify(tpl, vars) {
+  return String(tpl || '').replace(/\{([a-z0-9_]+)\}/g, (m, k) => {
+    const v = vars && Object.prototype.hasOwnProperty.call(vars, k) ? String(vars[k]) : '';
+    return v.length > 160 ? v.slice(0, 160) : v;
+  }).trim().replace(/\s{2,}/g, ' ');
+}
+
+/* پیام آمادهٔ یک هدف (برای پیش‌نمایش پنل مدیر) */
+function preview(purpose, vars = {}, message) {
+  if (!NOTIFY_PURPOSES.includes(purpose)) return null;
+  if (purpose === 'notice' || purpose === 'custom') return String(message || vars.message || '').trim().slice(0, 300) || null;
+  return fillNotify(NOTIFY_TEMPLATES[purpose], vars).slice(0, 300);
+}
+
+async function sendNotification(store, input = {}, ctx = {}) {
+  const now = ctx.now || Date.now();
+  const st = current(store);
+  if (!st.sms_ready) return { ok: false, error: 'sms_disabled' };
+  const mobile = normalizeMobile(input.to || input.phone || input.mobile || '');
+  if (!/^09\d{9}$/.test(mobile)) return { ok: false, error: 'bad_phone' };
+  const purpose = NOTIFY_PURPOSES.includes(String(input.purpose || '')) ? String(input.purpose) : null;
+  if (!purpose) return { ok: false, error: 'bad_purpose' };
+  const text = preview(purpose, input.vars || {}, input.message);
+  if (!text) return { ok: false, error: 'bad_message' };
+  const lim = notifyLimitOk(store, mobile, now);
+  if (!lim.ok) return { ok: false, error: 'notify_limit', retry_after_s: lim.retry_after_s };
+  /* متن نهایی دست‌نخوردنی می‌رود — «{»های خودِ متن مدرسه هرگز جای‌نگهدار تلقی نمی‌شوند */
+  const sms = Object.assign({}, st.sms, { message: '{message}' });
+  const d = await deliver(sms, {
+    mobile, mobile98: '98' + mobile.slice(1), message: text, minutes: Math.round(LIMITS.ttlMs / 60000),
+    school: String(ctx.school || 'پایش'), code: '',
+  }, { fetchImpl: ctx.fetchImpl, log: ctx.log });
+  const row = {
+    to: mobile, purpose, message: text, ok: !!d.ok, status: Number(d.status || 0) || 0,
+    error: d.ok ? '' : (d.error || 'sms_send_failed'), at: new Date(now).toISOString(),
+    by: String(ctx.by || 'system').slice(0, 80),
+  };
+  try { store.insert('sms_log', row); } catch (e) { /* ثبت نشد؛ ارسال انجام شد — جریان نباید بشکند */ }
+  if (!d.ok) return { ok: false, error: d.error || 'sms_send_failed', status: d.status };
+  return { ok: true, status: d.status };
+}
+
 /* HTTP status هر خطا */
 function statusOf(error) {
   switch (error) {
@@ -280,4 +356,5 @@ module.exports = {
   PRIMARY, PURPOSES, LIMITS, DEFAULT_MESSAGE,
   settingsOf, current, publicInfo, parseHeaders, safeUrl, buildRequest, deliver,
   request, verify, statusOf, setTransport, consoleLog, metaKey,
+  NOTIFY_PURPOSES, NOTIFY_TEMPLATES, NOTIFY_LIMIT_PER_DAY, sendNotification, preview, fillNotify, notifyLimitOk,
 };

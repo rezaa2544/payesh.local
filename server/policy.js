@@ -152,6 +152,8 @@ const COLLECTIONS = {
   fee_items:        { write: ['manager'], read: 'all' },
   fee_assignments:  { write: ['manager'], read: ['manager', 'parent'] },
   fee_payments:     { write: ['manager'], read: ['manager', 'parent'] },
+  /* ردیف ۲۲۵: تاریخچهٔ ارسال پیامک — فقط مدیر می‌بیند؛ فقط سرور می‌نویسد */
+  sms_log:          { write: [], read: ['manager'] },
 };
 
 const PROTECTED = new Set(['audit', 'devices', 'sessions', 'pair_codes', 'sync_log']);

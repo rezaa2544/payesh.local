@@ -73,7 +73,7 @@ function navConfig(role) {
   if (role === 'manager') {
     base.push(['home', '🏠', 'داشبورد'], ['users', '👥', 'کاربران'], ['followup', '⚠️', 'پیگیری'], ['classes', '🏛️', 'کلاس‌ها'],
       ['schedule', '🗓️', 'برنامه'], ['attendance-report', '✅', 'حضور'], ['leaves', '📨', 'مرخصی‌ها'], ['reports', '📑', 'گزارش‌ها'], ['cqueue', '📨', 'ارجاع مشاور'], ['pmsgs', '💬', 'پیام اولیا'],
-      ['fees', '💰', 'هزینه‌ها'],
+      ['fees', '💰', 'هزینه‌ها'], ['sms', '✉️', 'پیامک'],
       ['announcements', '📢', 'اطلاعیه‌ها'], ['health', '🩺', 'سلامت'], ['network', '🌐', 'شبکه'],
       ['cloud', '☁️', 'حافظهٔ ابری'], ['system', '⚙️', 'سیستم']);
   } else if (role === 'teacher') {
@@ -1521,6 +1521,82 @@ PAGES.classes = () => {
       </div>`).join('')}</div>` : empty('درسی تعریف نشده.')}`)}`;
 };
 
+/* ══════════════ ردیف ۲۲۵: پنل پیامک (مدیر) ══════════════
+   رسمی‌سازی server/sms.js — هدف‌های اعلامی + تاریخچه (sms_log، فقط مدیر) + ارسال آزمایشی/دستی.
+   پیش‌فرض خاموش؛ با PAYESH_SMS_CONSOLE=1 بدون HTTP واقعی تست می‌شود.
+   ستون «ارسال خودکار» هنوز به flowها وصل نشده؛ این صفحه: وضعیت، قالب‌ها، پیش‌نمایش، تست، تاریخچه و فیلتر. */
+const SMS_PURPOSES = [
+  ['absent', 'غیبت دانش‌آموز'], ['late', 'تأخیر'], ['fee_due', 'سررسید هزینه'],
+  ['exam_tomorrow', 'امتحان فردا'], ['dayoff', 'تعطیلی مدرسه'], ['notice', 'اطلاعیه'], ['custom', 'متن سفارشی'],
+];
+const SMS_PURPOSE_FA = Object.fromEntries(SMS_PURPOSES);
+const SMS_TEMPLATES = {
+  absent: 'پایش — {student} امروز در {class} غایب ثبت شد. برای علت با مدرسه هماهنگ کنید.',
+  late: 'پایش — {student} امروز با تأخیر وارد {class} شد.',
+  fee_due: 'پایش — برای {student} هزینهٔ «{title}» به مبلغ {amount} ریال ثبت شده؛ سررسید: {date}.',
+  exam_tomorrow: 'پایش — {student} فردا ({date}) امتحان «{subject}» دارد.',
+  dayoff: 'پایش — فردا ({date}) مدرسه تعطیل است.',
+};
+
+PAGES.sms = () => {
+  if (S.role !== 'manager') return pageHead('پیامک') + empty('دسترسی ندارید.');
+  const ready = !!(S.server && S.server.login && S.server.login.sms);
+  const logs = list('sms_log').filter(r => r && !r.deleted).sort((a, b) => String(b.at || '').localeCompare(String(a.at || '')));
+  const filt = S.smsFilter || '';
+  const shown = filt ? logs.filter(r => String(r.purpose) === filt) : logs;
+  const counts = {};
+  for (const r of logs) counts[r.purpose] = (counts[r.purpose] || 0) + 1;
+  const today = todayISO();
+  const todayCount = logs.filter(r => String(r.at || '').slice(0, 10) === today).length;
+
+  const statusCard = card(`<div class="row between"><div><b>پنل پیامک</b>
+      <div class="small muted" style="margin-top:2px">${ready
+        ? 'آمادهٔ ارسال است. با همان «پیوند پنل» مالک در «تنظیمات» کار می‌کند؛ برای توسعه/تست با <code dir="ltr">PAYESH_SMS_CONSOLE=1</code> هیچ HTTP واقعی زده نمی‌شود.'
+        : 'خاموش است (پیش‌فرض). پس از وصل شدن پنل («تنظیمات ← پنل پیامک» در پنل مالک) خودکار روشن می‌شود؛ تا آن زمان هیچ پیامکی — حتی آزمایشی — ارسال نمی‌شود.'}</div></div>
+      ${badge(ready ? 'آماده' : 'خاموش', ready ? 'green' : 'amber')}</div>
+    <div class="small muted" style="margin-top:8px">ورود با کد پیامکی (OTP) همیشه همان مسیر خودش را دارد و از این صفحه مستقل است. این صفحه برای «پیامک‌های اعلامی» است؛ سقف ${fa(20)} پیامک اعلامی در روز برای هر شماره.</div>`);
+
+  const tplCard = card(`<b>قالب‌های پیش‌فرض</b><div class="small muted" style="margin:6px 0">جای‌نگهدارها پر می‌شوند: {student} نام دانش‌آموز · {class} کلاس · {date} تاریخ · {amount} مبلغ · {title} عنوان هزینه · {subject} درس · {message} متن خودتان.</div>
+    <div class="list">${SMS_PURPOSES.filter(([k]) => SMS_TEMPLATES[k]).map(([k, t]) => `<div class="item"><div class="grow"><div class="t">${esc(t)}</div><div class="s">${esc(k === 'notice' ? '' : SMS_TEMPLATES[k] || '')}</div></div></div>`).join('')}</div>`);
+
+  const sendCard = card(`<b>ارسال دستی / آزمایشی</b>
+    <form data-form="sms-send" class="row" style="gap:8px;flex-wrap:wrap;align-items:end;margin-top:8px">
+      <label class="field" style="min-width:160px"><span>هدف *</span><select class="input" name="purpose" id="sms-purpose">${SMS_PURPOSES.map(([k, t]) => `<option value="${k}">${esc(t)}</option>`).join('')}</select></label>
+      <label class="field" style="min-width:150px"><span>شماره (۰۹…) *</span><input class="input ltr" name="to" inputmode="numeric" required maxlength="11" placeholder="09121234567"></label>
+      <label class="field" style="min-width:130px"><span>دانش‌آموز</span><input class="input" name="student" placeholder="نام دانش‌آموز"></label>
+      <label class="field" style="min-width:110px"><span>کلاس</span><input class="input" name="className" placeholder="مثلاً دوم ب"></label>
+      <label class="field" style="min-width:120px"><span>تاریخ</span><input class="input ltr" name="date" type="date" value="${esc(today)}"></label>
+      <label class="field" style="min-width:120px"><span>درس/عنوان</span><input class="input" name="title" placeholder="مثلاً ریاضی"></label>
+      <label class="field" style="min-width:110px"><span>مبلغ (ریال)</span><input class="input ltr" name="amount" inputmode="numeric" placeholder="0"></label>
+      <label class="field grow" style="min-width:220px;flex-basis:100%"><span>متن (فقط اطلاعیه/سفارشی)</span><input class="input" name="message" placeholder="متن پیامک — برای «اطلاعیه» و «متن سفارشی» الزامی است"></label>
+      <button class="btn" type="button" data-act="sms-preview">پیش‌نمایش</button>
+      <button class="btn primary" type="submit">ارسال پیامک</button>
+    </form>
+    <form data-form="sms-test" class="row" style="gap:8px;align-items:end;margin-top:10px">
+      <label class="field grow" style="min-width:180px"><span>پیامک آزمایشی به (۰۹…)</span><input class="input ltr" name="to" inputmode="numeric" required maxlength="11" placeholder="09121234567"></label>
+      <button class="btn" type="submit">ارسال آزمایشی</button>
+    </form>`);
+
+  const filterChips = `<div class="row" style="gap:6px;flex-wrap:wrap;margin:8px 0">
+      <button class="btn sm ${filt === '' ? 'primary' : ''}" data-act="sms-filter" data-purpose="">همه (${fa(logs.length)})</button>
+      ${SMS_PURPOSES.map(([k, t]) => counts[k] ? `<button class="btn sm ${filt === k ? 'primary' : ''}" data-act="sms-filter" data-purpose="${k}">${esc(t)} (${fa(counts[k])})</button>` : '').join('')}
+    </div>`;
+  const logRows = shown.slice(0, 100).map(r => `<tr>
+      <td class="small">${esc(r.at ? jdate(r.at) + ' · ' + String(r.at).slice(11, 16) : '—')}</td>
+      <td>${badge(SMS_PURPOSE_FA[r.purpose] || r.purpose || '—', r.ok ? '' : 'amber')}</td>
+      <td class="small ltr" dir="ltr">${esc(String(r.to || '').slice(0, 4))}***${esc(String(r.to || '').slice(-3))}</td>
+      <td class="small">${esc(r.message || '')}</td>
+      <td>${r.ok ? badge('رسید', 'green') : badge('ناموفق', 'red')}</td>
+    </tr>`).join('');
+  const histCard = card(`<div class="row between"><b>تاریخچهٔ ارسال</b><span class="small muted">امروز ${fa(todayCount)} پیامک</span></div>
+    ${filterChips}
+    ${shown.length ? `<div class="table-wrap"><table><thead><tr><th>زمان</th><th>هدف</th><th>شماره</th><th>متن</th><th>وضعیت</th></tr></thead><tbody>${logRows}</tbody></table></div>`
+      : '<div class="small muted">هنوز پیامکی ثبت نشده است.</div>'}`);
+
+  return `${pageHead('پنل پیامک', 'اطلاعیه‌های موعدی و هشدارها — با همان پنل مالک', '')}
+  <div class="flow">${statusCard}${tplCard}${sendCard}${histCard}</div>`;
+};
+
 /* ══════════════ ردیف ۲۲۲: دفتر هزینهٔ دانش‌آموزی (مدیر + ولی) ══════════════
    همتای server/school-fees.js — کالکشن‌ها: fee_items · fee_assignments · fee_payments
    ثبت دستی (بدون درگاه)؛ بدهی = تخصیص − پرداخت؛ «بخشوده» در ردیف تخصیص (status='waived') */
@@ -1704,6 +1780,29 @@ function feeItemFormHtml(it) {
     <button class="btn primary block" style="margin-top:10px">${e ? 'ذخیرهٔ تغییرات' : 'ثبت هزینه'}</button>
   </form>`;
 }
+/* ردیف ۲۲۵: پیش‌نمایش پیامک با همان فیلدهای فرم «ارسال دستی» */
+async function actSmsPreview() {
+  const form = document.querySelector('form[data-form="sms-send"]');
+  if (!form) return;
+  const f = form.elements;
+  const purpose = String(f.purpose.value || 'notice');
+  const amount = digitsOnly(f.amount.value);
+  const vars = {
+    student: String(f.student.value || '').trim(),
+    class: String(f.className.value || '').trim(),
+    date: jdate(String(f.date.value || '')),
+    title: String(f.title.value || '').trim(),
+    subject: String(f.title.value || '').trim(),
+    amount: amount ? fa(Number(amount).toLocaleString('en-US')) : '',
+    message: String(f.message.value || '').trim(),
+  };
+  try {
+    const r = await api('/api/admin/sms/preview', { method: 'POST', body: JSON.stringify({ purpose, vars, message: vars.message }) });
+    if (r && r.ok) modal('<div style="line-height:2"><b>پیش‌نمایش پیامک</b><div class="card tight" style="margin-top:8px">' + esc(r.message) + '</div><div class="small muted" style="margin-top:6px">هنوز ارسال نشده است.</div></div>', { title: 'پیش‌نمایش' });
+    else toast('پیش‌نمایش ممکن نشد', 'err');
+  } catch (e) { toast(e.message || 'پیش‌نمایش ممکن نشد', 'err'); }
+}
+
 function actFeeItemAdd() { S.modalTitle = 'هزینهٔ جدید'; modal(feeItemFormHtml(null)); }
 function actFeeItemEdit(id) {
   const it = byId('fee_items', Number(id));

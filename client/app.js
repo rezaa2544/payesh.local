@@ -3398,6 +3398,9 @@ async function handleActionClick(e, el) {
       removeLocal('fee_assignments', a.id); saveCache(); render(); flushQueue();
       return;
     }
+    /* ── پنل پیامک (ردیف ۲۲۵) ───────────────────────────────────── */
+    case 'sms-preview': actSmsPreview(); return;
+    case 'sms-filter': { S.smsFilter = el.getAttribute('data-purpose') || ''; render(); return; }
     case 'def-add': actDefAdd(el.getAttribute('data-kind'), el.getAttribute('data-name')); return;
     case 'def-edit': actDefEdit(id); return;
     case 'def-delete': {
@@ -3676,6 +3679,45 @@ async function deleteStudentWithParents(studentId) {
 }
 
 
+/* ردیف ۲۲۵: پنل پیامک — ارسال آزمایشی و دستی (فقط مدیر؛ سرور سقف روزانه می‌گذارد) */
+async function handleSmsForm(kind, f) {
+  const to = digitsOnly((f.to && f.to.value) || '');
+  if (!/^09\d{9}$/.test(to)) return toast('شماره را درست وارد کنید (مثل 09121234567)', 'err');
+  if (kind === 'sms-test') {
+    try {
+      const r = await api('/api/admin/sms/test', { method: 'POST', body: JSON.stringify({ to }) });
+      if (r && r.ok) toast('پیامک آزمایشی ارسال شد', 'ok');
+      else if (r && r.error === 'sms_disabled') toast('پنل پیامک خاموش است؛ اول پنل مالک آن را وصل کند', 'err');
+      else if (r && r.error === 'notify_limit') toast('سقف پیامک امروز این شماره پر شد', 'err');
+      else toast('ارسال ناموفق بود', 'err');
+    } catch (e) { toast(e.message || 'ارسال ناموفق بود', 'err'); }
+    return true;
+  }
+  /* sms-send */
+  const purpose = String(f.purpose.value || 'notice');
+  const amount = digitsOnly(f.amount.value);
+  const message = String(f.message.value || '').trim();
+  if ((purpose === 'notice' || purpose === 'custom') && !message) return toast('برای «اطلاعیه» و «متن سفارشی» متن را بنویسید', 'err');
+  const vars = {
+    student: String(f.student.value || '').trim(),
+    class: String(f.className.value || '').trim(),
+    date: (typeof jdate === 'function' ? jdate(String(f.date.value || '')) : String(f.date.value || '')),
+    title: String(f.title.value || '').trim(),
+    subject: String(f.title.value || '').trim(),
+    amount: amount ? Number(amount).toLocaleString('en-US') : '',
+    message,
+  };
+  try {
+    const r = await api('/api/admin/sms/send', { method: 'POST', body: JSON.stringify({ to, purpose, vars, message }) });
+    if (r && r.ok) { toast('پیامک ارسال شد', 'ok'); render(); }
+    else if (r && r.error === 'sms_disabled') toast('پنل پیامک خاموش است؛ اول پنل مالک آن را وصل کند', 'err');
+    else if (r && r.error === 'notify_limit') toast('سقف پیامک امروز این شماره پر شد', 'err');
+    else if (r && r.error === 'bad_purpose') toast('هدف نامعتبر است', 'err');
+    else toast('ارسال ناموفق بود', 'err');
+  } catch (e) { toast(e.message || 'ارسال ناموفق بود', 'err'); }
+  return true;
+}
+
 /* ردیف ۲۲۲: دفتر هزینهٔ دانش‌آموزی — فرم‌های هزینه/تخصیص/پرداخت */
 async function handleFeeForm(kind, f, recId) {
   if (kind === 'fee-item') {
@@ -3810,6 +3852,7 @@ async function handleSubmit(form) {
     return window.SCHED_FORMS[kind](f, form);
   }
   if (kind === 'fee-item' || kind === 'fee-assign' || kind === 'fee-pay') return handleFeeForm(kind, f);
+  if (kind === 'sms-test' || kind === 'sms-send') return handleSmsForm(kind, f);
 
   if (kind === 'scan-code') {
     const code = String((f.code && f.code.value) || '').trim();

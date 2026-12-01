@@ -1779,6 +1779,39 @@ async function api(req, res, url, ip) {
     return json(Object.assign({ ok: true }, out));
   }
 
+  /* ردیف ۲۲۵: پنل پیامک — قالب‌ها، پیش‌نمایش، پیامک آزمایشی و ارسال دستی (همه فقط مدیر) */
+  if (p === '/api/admin/sms/status' && m === 'GET') {
+    const st = sms.current(store);
+    return json({ ok: true, ready: st.sms_ready, requested_primary: st.primary, code_length: st.sms.code_length,
+      console: !!(st.sms && st.sms.console) || undefined,
+      purposes: sms.NOTIFY_PURPOSES, templates: sms.NOTIFY_TEMPLATES, limit_per_day: sms.NOTIFY_LIMIT_PER_DAY });
+  }
+  if (p === '/api/admin/sms/preview' && m === 'POST') {
+    const body = await readBody(req, 16 * 1024);
+    const purpose = String(body.purpose || '');
+    const message = sms.preview(purpose, (body && body.vars) || {}, body && body.message);
+    if (!message) return json({ ok: false, error: 'bad_purpose_or_message' }, 400);
+    return json({ ok: true, message });
+  }
+  if (p === '/api/admin/sms/test' && m === 'POST') {
+    const body = await readBody(req, 16 * 1024);
+    const r = await sms.sendNotification(store, {
+      to: body && body.to, purpose: 'notice',
+      message: 'پایش — پیامک آزمایشی؛ تنظیمات پنل پیامک درست است.',
+    }, { by: 'manager:' + (actor.user && actor.user.id), school: (store.get('schools', 1) || {}).name || 'پایش' });
+    if (r.ok) store.audit({ user_id: actor.user.id, role: 'manager', action: 'sms_test', collection: 'sms_log' });
+    return json(r, r.ok ? 200 : (r.error === 'sms_disabled' ? 503 : r.error === 'notify_limit' ? 429 : 502));
+  }
+  if (p === '/api/admin/sms/send' && m === 'POST') {
+    const body = await readBody(req, 16 * 1024);
+    const to = String((body && body.to) || '');
+    const r = await sms.sendNotification(store, {
+      to, purpose: String((body && body.purpose) || ''), vars: (body && body.vars) || {}, message: body && body.message,
+    }, { by: 'manager:' + (actor.user && actor.user.id), school: (store.get('schools', 1) || {}).name || 'پایش' });
+    if (r.ok) store.audit({ user_id: actor.user.id, role: 'manager', action: 'sms_send', collection: 'sms_log', after: { purpose: body && body.purpose, to: to.slice(0, 4) + '***' + to.slice(-3) } });
+    return json(r, r.ok ? 200 : (r.error === 'sms_disabled' ? 503 : (r.error === 'bad_purpose' || r.error === 'bad_phone' || r.error === 'bad_message') ? 400 : r.error === 'notify_limit' ? 429 : 502));
+  }
+
   if (p === '/api/admin/audit' && m === 'GET') {
     return json({ ok: true, rows: store.recentAudit(Number(q.get('limit') || 100)) });
   }
