@@ -50,6 +50,8 @@ tests/fixtures/apksigner-37/v2-v3.txt:generic-api-key:16
 tests/fixtures/apksigner-37/v2-v3.txt:generic-api-key:17
 tests/host-probe-115.js:generic-api-key:38
 tests/host-probe-115.js:jwt:156
+# 2026-12-01: فیکسچر مرورشدهٔ آزمون مانیتور ناوگان (کلید ingest تقلبی «test-ingest-secret-0123456789» برای سرور mock محلی؛ commit 0b33fe6). هیچ راز واقعی نیست.
+tests/fleet-report.js:generic-api-key:61
 tools/load-82-direct.mjs:generic-api-key:63
 tools/sim/docker-compose.sim.yml:generic-api-key:120
 tools/sim/docker-compose.sim.yml:generic-api-key:146
