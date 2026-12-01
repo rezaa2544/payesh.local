@@ -1377,6 +1377,77 @@ function classOptionList(selectedId) {
   return classes.map(c => `<option value="${c.id}" ${Number(selectedId) === Number(c.id) ? 'selected' : ''}>${esc(c.name)}</option>`).join('');
 }
 
+/* ══════════════ ردیف ۲۲۴: قواعد هشدار انضباطی خودکار (فقط مدیر) ══════════════
+   موتور: window.PayeshDisciplineRules (client/discipline-rules.js) — آفلاین روی دادهٔ خودِ مدرسه.
+   متن داخلی فقط همین‌جا (صفحهٔ مدیر) دیده می‌شود؛ ولی/دانش‌آموز هرگز آن را نمی‌بینند —
+   برای ولی فقط «پیام هشدار بیرونی» از پنل پیامک و با تأیید مدیر (data-act=disc-sms). */
+function disciplineRulesConfig() {
+  const D = typeof PayeshDisciplineRules !== 'undefined' ? PayeshDisciplineRules : null;
+  const row = list('app_settings').find(r => r && !r.deleted && String(r.key) === 'discipline_rules');
+  if (!row) return D ? Object.assign({}, D.DEFAULTS) : {};
+  return D ? D.opts(row) : Object.assign({}, row);
+}
+function decliningNamesMap() {
+  const out = {};
+  const rep = insightsAllMap();
+  for (const id of Object.keys(rep)) {
+    const r = rep[id];
+    if (r && Array.isArray(r.declining) && r.declining.length) out[id] = r.declining.map(d => String(d.name || '')).filter(Boolean);
+  }
+  return out;
+}
+function disciplineAlertAll() {
+  const D = typeof PayeshDisciplineRules !== 'undefined' ? PayeshDisciplineRules : null;
+  if (!D) return { students: [] };
+  try {
+    return D.analyzeAll({
+      now: todayISO(),
+      discipline: list('discipline'),
+      attendance: list('attendance'),
+      insights: decliningNamesMap(),
+    }, disciplineRulesConfig());
+  } catch (e) { return { students: [] }; }
+}
+/* ردیف ۲۲۴: دکمهٔ «پیام به ولی (با تأیید)» — متن بیرونیِ بی‌جزئیات را در پنل پیامک پیش‌پر می‌کند؛
+   ارسال فقط با دکمهٔ «ارسال پیامک» خودِ مدیر انجام می‌شود (api/admin/sms/send). */
+function actDiscSms(sid) {
+  const hit = disciplineAlertAll().students.find(x => Number(x.student_id) === Number(sid) && x.level !== 'none');
+  const st = byId('users', Number(sid));
+  if (!st) return toast('این دانش‌آموز پیدا نشد', 'err');
+  const links = list('parent_links').filter(l => Number(l.student_id) === Number(sid));
+  let to = '';
+  for (const l of links) {
+    const p = byId('users', Number(l.parent_id));
+    const ph = p && String(p.phone || '').replace(/\D/g, '');
+    if (ph && /^09\d{9}$/.test(ph)) { to = ph; break; }
+  }
+  if (!to) return toast('شمارهٔ همراه هیچ ولی‌ای برای این دانش‌آموز ثبت نشده — از «کاربران» ثبت کنید', 'err');
+  const ext = (hit && typeof PayeshDisciplineRules !== 'undefined' ? PayeshDisciplineRules.EXTERNAL_MESSAGE : 'ولیِ محترم؛ با توجه به گزارش‌های این ماهِ فرزندتان، خواهشمند است برای هماهنگی با مدرسه تماس بگیرید.');
+  S.smsPrefill = { purpose: 'custom', to, student: st.name || '', message: ext };
+  go('sms');
+}
+
+function disciplineAlertCard() {
+  const hits = disciplineAlertAll().students.filter(s => s.level !== 'none');
+  const shown = hits.slice(0, 12);
+  return card(
+    `<div class="row between" style="margin-bottom:8px"><b>🚨 هشدار انضباطی خودکار (پنجرهٔ ۳۰روزه)</b>
+       <span class="small muted">${fa(hits.length)} نفر</span></div>` +
+    (hits.length
+      ? `<div class="list">${shown.map(s => {
+          const u = byId('users', s.student_id) || {};
+          const crit = s.level === 'critical';
+          return `<div class="item"><div class="grow"><div class="t">${esc(u.name || ('دانش‌آموز ' + s.student_id))} ${badge(crit ? 'بحرانی' : 'هشدار', crit ? 'red' : 'amber')}</div>
+            <div class="s">${esc(s.reasons.join(' · '))}</div></div>
+            <button class="btn sm ghost" data-act="disc-sms" data-id="${s.student_id}">📨 پیام به ولی (با تأیید)</button></div>`;
+        }).join('')}</div>
+        ${hits.length > shown.length ? `<div class="small muted" style="margin-top:6px">و ${fa(hits.length - shown.length)} نفر دیگر…</div>` : ''}
+        <div class="small muted" style="margin-top:8px;line-height:2">فقط همین‌جا دیده می‌شود. اگر لازم شد، «پیام به ولی» یک متن بیرونی جدا و بی‌جزئیات باز می‌کند که شما پیش از ارسال می‌بینیدش؛ شمارهٔ ولی از پرونده می‌آید. قواعد در «تنظیمات» قابل تغییر و خاموش است.</div>`
+      : `<div class="small muted">هیچ دانش‌آموزی از آستانه‌های انضباطی رد نشده است. ✅</div>`),
+    hits.length ? 'wide' : ''
+  );
+}
+
 PAGES.followup = () => {
   if (S.role !== 'manager') return pageHead('نیازمند پیگیری') + empty('دسترسی ندارید.');
   const studs = followupStudents();
@@ -1457,11 +1528,13 @@ PAGES.followup = () => {
   <div class="small muted" style="margin-bottom:10px;line-height:2">
     هر چیزی که کامل نیست اینجا جمع می‌شود: ردیف‌های ورود دسته‌ای که ساخته نشدند،
     دانش‌آموزانی که پایه یا رشته‌شان کامل نیست (مثلاً رشته‌شان حذف شده یا پایه‌اش در فایل نبود)،
-    و تحلیل خودکارِ تحصیلی (ضعف درسی، روند نزولی، غیبت بالا) که با یک لمس به مشاور ارجاع می‌دهد.
+    تحلیل خودکارِ تحصیلی (ضعف درسی، روند نزولی، غیبت بالا) که با یک لمس به مشاور ارجاع می‌دهد،
+    و هشدار انضباطی خودکار (تذکر/غیبت در پنجرهٔ ۳۰ روزه؛ بحرانی = تذکر + غیبت کافی) — فقط برای مدیر و قابل خاموش/تنظیم در «تنظیمات».
     تا اینجا باشند جایی گم نمی‌شوند.
   </div>
   ${studentsCard}
   ${attentionCard}
+  ${disciplineAlertCard()}
   ${issuesCard}`;
 };
 
@@ -1613,6 +1686,7 @@ const SMS_TEMPLATES = {
 
 PAGES.sms = () => {
   if (S.role !== 'manager') return pageHead('پیامک') + empty('دسترسی ندارید.');
+  const P = S.smsPrefill || {};  /* ردیف ۲۲۴: پیش‌پر از دکمهٔ «پیام به ولی (با تأیید)» */
   const ready = !!(S.server && S.server.login && S.server.login.sms);
   const logs = list('sms_log').filter(r => r && !r.deleted).sort((a, b) => String(b.at || '').localeCompare(String(a.at || '')));
   const filt = S.smsFilter || '';
@@ -1634,14 +1708,14 @@ PAGES.sms = () => {
 
   const sendCard = card(`<b>ارسال دستی / آزمایشی</b>
     <form data-form="sms-send" class="row" style="gap:8px;flex-wrap:wrap;align-items:end;margin-top:8px">
-      <label class="field" style="min-width:160px"><span>هدف *</span><select class="input" name="purpose" id="sms-purpose">${SMS_PURPOSES.map(([k, t]) => `<option value="${k}">${esc(t)}</option>`).join('')}</select></label>
-      <label class="field" style="min-width:150px"><span>شماره (۰۹…) *</span><input class="input ltr" name="to" inputmode="numeric" required maxlength="11" placeholder="09121234567"></label>
-      <label class="field" style="min-width:130px"><span>دانش‌آموز</span><input class="input" name="student" placeholder="نام دانش‌آموز"></label>
+      <label class="field" style="min-width:160px"><span>هدف *</span><select class="input" name="purpose" id="sms-purpose">${SMS_PURPOSES.map(([k, t]) => `<option value="${k}" ${P.purpose === k ? 'selected' : ''}>${esc(t)}</option>`).join('')}</select></label>
+      <label class="field" style="min-width:150px"><span>شماره (۰۹…) *</span><input class="input ltr" name="to" inputmode="numeric" required maxlength="11" placeholder="09121234567" value="${esc(P.to || '')}"></label>
+      <label class="field" style="min-width:130px"><span>دانش‌آموز</span><input class="input" name="student" placeholder="نام دانش‌آموز" value="${esc(P.student || '')}"></label>
       <label class="field" style="min-width:110px"><span>کلاس</span><input class="input" name="className" placeholder="مثلاً دوم ب"></label>
       <label class="field" style="min-width:120px"><span>تاریخ</span><input class="input ltr" name="date" type="date" value="${esc(today)}"></label>
       <label class="field" style="min-width:120px"><span>درس/عنوان</span><input class="input" name="title" placeholder="مثلاً ریاضی"></label>
       <label class="field" style="min-width:110px"><span>مبلغ (ریال)</span><input class="input ltr" name="amount" inputmode="numeric" placeholder="0"></label>
-      <label class="field grow" style="min-width:220px;flex-basis:100%"><span>متن (فقط اطلاعیه/سفارشی)</span><input class="input" name="message" placeholder="متن پیامک — برای «اطلاعیه» و «متن سفارشی» الزامی است"></label>
+      <label class="field grow" style="min-width:220px;flex-basis:100%"><span>متن (فقط اطلاعیه/سفارشی)</span><input class="input" name="message" placeholder="متن پیامک — برای «اطلاعیه» و «متن سفارشی» الزامی است" value="${esc(P.message || '')}"></label>
       <button class="btn" type="button" data-act="sms-preview">پیش‌نمایش</button>
       <button class="btn primary" type="submit">ارسال پیامک</button>
     </form>
@@ -1666,6 +1740,7 @@ PAGES.sms = () => {
     ${shown.length ? `<div class="table-wrap"><table><thead><tr><th>زمان</th><th>هدف</th><th>شماره</th><th>متن</th><th>وضعیت</th></tr></thead><tbody>${logRows}</tbody></table></div>`
       : '<div class="small muted">هنوز پیامکی ثبت نشده است.</div>'}`);
 
+  S.smsPrefill = null;
   return `${pageHead('پنل پیامک', 'اطلاعیه‌های موعدی و هشدارها — با همان پنل مالک', '')}
   <div class="flow">${statusCard}${tplCard}${sendCard}${histCard}</div>`;
 };
@@ -3170,6 +3245,25 @@ function managerSystemSections() {
     <label class="field" style="margin-top:8px"><span>نام مدرسه</span><input class="input" id="set-name" value="${esc((S.server.school && S.server.school.name) || '')}"></label>
     <div class="row"><button class="btn sm" data-act="settings-save">ذخیره</button></div>
     <div class="small muted" style="margin-top:8px">قابلیت‌ها: ${Object.entries((S.server.school && S.server.school.capabilities) || {}).filter(([, v]) => v).map(([k]) => esc(k)).join(' · ')}</div>`)}
+  ${(() => {
+    const dr = disciplineRulesConfig();
+    const row = list('app_settings').find(r => r && !r.deleted && String(r.key) === 'discipline_rules');
+    return card(`<b>قواعد هشدار انضباطی خودکار</b>
+      <div class="small muted" style="margin:6px 0;line-height:2">روی دادهٔ همین مدرسه (تذکرهای نوع «تذکر» و غیبت «غایب») در پنجرهٔ اخیر می‌سنجد؛ نتیجه فقط در صفحهٔ «نیازمند پیگیری» و فقط برای مدیر نمایش داده می‌شود — ولی و دانش‌آموز هرگز متن آن را نمی‌بینند. خاموش‌کردن هر قاعده فوراً اعمال می‌شود.</div>
+      <form data-form="disc-rules" class="row" style="gap:8px;flex-wrap:wrap;align-items:end;margin-top:6px">
+        <label class="field" style="min-width:100px"><span>پنجره (روز)</span><input class="input ltr" name="windowDays" inputmode="numeric" required value="${esc(dr.windowDays)}"></label>
+        <label class="field" style="min-width:100px"><span>تذکر → هشدار</span><input class="input ltr" name="warnReminders" inputmode="numeric" required value="${esc(dr.warnReminders)}"></label>
+        <label class="field" style="min-width:100px"><span>تذکرِ بحرانی</span><input class="input ltr" name="criticalReminders" inputmode="numeric" required value="${esc(dr.criticalReminders)}"></label>
+        <label class="field" style="min-width:100px"><span>غیبتِ بحرانی</span><input class="input ltr" name="criticalAbsences" inputmode="numeric" required value="${esc(dr.criticalAbsences)}"></label>
+        <label class="field" style="min-width:140px"><span>فعال‌سازی</span>
+          <span class="row" style="gap:10px;margin-top:6px">
+            <label class="row" style="gap:4px"><input type="checkbox" name="warnEnabled" ${dr.warnEnabled ? 'checked' : ''}> هشدار</label>
+            <label class="row" style="gap:4px"><input type="checkbox" name="criticalEnabled" ${dr.criticalEnabled ? 'checked' : ''}> بحرانی</label>
+          </span></label>
+        <button class="btn sm primary" type="submit">ذخیرهٔ قواعد</button>
+      </form>
+      ${row ? '<div class="small muted" style="margin-top:6px">تنظیمات سفارشی ذخیره‌شده استفاده می‌شود.</div>' : '<div class="small muted" style="margin-top:6px">پیش‌فرض‌ها فعال‌اند (۳۰ روز؛ ۳ تذکر = هشدار؛ ۲ تذکر + ۲ غیبت = بحرانی).</div>'}`);
+  })()}
   ${card(`<b>آمار پایگاه داده</b><div class="small muted" style="margin-top:6px">
     ${isFieldSchoolNow()
       ? (() => {

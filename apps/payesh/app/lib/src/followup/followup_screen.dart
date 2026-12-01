@@ -851,6 +851,51 @@ class _FollowupScreenState extends State<FollowupScreen> {
                   ),
                 ),
                 wideIf(
+                  true,
+                  WebCard(
+                    key: const Key('fu-alerts'),
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.stretch,
+                      children: [
+                        _cardHead(
+                          'هشدار انضباطی خودکار (پنجرهٔ ۳۰ روز اخیر)',
+                          '${Web.fa(v.disciplineAlerts.length)} نفر',
+                          'fu-alerts-count',
+                        ),
+                        if (v.disciplineAlerts.isEmpty)
+                          Text(
+                            'هیچ دانش‌آموزی از آستانه‌های انضباطی رد نشده است. ✅',
+                            key: const Key('fu-alerts-none'),
+                            style: Web.small,
+                          )
+                        else ...[
+                          for (final a in v.disciplineAlerts)
+                            WebItem(
+                              key: Key('fu-alert-${a['student_id']}'),
+                              title: '${a['name']}',
+                              titleTrailing: [
+                                WebBadge(
+                                  a['level'] == 'critical' ? 'بحرانی' : 'هشدار',
+                                  tone: a['level'] == 'critical'
+                                      ? WebTone.red
+                                      : WebTone.amber,
+                                ),
+                              ],
+                              sub: (a['reasons'] as List).join(' · '),
+                            ),
+                          const SizedBox(height: 6),
+                          Text(
+                            'فقط همین‌جا دیده می‌شود (مدیر). پیام به ولی — نسخهٔ بیرونیِ '
+                            'بی‌جزئیات — از پنل پیامک وب و با تأیید شما فرستاده می‌شود؛ در app_settings '
+                            'قواعد قابل تغییر و خاموش‌اند.',
+                            style: Web.small.copyWith(color: Web.muted),
+                          ),
+                        ],
+                      ],
+                    ),
+                  ),
+                ),
+                wideIf(
                   v.issues.isNotEmpty,
                   WebCard(
                     key: const Key('fu-issues'),

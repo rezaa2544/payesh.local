@@ -51,3 +51,4 @@ export 'src/school_calendar.dart';
 export 'src/year_rollover.dart';
 export 'src/school_exams.dart';
 export 'src/insights.dart';
+export 'src/discipline_rules.dart';

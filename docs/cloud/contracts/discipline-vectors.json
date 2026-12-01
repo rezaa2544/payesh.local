@@ -1,0 +1,633 @@
+{
+  "version": 1,
+  "note": "ردیف ۲۲۴ — بردار مشترک client/discipline-rules.js و payesh_sync/lib/src/discipline_rules.dart؛ JS/Dart یکسان",
+  "cases": [
+    {
+      "name": "critical-with-decline-link",
+      "input": {
+        "now": "2026-12-01",
+        "discipline": [
+          {
+            "student_id": 1,
+            "kind": "negative",
+            "date": "2026-11-05"
+          },
+          {
+            "student_id": 1,
+            "kind": "negative",
+            "date": "2026-11-12"
+          },
+          {
+            "student_id": 1,
+            "kind": "positive",
+            "date": "2026-11-13"
+          }
+        ],
+        "attendance": [
+          {
+            "student_id": 1,
+            "status": "absent",
+            "date": "2026-11-10"
+          },
+          {
+            "student_id": 1,
+            "status": "absent",
+            "date": "2026-11-25"
+          },
+          {
+            "student_id": 1,
+            "status": "present",
+            "date": "2026-11-11"
+          }
+        ],
+        "insights": {
+          "1": [
+            "ریاضی"
+          ]
+        }
+      },
+      "expect": {
+        "v": 1,
+        "now": "2026-12-01",
+        "window_days": 30,
+        "students": [
+          {
+            "student_id": 1,
+            "level": "critical",
+            "reminders": 2,
+            "absences": 2,
+            "declining": [
+              "ریاضی"
+            ],
+            "needs_attention": true,
+            "reasons": [
+              "2 تذکر انضباطی و 2 غیبت در 30 روز گذشته",
+              "افت نمره در درس «ریاضی» هم‌زمان ثبت شده"
+            ],
+            "external": "ولیِ محترم؛ با توجه به گزارش‌های این ماهِ فرزندتان، خواهشمند است برای هماهنگی با مدرسه تماس بگیرید."
+          }
+        ]
+      }
+    },
+    {
+      "name": "warn-only",
+      "input": {
+        "now": "2026-12-01",
+        "discipline": [
+          {
+            "student_id": 2,
+            "kind": "negative",
+            "date": "2026-11-03"
+          },
+          {
+            "student_id": 2,
+            "kind": "negative",
+            "date": "2026-11-15"
+          },
+          {
+            "student_id": 2,
+            "kind": "negative",
+            "date": "2026-11-28"
+          }
+        ],
+        "attendance": [],
+        "insights": {}
+      },
+      "expect": {
+        "v": 1,
+        "now": "2026-12-01",
+        "window_days": 30,
+        "students": [
+          {
+            "student_id": 2,
+            "level": "warn",
+            "reminders": 3,
+            "absences": 0,
+            "declining": [],
+            "needs_attention": true,
+            "reasons": [
+              "3 تذکر انضباطی در 30 روز گذشته"
+            ],
+            "external": "ولیِ محترم؛ با توجه به گزارش‌های این ماهِ فرزندتان، خواهشمند است برای هماهنگی با مدرسه تماس بگیرید."
+          }
+        ]
+      }
+    },
+    {
+      "name": "below-thresholds",
+      "input": {
+        "now": "2026-12-01",
+        "discipline": [
+          {
+            "student_id": 3,
+            "kind": "negative",
+            "date": "2026-11-08"
+          },
+          {
+            "student_id": 3,
+            "kind": "negative",
+            "date": "2026-11-19"
+          }
+        ],
+        "attendance": [
+          {
+            "student_id": 3,
+            "status": "absent",
+            "date": "2026-11-22"
+          }
+        ]
+      },
+      "expect": {
+        "v": 1,
+        "now": "2026-12-01",
+        "window_days": 30,
+        "students": [
+          {
+            "student_id": 3,
+            "level": "none",
+            "reminders": 2,
+            "absences": 1,
+            "declining": [],
+            "needs_attention": false,
+            "reasons": [],
+            "external": ""
+          }
+        ]
+      }
+    },
+    {
+      "name": "outside-window-ignored",
+      "input": {
+        "now": "2026-12-01",
+        "discipline": [
+          {
+            "student_id": 4,
+            "kind": "negative",
+            "date": "2026-09-12"
+          },
+          {
+            "student_id": 4,
+            "kind": "negative",
+            "date": "2026-10-01"
+          },
+          {
+            "student_id": 4,
+            "kind": "negative",
+            "date": "2026-10-15"
+          },
+          {
+            "student_id": 4,
+            "kind": "negative",
+            "date": "2026-11-01"
+          },
+          {
+            "student_id": 4,
+            "kind": "negative",
+            "date": "2026-11-20"
+          }
+        ],
+        "attendance": [
+          {
+            "student_id": 4,
+            "status": "absent",
+            "date": "2026-09-30"
+          },
+          {
+            "student_id": 4,
+            "status": "absent",
+            "date": "2026-11-25"
+          }
+        ]
+      },
+      "expect": {
+        "v": 1,
+        "now": "2026-12-01",
+        "window_days": 30,
+        "students": [
+          {
+            "student_id": 4,
+            "level": "none",
+            "reminders": 1,
+            "absences": 1,
+            "declining": [],
+            "needs_attention": false,
+            "reasons": [],
+            "external": ""
+          }
+        ]
+      }
+    },
+    {
+      "name": "custom-window-14",
+      "rules": {
+        "windowDays": 14
+      },
+      "input": {
+        "now": "2026-12-01",
+        "discipline": [
+          {
+            "student_id": 5,
+            "kind": "negative",
+            "date": "2026-11-17"
+          },
+          {
+            "student_id": 5,
+            "kind": "negative",
+            "date": "2026-11-20"
+          },
+          {
+            "student_id": 5,
+            "kind": "negative",
+            "date": "2026-11-25"
+          },
+          {
+            "student_id": 5,
+            "kind": "negative",
+            "date": "2026-12-01"
+          }
+        ],
+        "attendance": []
+      },
+      "expect": {
+        "v": 1,
+        "now": "2026-12-01",
+        "window_days": 14,
+        "students": [
+          {
+            "student_id": 5,
+            "level": "warn",
+            "reminders": 3,
+            "absences": 0,
+            "declining": [],
+            "needs_attention": true,
+            "reasons": [
+              "3 تذکر انضباطی در 14 روز گذشته"
+            ],
+            "external": "ولیِ محترم؛ با توجه به گزارش‌های این ماهِ فرزندتان، خواهشمند است برای هماهنگی با مدرسه تماس بگیرید."
+          }
+        ]
+      }
+    },
+    {
+      "name": "rules-disabled",
+      "rules": {
+        "warnEnabled": false,
+        "criticalEnabled": false
+      },
+      "input": {
+        "now": "2026-12-01",
+        "discipline": [
+          {
+            "student_id": 6,
+            "kind": "negative",
+            "date": "2026-11-04"
+          },
+          {
+            "student_id": 6,
+            "kind": "negative",
+            "date": "2026-11-09"
+          },
+          {
+            "student_id": 6,
+            "kind": "negative",
+            "date": "2026-11-14"
+          },
+          {
+            "student_id": 6,
+            "kind": "negative",
+            "date": "2026-11-19"
+          },
+          {
+            "student_id": 6,
+            "kind": "negative",
+            "date": "2026-11-26"
+          }
+        ],
+        "attendance": [
+          {
+            "student_id": 6,
+            "status": "absent",
+            "date": "2026-11-05"
+          },
+          {
+            "student_id": 6,
+            "status": "absent",
+            "date": "2026-11-11"
+          },
+          {
+            "student_id": 6,
+            "status": "absent",
+            "date": "2026-11-17"
+          },
+          {
+            "student_id": 6,
+            "status": "absent",
+            "date": "2026-11-29"
+          }
+        ]
+      },
+      "expect": {
+        "v": 1,
+        "now": "2026-12-01",
+        "window_days": 30,
+        "students": [
+          {
+            "student_id": 6,
+            "level": "none",
+            "reminders": 5,
+            "absences": 4,
+            "declining": [],
+            "needs_attention": false,
+            "reasons": [],
+            "external": ""
+          }
+        ]
+      }
+    },
+    {
+      "name": "critical-disabled-falls-to-warn",
+      "rules": {
+        "criticalEnabled": false,
+        "warnReminders": 2
+      },
+      "input": {
+        "now": "2026-12-01",
+        "discipline": [
+          {
+            "student_id": 7,
+            "kind": "negative",
+            "date": "2026-11-06"
+          },
+          {
+            "student_id": 7,
+            "kind": "negative",
+            "date": "2026-11-16"
+          }
+        ],
+        "attendance": [
+          {
+            "student_id": 7,
+            "status": "absent",
+            "date": "2026-11-07"
+          },
+          {
+            "student_id": 7,
+            "status": "absent",
+            "date": "2026-11-12"
+          },
+          {
+            "student_id": 7,
+            "status": "absent",
+            "date": "2026-11-18"
+          },
+          {
+            "student_id": 7,
+            "status": "absent",
+            "date": "2026-11-22"
+          },
+          {
+            "student_id": 7,
+            "status": "absent",
+            "date": "2026-11-27"
+          }
+        ]
+      },
+      "expect": {
+        "v": 1,
+        "now": "2026-12-01",
+        "window_days": 30,
+        "students": [
+          {
+            "student_id": 7,
+            "level": "warn",
+            "reminders": 2,
+            "absences": 5,
+            "declining": [],
+            "needs_attention": true,
+            "reasons": [
+              "2 تذکر انضباطی در 30 روز گذشته"
+            ],
+            "external": "ولیِ محترم؛ با توجه به گزارش‌های این ماهِ فرزندتان، خواهشمند است برای هماهنگی با مدرسه تماس بگیرید."
+          }
+        ]
+      }
+    },
+    {
+      "name": "critical-before-warn-and-order",
+      "input": {
+        "now": "2026-12-01",
+        "discipline": [
+          {
+            "student_id": 8,
+            "kind": "negative",
+            "date": "2026-11-08"
+          },
+          {
+            "student_id": 8,
+            "kind": "negative",
+            "date": "2026-11-15"
+          },
+          {
+            "student_id": 8,
+            "kind": "negative",
+            "date": "2026-11-23"
+          },
+          {
+            "student_id": 7,
+            "kind": "negative",
+            "date": "2026-11-06"
+          },
+          {
+            "student_id": 7,
+            "kind": "negative",
+            "date": "2026-11-16"
+          }
+        ],
+        "attendance": [
+          {
+            "student_id": 7,
+            "status": "absent",
+            "date": "2026-11-07"
+          },
+          {
+            "student_id": 7,
+            "status": "absent",
+            "date": "2026-11-22"
+          }
+        ]
+      },
+      "expect": {
+        "v": 1,
+        "now": "2026-12-01",
+        "window_days": 30,
+        "students": [
+          {
+            "student_id": 7,
+            "level": "critical",
+            "reminders": 2,
+            "absences": 2,
+            "declining": [],
+            "needs_attention": true,
+            "reasons": [
+              "2 تذکر انضباطی و 2 غیبت در 30 روز گذشته"
+            ],
+            "external": "ولیِ محترم؛ با توجه به گزارش‌های این ماهِ فرزندتان، خواهشمند است برای هماهنگی با مدرسه تماس بگیرید."
+          },
+          {
+            "student_id": 8,
+            "level": "warn",
+            "reminders": 3,
+            "absences": 0,
+            "declining": [],
+            "needs_attention": true,
+            "reasons": [
+              "3 تذکر انضباطی در 30 روز گذشته"
+            ],
+            "external": "ولیِ محترم؛ با توجه به گزارش‌های این ماهِ فرزندتان، خواهشمند است برای هماهنگی با مدرسه تماس بگیرید."
+          }
+        ]
+      }
+    },
+    {
+      "name": "boundary-inclusive",
+      "input": {
+        "now": "2026-12-01",
+        "discipline": [
+          {
+            "student_id": 9,
+            "kind": "negative",
+            "date": "2026-11-02"
+          },
+          {
+            "student_id": 9,
+            "kind": "negative",
+            "date": "2026-11-02"
+          },
+          {
+            "student_id": 9,
+            "kind": "negative",
+            "date": "2026-12-01"
+          },
+          {
+            "student_id": 9,
+            "kind": "note",
+            "date": "2026-11-15"
+          }
+        ],
+        "attendance": [
+          {
+            "student_id": 9,
+            "status": "present",
+            "date": "2026-11-05"
+          },
+          {
+            "student_id": 9,
+            "status": "excused",
+            "date": "2026-11-06"
+          }
+        ]
+      },
+      "expect": {
+        "v": 1,
+        "now": "2026-12-01",
+        "window_days": 30,
+        "students": [
+          {
+            "student_id": 9,
+            "level": "warn",
+            "reminders": 3,
+            "absences": 0,
+            "declining": [],
+            "needs_attention": true,
+            "reasons": [
+              "3 تذکر انضباطی در 30 روز گذشته"
+            ],
+            "external": "ولیِ محترم؛ با توجه به گزارش‌های این ماهِ فرزندتان، خواهشمند است برای هماهنگی با مدرسه تماس بگیرید."
+          }
+        ]
+      }
+    },
+    {
+      "name": "non-negative-kinds-and-statuses-ignored",
+      "input": {
+        "now": "2026-12-01",
+        "discipline": [
+          {
+            "student_id": 10,
+            "kind": "positive",
+            "date": "2026-11-05"
+          },
+          {
+            "student_id": 10,
+            "kind": "positive",
+            "date": "2026-11-06"
+          },
+          {
+            "student_id": 10,
+            "kind": "note",
+            "date": "2026-11-07"
+          },
+          {
+            "student_id": 10,
+            "kind": "note",
+            "date": "2026-11-08"
+          },
+          {
+            "student_id": 10,
+            "kind": "negative",
+            "date": "2026-11-09"
+          }
+        ],
+        "attendance": [
+          {
+            "student_id": 10,
+            "status": "present",
+            "date": "2026-11-05"
+          },
+          {
+            "student_id": 10,
+            "status": "present",
+            "date": "2026-11-06"
+          },
+          {
+            "student_id": 10,
+            "status": "present",
+            "date": "2026-11-07"
+          },
+          {
+            "student_id": 10,
+            "status": "late",
+            "date": "2026-11-08"
+          },
+          {
+            "student_id": 10,
+            "status": "late",
+            "date": "2026-11-09"
+          },
+          {
+            "student_id": 10,
+            "status": "excused",
+            "date": "2026-11-10"
+          }
+        ]
+      },
+      "expect": {
+        "v": 1,
+        "now": "2026-12-01",
+        "window_days": 30,
+        "students": [
+          {
+            "student_id": 10,
+            "level": "none",
+            "reminders": 1,
+            "absences": 0,
+            "declining": [],
+            "needs_attention": false,
+            "reasons": [],
+            "external": ""
+          }
+        ]
+      }
+    }
+  ]
+}

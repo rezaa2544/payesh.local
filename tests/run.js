@@ -5832,6 +5832,8 @@ async function waitFor(fn, ms = 15000) {
       assert.strictEqual(rSms.status, 0, 'sms-225: ' + (rSms.stdout || '') + (rSms.stderr || ''));
       const rIns = spawnSync(process.execPath, [path.join(ROOT, 'tests/insights-223.js')], { encoding: 'utf8', cwd: ROOT, timeout: 60000 });
       assert.strictEqual(rIns.status, 0, 'insights-223: ' + (rIns.stdout || '') + (rIns.stderr || ''));
+      const rDisc = spawnSync(process.execPath, [path.join(ROOT, 'tests/discipline-224.js')], { encoding: 'utf8', cwd: ROOT, timeout: 60000 });
+      assert.strictEqual(rDisc.status, 0, 'discipline-224: ' + (rDisc.stdout || '') + (rDisc.stderr || ''));
       console.log('    ' + r.stdout.trim().split('\n').pop());
     });
 

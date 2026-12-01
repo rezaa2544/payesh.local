@@ -13,6 +13,9 @@ import 'classes.dart' show gradeLevel, normName, sameBranch, sameGrade;
 import 'school_structure.dart' show SchoolStructure;
 import 'records.dart';
 import 'school_import.dart' show importFieldOk, importProblemFields;
+import 'insights.dart' show analyzeAll;
+import 'discipline_rules.dart'
+    show analyzeDisciplineAll, DisciplineRules;
 
 final class FollowupStudent {
   const FollowupStudent({
@@ -83,6 +86,7 @@ final class FollowupView {
     required this.issues,
     required this.grades,
     required this.branches,
+    this.disciplineAlerts = const [],
   });
   final List<FollowupStudent> students;
   final List<ImportIssue> issues;
@@ -90,6 +94,13 @@ final class FollowupView {
   /// Defined grades (only real grades) and branches, sorted (web `lookupList`).
   final List<String> grades;
   final List<String> branches;
+
+  /// Row 224: discipline alerts for the manager-only «نیازمند پیگیری» screen — the same
+  /// analysis as client/discipline-rules.js over the same rows. Each entry is the engine's
+  /// map plus 'name' (the row may not carry it). Empty when the rules give nothing; parents
+  /// and students never see this (this view is manager-only) — the only outward message is
+  /// `external`, and only after the manager approves it in the web SMS panel.
+  final List<Map<String, Object?>> disciplineAlerts;
   int get total => students.length + issues.length;
 }
 
@@ -175,6 +186,80 @@ final class Followup {
     };
     final defsRows = lookups ?? await db.allOrEmpty('lookups');
     return _view(everyone, byClass, defsRows);
+  }
+
+  static String _todayIso() {
+    final n = DateTime.now();
+    final p = (int x) => x.toString().padLeft(2, '0');
+    return '${n.year}-${p(n.month)}-${p(n.day)}';
+  }
+
+  /// Row 224: thresholds from the manager's `app_settings.discipline_rules` (web «تنظیمات»),
+  /// falling back to the engine defaults.
+  Future<DisciplineRules> _disciplineRules() async {
+    try {
+      for (final r in await db.allOrEmpty('app_settings')) {
+        if (_s(r.data['key']) == 'discipline_rules') {
+          return DisciplineRules.fromJson(r.data);
+        }
+      }
+    } catch (_) {/* fail-soft: defaults */}
+    return const DisciplineRules();
+  }
+
+  /// Row 224: pure analysis over the same rows the screen already owns — تذکرهای نوع
+  /// «تذکر» (kind=='negative') و غیبت (status=='absent') در پنجرهٔ اخیر، پیوند با درسِ
+  /// افت‌کرده از موتور ردیف ۲۲۳. هیچ ادعایی فراتر از همین شمارش‌ها.
+  Future<List<Map<String, Object?>>> _disciplineAlerts(
+    List<EngineRow> users,
+  ) async {
+    try {
+      final discRows = await db.allOrEmpty('discipline');
+      final attRows = await db.allOrEmpty('attendance');
+      final grades = await db.allOrEmpty('grades');
+      // د‌رسِ افت‌کرده (ردیف ۲۲۳) — برای پیوند کنار هشدار انضباطی
+      final declines = <String, List<String>>{};
+      if (grades.isNotEmpty) {
+        final rep = analyzeAll({
+          'grades': [for (final g in grades) g.data],
+          'attendance': [for (final a in attRows) a.data],
+          'subjects': [
+            for (final e in await db.allOrEmpty('subjects'))
+              {'id': e.id, 'name': _s(e.data['name'])},
+          ],
+        });
+        for (final st in (rep['students'] as List)) {
+          final m = (st as Map).cast<String, Object?>();
+          final dec = (m['declining'] as List)
+              .map((d) => _s((d as Map)['name']))
+              .where((n) => n.isNotEmpty)
+              .toList();
+          if (dec.isNotEmpty) {
+            declines['${(m['student_id'] as num).toInt()}'] = dec;
+          }
+        }
+      }
+      final rep2 = analyzeDisciplineAll(
+        {
+          'now': _todayIso(),
+          'discipline': [for (final d in discRows) d.data],
+          'attendance': [for (final a in attRows) a.data],
+          'insights': declines,
+        },
+        await _disciplineRules(),
+      );
+      final nameOf = {for (final u in users) u.id: _s(u.data['name'])};
+      return [
+        for (final a in (rep2['students'] as List))
+          if ((a as Map)['level'] != 'none')
+            {
+              ...a.cast<String, Object?>(),
+              'name': nameOf[(a['student_id'] as num).toInt()] ?? 'دانش‌آموز',
+            },
+      ];
+    } catch (_) {
+      return const [];
+    }
   }
 
   static final _branchGuess = RegExp(r'رشته:\s*([^)\n]+)');
@@ -300,6 +385,7 @@ final class Followup {
       );
     }
     issues.sort((a, b) => a.name.compareTo(b.name));
+    final disciplineAlerts = await _disciplineAlerts(users);
     return FollowupView(
       students: students,
       issues: issues,
@@ -308,6 +394,7 @@ final class Followup {
           if (gradeLevel(g) > 0) g,
       ],
       branches: branches,
+      disciplineAlerts: disciplineAlerts,
     );
   }
 

@@ -3239,6 +3239,7 @@ async function handleActionClick(e, el) {
     case 'leave-att': actLeaveAttachment(id); return;
     /* ردیف ۱۸۷: صف ارجاع مشاور */
     case 'cref-add': actCrefAdd(id, el.getAttribute('data-reason') || ''); return;
+    case 'disc-sms': actDiscSms(id); return;
     /* ردیف ۱۹۷ (Q12 / F27، F29): پیام ولی، پاسخ گیرنده، یادداشت مشاور */
     case 'pmsg-add': actPmsgAdd(id); return;
     case 'pmsg-reply': actPmsgReply(id); return;
@@ -3718,6 +3719,27 @@ async function handleSmsForm(kind, f) {
   return true;
 }
 
+/* ردیف ۲۲۴: ذخیرهٔ قواعد هشدار انضباطی (فقط مدیر — مسیر فقط در تنظیمات مدیر رندر می‌شود) */
+async function handleDiscRulesForm(f) {
+  const D = typeof PayeshDisciplineRules !== 'undefined' ? PayeshDisciplineRules : null;
+  const raw = {
+    windowDays: String((f.windowDays && f.windowDays.value) || '30').trim(),
+    warnReminders: String((f.warnReminders && f.warnReminders.value) || '3').trim(),
+    criticalReminders: String((f.criticalReminders && f.criticalReminders.value) || '2').trim(),
+    criticalAbsences: String((f.criticalAbsences && f.criticalAbsences.value) || '2').trim(),
+    warnEnabled: !!(f.warnEnabled && f.warnEnabled.checked),
+    criticalEnabled: !!(f.criticalEnabled && f.criticalEnabled.checked),
+  };
+  const rules = D ? D.opts(raw) : raw;
+  const existing = list('app_settings').find(r => r && String(r.key) === 'discipline_rules');
+  const row = Object.assign(existing ? Object.assign({}, existing) : {}, rules, { key: 'discipline_rules' });
+  putLocal('app_settings', row);
+  saveCache(); render();
+  await flushQueue();
+  toast('قواعد هشدار انضباطی ذخیره شد؛ از همین لحظه اعمال می‌شود', 'ok');
+  return true;
+}
+
 /* ردیف ۲۲۲: دفتر هزینهٔ دانش‌آموزی — فرم‌های هزینه/تخصیص/پرداخت */
 async function handleFeeForm(kind, f, recId) {
   if (kind === 'fee-item') {
@@ -3853,6 +3875,7 @@ async function handleSubmit(form) {
   }
   if (kind === 'fee-item' || kind === 'fee-assign' || kind === 'fee-pay') return handleFeeForm(kind, f);
   if (kind === 'sms-test' || kind === 'sms-send') return handleSmsForm(kind, f);
+  if (kind === 'disc-rules') return handleDiscRulesForm(f);
 
   if (kind === 'scan-code') {
     const code = String((f.code && f.code.value) || '').trim();

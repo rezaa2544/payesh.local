@@ -9,7 +9,7 @@
    ═══════════════════════════════════════════════════════════════════ */
 'use strict';
 
-const CACHE = 'payesh-app-v12';
+const CACHE = 'payesh-app-v13';
 const VERSION_KEY = '/__payesh_version';
 /* شل کامل: هر چیزی که برای باز شدن برنامه لازم است — آفلاین بدون شبکه */
 const SHELL = [
@@ -17,6 +17,7 @@ const SHELL = [
   '/styles.css', '/pulse.css',
   '/app.js', '/pages.js', '/import.js', '/schedule.js', '/diag.js', '/scan.js',
   '/authz.js', '/sync-schedule.js', '/engine-web.js', '/outbox-web.js', '/secure-web.js', '/pulse.js',
+  '/insights.js', '/discipline-rules.js',
   '/cloud-baked.js',
   '/lib/sigv4.js', '/lib/s3mini.js', '/lib/hash.js', '/lib/phone.js', '/lib/xlsx.js',
   '/icons/icon-192.png', '/icons/icon-512.png', '/icons/favicon-32.png', '/icons/favicon-64.png',
