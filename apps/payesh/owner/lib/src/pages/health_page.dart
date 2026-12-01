@@ -36,7 +36,10 @@ class _HealthPageState extends OwnerPageState<HealthPage> {
       onRefresh: reload,
       children: [
         PayeshSection(title: 'وضعیت زندهٔ ناوگان', child: _fleetSection()),
-        PayeshSection(title: 'سلامت API پلتفرم (فقط فراداده)', child: _platformSection()),
+        PayeshSection(
+          title: 'سلامت API پلتفرم (فقط فراداده)',
+          child: _platformSection(),
+        ),
       ],
     );
   }
@@ -57,21 +60,31 @@ class _HealthPageState extends OwnerPageState<HealthPage> {
       );
     }
     final reachable = x['reachable'] == true;
-    final summary = (x['summary'] as Map?)?.cast<String, Object?>() ?? const <String, Object?>{};
+    final summary =
+        (x['summary'] as Map?)?.cast<String, Object?>() ??
+        const <String, Object?>{};
     final schools = r.list('schools');
     final infra = r.list('infra');
 
     final children = <Widget>[
       if (!reachable)
-        const Notice('سرویس مانیتور کلادفلر در دسترس نیست؛ دادهٔ زیر ممکن است کهنه یا خالی باشد.'),
+        const Notice(
+          'سرویس مانیتور کلادفلر در دسترس نیست؛ دادهٔ زیر ممکن است کهنه یا خالی باشد.',
+        ),
       OwnerTable(
         key: const Key('fleet-summary'),
         columns: const ['شاخص', 'مقدار'],
         rows: [
-          ['مدارس', '${faNumber(_int(summary['schools_online']))} آنلاین از ${faNumber(_int(summary['schools_total']))}'],
+          [
+            'مدارس',
+            '${faNumber(_int(summary['schools_online']))} آنلاین از ${faNumber(_int(summary['schools_total']))}',
+          ],
           ['دانش‌آموزان', faNumber(_int(summary['students_total']))],
           ['کاربران فعال', faNumber(_int(summary['users_active_total']))],
-          ['زیرساخت', '${faNumber(_int(summary['infra_ok']))} سالم از ${faNumber(_int(summary['infra_total']))}'],
+          [
+            'زیرساخت',
+            '${faNumber(_int(summary['infra_ok']))} سالم از ${faNumber(_int(summary['infra_total']))}',
+          ],
           ['آخرین به‌روزرسانی', _at(x['generated_at'])],
         ],
       ),
@@ -79,52 +92,78 @@ class _HealthPageState extends OwnerPageState<HealthPage> {
 
     if (schools.isNotEmpty) {
       children.add(const SizedBox(height: 12));
-      children.add(OwnerTable(
-        key: const Key('fleet-schools'),
-        columns: const ['مدرسه', 'نسخه', 'دانش‌آموز', 'کاربر', 'رله', 'پایگاه', 'وضعیت'],
-        rows: [
-          for (final s in schools)
-            [
-              '${s['name'] ?? '—'}',
-              Code('${s['version'] ?? '—'}'),
-              faNumber(_int(s['students'])),
-              faNumber(_int(s['users_active'])),
-              Pill('${s['relay_state'] ?? '—'}', tone: _relayTone('${s['relay_state']}')),
-              Pill(_dbLabel('${s['db_state']}'), tone: _dbTone('${s['db_state']}')),
-              s['online'] == true
-                  ? const Pill('آنلاین', tone: PayeshTone.success)
-                  : Pill('آفلاین · ${_ago(_int(s['stale_ms']))}', tone: PayeshTone.danger),
-            ],
-        ],
-      ));
+      children.add(
+        OwnerTable(
+          key: const Key('fleet-schools'),
+          columns: const [
+            'مدرسه',
+            'نسخه',
+            'دانش‌آموز',
+            'کاربر',
+            'رله',
+            'پایگاه',
+            'وضعیت',
+          ],
+          rows: [
+            for (final s in schools)
+              [
+                '${s['name'] ?? '—'}',
+                Code('${s['version'] ?? '—'}'),
+                faNumber(_int(s['students'])),
+                faNumber(_int(s['users_active'])),
+                Pill(
+                  '${s['relay_state'] ?? '—'}',
+                  tone: _relayTone('${s['relay_state']}'),
+                ),
+                Pill(
+                  _dbLabel('${s['db_state']}'),
+                  tone: _dbTone('${s['db_state']}'),
+                ),
+                s['online'] == true
+                    ? const Pill('آنلاین', tone: PayeshTone.success)
+                    : Pill(
+                        'آفلاین · ${_ago(_int(s['stale_ms']))}',
+                        tone: PayeshTone.danger,
+                      ),
+              ],
+          ],
+        ),
+      );
     } else {
-      children.add(const Notice(
-        'هنوز هیچ مدرسه‌ای ضربان قلب نفرستاده است. وقتی سرور مدارس با '
-        'PAYESH_MONITOR_URL و PAYESH_MONITOR_SECRET بالا بیاید، این جدول پر می‌شود.',
-      ));
+      children.add(
+        const Notice(
+          'هنوز هیچ مدرسه‌ای ضربان قلب نفرستاده است. وقتی سرور مدارس با '
+          'PAYESH_MONITOR_URL و PAYESH_MONITOR_SECRET بالا بیاید، این جدول پر می‌شود.',
+        ),
+      );
     }
 
     if (infra.isNotEmpty) {
       children.add(const SizedBox(height: 12));
-      children.add(OwnerTable(
-        key: const Key('fleet-infra'),
-        columns: const ['سرویس', 'وضعیت', 'کد', 'تأخیر', 'آخرین بررسی'],
-        rows: [
-          for (final it in infra)
-            [
-              '${it['name'] ?? '—'}',
-              it['ok'] == true
-                  ? const Pill('سالم', tone: PayeshTone.success)
-                  : const Pill('قطع', tone: PayeshTone.danger),
-              faNumber(_int(it['status'])),
-              '${faNumber(_int(it['ms']))} ms',
-              _at(it['checked_at']),
-            ],
-        ],
-      ));
+      children.add(
+        OwnerTable(
+          key: const Key('fleet-infra'),
+          columns: const ['سرویس', 'وضعیت', 'کد', 'تأخیر', 'آخرین بررسی'],
+          rows: [
+            for (final it in infra)
+              [
+                '${it['name'] ?? '—'}',
+                it['ok'] == true
+                    ? const Pill('سالم', tone: PayeshTone.success)
+                    : const Pill('قطع', tone: PayeshTone.danger),
+                faNumber(_int(it['status'])),
+                '${faNumber(_int(it['ms']))} ms',
+                _at(it['checked_at']),
+              ],
+          ],
+        ),
+      );
     }
 
-    return Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: children);
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: children,
+    );
   }
 
   /* ── بخش ۲: سلامت API پلتفرم (همان بخش پیشین) ───────────────────── */
@@ -153,19 +192,29 @@ class _HealthPageState extends OwnerPageState<HealthPage> {
             [
               'نمونهٔ سرور',
               x['mode'] == 'local'
-                  ? const Pill('سرور مستقل', key: Key('health-local'), tone: PayeshTone.success)
+                  ? const Pill(
+                      'سرور مستقل',
+                      key: Key('health-local'),
+                      tone: PayeshTone.success,
+                    )
                   : Code('${x['instance'] ?? '—'}'),
             ],
             [
               'پیش‌فرض محتوا',
               Pill(
-                x['content_default'] == 'deny' ? 'رد (Default Deny)' : '${x['content_default']}',
+                x['content_default'] == 'deny'
+                    ? 'رد (Default Deny)'
+                    : '${x['content_default']}',
                 tone: PayeshTone.success,
               ),
             ],
             [
               'وضعیت امنیت',
-              Pill('${x['security'] ?? 'UNKNOWN'}', key: const Key('health-security'), tone: PayeshTone.warning),
+              Pill(
+                '${x['security'] ?? 'UNKNOWN'}',
+                key: const Key('health-security'),
+                tone: PayeshTone.warning,
+              ),
             ],
           ],
         ),
@@ -193,11 +242,17 @@ List<Widget> _databaseRows(Map<String, Object?> x) {
       key: const Key('health-db'),
       columns: const ['دیتابیس پنل', 'مقدار'],
       rows: [
-        ['وضعیت', Pill(st.$1, key: Key('health-db-${d['state']}'), tone: st.$2)],
+        [
+          'وضعیت',
+          Pill(st.$1, key: Key('health-db-${d['state']}'), tone: st.$2),
+        ],
         ['صندوقچه', Code('${d['bucket'] ?? '—'}')],
         ['آخرین همگام‌سازی', faDate(d['last_sync_at'])],
         if (d['error'] is String) ['خطا', '${d['error']}'],
-        ['سرورهای مدرسهٔ پیرو', servers is num ? faNumber(servers.toInt()) : '—'],
+        [
+          'سرورهای مدرسهٔ پیرو',
+          servers is num ? faNumber(servers.toInt()) : '—',
+        ],
       ],
     ),
     Notice(
