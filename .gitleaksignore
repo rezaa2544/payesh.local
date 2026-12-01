@@ -1,6 +1,7 @@
 # Gitleaks baseline - historical findings reviewed 2026-11-28 (CI hardening task).
 # All 52 findings are test vectors/fixtures, third-party sqlite3mc sources, or local sim keys.
 # No real production secret was found. New findings outside this baseline fail the security-scan workflow.
+# 2026-12-01: فیکسچر مرورشدهٔ tests/fleet-report.js (const SECRET — رمز تست مانیتور دروغین، فقط لوکال) اضافه شد؛ هیچ راز واقعی نیست.
 # 2026-11-29: اثر انگشت grades_wave3_test.dart از خط ۲۰ به ۲۱ منتقل شد (a4f13857 یک خط بالا افزود)؛ همان فیکسچر مرورشده (const secret32 — کلید تست ویجت) است، هیچ فیکسچر/راز جدیدی به baseline اضافه نشد.
 apps/payesh/app/test/attendance_wave2_test.dart:generic-api-key:20
 apps/payesh/app/test/family_wave5_test.dart:generic-api-key:24
@@ -48,6 +49,7 @@ tests/fixtures/apksigner-37/v2-only.txt:generic-api-key:16
 tests/fixtures/apksigner-37/v2-only.txt:generic-api-key:17
 tests/fixtures/apksigner-37/v2-v3.txt:generic-api-key:16
 tests/fixtures/apksigner-37/v2-v3.txt:generic-api-key:17
+tests/fleet-report.js:generic-api-key:61
 tests/host-probe-115.js:generic-api-key:38
 tests/host-probe-115.js:jwt:156
 # 2026-12-01: فیکسچر مرورشدهٔ آزمون مانیتور ناوگان (کلید ingest تقلبی «test-ingest-secret-0123456789» برای سرور mock محلی؛ commit 0b33fe6). هیچ راز واقعی نیست.
@@ -64,6 +66,7 @@ tools/sim/docker-compose.sim.yml:generic-api-key:84
 56ffb978f6e6cc9a7debf3fd65b91e82d5281852:apps/payesh/app/test/family_wave5_test.dart:generic-api-key:22
 572852c059a74ca2d2f8e7d2531a5ab714a9bedb:apps/payesh/app/test/notices_wave4_test.dart:generic-api-key:19
 5fc895d9bfe6c8de9bb796076bdcb35fa45fab01:apps/payesh/app/test/notices_wave4_test.dart:generic-api-key:19
+72c8db6948e62e1c67d1128c69513bb2effddf0f:tests/fleet-report.js:generic-api-key:60
 776e2308eacef11cfb2312a60740cacbe1343b61:docs/cloud/reports/evidence/cc15-gate.txt:generic-api-key:24
 776e2308eacef11cfb2312a60740cacbe1343b61:docs/cloud/reports/evidence/cc15-raw-drill.txt:generic-api-key:12
 99bb564fa2cdfcf924a141688f11efb541106eaa:tests/direct-sync-108.js:generic-api-key:46
