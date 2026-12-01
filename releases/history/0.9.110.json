@@ -1,6 +1,6 @@
 {
   "version": "0.9.110",
-  "built_at": "2026-12-01T04:35:09.067Z",
+  "built_at": "2026-12-01T06:22:22.828Z",
   "notes": [
     "نسخهٔ وب مدرسه حالا یک PWA واقعی است: سرویس‌ورکر شل برنامه را کش می‌کند تا برنامه آفلاین باز شود و آیکون نصب‌پذیر دارد (قبلاً sw.js خالی بود)؛ آپدیت دلتا مثل قبل است."
   ],
@@ -515,8 +515,8 @@
     {
       "path": "server/report-edge.js",
       "kind": "server",
-      "sha256": "00076f9a5ab75c3e2d0b48e09f8bfbd7d5692efbfb7d3803c5e60b007b906f69",
-      "size": 11813
+      "sha256": "35dac42756f17f05da900935af0f07cb5f059b6055b868d6d8cadc4acfed47a2",
+      "size": 11858
     },
     {
       "path": "server/s3-https.js",
@@ -692,6 +692,6 @@
     "server": 79
   },
   "client_size": 1694022,
-  "server_size": 1278867,
-  "total_size": 2972889
+  "server_size": 1278912,
+  "total_size": 2972934
 }

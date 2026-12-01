@@ -119,7 +119,7 @@ async function publish(store, dataDir, { day, log } = {}) {
   if (!cfg.enabled) return { ok: false, error: 'not_configured' };
   const master = loadOrCreateMaster(dataDir);
   const tag = String(day || new Date().toLocaleDateString('fa-IR')).slice(0, 40);
-  const slug = /^[A-Za-z0-9_-]+$/.test(tag) ? tag : 'd' + crypto.createHash('sha1').update(tag).digest('hex').slice(0, 10); /* مسیر Pages فقط ASCII */
+  const slug = /^[A-Za-z0-9_-]+$/.test(tag) ? tag : 'd' + crypto.createHash('sha256').update(tag).digest('hex').slice(0, 10); /* مسیر Pages فقط ASCII؛ هش فقط شناسهٔ مسیر است */
   const www = path.join(dataDir, WWW_DIR);
   fs.mkdirSync(path.join(www, slug), { recursive: true });
   const students = store.all('users').filter(u => u.role === 'student' && u.active !== false);
