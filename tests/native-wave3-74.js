@@ -132,7 +132,7 @@ function nw3Semantics(s) {
   const dw = /static const Set<String> writers = \{([^}]+)\};/.exec(b);
   assert(dw && JSON.stringify(dw[1].split(',').map(x => x.trim().replace(/'/g, '')).sort()) === JSON.stringify(w), 'writers ≠ policy ' + w);
   // roster
-  assert(/u\.role === 'student' && Number\(u\.class_id\) === Number\(sel\.class\) && u\.active !== false/.test(webGrades(s)), 'web roster rule changed');
+  assert(/rosterStudent\(u\) && Number\(u\.class_id\) === Number\(sel\.class\)/.test(webGrades(s)), 'web roster rule changed');
   assert(/engine\.byRef\('users', 'class_id', classId\)/.test(b) && /if \(u\.data\['role'\] != 'student'\) continue;/.test(b) && /u\.data\['active'\] == false/.test(b), 'Dart roster must be active students of the class');
   return '0..20 · skip empty/unchanged · ' + dartKeys.length + ' fields · kind/status = web · writers=' + w.join('/');
 }

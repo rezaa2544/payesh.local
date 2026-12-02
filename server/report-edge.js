@@ -127,7 +127,7 @@ async function publish(store, dataDir, { day, log } = {}) {
   const slug = /^[A-Za-z0-9_-]+$/.test(tag) ? tag : 'd' + crypto.createHash('sha256').update(tag).digest('hex').slice(0, 10); /* مسیر Pages فقط ASCII؛ هش فقط شناسهٔ مسیر است */
   const www = path.join(dataDir, WWW_DIR);
   fs.mkdirSync(path.join(www, slug), { recursive: true });
-  const students = store.all('users').filter(u => u.role === 'student' && u.active !== false);
+  const students = store.all('users').filter(u => u.role === 'student' && u.active !== false && u.active !== 0);
   const links = store.all('parent_links') || [];
   const filesMap = {};
   const rows = [];

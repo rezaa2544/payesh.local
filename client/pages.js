@@ -822,7 +822,7 @@ PAGES.attendance = (params) => {
     const classes = sortBy(list('classes').filter(c => S.role !== 'teacher' || mine.has(Number(c.id))), 'name');
     return pageHead('حضور و غیاب', 'کلاس را انتخاب کنید') + card(classes.length
       ? `<div class="list">${classes.map(c => {
-          const n = list('users').filter(u => u.role === 'student' && Number(u.class_id) === Number(c.id)).length;
+          const n = list('users').filter(u => rosterStudent(u) && Number(u.class_id) === Number(c.id)).length;
           const done = attendanceFor(c.id, date).length;
           return `<a class="item" href="#/attendance/${c.id}">
             <div class="grow"><div class="t">${esc(c.name)}</div><div class="s">${fa(n)} دانش‌آموز · ${fa(c.grade || '')}</div></div>
@@ -831,7 +831,7 @@ PAGES.attendance = (params) => {
       : empty('کلاسی به شما تخصیص نیافته است.'));
   }
 
-  const roster = sortBy(list('users').filter(u => u.role === 'student' && Number(u.class_id) === clsId && u.active !== false), 'name');
+  const roster = sortBy(list('users').filter(u => rosterStudent(u) && Number(u.class_id) === clsId), 'name');
   const existing = new Map(attendanceFor(clsId, date).map(a => [Number(a.student_id), a]));
   const cls = byId('classes', clsId) || {};
   const draft = S.attDraft && S.attDraft.key === clsId + ':' + date ? S.attDraft : (S.attDraft = { key: clsId + ':' + date, map: new Map() });
@@ -1061,7 +1061,7 @@ PAGES.grades = (params) => {
     if (!terms.includes(sel.term)) sel.term = terms[0];
     const retakeOnly = scheme === 'numeric' && sel.term === RETAKE_TERM;
     const retakeIds = retakeOnly ? new Set(retakeRows(sel.class, sel.subject).map(r => Number(r.student_id))) : null;
-    const roster = sortBy(list('users').filter(u => u.role === 'student' && Number(u.class_id) === Number(sel.class) && u.active !== false
+    const roster = sortBy(list('users').filter(u => rosterStudent(u) && Number(u.class_id) === Number(sel.class)
       && (!retakeIds || retakeIds.has(Number(u.id)))), 'name');
     const subject = byId('subjects', sel.subject) || {};
     const existing = new Map(list('grades')
@@ -1145,7 +1145,7 @@ PAGES.students = () => {
   const myClasses = new Set(list('schedule').filter(s => Number(s.teacher_id) === Number(S.user.id)).map(s => Number(s.class_id)));
   /* ردیف ۱۸۷: همهٔ دانش‌آموزان فقط برای مدیر/معاون (سرور هم همین را می‌دهد) */
   const all = S.role === 'manager';
-  const students = sortBy(list('users').filter(u => u.role === 'student' && (all || myClasses.has(Number(u.class_id)))), 'name');
+  const students = sortBy(list('users').filter(u => rosterStudent(u) && (all || myClasses.has(Number(u.class_id)))), 'name');
   const q = (S.q || '').trim();
   const rows = students.filter(s => !q || String(s.name).includes(q));
   return `${pageHead(all ? 'دانش‌آموزان مدرسه' : 'دانش‌آموزان من', fa(students.length) + ' نفر', '')}
@@ -1215,7 +1215,7 @@ PAGES.users = () => {
   /* ردیف ۲۰۴: همان قاعدهٔ صفحهٔ پایه و رشته — «پایه دهم»، «۱۰» و «دهم» یک گزینه‌اند و هر سه را می‌گیرند */
   const hit = (v, want, key) => !want || (want === '-' ? !v : key(v) === key(want));
   if (gf || bf) users = users.filter(u => hit(gradeOf(u), gf, gradeKey) && hit(branchOf(u), bf, defKey));
-  const studentsAll = list('users').filter(u => u.role === 'student');
+  const studentsAll = list('users').filter(u => rosterStudent(u));
   const optsOf = (kind, of) => {
     const key = kind === 'grade' ? gradeKey : defKey;
     const m = new Map();
@@ -1542,7 +1542,7 @@ PAGES.followup = () => {
 
   const insMap = insightsAllMap();
   const attention = list('users')
-    .filter(u => u.role === 'student' && u.active !== false)
+    .filter(u => rosterStudent(u))
     .map(u => ({ u, r: insMap[Number(u.id)] }))
     .filter(x => x.r && x.r.needs_attention)
     .sort((a, b) => (b.r.weak.length + b.r.declining.length + (b.r.high_absence ? 1 : 0)) -
@@ -1680,7 +1680,7 @@ PAGES.classes = () => {
   if (S.role !== 'manager') return pageHead('کلاس‌ها') + empty('دسترسی ندارید.');
   const all = sortBy(list('classes'), 'name');
   const subjects = sortBy(list('subjects'), 'name');
-  const countOf = id => list('users').filter(u => u.role === 'student' && Number(u.class_id) === Number(id)).length;
+  const countOf = id => list('users').filter(u => rosterStudent(u) && Number(u.class_id) === Number(id)).length;
   /* گروه‌های خودکارِ ورود دسته‌ایِ قدیمی (kind='group') دیگر کلاس نیستند؛
      کلاس فقط چیزی است که مدیر خودش ساخته است. */
   const rooms = sortBy(all.filter(c => String(c.kind || '') === 'room'), 'name');
@@ -1864,7 +1864,7 @@ PAGES.fees = () => {
   const items = feeList('fee_items').sort((a, b) => String(b.due_date || '').localeCompare(String(a.due_date || '')));
   const assigns = feeList('fee_assignments');
   const pays = feeList('fee_payments');
-  const students = sortBy(list('users').filter(u => u.role === 'student' && u.active !== false), 'name');
+  const students = sortBy(list('users').filter(u => rosterStudent(u)), 'name');
   const classes = sortBy(list('classes').filter(c => String(c.kind || 'class') !== 'room'), 'name');
   const tot = feeDebtOf(assigns, pays);
   const openAssigns = feeAssignmentDebts(assigns, pays).filter(a => !a.settled);
@@ -1960,7 +1960,7 @@ function feeItemFormHtml(it) {
   const e = it && it.id;
   const sel = (name, pairs, val) => `<select class="input" name="${name}">${pairs.map(([v, t]) => `<option value="${esc(v)}" ${String(v) === String(val == null ? '' : val) ? 'selected' : ''}>${esc(t)}</option>`).join('')}</select>`;
   const classes = sortBy(list('classes').filter(c => String(c.kind || 'class') !== 'room'), 'name').map(c => [c.id, c.name]);
-  const students = sortBy(list('users').filter(u => u.role === 'student' && u.active !== false), 'name').map(u => [u.id, u.name]);
+  const students = sortBy(list('users').filter(u => rosterStudent(u)), 'name').map(u => [u.id, u.name]);
   return `<form data-form="fee-item">
     ${e ? `<input type="hidden" name="id" value="${esc(it.id)}">` : ''}
     <div class="row">
@@ -2066,7 +2066,7 @@ PAGES.reports = () => {
 };
 
 function classReportTable(classId) {
-  const roster = sortBy(list('users').filter(u => u.role === 'student' && Number(u.class_id) === Number(classId)), 'name');
+  const roster = sortBy(list('users').filter(u => rosterStudent(u) && Number(u.class_id) === Number(classId)), 'name');
   const subs = [...new Set(list('grades').filter(g => Number(g.class_id) === Number(classId)).map(g => g.subject_id))]
     .sort((a, b) => alphaCompare((byId('subjects', a) || {}).name, (byId('subjects', b) || {}).name));
   const att = list('attendance').filter(a => Number(a.class_id) === Number(classId));
@@ -2562,7 +2562,7 @@ PAGES.pmsgs = () => {
 PAGES.cstudents = () => {
   if (S.role !== 'counselor' && S.role !== 'manager') return pageHead('دانش‌آموزان') + empty('دسترسی ندارید.');
   const q = String(S.cq || '').trim();
-  const rows = sortBy(list('users').filter(u => u.role === 'student' && u.active !== false && !u.deleted && (!q || String(u.name || '').includes(q))), 'name');
+  const rows = sortBy(list('users').filter(u => rosterStudent(u) && !u.deleted && (!q || String(u.name || '').includes(q))), 'name');
   return `${pageHead('دانش‌آموزان', fa(rows.length) + ' نفر')}
   <div class="card tight"><input class="input" id="cq-search" data-focus-key="cq-search" data-search="cq" placeholder="جستجوی نام…" value="${esc(q)}"></div>
   ${rows.length ? card(`<div class="list" data-cst-list="1">${rows.slice(0, 300).map(u => `<a class="item" href="#/cstudent/${u.id}" data-cst-row="${u.id}"><div class="grow">
@@ -2601,7 +2601,7 @@ PAGES.cstudent = (params) => {
 
 function actPmsgAdd(pick) {
   if (S.role === 'counselor') {
-    const studs = sortBy(list('users').filter(u => u.role === 'student' && u.active !== false && !u.deleted), 'name');
+    const studs = sortBy(list('users').filter(u => rosterStudent(u) && !u.deleted), 'name');
     S.modalTitle = 'تعیین وقت ملاقات برای اولیا';
     return modal(`<form data-form="pmsg">
       <label class="field"><span>دانش‌آموز</span><select class="input" name="student_id" required>
@@ -2698,7 +2698,7 @@ function actCrefAdd(pick, presetReason) {
   /* ردیف ۲۲۳: «ارجاع خودکار» — علت از سیگنال‌های تحلیل خودکار پر می‌شود؛ مدیر/دبیر فقط تأیید می‌کند */
   const preset = String(presetReason || '').trim();
   const mine = S.role === 'teacher' ? myTeachClassIds() : null;
-  const studs = sortBy(list('users').filter(u => u.role === 'student' && u.active !== false && (!mine || mine.has(Number(u.class_id)))), 'name');
+  const studs = sortBy(list('users').filter(u => rosterStudent(u) && (!mine || mine.has(Number(u.class_id)))), 'name');
   S.modalTitle = 'ارجاع به مشاور';
   modal(`<form data-form="cref">
     <label class="field"><span>دانش‌آموز</span><select class="input" name="student_id" required>
@@ -3509,7 +3509,7 @@ async function actAttendanceSave(classId, bell) {
     /* اگر چیزی دستی تغییر نکرده، همه «حاضر» فرض می‌شوند */
   }
   const date = todayISO();
-  const roster = list('users').filter(u => u.role === 'student' && Number(u.class_id) === Number(classId));
+  const roster = list('users').filter(u => rosterStudent(u) && Number(u.class_id) === Number(classId));
   const existing = new Map(attendanceFor(classId, date).map(a => [Number(a.student_id), a]));
   /* ردیف ۱۹۷ Q10: روز تعطیل/غیرحضوری ⇒ غیبت و تأخیر ثبت نمی‌شود (سرور هم day_off می‌دهد) */
   const off = dayOffOf(date);
@@ -3630,7 +3630,7 @@ function actLeaveAdd() {
   /* ردیف ۱۹۷: مدیر برای هر دانش‌آموز ثبت می‌کند (تماس تلفنی ولی)؛ ولی فقط برای فرزند خودش */
   const manager = S.role === 'manager';
   const kids = S.role === 'parent' ? myChildren()
-    : manager ? sortBy(list('users').filter(u => u.role === 'student' && u.active !== false), 'name') : [S.user];
+    : manager ? sortBy(list('users').filter(u => rosterStudent(u)), 'name') : [S.user];
   S.modalTitle = manager ? 'ثبت مرخصی دانش‌آموز' : 'درخواست مرخصی';
   modal(`<form data-form="leave">
     <label class="field"><span>دانش‌آموز</span><select class="input" name="student_id">

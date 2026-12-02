@@ -75,7 +75,9 @@ function nw2Semantics(s) {
   const web = s.pages.slice(s.pages.indexOf('async function actAttendanceSave'));
   const fn = web.slice(0, web.indexOf('\n}\n'));
   // roster
-  assert(/u\.role === 'student' && Number\(u\.class_id\) === Number\(classId\)/.test(fn), 'web roster rule changed — re-check parity');
+  assert(/rosterStudent\(u\) && Number\(u\.class_id\) === Number\(classId\)/.test(fn), 'web roster rule changed — re-check parity');
+  // وب: همان قانون Flutter (role student + active) در تابع مشترک rosterStudent
+  assert(/function rosterStudent\(u\) \{ return u && u\.role === 'student' && u\.active !== false && u\.active !== 0; \}/.test(s.pages), 'web rosterStudent rule changed — re-check parity');
   // ردیف ۱۹۷-Q04: همان class_id، یا (بی‌کلاس) عضو گروه «پایه + رشته» همان کلاس — سرور همین
   // دانش‌آموزان را با structure-repair به همان کلاس وصل می‌کند، پس وب پس از همگام‌سازی همین را می‌بیند
   const member = /static bool _isMember\([\s\S]*?\n  \}/.exec(b);
