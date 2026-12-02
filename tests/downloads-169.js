@@ -16,6 +16,7 @@
    ═══════════════════════════════════════════════════════════════════ */
 const fs = require('fs');
 const path = require('path');
+const { pathToFileURL } = require('node:url');
 
 const ROOT = path.resolve(__dirname, '..');
 const read = (p) => fs.readFileSync(path.join(ROOT, p), 'utf8');
@@ -129,7 +130,7 @@ function runAll(M, f, body) {
 }
 
 (async () => {
-  const M = await import(path.join(ROOT, 'tools/release/downloads.mjs'));
+  const M = await import(pathToFileURL(path.join(ROOT, 'tools/release/downloads.mjs')).href);
   const f = files();
   const body = M.releaseBody({ school_build: 1, owner_build: 1, data_service: '0.0.0', commit: 'abc' });
   check('DP-01', 'README downloads block = generator output', () => RULES.inSync(f, M));

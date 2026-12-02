@@ -4,13 +4,14 @@
    (باگ واقعی روی گوشی کاربر: دامنه placeholder خالی می‌داد، صندوقچه فهرست تازه و پر
    داشت، ولی آینه برای همیشه خالی می‌ماند و گوشیِ پشت VPN هیچ سروری پیدا نمی‌کرد.) */
 const path = require('path');
+const { pathToFileURL } = require('node:url');
 const { spawnSync } = require('child_process');
 const ROOT = path.resolve(__dirname, '..');
 let passed = 0, failed = 0;
 const assert = (c, m) => { if (!c) throw new Error(m); };
 
 (async () => {
-  const { pickMirrorDoc, normalizeMirrorDoc } = await import(path.join(ROOT, 'tools/directory-mirror.mjs'));
+  const { pickMirrorDoc, normalizeMirrorDoc } = await import(pathToFileURL(path.join(ROOT, 'tools/directory-mirror.mjs')).href);
   const row = { instance: 'srv-1', school: 'مدرسه', lan: ['http://192.168.1.10:8080'], public_url: 'https://x.trycloudflare.com', public_urls: ['https://x.trycloudflare.com'], at: '2026-11-29T00:00:00.000Z' };
   const empty = { v: 1, kind: 'payesh-school-servers', at: '2026-11-27T00:00:00.000Z', servers: [] };
   const full = { v: 1, kind: 'payesh-school-servers', at: '2026-11-29T00:00:00.000Z', servers: [row] };

@@ -2,10 +2,11 @@
 // Real repository first (must pass), then in-memory mutations (each must be caught with its code).
 'use strict';
 const path = require('node:path');
+const { pathToFileURL } = require('node:url');
 
 (async () => {
   const root = path.join(__dirname, '..');
-  const m = await import(path.join(root, 'tools', 'parity-128.mjs'));
+  const m = await import(pathToFileURL(path.join(root, 'tools', 'parity-128.mjs')).href);
   const base = m.loadRepo(root);
   const matrix = JSON.parse(base.read(m.MATRIX));
   let failures = 0;
