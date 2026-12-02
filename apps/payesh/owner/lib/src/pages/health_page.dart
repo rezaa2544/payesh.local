@@ -140,11 +140,15 @@ class _HealthPageState extends OwnerPageState<HealthPage> {
                 faNumber(_int(s['users_active'])),
                 Pill(
                   '${s['relay_state'] ?? '—'}',
-                  tone: fresh ? _relayTone('${s['relay_state']}') : PayeshTone.warning,
+                  tone: fresh
+                      ? _relayTone('${s['relay_state']}')
+                      : PayeshTone.warning,
                 ),
                 Pill(
                   _dbLabel('${s['db_state']}'),
-                  tone: fresh ? _dbTone('${s['db_state']}') : PayeshTone.warning,
+                  tone: fresh
+                      ? _dbTone('${s['db_state']}')
+                      : PayeshTone.warning,
                 ),
                 !fresh
                     ? const Pill('نامعلوم', tone: PayeshTone.warning)
