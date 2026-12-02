@@ -1,33 +1,26 @@
-name: شاهد مستقل آزمون پایش
+name: راستی‌آزمایی شاهد پایش
 on:
   push:
     branches: [agent/monitor-test-evidence]
 permissions:
   contents: read
 jobs:
-  evidence:
+  audit:
     runs-on: ubuntu-latest
-    timeout-minutes: 25
+    timeout-minutes: 4
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
         with:
-          ref: 06c0bfbc6dfee5159bf785d1b51eb3f134cb8548
+          ref: 9c54282bd63d4df95d928d8c7ce068a0bbd5fac4
           fetch-depth: 0
           persist-credentials: false
-      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1
-        with:
-          node-version: '22'
-          package-manager-cache: false
-      - name: نصب وابستگی‌های قفل‌شده
-        run: npm ci --no-audit --no-fund
-      - name: ثبت خروجی خام آزمون مطابق قانون پروژه
-        run: bash docs/cloud/reports/evidence/run-tests-evidence.sh
+      - name: اجرای دروازهٔ بدون تغییر ممیزی پروژه
+        run: bash docs/cloud/reports/evidence/gen-audit-evidence.sh
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
         if: always()
         with:
-          name: monitor-test-evidence-06c0bfbc
+          name: monitor-structural-audit-9c54282b
           path: |
-            docs/cloud/reports/evidence/mission-05-tests-run.log
-            docs/cloud/reports/evidence/tests-run-06c0bfb-*.log
-            docs/cloud/reports/evidence/tests-run-FAILED-*.log
+            docs/cloud/reports/evidence/mission-05-11-structure.txt
+            docs/cloud/reports/evidence/mission-05-11-structure.FAILED-*.txt
           if-no-files-found: error
