@@ -283,8 +283,9 @@
 
     /* ── API: same-origin، بدون cookie، بدون redirect ───────────────── */
     function api(method, path, body, signal) {
+      var sentSession = session;
       var headers = { accept: 'application/json', 'x-request-id': requestId() };
-      if (session) headers.authorization = 'Bearer ' + session.token;
+      if (sentSession) headers.authorization = 'Bearer ' + sentSession.token;
       var init = { method: method, headers: headers, credentials: 'omit', redirect: 'error', cache: 'no-store' };
       if (signal) init.signal = signal;
       if (body !== undefined) { headers['content-type'] = 'application/json'; init.body = JSON.stringify(body); }
@@ -293,7 +294,7 @@
         if (ct.indexOf('application/json') !== 0) return { ok: false, status: res.status, kind: 'bad_response', body: null };
         return res.json().then(function (j) {
           var out = { ok: res.status >= 200 && res.status < 300 && j && j.ok !== false, status: res.status, body: j };
-          if (res.status === 401 && session) { session = null; flash('error', ERRORS.unauthorized); render(); }
+          if (res.status === 401 && sentSession && session === sentSession) { session = null; flash('error', ERRORS.unauthorized); render(); }
           return out;
         }, function () { return { ok: false, status: res.status, kind: 'bad_response', body: null }; });
       }, function () { return { ok: false, status: 0, kind: 'network', body: null }; });

@@ -224,18 +224,20 @@ export class FleetStore2 {
     // samples just before the window because their coverage may overlap it.
     const from = Math.floor((windowStart - COVER_MS) / 60000);
     const to = Math.floor(now / 60000);
-    const rows = this.sql.exec(
-      'SELECT minute FROM samples WHERE school_id = ? AND minute >= ? AND minute <= ? ORDER BY minute',
-      schoolId, from, to).toArray();
-    let covered = 0;
-    let coveredUntil = windowStart;
-    for (const row of rows) {
-      const start = Math.max(windowStart, Number(row.minute) * 60000);
-      const end = Math.min(now, Number(row.minute) * 60000 + COVER_MS);
-      const uncoveredStart = Math.max(start, coveredUntil);
-      if (end > uncoveredStart) covered += end - uncoveredStart;
-      coveredUntil = Math.max(coveredUntil, end);
-    }
+    // All intervals have equal length, so the immediately previous sample has
+    // the furthest previous end. Aggregate in SQLite; do not transfer each row
+    // to JavaScript for every school and window.
+    const row = this.sql.exec(`
+      WITH ordered AS (
+        SELECT minute, LAG(minute) OVER (ORDER BY minute) AS previous
+        FROM samples WHERE school_id = ? AND minute >= ? AND minute <= ?
+      )
+      SELECT COALESCE(SUM(MAX(0,
+        MIN(?, minute * 60000 + ?) -
+        MAX(?, minute * 60000, COALESCE(previous * 60000 + ?, ?))
+      )), 0) AS covered FROM ordered`,
+      schoolId, from, to, now, COVER_MS, windowStart, COVER_MS, windowStart).toArray()[0];
+    const covered = Number(row?.covered || 0);
     return Math.min(100, Math.round((covered / windowMs) * 1000) / 10);
   }
   _schoolRows(now) {

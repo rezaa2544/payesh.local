@@ -6430,7 +6430,7 @@ async function waitFor(fn, ms = 15000) {
   /* پایش ناوگان: پوشش واقعی، بدون شمارش دوباره یا زمان آینده. */
   await test('پایش ناوگان: بازه‌های پوشش، مرزها و جداسازی مدارس', async () => {
     const { spawnSync } = require('child_process');
-    const r = spawnSync(process.execPath, ['--disable-warning=ExperimentalWarning', path.join(ROOT, 'tests/monitor-coverage.cjs')], { encoding: 'utf8', cwd: ROOT, timeout: 60000 });
+    const r = spawnSync(process.execPath, ['--experimental-sqlite', '--disable-warning=ExperimentalWarning', path.join(ROOT, 'tests/monitor-coverage.cjs')], { encoding: 'utf8', cwd: ROOT, timeout: 60000 });
     assert.strictEqual(r.status, 0, 'monitor-coverage: ' + (r.stdout || '') + (r.stderr || ''));
     console.log('    ' + r.stdout.trim().split('\n').pop());
   });
@@ -6442,7 +6442,7 @@ async function waitFor(fn, ms = 15000) {
   });
   await test('مانیتور: هشدار رکوردهای دارای برچسب شبیه‌سازی', async () => {
     const { spawnSync } = require('child_process');
-    const r = spawnSync(process.execPath, ['--disable-warning=ExperimentalWarning', path.join(ROOT, 'tests/monitor-simulation.cjs')], { encoding: 'utf8', cwd: ROOT, timeout: 60000 });
+    const r = spawnSync(process.execPath, ['--experimental-sqlite', '--disable-warning=ExperimentalWarning', path.join(ROOT, 'tests/monitor-simulation.cjs')], { encoding: 'utf8', cwd: ROOT, timeout: 60000 });
     assert.strictEqual(r.status, 0, 'monitor-simulation: ' + (r.stdout || '') + (r.stderr || ''));
     console.log('    ' + r.stdout.trim().split('\n').pop());
   });

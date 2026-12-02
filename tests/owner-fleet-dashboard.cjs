@@ -22,18 +22,19 @@ async function setup(dashboard, report) {
   win.setTimeout = fn => { const id = ++timeoutId; timeouts.set(id, fn); return id; };
   win.clearTimeout = id => timeouts.delete(id);
   let reportBody = report;
+  let resolveUnauthorized;
   let calls = 0;
   const fetch = async url => {
     let body;
     if (url.endsWith('/dashboard')) body = dashboard === null ? { ok: false, error: 'internal_error' } : { ok: true, dashboard };
-    else if (url.endsWith('/health/fleet/report')) { calls++; if (reportBody === 'hang') return new Promise(() => {}); body = reportBody; }
+    else if (url.endsWith('/health/fleet/report')) { calls++; if (reportBody === 'hang') return new Promise(() => {}); if (reportBody === 'deferred-401') return new Promise(r => { resolveUnauthorized = () => r({ status: 401, headers: { get: () => 'application/json' }, json: async () => ({ ok: false, error: 'unauthorized' }) }); }); body = reportBody; }
     else body = { ok: true, tenants: [] };
     return { status: 200, headers: { get: () => 'application/json' }, json: async () => body };
   };
   win.eval(js);
   const app = win.OwnerPanel.createApp({ document: win.document, window: win, fetch, session });
   await app.start(); await tick();
-  return { win, doc: win.document, app, setReport: r => { reportBody = r; }, timer: () => timer, expire: () => { for (const [id, fn] of timeouts) { timeouts.delete(id); fn(); } }, calls: () => calls, close: () => dom.window.close() };
+  return { win, doc: win.document, app, setReport: r => { reportBody = r; }, timer: () => timer, expire: () => { for (const [id, fn] of timeouts) { timeouts.delete(id); fn(); } }, calls: () => calls, rejectOldSession: () => resolveUnauthorized(), close: () => dom.window.close() };
 }
 (async () => {
   let passed = 0;
@@ -41,6 +42,14 @@ async function setup(dashboard, report) {
   const zero = { subscriptions: 0, plans: 0, active_users: 0, open_grants: 0 };
   const active = { subscriptions: 1, plans: 1, active_users: 1, open_grants: 0 };
   const valid = () => ({ ok: true, configured: true, reachable: true, generated_at: Date.now(), kpi: { ...baseKpi } });
+  await test('پاسخ ۴۰۱ نشست قبلی، نشست تازه حتی با همان توکن را پاک نمی‌کند', async () => {
+    const x = await setup(active, valid());
+    x.setReport('deferred-401'); x.timer()(); await tick();
+    assert.equal(x.app.setSession(session), true);
+    x.rejectOldSession(); await tick();
+    assert.ok(x.app.session, 'new session was cleared by an old request');
+    x.close();
+  });
   await test('داشبورد خالی هم پایش واقعی را نشان می‌دهد', async () => {
     const x = await setup(zero, valid());
     assert.ok(x.doc.querySelector('#dash-fleet')); assert.ok(x.doc.querySelector('[data-metric="fleet-online"]')); x.close();
@@ -106,5 +115,5 @@ async function setup(dashboard, report) {
     x.timer()(); await tick(); assert.notEqual(x.doc.querySelector('[data-metric="fleet-online"]').textContent, first);
     assert.ok(x.calls() >= 2); await x.app.show('plans'); assert.equal(x.timer(), null); x.close();
   });
-  console.log('TOTAL ' + passed + '/12');
+  console.log('TOTAL ' + passed + '/13');
 })().catch(e => { console.error(e.stack || e); process.exitCode = 1; });

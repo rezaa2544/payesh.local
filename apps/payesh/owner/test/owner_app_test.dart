@@ -16,11 +16,12 @@ Future<void> _pumpApp(
   required FakeBackend backend,
   required MemorySettingsStore store,
   Size size = const Size(1600, 1100),
+  DateTime Function()? now,
 }) async {
   tester.view.physicalSize = size;
   tester.view.devicePixelRatio = 1;
   addTearDown(tester.view.reset);
-  await tester.pumpWidget(OwnerApp(store: store, httpFactory: () => backend));
+  await tester.pumpWidget(OwnerApp(store: store, httpFactory: () => backend, now: now));
   await tester.pumpAndSettle();
 }
 
@@ -330,6 +331,37 @@ void main() {
         }
       },
     );
+
+    testWidgets('health expires infrastructure and snapshot without refresh', (tester) async {
+      var clock = 1730000000000;
+      final be = FakeBackend()
+        ..fleetRelayCheckedAt = clock - 899500
+        ..fleetReportsCheckedAt = null;
+      await _pumpApp(
+        tester,
+        backend: be,
+        store: MemorySettingsStore({'origin': _origin}),
+        now: () => DateTime.fromMillisecondsSinceEpoch(clock),
+      );
+      await _login(tester, 'owner', 'pw-owner-1');
+      await _go(tester, 'health');
+      final infra = find.byKey(const Key('fleet-infra'));
+      Finder state(String value) => find.descendant(of: infra, matching: find.text(value));
+      expect(state('سالم'), findsOneWidget);
+      expect(state('نامعلوم'), findsOneWidget);
+      expect(find.byKey(const Key('fleet-health-stale')), findsNothing);
+      clock += 600;
+      await tester.pump(const Duration(milliseconds: 600));
+      await tester.pump();
+      expect(state('سالم'), findsNothing);
+      expect(state('نامعلوم'), findsNWidgets(2));
+      clock += 900000;
+      await tester.pump(const Duration(milliseconds: 900000));
+      await tester.pump();
+      expect(find.byKey(const Key('fleet-health-stale')), findsOneWidget);
+      await _go(tester, 'dashboard');
+      expect(tester.takeException(), isNull);
+    });
 
     testWidgets('phone layout uses a drawer', (tester) async {
       await _pumpApp(

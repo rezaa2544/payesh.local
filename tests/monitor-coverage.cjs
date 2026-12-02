@@ -33,6 +33,27 @@ const { DatabaseSync } = require('node:sqlite');
   clear(); for (let i = 60; i >= 5; i -= 5) add(i); check('پوشش کامل با ضربان منظم', 100);
   clear(); add(-1); check('حذف نمونهٔ آینده', 0);
   clear(); add(6, 'other'); check('جداسازی مدرسه', 0);
+  // Compare SQL aggregation against an independent interval-union oracle.
+  let seed = 712367;
+  const rand = max => { seed = (Math.imul(seed, 1664525) + 1013904223) >>> 0; return seed % max; };
+  for (let trial = 0; trial < 150; trial++) {
+    clear();
+    const offsets = new Set();
+    for (let i = 0, count = rand(100); i < count; i++) offsets.add(rand(100) - 15);
+    for (const ago of offsets) add(ago);
+    const w = 1 + rand(90 * 60000);
+    const current = now - rand(60000);
+    const start = current - w;
+    let until = start, total = 0;
+    for (const t of [...offsets].map(ago => (nowMinute - ago) * 60000).sort((a, b) => a - b)) {
+      const end = Math.min(current, t + 360000);
+      const begin = Math.max(start, until, t);
+      if (end > begin) total += end - begin;
+      until = Math.max(until, end);
+    }
+    assert.equal(store._uptimePct('school-a', w, current), Math.min(100, Math.round(total / w * 1000) / 10), 'random trial ' + trial);
+  }
+  console.log('PASS مقایسهٔ ۱۵۰ حالت تصادفی با اجتماع بازه‌ها');
   db.close();
-  console.log('TOTAL ' + n + '/9');
+  console.log('TOTAL ' + n + '/9 + 150 randomized');
 })().catch((e) => { console.error(e.stack || e); process.exitCode = 1; });
