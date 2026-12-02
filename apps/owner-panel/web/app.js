@@ -282,10 +282,11 @@
     function flash(kind, text) { flashMsg = { kind: kind, text: text }; }
 
     /* ── API: same-origin، بدون cookie، بدون redirect ───────────────── */
-    function api(method, path, body) {
+    function api(method, path, body, signal) {
       var headers = { accept: 'application/json', 'x-request-id': requestId() };
       if (session) headers.authorization = 'Bearer ' + session.token;
       var init = { method: method, headers: headers, credentials: 'omit', redirect: 'error', cache: 'no-store' };
+      if (signal) init.signal = signal;
       if (body !== undefined) { headers['content-type'] = 'application/json'; init.body = JSON.stringify(body); }
       return Promise.resolve().then(function () { return fetchImpl(API + path, init); }).then(function (res) {
         var ct = String((res.headers && res.headers.get && res.headers.get('content-type')) || '');
@@ -613,14 +614,23 @@
       function refresh() {
         if (busy || target.isConnected === false) return;
         busy = true;
-        api('GET', '/health/fleet/report').then(function (f) {
+        var controller = typeof win.AbortController === 'function' ? new win.AbortController() : null;
+        var timeoutId;
+        var timeout = new Promise(function (resolve) {
+          timeoutId = win.setTimeout(function () {
+            if (controller) controller.abort();
+            resolve({ ok: false, kind: 'timeout' });
+          }, 10000);
+        });
+        Promise.race([api('GET', '/health/fleet/report', undefined, controller && controller.signal), timeout]).then(function (f) {
+          win.clearTimeout(timeoutId);
           busy = false;
           if (target.isConnected === false) return;
           if (!f || !f.ok || !f.body) return state('unavailable', 'دریافت گزارش پایش ناموفق بود');
           if (f.body.configured === false) return state('unconfigured', 'مانیتور پیکربندی نشده است');
           if (f.body.reachable !== true || !f.body.kpi) return state('unavailable', 'مانیتور در دسترس نیست');
           clear(target).appendChild(fleetStrip(f.body));
-        }, function () { busy = false; if (target.isConnected !== false) state('unavailable', 'دریافت گزارش پایش ناموفق بود'); });
+        }, function () { win.clearTimeout(timeoutId); busy = false; if (target.isConnected !== false) state('unavailable', 'دریافت گزارش پایش ناموفق بود'); });
       }
       state('loading', 'در حال دریافت گزارش پایش…');
       refresh();

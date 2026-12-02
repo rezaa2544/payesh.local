@@ -18,19 +18,22 @@ async function setup(dashboard, report) {
   let timer = null;
   win.setInterval = fn => { timer = fn; return 42; };
   win.clearInterval = () => { timer = null; };
+  const timeouts = new Map(); let timeoutId = 0;
+  win.setTimeout = fn => { const id = ++timeoutId; timeouts.set(id, fn); return id; };
+  win.clearTimeout = id => timeouts.delete(id);
   let reportBody = report;
   let calls = 0;
   const fetch = async url => {
     let body;
     if (url.endsWith('/dashboard')) body = dashboard === null ? { ok: false, error: 'internal_error' } : { ok: true, dashboard };
-    else if (url.endsWith('/health/fleet/report')) { calls++; body = reportBody; }
+    else if (url.endsWith('/health/fleet/report')) { calls++; if (reportBody === 'hang') return new Promise(() => {}); body = reportBody; }
     else body = { ok: true, tenants: [] };
     return { status: 200, headers: { get: () => 'application/json' }, json: async () => body };
   };
   win.eval(js);
   const app = win.OwnerPanel.createApp({ document: win.document, window: win, fetch, session });
   await app.start(); await tick();
-  return { win, doc: win.document, app, setReport: r => { reportBody = r; }, timer: () => timer, calls: () => calls, close: () => dom.window.close() };
+  return { win, doc: win.document, app, setReport: r => { reportBody = r; }, timer: () => timer, expire: () => { for (const [id, fn] of timeouts) { timeouts.delete(id); fn(); } }, calls: () => calls, close: () => dom.window.close() };
 }
 (async () => {
   let passed = 0;
@@ -84,11 +87,18 @@ async function setup(dashboard, report) {
     const x = await setup(null, valid());
     assert.ok(x.doc.querySelector('#dash-fleet')); assert.ok(x.doc.querySelector('#page .state[data-state="error"]')); x.close();
   });
+  await test('درخواست معلق از مهلت عبور کند دادهٔ قبلی سالم باقی نمی‌ماند و تلاش بعدی ممکن است', async () => {
+    const x = await setup(active, valid());
+    x.setReport('hang'); x.timer()(); await tick(); x.expire(); await tick();
+    assert.equal(x.doc.querySelector('#dash-fleet [data-fleet="status"]').getAttribute('data-state'), 'unavailable');
+    assert.equal(x.doc.querySelector('[data-metric="fleet-online"]'), null);
+    x.setReport(valid()); x.timer()(); await tick(); assert.ok(x.doc.querySelector('[data-metric="fleet-online"]')); x.close();
+  });
   await test('تازه‌سازی دوره‌ای مقدار جدید را جایگزین و تایمر را هنگام خروج پاک می‌کند', async () => {
     const x = await setup(active, valid()); const first = x.doc.querySelector('[data-metric="fleet-online"]').textContent;
     const r = valid(); r.kpi.schools_online = 2; x.setReport(r); assert.equal(typeof x.timer(), 'function');
     x.timer()(); await tick(); assert.notEqual(x.doc.querySelector('[data-metric="fleet-online"]').textContent, first);
     assert.ok(x.calls() >= 2); await x.app.show('plans'); assert.equal(x.timer(), null); x.close();
   });
-  console.log('TOTAL ' + passed + '/10');
+  console.log('TOTAL ' + passed + '/11');
 })().catch(e => { console.error(e.stack || e); process.exitCode = 1; });
