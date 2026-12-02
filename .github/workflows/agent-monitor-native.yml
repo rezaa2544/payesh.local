@@ -15,7 +15,7 @@ jobs:
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
         with:
-          ref: 4a985a32e5f480ebd46da8a120d6b9ab2b8938b5
+          ref: e9ecef9e6e970f8584420bce936e3d1885e69087
           fetch-depth: 0
           persist-credentials: false
       - name: دریافت فلاتر سنجاق‌شده با بررسی هش
