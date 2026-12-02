@@ -182,6 +182,24 @@
       "files": [
         "docs/cloud/reports/evidence/tests-run-45df4d9-20261201T165337Z.log"
       ]
+    },
+    {
+      "old": "dc80664d752b757819bc370b11cb4bd4cfcab910",
+      "new": "42ec7ba646935e84c6515d44658ee69ea990121c",
+      "kind": "rebased-or-local",
+      "source": "commit that first added the evidence file citing the old SHA",
+      "files": [
+        "docs/cloud/reports/evidence/tests-run-dc80664-20261112T052441Z.log"
+      ]
+    },
+    {
+      "old": "ddd739bdd309aad77bd3c9ebda415be1c05d4cc4",
+      "new": "42ec7ba646935e84c6515d44658ee69ea990121c",
+      "kind": "rebased-or-local",
+      "source": "commit that first added the evidence file citing the old SHA",
+      "files": [
+        "docs/cloud/reports/evidence/tests-run-ddd739b-20261112T045134Z.log"
+      ]
     }
   ]
 }
