@@ -180,15 +180,14 @@ class _DashboardScreenState extends State<DashboardScreen> {
               bordered: true,
               fontSize: twoCol ? 12 : 13.5,
               minWidth: twoCol ? null : 680,
-              fixed: twoCol ? const [.12, .18, .12, .14, .30, .14] : null,
+              fixed: twoCol ? const [.14, .22, .18, .30, .16] : null,
               cellPadding: twoCol
                   ? const EdgeInsets.symmetric(horizontal: 4.8, vertical: 6.4)
                   : const EdgeInsets.symmetric(horizontal: 7.2, vertical: 8),
               head: const [
                 'پایه',
                 'رشته',
-                'دانش‌آموزان',
-                'ثبت‌شده',
+                'تعداد دانش‌آموزان',
                 'حاضر / غایب / تأخیر',
                 'پوشش',
               ],
@@ -204,9 +203,8 @@ class _DashboardScreenState extends State<DashboardScreen> {
                                 : (g.name.isEmpty ? '—' : g.name)),
                       style: strong,
                     ),
-                    Text(Web.fa(g.roster)),
                     Text(
-                      '${Web.fa(g.checked)} / ${Web.fa(g.roster)}',
+                      '${Web.fa(g.present)} / ${Web.fa(g.roster)}',
                       style: strong,
                     ),
                     WebWrap(
