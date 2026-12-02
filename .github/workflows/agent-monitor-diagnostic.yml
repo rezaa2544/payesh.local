@@ -40,3 +40,16 @@ jobs:
           print('RESULT', json.dumps(result, sort_keys=True))
           if status != 200 or not result['ok'] or not result['has_kpi']:
               sys.exit(1)
+          request2 = urllib.request.Request('https://monitor.payeshschool.ir/api/fleet', headers={'x-payesh-owner': token, 'Accept': 'application/json', 'User-Agent': 'node'})
+          try:
+              with urllib.request.urlopen(request2, timeout=15) as response:
+                  snapshot = json.load(response)
+          except Exception as exc:
+              print('SNAPSHOT', type(exc).__name__)
+              sys.exit(1)
+          schools = snapshot.get('schools') if isinstance(snapshot.get('schools'), list) else []
+          now = time.time() * 1000
+          ages = [max(0, now - s['seen_at']) / 3600000 for s in schools if type(s.get('seen_at')) in (int, float)]
+          simulated = sum(1 for s in schools if 'شبیه‌سازی' in str(s.get('name', '')))
+          summary = {'schools_count':len(schools), 'explicit_simulation_label_count':simulated, 'seen_within_24h_count':sum(a < 24 for a in ages), 'age_hours_min':round(min(ages),1) if ages else None, 'age_hours_max':round(max(ages),1) if ages else None}
+          print('SNAPSHOT', json.dumps(summary, sort_keys=True))
