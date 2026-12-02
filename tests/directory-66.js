@@ -17,6 +17,7 @@
    ═══════════════════════════════════════════════════════════════════ */
 const { spawn, spawnSync } = require('node:child_process');
 const path = require('node:path');
+const { pathToFileURL } = require('node:url');
 const net = require('node:net');
 const assert = require('node:assert');
 const crypto = require('node:crypto');
@@ -60,7 +61,7 @@ async function waitUp(port) {
 }
 
 (async () => {
-  const { DirectoryClient, CellSyncClient } = await import(path.join(ROOT, 'tools/directory-client-66.mjs'));
+  const { DirectoryClient, CellSyncClient } = await import(pathToFileURL(path.join(ROOT, 'tools/directory-client-66.mjs')).href);
   const suffix = String(process.pid);
   const DBS = { dir: 'payesh_d66_dir_' + suffix, a: 'payesh_d66_a_' + suffix, b: 'payesh_d66_b_' + suffix };
   const root = new Client({ connectionString: ADMIN }); await root.connect();

@@ -48,7 +48,7 @@
   ];
 
   /* OWNER_WHATS_NEW:BEGIN — ساخته‌شده با tools/gen-whats-new-179.mjs؛ دستی ویرایش نکنید */
-  var OWNER_WHATS_NEW = [{"v":"0.9.116","n":["این نسخه فقط بخش مدرسه را تغییر می‌دهد (ادغام دو ستون در کارت «پوشش حضور امروز»)؛ پنل مالک تغییر جدیدی ندارد."]},{"v":"0.9.115","n":["نسخهٔ ۳۲ بیتی ویندوز (ویندوز ۷ و ۳۲ بیتی‌ها): برنامه از همان لحظهٔ نخست در حالت تک‌پردازه‌ای اجرا می‌شود تا «تازه‌شدن چندبارهٔ صفحه و بسته‌شدن خودکار» روی بعضی دستگاه‌ها دیده می‌شد رفع شود؛ برای اشکال‌زدایی، کلید --payesh-multi حالت چندپردازه‌ای قبلی را برمی‌گرداند.","نسخهٔ ۳۲ بیتی ویندوز: بعد از هر بسته‌شدن ناگهانی رندرر، فایل payesh-web32-log.txt روی دسکتاپ تازه می‌شود (نه فقط در پایان راه)؛ پشتیبانی با همان یک فایل دلیل بسته‌شدن را می‌بیند."]},{"v":"0.9.114","n":["پنل مالک (اپ بومی ویندوز/اندروید): درخواست‌های ثبت‌نام رسیده از سایت با برچسب «از سایت» نمایش داده می‌شوند؛ دکمهٔ «تأیید و تعریف مدرسه» نام کاربری و رمز اولیهٔ مدیر را می‌سازد و با رد درخواست، کل رکورد حذف می‌شود. پنل وب مالک (پایش ناوگان) این قابلیت را ندارد.","پنل مالک (اپ بومی): وضعیت زندهٔ ناوگان (مدارس آنلاین، آخرین گزارش و رویدادها) از سرویس پایش روی monitor.payeshschool.ir خوانده می‌شود؛ نشانی و توکن مالک را در «تنظیمات ← پایش ناوگان» ثبت کنید — توکن فقط روی همان دستگاه ذخیره می‌شود و بدون ثبت، پنل مثل قبل کار می‌کند."]},{"v":"0.9.113","n":["پایش ناوگان از نو ساخته شد: داشبورد و صفحهٔ «سلامت» پنل مالک حالا دادهٔ زندهٔ سرویس پایش روی دامنهٔ اختصاصی monitor.payeshschool.ir را نشان می‌دهند — مدارس آنلاین، آپ‌تایم ۲۴ ساعته، نمودار ۲۴ ساعتهٔ هر مدرسه، رویدادها، وضعیت پایگاه داده و رله، خروجی CSV/JSON و تازه‌سازی خودکار هر ۳۰ ثانیه. انتشار نسخهٔ وب هم از آروان (خطای ۴۰۳) به Cloudflare Pages مهاجرت کرد."]},{"v":"0.9.112","n":["این نسخه تغییرِ اختصاصی برای پنل مالک ندارد؛ مدرسه و وب «فرمت زنگ» گرفتند: زنگ کامل، تک‌زنگ، چرخش هفته‌ای و «بیکار» در برنامهٔ هفتگی (فرمت در برنامه خودِ مدرسه و دبیران/دانش‌آموزان خودکار همگام می‌شود)."]}];
+  var OWNER_WHATS_NEW = [{"v":"0.9.117","n":["پایداری فهرست اتصال: آینهٔ فهرست دیگر منبع خودش نیست و از منبع اصلی تازه‌سازی می‌شود.","ایمنی بکاپ برون‌مرزی: اگر کلید خراب باشد یا نتوان آن را ذخیره کرد، آپلود با کلید موقت انجام نمی‌شود.","داشبورد و سلامت ناوگان پنل مالک: دریافت مستقل وضعیت، هشدار گزارش ناقص یا کهنه و شناسایی رکوردهای دارای برچسب شبیه‌سازی؛ این برچسب‌ها اثبات اتصال مدارس واقعی نیستند."]},{"v":"0.9.116","n":["این نسخه فقط بخش مدرسه را تغییر می‌دهد (ادغام دو ستون در کارت «پوشش حضور امروز»)؛ پنل مالک تغییر جدیدی ندارد."]},{"v":"0.9.115","n":["نسخهٔ ۳۲ بیتی ویندوز (ویندوز ۷ و ۳۲ بیتی‌ها): برنامه از همان لحظهٔ نخست در حالت تک‌پردازه‌ای اجرا می‌شود تا «تازه‌شدن چندبارهٔ صفحه و بسته‌شدن خودکار» روی بعضی دستگاه‌ها دیده می‌شد رفع شود؛ برای اشکال‌زدایی، کلید --payesh-multi حالت چندپردازه‌ای قبلی را برمی‌گرداند.","نسخهٔ ۳۲ بیتی ویندوز: بعد از هر بسته‌شدن ناگهانی رندرر، فایل payesh-web32-log.txt روی دسکتاپ تازه می‌شود (نه فقط در پایان راه)؛ پشتیبانی با همان یک فایل دلیل بسته‌شدن را می‌بیند."]},{"v":"0.9.114","n":["پنل مالک (اپ بومی ویندوز/اندروید): درخواست‌های ثبت‌نام رسیده از سایت با برچسب «از سایت» نمایش داده می‌شوند؛ دکمهٔ «تأیید و تعریف مدرسه» نام کاربری و رمز اولیهٔ مدیر را می‌سازد و با رد درخواست، کل رکورد حذف می‌شود. پنل وب مالک (پایش ناوگان) این قابلیت را ندارد.","پنل مالک (اپ بومی): وضعیت زندهٔ ناوگان (مدارس آنلاین، آخرین گزارش و رویدادها) از سرویس پایش روی monitor.payeshschool.ir خوانده می‌شود؛ نشانی و توکن مالک را در «تنظیمات ← پایش ناوگان» ثبت کنید — توکن فقط روی همان دستگاه ذخیره می‌شود و بدون ثبت، پنل مثل قبل کار می‌کند."]},{"v":"0.9.113","n":["پایش ناوگان از نو ساخته شد: داشبورد و صفحهٔ «سلامت» پنل مالک حالا دادهٔ زندهٔ سرویس پایش روی دامنهٔ اختصاصی monitor.payeshschool.ir را نشان می‌دهند — مدارس آنلاین، آپ‌تایم ۲۴ ساعته، نمودار ۲۴ ساعتهٔ هر مدرسه، رویدادها، وضعیت پایگاه داده و رله، خروجی CSV/JSON و تازه‌سازی خودکار هر ۳۰ ثانیه. انتشار نسخهٔ وب هم از آروان (خطای ۴۰۳) به Cloudflare Pages مهاجرت کرد."]}];
   /* OWNER_WHATS_NEW:END */
 
   var ERRORS = {
@@ -226,6 +226,7 @@
     /* تایمر تازه‌سازی خودکار «پایش ناوگان»؛ در هر render پاک می‌شود تا صفحهٔ
        دیگر درخواست بی‌جا نزند و هیچ handle بازی نماند. */
     var fleetTimer = null;
+    var fleetExpiryTimer = null;
 
     /* ── DOM ─────────────────────────────────────────────────────────── */
     function h(tag, attrs, kids) {
@@ -282,17 +283,19 @@
     function flash(kind, text) { flashMsg = { kind: kind, text: text }; }
 
     /* ── API: same-origin، بدون cookie، بدون redirect ───────────────── */
-    function api(method, path, body) {
+    function api(method, path, body, signal) {
+      var sentSession = session;
       var headers = { accept: 'application/json', 'x-request-id': requestId() };
-      if (session) headers.authorization = 'Bearer ' + session.token;
+      if (sentSession) headers.authorization = 'Bearer ' + sentSession.token;
       var init = { method: method, headers: headers, credentials: 'omit', redirect: 'error', cache: 'no-store' };
+      if (signal) init.signal = signal;
       if (body !== undefined) { headers['content-type'] = 'application/json'; init.body = JSON.stringify(body); }
       return Promise.resolve().then(function () { return fetchImpl(API + path, init); }).then(function (res) {
         var ct = String((res.headers && res.headers.get && res.headers.get('content-type')) || '');
         if (ct.indexOf('application/json') !== 0) return { ok: false, status: res.status, kind: 'bad_response', body: null };
         return res.json().then(function (j) {
           var out = { ok: res.status >= 200 && res.status < 300 && j && j.ok !== false, status: res.status, body: j };
-          if (res.status === 401 && session) { session = null; flash('error', ERRORS.unauthorized); render(); }
+          if (res.status === 401 && sentSession && session === sentSession) { session = null; flash('error', ERRORS.unauthorized); render(); }
           return out;
         }, function () { return { ok: false, status: res.status, kind: 'bad_response', body: null }; });
       }, function () { return { ok: false, status: 0, kind: 'network', body: null }; });
@@ -346,7 +349,7 @@
     function helloText() {
       var hr = new Date().getHours();
       var g = hr < 12 ? 'صبح بخیر' : hr < 17 ? 'روز بخیر' : 'عصر بخیر';
-      return g + '، همه‌چیز روبه‌راه است';
+      return g;
     }
     function todayText() {
       /* «چهارشنبه ۴ آذر ۱۴۰۵» — قطعه‌ها جدا، تا ترتیب مرورگرها یکی باشد */
@@ -366,6 +369,7 @@
 
     function render() {
       if (fleetTimer !== null) { try { win.clearInterval(fleetTimer); } catch (e) { /* noop */ } fleetTimer = null; }
+      if (fleetExpiryTimer !== null) { try { win.clearTimeout(fleetExpiryTimer); } catch (e) { /* noop */ } fleetExpiryTimer = null; }
       clear(root);
       if (!session) { renderLogin(); pending = Promise.resolve(); return pending; }
       var caps = capsFor(session.role);
@@ -568,18 +572,31 @@
 
     /* کارت فشردهٔ «پایش ناوگان» برای داشبورد — از گزارش تجمیعی مانیتور کلادفلر.
        هیچ .notice و هیچ .state ندارد (داشبورد طبق آزمون، notice نمی‌گیرد). */
+    function fleetKpiComplete(k) {
+      if (!k || typeof k !== 'object') return false;
+      var fields = ['schools_total', 'schools_online', 'infra_total', 'infra_ok', 'alerts_open', 'fleet_uptime_pct_24h', 'students_total', 'users_active_total'];
+      return fields.every(function (name) { return typeof k[name] === 'number' && isFinite(k[name]) && k[name] >= 0; }) &&
+        k.schools_online <= k.schools_total && k.infra_ok <= k.infra_total && k.fleet_uptime_pct_24h <= 100 &&
+        !(k.alerts_open === 0 && (k.schools_online < k.schools_total || k.infra_ok < k.infra_total));
+    }
     function fleetStrip(rep) {
       var k = rep.kpi || {};
       var stat = function (label, value, sub, metric) {
         return h('div', { class: 'stat', 'data-metric': metric }, [h('span', { text: label }), h('b', { text: value }), h('small', { class: 'delta', text: sub })]);
       };
-      var alertBadge = Number(k.alerts_open) > 0
-        ? h('span', { class: 'badge bad', 'data-fleet': 'alerts', text: faNum(k.alerts_open) + ' هشدار باز' })
-        : h('span', { class: 'badge ok', 'data-fleet': 'alerts', text: 'بدون هشدار' });
+      var timestamp = Number(rep.generated_at);
+      var staleAfter = Number(rep.stale_ms) > 0 ? Math.min(Number(rep.stale_ms), 900000) : 900000;
+      var status = !timestamp || timestamp > Date.now() + 60000 || Date.now() - timestamp > staleAfter ? 'stale'
+        : (!fleetKpiComplete(k) || !k.schools_total || !k.infra_total ? 'incomplete' : (k.alerts_open > 0 ? 'alerts' : 'ok'));
+      var labels = { stale: 'زمان گزارش نامعتبر یا قدیمی است', incomplete: 'دادهٔ پایش کامل نیست', alerts: faNum(k.alerts_open) + ' هشدار باز', ok: 'بدون هشدار' };
+      var alertBadge = h('span', { class: 'badge ' + (status === 'ok' ? 'ok' : status === 'alerts' ? 'bad' : 'warn'),
+        'data-fleet': 'status', 'data-state': status, text: labels[status] });
       return h('section', { class: 'card', id: 'dash-fleet' }, [
-        h('div', { class: 'card-h' }, [h('h2', { text: 'پایش ناوگان' }), alertBadge,
+        h('div', { class: 'card-h' }, [h('h2', { text: 'پایش ناوگان' }), alertBadge, h('small', { 'data-fleet': 'generated-at', text: 'آخرین گزارش: ' + faDate(rep.generated_at) }),
           h('button', { type: 'button', class: 'lnk', 'data-action': 'fleet-open', onclick: function () { show('health'); } },
             [h('span', { text: 'گزارش کامل' }), icon('M15 18l-6-6 6-6')])]),
+        Number(k.labeled_simulation_count) > 0 ? h('p', { 'data-fleet': 'simulation', role: 'status',
+          text: faNum(k.labeled_simulation_count) + ' مدرسه برچسب شبیه‌سازی دارند؛ این داده‌ها نشانهٔ اتصال مدارس واقعی نیستند و در شمارش زیر آمده‌اند.' }) : null,
         h('div', { class: 'stats' }, [
           stat('مدارس آنلاین', faNum(k.schools_online) + ' / ' + faNum(k.schools_total), 'از کل ناوگان', 'fleet-online'),
           stat('پوشش ۲۴ ساعت', faNum(k.fleet_uptime_pct_24h) + '٪', 'ضربان قلب مدارس', 'fleet-uptime24'),
@@ -590,11 +607,59 @@
       ]);
     }
 
+    /* پایش مستقل از خلاصه بارگیری می‌شود؛ شکست، دادهٔ قدیمی را پنهان و
+       خودِ خطا را نمایش می‌دهد. render تایمر را در تغییر صفحه پاک می‌کند. */
+    function dashboardFleet(body) {
+      var target = h('div', { id: 'dash-fleet-holder' }); body.appendChild(target);
+      function state(code, text) {
+        clear(target).appendChild(h('section', { class: 'card', id: 'dash-fleet' }, [
+          h('div', { class: 'card-h' }, [h('h2', { text: 'پایش ناوگان' }),
+            h('span', { class: 'badge warn', 'data-fleet': 'status', 'data-state': code, text: text }),
+            h('button', { type: 'button', class: 'lnk', 'data-action': 'fleet-open', text: 'گزارش کامل', onclick: function () { show('health'); } })])
+        ]));
+      }
+      var busy = false;
+      function refresh() {
+        if (busy || target.isConnected === false) return;
+        busy = true;
+        var controller = typeof win.AbortController === 'function' ? new win.AbortController() : null;
+        var timeoutId;
+        var timeout = new Promise(function (resolve) {
+          timeoutId = win.setTimeout(function () {
+            if (controller) controller.abort();
+            resolve({ ok: false, kind: 'timeout' });
+          }, 10000);
+        });
+        Promise.race([api('GET', '/health/fleet/report', undefined, controller && controller.signal), timeout]).then(function (f) {
+          win.clearTimeout(timeoutId);
+          busy = false;
+          if (target.isConnected === false) return;
+          if (!f || !f.ok || !f.body) return state('unavailable', 'دریافت گزارش پایش ناموفق بود');
+          if (f.body.configured === false) return state('unconfigured', 'مانیتور پیکربندی نشده است');
+          if (f.body.reachable !== true || !f.body.kpi) return state('unavailable', 'مانیتور در دسترس نیست');
+          clear(target).appendChild(fleetStrip(f.body));
+          if (fleetExpiryTimer !== null) win.clearTimeout(fleetExpiryTimer);
+          var generated = Number(f.body.generated_at);
+          var lifetime = Number(f.body.stale_ms) > 0 ? Math.min(Number(f.body.stale_ms), 900000) : 900000;
+          if (isFinite(generated) && generated > 0 && Date.now() - generated <= lifetime) {
+            fleetExpiryTimer = win.setTimeout(function () {
+              fleetExpiryTimer = null;
+              if (target.isConnected !== false) state('stale', 'زمان گزارش قدیمی است');
+            }, Math.max(1, generated + lifetime - Date.now() + 1));
+          }
+        }, function () { win.clearTimeout(timeoutId); busy = false; if (target.isConnected !== false) state('unavailable', 'دریافت گزارش پایش ناموفق بود'); });
+      }
+      state('loading', 'در حال دریافت گزارش پایش…');
+      refresh();
+      if (typeof win.setInterval === 'function') fleetTimer = win.setInterval(refresh, 30000);
+    }
+
     /* ── صفحه‌ها ───────────────────────────────────────────────────── */
     var LOADERS = {
       dashboard: function (body) {
         var box = h('div'); body.appendChild(box);
         setState(box, 'loading', 'در حال دریافت خلاصه…');
+        if (session && session.role === 'platform_owner') dashboardFleet(body);
         return api('GET', '/dashboard').then(function (r) {
           if (!r.ok) return setState(box, 'error', errText(r));
           var d = r.body.dashboard || {};
@@ -614,13 +679,7 @@
           api('GET', '/tenants').then(function (t) {
             if (t && t.ok && box.isConnected !== false) box.appendChild(schoolsCard((t.body && t.body.tenants) || []));
           });
-          /* «پایش ناوگان» در داشبورد: فقط وقتی دادهٔ واقعی هست (reachable) کارت
-             اضافه می‌شود؛ بدون پیکربندی/خطا داشبورد شلوغ نمی‌شود. */
-          api('GET', '/health/fleet/report').then(function (f) {
-            if (f && f.ok && f.body && f.body.reachable === true && f.body.kpi && box.isConnected !== false) {
-              box.appendChild(fleetStrip(f.body));
-            }
-          });
+
         });
       },
 
@@ -747,6 +806,21 @@
          بدون PAYESH_MONITOR_OWNER_TOKEN در محیط بک‌اند ⇒ configured:false و
          راهنمای تنظیم نمایش داده می‌شود (نه خطا). */
       health: function (body) {
+        if (!session || session.role !== 'platform_owner') {
+          var platformBox = h('div');
+          body.appendChild(card('سلامت API پلتفرم (فقط فراداده)', [platformBox]));
+          setState(platformBox, 'loading', 'در حال بررسی سلامت…');
+          return api('GET', '/health/summary').then(function (r) {
+            if (!r.ok) return setState(platformBox, 'error', errText(r));
+            var x = r.body;
+            clear(platformBox).appendChild(table(['شاخص', 'مقدار'], [
+              ['پیکربندی', x.configured ? 'پیکربندی‌شده' : 'پیکربندی‌نشده'],
+              ['نمونهٔ سرور', String(x.instance || '—')],
+              ['پیش‌فرض محتوا', String(x.content_default || '—')],
+              ['وضعیت امنیت', String(x.security || 'UNKNOWN')],
+            ], function (row) { return row; }));
+          });
+        }
         var repBox = h('div');
         var schoolsBox = h('div');
         var chartBox = h('div');
@@ -755,6 +829,39 @@
         var apiBox = h('div');
         var lastSchools = [];
         var lastReport = null;
+        var lastSnapshot = null;
+        var loadGeneration = 0;
+        var chartGeneration = 0;
+        var activeController = null;
+        var healthSession = session;
+        function maxAge(data) {
+          var value = Number(data && data.stale_ms);
+          return isFinite(value) && value > 0 ? Math.min(value, 900000) : 900000;
+        }
+        function freshAt(timestamp, limit) {
+          if (typeof timestamp !== 'number' || !isFinite(timestamp) || timestamp <= 0) return false;
+          var age = Date.now() - timestamp;
+          return age >= -60000 && age <= limit;
+        }
+        function invalidateFleet(message) {
+          lastSchools = []; lastReport = null; lastSnapshot = null; chartGeneration++;
+          clear(chartBox);
+          [repBox, schoolsBox, evBox, infraBox].forEach(function (box) { setState(box, 'error', message); });
+        }
+        function scheduleExpiry(rep, snap) {
+          var now = Date.now(), deadlines = [rep.generated_at + maxAge(rep), snap.generated_at + maxAge(snap)];
+          (snap.schools || []).forEach(function (s) {
+            if (s.online === true && freshAt(s.seen_at, maxAge(snap))) deadlines.push(s.seen_at + maxAge(snap));
+          });
+          (rep.infra || []).forEach(function (i) {
+            if (i.ok && i.fresh === true && freshAt(i.checked_at, maxAge(rep))) deadlines.push(i.checked_at + maxAge(rep));
+          });
+          var wait = Math.max(1, Math.min.apply(null, deadlines) - now + 1);
+          fleetExpiryTimer = win.setTimeout(function () {
+            fleetExpiryTimer = null;
+            if (body.isConnected !== false && session === healthSession) invalidateFleet('دادهٔ پایش منقضی شده است؛ دوباره تازه‌سازی کنید.');
+          }, Math.min(wait, 2147483647));
+        }
 
         var refreshBtn = h('button', { type: 'button', class: 'btn primary', 'data-action': 'fleet-refresh', text: 'تازه‌سازی', onclick: function () { pending = loadAll(false); } });
         var csvBtn = h('button', { type: 'button', class: 'btn', 'data-action': 'fleet-csv', text: 'خروجی CSV', onclick: function () { exportFleet('csv'); } });
@@ -784,12 +891,21 @@
           } catch (e) { return false; }
         }
         function exportFleet(kind) {
-          if (!lastSchools.length) { flash('error', 'داده‌ای برای خروجی گرفتن نیست.'); render(); return; }
+          if (!lastSchools.length || !lastReport || !lastSnapshot ||
+              !freshAt(lastReport.generated_at, maxAge(lastReport)) || !freshAt(lastSnapshot.generated_at, maxAge(lastSnapshot)) ||
+              lastSchools.some(function (s) { return s.online === true && !freshAt(s.seen_at, maxAge(lastSnapshot)); })) {
+            flash('error', 'دادهٔ تازه‌ای برای خروجی گرفتن نیست.'); render(); return;
+          }
           var day = new Date().toISOString().slice(0, 10);
           var done;
           if (kind === 'csv') {
             var head = ['school_id', 'name', 'online', 'last_seen_iso', 'stale_min', 'version', 'students', 'teachers', 'users_active', 'db_state', 'relay_state', 'latency_ms', 'uptime_pct_24h', 'uptime_pct_7d', 'region'];
-            var esc = function (v) { return '"' + String(v === null || v === undefined ? '' : v).replace(/"/g, '""') + '"'; };
+            var esc = function (v) {
+              var text = String(v === null || v === undefined ? '' : v);
+              // CSV quoting alone does not stop spreadsheet formula evaluation.
+              if (typeof v === 'string' && /^[\s\x00-\x1f]*[=+\-@]/.test(text)) text = "'" + text;
+              return '"' + text.replace(/"/g, '""') + '"';
+            };
             var lines = lastSchools.map(function (s) {
               return [s.school_id, s.name, s.online ? 1 : 0, new Date(Number(s.seen_at)).toISOString(), Math.round(Number(s.stale_ms) / 60000),
                 s.version, s.students, s.teachers, s.users_active, s.db_state, s.relay_state, s.latency_ms, s.uptime_pct_24h, s.uptime_pct_7d, s.region].map(esc).join(',');
@@ -812,7 +928,10 @@
             statTile('fleet-students', 'دانش‌آموزان', faNum(k.students_total), 'روی سرویس مدارس'),
             statTile('fleet-users', 'کاربران فعال', faNum(k.users_active_total), 'دستگاه همگام‌شده'),
             statTile('fleet-latency', 'میانگین تأخیر', faNum(k.avg_latency_ms) + ' ms', 'مدارس آنلاین'),
-            statTile('fleet-alerts', 'هشدارهای باز', faNum(k.alerts_open), Number(k.alerts_open) > 0 ? 'قطعی مدرسه یا زیرساخت' : 'همه‌چیز سبز است'),
+            statTile('fleet-alerts', 'هشدارهای باز', faNum(k.alerts_open),
+              typeof k.alerts_open === 'number' && k.alerts_open > 0 ? 'قطعی مدرسه یا زیرساخت'
+                : (k.alerts_open === 0 && k.schools_total > 0 && k.infra_total > 0 && k.schools_online === k.schools_total && k.infra_ok === k.infra_total
+                  ? 'همه‌چیز سبز است' : 'دادهٔ پایش کامل نیست')),
             statTile('fleet-infra', 'زیرساخت کلادفلر', faNum(k.infra_ok) + ' / ' + faNum(k.infra_total), 'پروب هر ۵ دقیقه'),
           ]));
           var versions = k.versions || {};
@@ -845,10 +964,11 @@
           clear(schoolsBox).appendChild(table(
             ['وضعیت', 'مدرسه', 'نسخه', 'دانش‌آموز', 'کاربر فعال', 'پایگاه داده', 'رله', 'آخرین ضربان', 'پوشش ۲۴س', 'پوشش ۷ر', 'تأخیر', 'نمودار'],
             rows, function (s) {
-              var dbL = FLEET_DB_LABEL[s.db_state] || FLEET_DB_LABEL.unknown;
-              var rlL = FLEET_RELAY_LABEL[s.relay_state] || FLEET_RELAY_LABEL.unknown;
+              var live = s.online === true && freshAt(s.seen_at, maxAge(snap));
+              var dbL = live ? (FLEET_DB_LABEL[s.db_state] || FLEET_DB_LABEL.unknown) : FLEET_DB_LABEL.unknown;
+              var rlL = live ? (FLEET_RELAY_LABEL[s.relay_state] || FLEET_RELAY_LABEL.unknown) : FLEET_RELAY_LABEL.unknown;
               return [
-                s.online ? h('span', { class: 'badge ok', 'data-fleet-state': 'online', text: 'آنلاین' })
+                live ? h('span', { class: 'badge ok', 'data-fleet-state': 'online', text: 'آنلاین' })
                   : h('span', { class: 'badge bad', 'data-fleet-state': 'offline', text: 'آفلاین' }),
                 h('span', { class: 'sch' }, [h('span', { class: 'av', text: String(s.name || s.school_id || 'م').slice(0, 1) }),
                   h('span', {}, [h('b', { text: s.name || s.school_id }), ' ', h('code', { title: s.school_id, text: shortId(s.school_id) })])]),
@@ -865,8 +985,10 @@
         }
 
         function loadChart(schoolId, title) {
+          var chartRequest = ++chartGeneration;
           setState(chartBox, 'loading', 'در حال دریافت تاریخچهٔ ' + title + '…');
           pending = api('GET', '/health/fleet/history?school_id=' + encodeURIComponent(schoolId) + '&hours=24').then(function (r) {
+            if (chartRequest !== chartGeneration || body.isConnected === false || session !== healthSession || !lastSnapshot) return;
             if (!r.ok) return setState(chartBox, 'error', errText(r));
             if (r.body.reachable !== true) return setState(chartBox, 'empty', 'تاریخچه در دسترس نیست.');
             var buckets = r.body.buckets || [];
@@ -936,7 +1058,7 @@
         function paintInfra(rows) {
           if (!rows || !rows.length) { setState(infraBox, 'empty', 'پروب زیرساخت هنوز اجرا نشده است (هر ۵ دقیقه).'); return; }
           clear(infraBox).appendChild(table(['سرویس', 'نشانی', 'وضعیت', 'کد HTTP', 'تأخیر', 'آخرین پروب'], rows, function (i2) {
-            var up = !!i2.ok && i2.fresh !== false;
+            var up = !!i2.ok && i2.fresh === true && lastReport && freshAt(i2.checked_at, maxAge(lastReport));
             return [String(i2.name), h('code', { dir: 'ltr', text: String(i2.url) }),
               up ? h('span', { class: 'badge ok', 'data-infra': String(i2.name), text: 'سالم' })
                 : h('span', { class: 'badge bad', 'data-infra': String(i2.name), text: 'قطع/کهنگه' }),
@@ -945,19 +1067,41 @@
         }
 
         function loadAll(silent) {
-          if (!silent) {
-            setState(repBox, 'loading', 'در حال دریافت گزارش ناوگان…');
-            setState(schoolsBox, 'loading', 'در حال دریافت مدارس…');
-            setState(evBox, 'loading', 'در حال دریافت رویدادها…');
-            setState(infraBox, 'loading', 'در حال دریافت زیرساخت…');
-            setState(apiBox, 'loading', 'در حال بررسی سلامت…');
+          var generation = ++loadGeneration;
+          if (fleetTimer === null && typeof win.setInterval === 'function') {
+            fleetTimer = win.setInterval(function () {
+              if (current === 'health' && body.isConnected !== false && session === healthSession) loadAll(true);
+            }, 30000);
           }
-          return Promise.all([
-            api('GET', '/health/fleet/report'),
-            api('GET', '/health/fleet'),
-            api('GET', '/health/fleet/events?limit=50'),
-            api('GET', '/health/summary'),
-          ]).then(function (rs) {
+          if (activeController) activeController.abort();
+          activeController = typeof win.AbortController === 'function' ? new win.AbortController() : null;
+          var controller = activeController;
+          if (fleetExpiryTimer !== null) { win.clearTimeout(fleetExpiryTimer); fleetExpiryTimer = null; }
+          lastSchools = []; lastReport = null; lastSnapshot = null; chartGeneration++;
+          clear(chartBox);
+          setState(repBox, 'loading', 'در حال دریافت گزارش ناوگان…');
+          setState(schoolsBox, 'loading', 'در حال دریافت مدارس…');
+          setState(evBox, 'loading', 'در حال دریافت رویدادها…');
+          setState(infraBox, 'loading', 'در حال دریافت زیرساخت…');
+          if (!silent) setState(apiBox, 'loading', 'در حال بررسی سلامت…');
+          var timeoutId;
+          var timeout = new Promise(function (resolve) {
+            timeoutId = win.setTimeout(function () {
+              if (controller) controller.abort();
+              resolve(null);
+            }, 10000);
+          });
+          var signal = controller && controller.signal;
+          return Promise.race([Promise.all([
+            api('GET', '/health/fleet/report', undefined, signal),
+            api('GET', '/health/fleet', undefined, signal),
+            api('GET', '/health/fleet/events?limit=50', undefined, signal),
+            api('GET', '/health/summary', undefined, signal),
+          ]), timeout]).then(function (rs) {
+            win.clearTimeout(timeoutId);
+            if (generation !== loadGeneration || body.isConnected === false || session !== healthSession) return;
+            activeController = null;
+            if (!rs) { invalidateFleet('دریافت دادهٔ پایش به پایان مهلت رسید.'); setState(apiBox, 'error', 'دریافت سلامت به پایان مهلت رسید.'); return; }
             var rep = rs[0], snap = rs[1], evs = rs[2], sum = rs[3];
 
             if (!sum.ok) setState(apiBox, 'error', errText(sum));
@@ -990,17 +1134,18 @@
               setState(infraBox, 'empty', 'داده‌ای از مانیتور نرسید.');
               return;
             }
+            if (!freshAt(rep.body.generated_at, maxAge(rep.body)) || !fleetKpiComplete(rep.body.kpi) ||
+                !snap.ok || !snap.body || snap.body.reachable !== true ||
+                !freshAt(snap.body.generated_at, maxAge(snap.body)) || !Array.isArray(snap.body.schools)) {
+              invalidateFleet('دادهٔ پایش ناقص یا قدیمی است؛ وضعیت زنده قابل تأیید نیست.');
+              return;
+            }
+            lastSnapshot = snap.body;
             paintReport(rep.body);
-            if (snap.ok && snap.body && snap.body.reachable === true) paintSchools(snap.body);
-            else setState(schoolsBox, 'empty', 'snapshot مدارس در دسترس نیست.');
+            paintSchools(snap.body);
             paintEvents(rep.body, evs.ok && evs.body && evs.body.reachable === true ? evs.body.events : null);
             paintInfra((rep.body.infra || []));
-            /* تازه‌سازی خودکار فقط وقتی دادهٔ واقعی هست؛ render() تایمر را پاک می‌کند. */
-            if (fleetTimer === null && typeof win.setInterval === 'function') {
-              fleetTimer = win.setInterval(function () {
-                if (current === 'health' && doc.body && doc.body.isConnected !== false) loadAll(true);
-              }, 30000);
-            }
+            scheduleExpiry(rep.body, snap.body);
           });
         }
         return loadAll(false);

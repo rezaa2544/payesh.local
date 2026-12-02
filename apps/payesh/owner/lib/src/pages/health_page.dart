@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:payesh_owner_api/payesh_owner_api.dart';
 import 'package:payesh_ui/payesh_ui.dart';
@@ -22,12 +24,59 @@ class HealthPage extends StatefulWidget {
 class _HealthPageState extends OwnerPageState<HealthPage> {
   ApiResult? _platform;
   ApiResult? _fleet;
+  Timer? _expiryTimer;
 
   @override
   Future<void> load() async {
-    final rs = await Future.wait([api.healthSummary(), api.fleetSummary()]);
+    final owner = api.session?.claims.role == OwnerRole.owner;
+    final rs = await Future.wait([
+      api.healthSummary(),
+      if (owner) api.fleetSummary(),
+    ]);
     _platform = rs[0];
-    _fleet = rs[1];
+    _fleet = owner ? rs[1] : null;
+    if (mounted) _scheduleExpiry();
+  }
+
+  void _scheduleExpiry() {
+    _expiryTimer?.cancel();
+    final body = _fleet?.body;
+    if (body == null) return;
+    final staleMs = body['stale_ms'];
+    final maxAge = staleMs is num && staleMs.isFinite && staleMs > 0
+        ? staleMs
+        : 900000;
+    final now = scope.now().millisecondsSinceEpoch;
+    num? next;
+    void consider(Object? value) {
+      if (value is! num || !value.isFinite) return;
+      final age = now - value;
+      if (age < -60000 || age > maxAge) return;
+      final remaining = maxAge - age;
+      if (next == null || remaining < next!) next = remaining;
+    }
+
+    consider(body['generated_at']);
+    for (final row in _fleet!.list('schools')) {
+      if (row['online'] == true) consider(row['seen_at']);
+    }
+    for (final row in _fleet!.list('infra')) {
+      if (row['fresh'] == true) consider(row['checked_at']);
+    }
+    if (next == null) return;
+    // Keep one timer, at the earliest expiry, and then schedule the next one.
+    final delay = next!.ceil().clamp(0, 2147483646) + 1;
+    _expiryTimer = Timer(Duration(milliseconds: delay), () {
+      if (!mounted) return;
+      setState(() {});
+      _scheduleExpiry();
+    });
+  }
+
+  @override
+  void dispose() {
+    _expiryTimer?.cancel();
+    super.dispose();
   }
 
   @override
@@ -35,7 +84,8 @@ class _HealthPageState extends OwnerPageState<HealthPage> {
     return PageList(
       onRefresh: reload,
       children: [
-        PayeshSection(title: 'وضعیت زندهٔ ناوگان', child: _fleetSection()),
+        if (api.session?.claims.role == OwnerRole.owner)
+          PayeshSection(title: 'وضعیت زندهٔ ناوگان', child: _fleetSection()),
         PayeshSection(
           title: 'سلامت API پلتفرم (فقط فراداده)',
           child: _platformSection(),
@@ -68,8 +118,38 @@ class _HealthPageState extends OwnerPageState<HealthPage> {
         const <String, Object?>{};
     final schools = r.list('schools');
     final infra = r.list('infra');
+    final generated = x['generated_at'];
+    final staleMs = x['stale_ms'];
+    final now = scope.now().millisecondsSinceEpoch;
+    final age = generated is num && generated.isFinite
+        ? now - generated
+        : double.infinity;
+    final maxAge = staleMs is num && staleMs.isFinite && staleMs > 0
+        ? staleMs
+        : 900000;
+    final fresh = reachable && age.isFinite && age >= -60000 && age <= maxAge;
+    bool checkedFresh(Object? value) {
+      if (value is! num || !value.isFinite) return false;
+      final elapsed = now - value;
+      return elapsed >= -60000 && elapsed <= maxAge;
+    }
+
+    final labeled = schools.where((school) {
+      final name = school['name'];
+      return name is String && RegExp(r'شبیه[‌ ]?سازی').hasMatch(name);
+    }).length;
 
     final children = <Widget>[
+      if (reachable && !fresh)
+        const Notice(
+          'زمان گزارش نامعتبر یا قدیمی است؛ وضعیت‌های زیر زنده نیستند.',
+          key: Key('fleet-health-stale'),
+        ),
+      if (labeled > 0)
+        Notice(
+          '${faNumber(labeled)} مدرسه برچسب شبیه‌سازی دارند؛ این داده‌ها اثبات اتصال مدارس واقعی نیستند و در شمارش آمده‌اند.',
+          key: const Key('fleet-health-simulation'),
+        ),
       if (!reachable)
         const Notice(
           'سرویس مانیتور کلادفلر در دسترس نیست؛ دادهٔ زیر ممکن است کهنه یا خالی باشد.',
@@ -79,7 +159,7 @@ class _HealthPageState extends OwnerPageState<HealthPage> {
         columns: const ['شاخص', 'مقدار'],
         rows: [
           [
-            'مدارس',
+            'مدارس در زمان گزارش',
             '${faNumber(_int(summary['schools_online']))} آنلاین از ${faNumber(_int(summary['schools_total']))}',
           ],
           ['دانش‌آموزان', faNumber(_int(summary['students_total']))],
@@ -116,13 +196,19 @@ class _HealthPageState extends OwnerPageState<HealthPage> {
                 faNumber(_int(s['users_active'])),
                 Pill(
                   '${s['relay_state'] ?? '—'}',
-                  tone: _relayTone('${s['relay_state']}'),
+                  tone: fresh && checkedFresh(s['seen_at'])
+                      ? _relayTone('${s['relay_state']}')
+                      : PayeshTone.warning,
                 ),
                 Pill(
                   _dbLabel('${s['db_state']}'),
-                  tone: _dbTone('${s['db_state']}'),
+                  tone: fresh && checkedFresh(s['seen_at'])
+                      ? _dbTone('${s['db_state']}')
+                      : PayeshTone.warning,
                 ),
-                s['online'] == true
+                !fresh || (s['online'] == true && !checkedFresh(s['seen_at']))
+                    ? const Pill('نامعلوم', tone: PayeshTone.warning)
+                    : s['online'] == true
                     ? const Pill('آنلاین', tone: PayeshTone.success)
                     : Pill(
                         'آفلاین · ${_ago(_int(s['stale_ms']))}',
@@ -151,7 +237,9 @@ class _HealthPageState extends OwnerPageState<HealthPage> {
             for (final it in infra)
               [
                 '${it['name'] ?? '—'}',
-                it['ok'] == true
+                !fresh || it['fresh'] != true || !checkedFresh(it['checked_at'])
+                    ? const Pill('نامعلوم', tone: PayeshTone.warning)
+                    : it['ok'] == true
                     ? const Pill('سالم', tone: PayeshTone.success)
                     : const Pill('قطع', tone: PayeshTone.danger),
                 faNumber(_int(it['status'])),

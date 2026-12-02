@@ -917,9 +917,16 @@ jobs:
         run: |
           $ErrorActionPreference = 'Stop'
           $log = 'native-out\data-service-127.txt'
+          $dir = Join-Path $env:ProgramFiles 'PayeshDataService'
+          # Simulate a previous updater that left UI files in the service directory.
+          # The upgrade must remove those files without deleting unrelated files or libraries.
+          New-Item -ItemType Directory -Force -Path (Join-Path $dir 'client') | Out-Null
+          foreach ($f in 'app.js','index.html','styles.css') { Set-Content -LiteralPath (Join-Path $dir "client\$f") -Value 'legacy-ui-test' }
+          Set-Content -LiteralPath (Join-Path $dir 'client\keep-sentinel.txt') -Value 'preserve-me'
           $p = Start-Process -FilePath (Resolve-Path 'native-out\payesh-data-service-setup.exe') -ArgumentList '/VERYSILENT','/SUPPRESSMSGBOXES','/NORESTART' -Wait -PassThru
           if ($p.ExitCode -ne 0) { throw "silent install failed ($($p.ExitCode))" }
-          $dir = Join-Path $env:ProgramFiles 'PayeshDataService'
+          if ((Get-Content -LiteralPath (Join-Path $dir 'client\keep-sentinel.txt') -Raw).Trim() -ne 'preserve-me') { throw 'upgrade deleted unrelated file' }
+          if (-not (Test-Path (Join-Path $dir 'client\lib\s3mini.js'))) { throw 'upgrade deleted shared server library' }
           foreach ($f in 'node.exe','pw7.dll','server\start.js','server\index.js','payesh-service.cmd','unins000.exe') {
             if (-not (Test-Path (Join-Path $dir $f))) { throw "missing after install: $f" }
           }
@@ -927,6 +934,7 @@ jobs:
           foreach ($f in 'client\index.html','client\app.js','client\styles.css','WebView2Loader.dll','desktop') {
             if (Test-Path (Join-Path $dir $f)) { throw "data service ships $f" }
           }
+          'UPGRADE-LEGACY-UI-CLEANUP-OK' | Tee-Object -FilePath $log -Append
           $task = Get-ScheduledTask -TaskName PayeshDataService
           "task: user=$($task.Principal.UserId) limit=$($task.Settings.ExecutionTimeLimit) trigger=$($task.Triggers[0].CimClass.CimClassName) action=$($task.Actions[0].Execute)" | Tee-Object -FilePath $log -Append
           if ($task.Principal.UserId -notmatch 'SYSTEM') { throw 'scheduled task does not run as SYSTEM' }

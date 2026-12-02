@@ -46,6 +46,9 @@ final class FakeBackend implements OwnerHttp {
   final List<Sent> sent = [];
   bool closed = false;
   bool expireNext = false;
+  Object? fleetRelayCheckedAt = 1730000000000;
+  Object? fleetReportsCheckedAt = 1730000000000;
+  Object? fleetSchoolSeenAt = 1730000000000;
 
   /// Next mutation is refused with this server error code (server keeps the last word).
   String? failNext;
@@ -255,6 +258,8 @@ final class FakeBackend implements OwnerHttp {
             'content_default': 'deny',
             'security': 'NOT VERIFIED',
           });
+        case '/health/fleet/report':
+          return _j(200, {'configured': false});
         case '/health/fleet':
           // «پایشِ پایش»: snapshot زندهٔ ناوگان از سرویس مانیتور کلادفلر.
           return _j(200, {
@@ -277,7 +282,7 @@ final class FakeBackend implements OwnerHttp {
             'schools': [
               {
                 'school_id': 'school-01',
-                'name': 'مدرسهٔ نمونه ۱',
+                'name': 'مدرسهٔ شبیه‌سازی ۱',
                 'version': '0.9.111',
                 'students': 375,
                 'teachers': 24,
@@ -287,6 +292,7 @@ final class FakeBackend implements OwnerHttp {
                 'relay_state': 'connected',
                 'latency_ms': 12,
                 'online': true,
+                'seen_at': fleetSchoolSeenAt,
                 'stale_ms': 60000,
               },
               {
@@ -311,7 +317,7 @@ final class FakeBackend implements OwnerHttp {
                 'ok': true,
                 'status': 200,
                 'ms': 30,
-                'checked_at': 1730000000000,
+                'checked_at': fleetRelayCheckedAt,
                 'fresh': true,
               },
               {
@@ -320,7 +326,7 @@ final class FakeBackend implements OwnerHttp {
                 'ok': true,
                 'status': 200,
                 'ms': 45,
-                'checked_at': 1730000000000,
+                'checked_at': fleetReportsCheckedAt,
                 'fresh': true,
               },
             ],

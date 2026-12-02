@@ -140,6 +140,36 @@ const SNAPSHOT = { ok: true, generated_at: 1, stale_ms: 900000,
     }
   });
 
+  await check('FB-10 fleet endpoints allow owner only and never proxy unauthorized roles', async () => {
+    const crypto = require('crypto');
+    let requests = 0;
+    const m = http.createServer((req, res) => { requests++; res.setHeader('content-type', 'application/json'); res.end(JSON.stringify(SNAPSHOT)); });
+    await new Promise(resolve => m.listen(0, '127.0.0.1', resolve));
+    const oldUrl = process.env.PAYESH_MONITOR_URL, oldToken = process.env.PAYESH_MONITOR_OWNER_TOKEN;
+    try {
+      process.env.PAYESH_MONITOR_URL = 'http://127.0.0.1:' + m.address().port;
+      process.env.PAYESH_MONITOR_OWNER_TOKEN = 'synthetic-owner-token';
+      const secret = crypto.randomBytes(32).toString('hex');
+      const db = { withTransaction: async fn => fn(async sql => ({rows: sql.includes('api_rate_limit') ? [{hits: 1}] : []})) };
+      const server = api.createPlatformApi({db, secret});
+      const roles = ['platform_owner', 'platform_operator', 'platform_support'];
+      const routes = ['/health/fleet', '/health/fleet/report', '/health/fleet/history', '/health/fleet/events'];
+      for (const role of roles) {
+        const now = Date.now();
+        const token = api.signPlatformToken({sub: crypto.randomUUID(), role, iat: now, exp: now + 60000, jti: crypto.randomUUID()}, secret);
+        for (const route of routes) {
+          const before = requests;
+          const r = await server.dispatch({method:'GET', path:api.PREFIX + route, headers:{authorization:'Bearer ' + token}, query:{school_id:'test'}});
+          assert.strictEqual(r.status, role === 'platform_owner' ? 200 : 403, role + ' ' + route);
+          assert.strictEqual(requests, before + (role === 'platform_owner' ? 1 : 0), 'unauthorized proxy call');
+        }
+      }
+    } finally {
+      await new Promise(resolve => m.close(resolve));
+      if (oldUrl === undefined) delete process.env.PAYESH_MONITOR_URL; else process.env.PAYESH_MONITOR_URL = oldUrl;
+      if (oldToken === undefined) delete process.env.PAYESH_MONITOR_OWNER_TOKEN; else process.env.PAYESH_MONITOR_OWNER_TOKEN = oldToken;
+    }
+  });
   console.log(results.join('\n'));
   console.log('\nRESULT: pass=' + pass + ' fail=' + fail);
   process.exit(fail ? 1 : 0);

@@ -2,11 +2,12 @@
 // Real repository first (must be clean), then in-memory mutations (each must be caught with its code).
 'use strict';
 const path = require('node:path');
+const { pathToFileURL } = require('node:url');
 const assert = require('node:assert');
 
 (async () => {
   const root = path.join(__dirname, '..');
-  const m = await import(path.join(root, 'tools', 'installables-125.mjs'));
+  const m = await import(pathToFileURL(path.join(root, 'tools', 'installables-125.mjs')).href);
   const base = m.loadRepo(root);
   const registry = JSON.parse(base.read(m.REGISTRY));
   const criterion = JSON.parse(base.read(m.CRITERION));

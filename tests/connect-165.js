@@ -205,6 +205,16 @@ function req(port, method, p, { headers = {}, body = null } = {}) {
     const before = fake.started;
     r = await tunnel.reconcile();
     assert.strictEqual(fake.started, before, 'درگاه اصلی هرگز تونل نمی‌شود');
+    /* تغییر حالت در حین هماهنگ‌سازی نباید گم شود یا منتظر تایمر بعدی بماند. */
+    tunnel.__mgrForTest().ingress = 18091;
+    tunnel.setConnectMode(st, 'lan');
+    const first = tunnel.reconcile();
+    tunnel.setConnectMode(st, 'cloudflare');
+    const second = tunnel.reconcile();
+    const [, latest] = await Promise.all([first, second]);
+    assert.ok(latest, 'درخواست هم‌زمان نباید null برگرداند');
+    assert.strictEqual(latest.mode, 'cloudflare');
+    assert.deepStrictEqual(latest.urls, ['https://q-r.trycloudflare.com']);
     tunnel.stop();
     if (prevEnv === undefined) delete process.env.PAYESH_TAILSCALE_BIN; else process.env.PAYESH_TAILSCALE_BIN = prevEnv;
   });

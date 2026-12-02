@@ -322,7 +322,9 @@ const HANDLERS = {
      اگر توکن مالک تنظیم نشده باشد ⇒ configured:false (نه خطا) تا پنل gracefully بگوید.
      نشانی پیش‌فرض: دامنهٔ اختصاصی monitor.payeshschool.ir (گزارش کلادفلر §۲ —
      workers.dev در ایران فیلتر است). */
-  async fleetSummary(_q, _ctx) {
+  async fleetSummary(_q, ctx) {
+    const denied = needRole(ctx, ['platform_owner']);
+    if (denied) return denied;
     return fleetProxy('/api/fleet', null, (b) => ({
       generated_at: b.generated_at || null, stale_ms: b.stale_ms || null,
       summary: b.summary || emptyFleetSummary(), schools: b.schools || [], infra: b.infra || [],
@@ -331,7 +333,9 @@ const HANDLERS = {
 
   /* گزارش تجمیعی KPI (نسخهٔ بازسازی‌شدهٔ مانیتورینگ v2): درصد پوشش ناوگان،
      توزیع نسخه، مدارس قدیمی، وضعیت پایگاه/رله، سلامت زیرساخت، هشدارهای باز. */
-  async fleetReport(_q, _ctx) {
+  async fleetReport(_q, ctx) {
+    const denied = needRole(ctx, ['platform_owner']);
+    if (denied) return denied;
     return fleetProxy('/api/fleet/report', null, (b) => ({
       generated_at: b.generated_at || null, stale_ms: b.stale_ms || null,
       kpi: b.kpi || null, worst: b.worst || [], events: b.events || [],
@@ -341,6 +345,8 @@ const HANDLERS = {
 
   /* تاریخچهٔ ضربان‌های یک مدرسه: hours=24 ⇒ نمونهٔ دقیقه‌ای، بیشتر ⇒ ساعتی. */
   async fleetHistory(_q, ctx) {
+    const denied = needRole(ctx, ['platform_owner']);
+    if (denied) return denied;
     const sid = String((ctx.query && ctx.query.school_id) || '').slice(0, 64);
     const hours = Math.min(336, Math.max(1, parseInt((ctx.query && ctx.query.hours) || '24', 10) || 24));
     return fleetProxy('/api/fleet/history', { school_id: sid, hours: String(hours) }, (b) => ({
@@ -351,6 +357,8 @@ const HANDLERS = {
 
   /* خوراک رویدادها: آنلاین/آفلاین/تغییر نسخه/وضعیت پایگاه/قطع زیرساخت. */
   async fleetEvents(_q, ctx) {
+    const denied = needRole(ctx, ['platform_owner']);
+    if (denied) return denied;
     const limit = Math.min(500, Math.max(1, parseInt((ctx.query && ctx.query.limit) || '100', 10) || 100));
     return fleetProxy('/api/fleet/events', { limit: String(limit) }, (b) => ({
       generated_at: b.generated_at || null, events: b.events || [],
