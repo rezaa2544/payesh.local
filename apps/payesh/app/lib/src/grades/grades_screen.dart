@@ -285,7 +285,11 @@ class _GradesScreenState extends State<GradesScreen> {
                     rows: [
                       for (final e in c.sheet)
                         [
-                          Text(e.name, key: Key('grd-row-${e.studentId}')),
+                          Text(
+                            e.name,
+                            key: Key('grd-row-${e.studentId}'),
+                            style: const TextStyle(fontWeight: FontWeight.w600),
+                          ),
                           if (c.scheme == GradeScheme.descriptive)
                             _levelField(e)
                           else
@@ -403,7 +407,11 @@ class _GradesScreenState extends State<GradesScreen> {
     rows: [
       for (final e in c.sheet)
         [
-          Text(e.name, key: Key('grd-row-${e.studentId}')),
+          Text(
+            e.name,
+            key: Key('grd-row-${e.studentId}'),
+            style: const TextStyle(fontWeight: FontWeight.w600),
+          ),
           _pick(
             Key('grd-c-${e.studentId}'),
             e.competency == null ? '' : '${e.competency}',

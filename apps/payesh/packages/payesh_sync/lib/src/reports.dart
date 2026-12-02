@@ -158,12 +158,17 @@ final class RoomNow {
     this.cohort = '',
     this.subject = '',
     this.teacher = '',
+    this.classId,
   });
   final int id;
   final String name;
   final String cohort;
   final String subject;
   final String teacher;
+
+  /// ردیف ۲۳۶: the class in session in this room right now (null when خالی است) —
+  /// tapping the room opens its roster («پوشش محل‌های برگزاری»).
+  final int? classId;
   bool get busy => subject.isNotEmpty;
 }
 
@@ -655,6 +660,7 @@ final class SchoolReports {
           cohort: g.isEmpty ? '—' : (b.isEmpty ? g : '$g · $b'),
           subject: subjects[_int(slot.data['subject_id'])] ?? '—',
           teacher: names[_int(slot.data['teacher_id'])] ?? '—',
+          classId: _int(slot.data['class_id']),
         ),
       );
     }

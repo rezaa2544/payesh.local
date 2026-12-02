@@ -4249,7 +4249,9 @@ async function waitFor(fn, ms = 15000) {
     const rooms = html.match(/<section id="dashboard-room-coverage">([\s\S]*?)<\/section>/);
     assert.ok(html.includes('class="dashboard-coverage-grid"') && html.indexOf('id="dashboard-attendance-coverage"') < html.indexOf('id="dashboard-room-coverage"'), 'دو پوشش در یک چیدمان مشترک با حضور در ستون راست هستند');
     assert.ok(attendance && attendance[1].includes('دهم') && attendance[1].includes('الکترونیک'), 'پوشش حضور با پایه و رشته جدول‌بندی شد');
-    assert.ok(attendance[1].includes('۲ / ۲') && attendance[1].includes('حاضر') && attendance[1].includes('غایب'), 'تعداد ثبت‌شده و تفکیک حاضر/غایب دیده می‌شود');
+    assert.ok(attendance[1].includes('۱ / ۲') && attendance[1].includes('حاضر') && attendance[1].includes('غایب'), 'ستون «تعداد»: حاضر / کل و تفکیک حاضر/غایب دیده می‌شود');
+    assert.ok(attendance[1].includes('data-act="dash-cohort"'), 'کلیک روی پایه، فهرست دانش‌آموزان همان پایه را باز می‌کند');
+    assert.ok(rooms[1].includes('data-act="dash-room"'), 'کلیک روی محل برگزاری، فهرست دانش‌آموزان آن را باز می‌کند');
     assert.ok(!attendance[1].includes('کلاس ۱۰۱'), 'محل فیزیکی به‌جای پایه/رشته در جدول حضور نمایش داده نمی‌شود');
     assert.ok(rooms && /dashboard-room-row is-occupied[^>]*data-room-id="7"/.test(rooms[1]), 'کلاس ۱۰۱ هنگام وجود زنگ جاری در وضعیت سبز است');
     assert.ok(html.includes('dashboard-now') && html.includes('<span class="dashboard-now-kicker">الان در</span><strong>زنگ اول</strong>'), 'زنگ جاری در گوشهٔ بالای داشبورد نمایش داده می‌شود');

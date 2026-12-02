@@ -450,7 +450,12 @@ class _UsersScreenState extends State<UsersScreen> {
       key: Key('usr-row-${u.id}'),
       mainAxisSize: MainAxisSize.min,
       children: [
-        Flexible(child: Text(u.name)),
+        Flexible(
+          child: Text(
+            u.name,
+            style: const TextStyle(fontWeight: FontWeight.w600),
+          ),
+        ),
         if (u.queued) ...[
           const SizedBox(width: 6),
           const WebBadge('در صف ارسال', tone: WebTone.amber),

@@ -683,3 +683,19 @@ a, .lnk { color: var(--link); }
   .bn.on { color: var(--ink); font-weight: 800; background: var(--soft) !important; border: 1px solid var(--line); }
   .bn.on > .pjs-ic { color: var(--accent); }
 }
+
+/* ردیف ۲۳۶ — کلید-پیوند داشبورد («پوشش حضور» و «پوشش محل‌های برگزاری») */
+.dash-link {
+  background: none;
+  border: 0;
+  padding: 0;
+  margin: 0;
+  font: inherit;
+  font-weight: 800;
+  color: var(--link);
+  cursor: pointer;
+  text-decoration: underline;
+  text-decoration-thickness: 1.2px;
+  text-underline-offset: 2px;
+}
+.dash-link:hover { filter: brightness(.92); }

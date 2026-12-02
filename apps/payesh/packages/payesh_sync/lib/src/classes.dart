@@ -1223,6 +1223,22 @@ final class ClassBook {
     return (out, inactive);
   }
 
+  /// ردیف ۲۳۶ — the students of one «پایه × رشته» cohort («پوشش حضور امروز»): the same
+  /// members [lookupDetail] gathers, matched by both grade and branch keys. Grade-only and
+  /// branch-only cohorts work too (the other side may be empty).
+  Future<LookupDetail> cohortDetail(String grade, String branch) async {
+    db.requireRead('classes');
+    final gk = gradeKey(grade), bk = groupKey(branch);
+    final (students, inactive) = await _members(
+      (g, b) => gradeKey(g) == gk && groupKey(b) == bk,
+    );
+    return LookupDetail(
+      students: students,
+      classes: const [],
+      inactive: inactive,
+    );
+  }
+
   /// Row 201: the detail panel of a class / room.
   Future<ClassDetail> classDetail(int id) async {
     db.requireRead('classes');

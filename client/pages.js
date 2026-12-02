@@ -540,14 +540,12 @@ function d2Ico(name, size) {
   return `<svg viewBox="0 0 24 24" width="${z}" height="${z}" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${P[name] || ''}</svg>`;
 }
 
-function managerHome() {
+/* ردیف ۲۳۶: یک پیاده‌سازی برای هر دو مصرف — داشبورد و کلیک روی پایه (همان فهرست زنده) */
+function dashboardCohorts() {
   const students = sortBy(list('users').filter(rosterStudent), 'name');
   const classes = sortBy(list('classes'), 'name');
   const today = todayISO();
   const attToday = list('attendance').filter(a => a.date === today);
-  const present = attToday.filter(a => a.status === 'present').length;
-  const absent = attToday.filter(a => a.status === 'absent').length;
-  const late = attToday.filter(a => a.status === 'late').length;
   /* پوشش حضور مدرسه بر مبنای پایه/رشته است، نه نام محل برگزاری. */
   const cohortClasses = classes.filter(c => !dashboardIsRoom(c));
   const coverageByKey = new Map();
@@ -576,7 +574,7 @@ function managerHome() {
     const group = ensureCoverage(grade, branch, student.class_id, cls.name || student.name);
     group.students.set(Number(student.id), student);
   });
-  const coverage = [...coverageByKey.values()].map(group => {
+  return [...coverageByKey.values()].map(group => {
     const records = attToday.filter(a => group.classIds.has(Number(a.class_id)) || group.students.has(Number(a.student_id)));
     const checked = new Set(records.map(a => Number(a.student_id)).filter(Boolean)).size || records.length;
     const roster = group.students.size;
@@ -587,12 +585,83 @@ function managerHome() {
       absent: records.filter(a => a.status === 'absent').length,
       late: records.filter(a => a.status === 'late').length };
   }).sort((a, b) => alphaCompare(a.group.grade, b.group.grade) || alphaCompare(a.group.branch, b.group.branch) || alphaCompare(a.group.fallbackName, b.group.fallbackName));
-  const doneCount = coverage.filter(x => x.checked > 0).length;
+}
 
-  /* پوشش کلاس‌ها: محل‌هایی که همین زنگ در آن‌ها واقعاً برنامه در حال اجراست سبزند. */
+/* ردیف ۲۳۶: در حال برگزاری‌های این زنگ (همان محاسبهٔ جدول «پوشش محل‌های برگزاری») */
+function dashboardRooms() {
+  const classes = sortBy(list('classes'), 'name');
   const rooms = classes.filter(dashboardIsRoom);
   const bellNow = currentBell();
   const todaySlots = bellNow ? list('schedule').filter(s => Number(s.weekday) === weekdayIndex() && Number(s.bell_order) === Number(bellNow.order)) : [];
+  return {
+    bellNow,
+    rooms: rooms.map(room => {
+      const active = todaySlots.filter(s => {
+        const scheduledClass = byId('classes', s.class_id) || {};
+        const roomId = Number(s.room_id) || (scheduledClass.kind === 'room' ? Number(s.class_id) : 0);
+        return roomId === Number(room.id);
+      });
+      const slot = active[0] || null;
+      const cohort = slot ? (byId('classes', slot.class_id) || {}) : {};
+      const grade = String((slot && slot.grade) || cohort.grade || '').trim();
+      const branch = String((slot && slot.branch) || cohort.branch || '').trim();
+      return { room, slot, grade, branch,
+        subject: slot ? (byId('subjects', slot.subject_id) || {}).name || '—' : '—',
+        teacher: slot ? (byId('users', slot.teacher_id) || {}).name || '—' : '—' };
+    }),
+  };
+}
+
+/* ردیف ۲۳۶: فهرست دانش‌آموزان — همان جدول «پایه و رشته» (شماره، نام، پایه، رشته/کلاس، کد ملی، همراه) */
+function studentRosterHtml(students, field) {
+  const list2 = sortBy(students, 'name');
+  const cols = field
+    ? ['#', 'نام و نام خانوادگی', 'پایه', 'رشته', 'کد ملی', 'همراه']
+    : ['#', 'نام و نام خانوادگی', 'پایه', 'کلاس', 'کد ملی', 'همراه'];
+  const placeOf = u => { const p = stuPlace(u); const c = u.class_id ? byId('classes', u.class_id) : null; return { g: p.g, b: p.b, cls: (c && c.kind !== 'room') ? (c.name || '') : '' }; };
+  const rows = list2.slice(0, 400).map((u, i) => {
+    const p = placeOf(u);
+    return `<tr><td class="small muted">${fa(i + 1)}</td><td><strong>${esc(u.name || '—')}</strong></td><td>${esc(p.g || '—')}</td><td>${esc(field ? (p.b || '—') : (p.cls || '—'))}</td><td class="small ltr" dir="ltr">${esc(u.national_id || '—')}</td><td class="small ltr" dir="ltr">${esc(u.phone || '—')}</td></tr>`;
+  }).join('');
+  return `${list2.length ? `<div class="table-wrap"><table><thead><tr>${cols.map(c => `<th>${esc(c)}</th>`).join('')}</tr></thead><tbody>${rows}</tbody></table></div>` : '<div class="small muted">دانش‌آموزی در این گروه نیست.</div>'}${list2.length > 400 ? `<div class="small muted" style="margin-top:6px">و ${fa(list2.length - 400)} نفر دیگر</div>` : ''}`;
+}
+function openStudentsModal(title, students, field) {
+  S.modalTitle = title;
+  modal(studentRosterHtml(students, field));
+}
+function dashCohortModal(key) {
+  const hit = dashboardCohorts().find(x => x.group.key === key);
+  if (!hit) return;
+  const title = ['دانش‌آموزان', hit.group.grade, hit.group.branch].filter(Boolean).join(' ');
+  openStudentsModal(title, [...hit.group.students.values()], !!hit.group.branch);
+}
+function dashRoomModal(roomId) {
+  const hit = dashboardRooms().rooms.find(r => Number(r.room.id) === Number(roomId));
+  if (!hit || !hit.slot) return;
+  const cls = byId('classes', hit.slot.class_id) || {};
+  const g = String(hit.grade || '').trim(), b = String(hit.branch || '').trim();
+  const students = sortBy(list('users').filter(rosterStudent).filter(u => {
+    if (g || b) {
+      const p = stuPlace(u);
+      return String(gradeKey(p.g)) === String(gradeKey(g)) && String(defKey(p.b)) === String(defKey(b));
+    }
+    return Number(u.class_id) === Number(hit.slot.class_id);
+  }), 'name');
+  openStudentsModal(['دانش‌آموزان', g, b || cls.name].filter(Boolean).join(' '), students, !!b);
+}
+
+function managerHome() {
+  const students = sortBy(list('users').filter(rosterStudent), 'name');
+  const today = todayISO();
+  const attToday = list('attendance').filter(a => a.date === today);
+  const present = attToday.filter(a => a.status === 'present').length;
+  const absent = attToday.filter(a => a.status === 'absent').length;
+  const late = attToday.filter(a => a.status === 'late').length;
+  const coverage = dashboardCohorts();
+  const doneCount = coverage.filter(x => x.checked > 0).length;
+
+  /* پوشش محل‌های برگزاری: محل‌هایی که همین زنگ در آن‌ها واقعاً برنامه در حال اجراست سبزند. */
+  const { rooms, bellNow } = dashboardRooms();
   const recentAnn = sortBy(list('announcements'), 'date').reverse().slice(0, 3);
 
   const dashboardDay = weekdayIndex();
@@ -653,31 +722,20 @@ function managerHome() {
 
   <div class="dashboard-coverage-grid">
   <section id="dashboard-attendance-coverage">${card(`<div class="row between" style="margin-bottom:10px"><div><b class="dashboard-card-title">پوشش حضور امروز · پایه و رشته</b><div class="small muted">تعداد دانش‌آموزانی که حضورشان برای امروز ثبت شده است.</div></div><span class="badge ${doneCount ? 'green' : 'amber'}">${fa(doneCount)} از ${fa(coverage.length)} گروه دارای ثبت</span></div>
-    ${coverage.length ? `<div class="table-wrap dashboard-table-wrap"><table class="dashboard-table dashboard-attendance-table"><thead><tr><th>پایه</th><th>رشته</th><th>دانش‌آموزان</th><th>ثبت‌شده</th><th>حاضر / غایب / تأخیر</th><th>پوشش</th></tr></thead><tbody>
+    ${coverage.length ? `<div class="table-wrap dashboard-table-wrap"><table class="dashboard-table dashboard-attendance-table"><thead><tr><th>پایه</th><th>رشته</th><th>تعداد</th><th>حاضر / غایب / تأخیر</th><th>پوشش</th></tr></thead><tbody>
       ${coverage.map(({ group, records, checked, roster, ratio, tone, present: p, absent: a, late: l }) => `<tr data-dashboard-cohort="${esc(group.key)}">
-        <td><strong>${esc(group.grade || '—')}</strong></td><td><strong>${esc(group.branch || (group.grade ? '—' : group.fallbackName || '—'))}</strong></td>
-        <td>${fa(roster)}</td><td><strong>${fa(checked)} / ${fa(roster)}</strong></td>
+        <td><button type="button" class="dash-link" data-act="dash-cohort" data-key="${esc(group.key)}">${esc(group.grade || '—')}</button></td><td><strong>${esc(group.branch || (group.grade ? '—' : group.fallbackName || '—'))}</strong></td>
+        <td><strong>${fa(p)} / ${fa(roster)}</strong></td>
         <td><span class="dash-status-counts"><span class="badge green">${fa(p)} حاضر</span><span class="badge red">${fa(a)} غایب</span><span class="badge amber">${fa(l)} تأخیر</span></span></td>
         <td><span class="badge ${tone}">${roster ? fa(ratio) + '٪' : records.length ? 'ثبت دارد' : 'بدون دانش‌آموز'}</span></td></tr>`).join('')}
       </tbody></table></div>` : '<div class="dashboard-empty">هنوز پایه یا رشته‌ای برای پوشش حضور تعریف نشده است.</div>'}`)}</section>
 
-  <section id="dashboard-room-coverage">${card(`<div class="row between" style="margin-bottom:10px"><div><b class="dashboard-card-title">${isFieldSchoolNow() ? 'پوشش محل‌های برگزاری' : 'پوشش کلاس‌ها'}</b><div class="small muted">${bellNow ? 'وضعیت محل‌ها در زنگ ' + esc(bellNow.label || fa(bellNow.order)) + ' · ' + esc(clock24(bellNow.start) || bellNow.start || '') : 'در حال حاضر زنگ درسی فعالی نیست.'}</div></div><span class="badge ${todaySlots.some(s => Number(s.room_id) > 0) ? 'green' : ''}">${fa(rooms.length)} کلاس / محل</span></div>
+  <section id="dashboard-room-coverage">${card(`<div class="row between" style="margin-bottom:10px"><div><b class="dashboard-card-title">${isFieldSchoolNow() ? 'پوشش محل‌های برگزاری' : 'پوشش کلاس‌ها'}</b><div class="small muted">${bellNow ? 'وضعیت محل‌ها در زنگ ' + esc(bellNow.label || fa(bellNow.order)) + ' · ' + esc(clock24(bellNow.start) || bellNow.start || '') : 'در حال حاضر زنگ درسی فعالی نیست.'}</div></div><span class="badge ${rooms.some(r => r.slot) ? 'green' : ''}">${fa(rooms.length)} کلاس / محل</span></div>
     ${rooms.length ? `<div class="table-wrap dashboard-table-wrap"><table class="dashboard-table dashboard-room-table"><thead><tr><th>${isFieldSchoolNow() ? 'محل برگزاری' : 'کلاس / محل'}</th><th>وضعیت</th><th>پایه و رشته</th><th>درس</th><th>دبیر</th></tr></thead><tbody>
-      ${rooms.map(room => {
-        const active = todaySlots.filter(s => {
-          const scheduledClass = byId('classes', s.class_id) || {};
-          const roomId = Number(s.room_id) || (scheduledClass.kind === 'room' ? Number(s.class_id) : 0);
-          return roomId === Number(room.id);
-        });
-        const slot = active[0] || null;
-        const cohort = slot ? (byId('classes', slot.class_id) || {}) : {};
-        const grade = String((slot && slot.grade) || cohort.grade || '').trim();
-        const branch = String((slot && slot.branch) || cohort.branch || '').trim();
-        const subject = slot ? (byId('subjects', slot.subject_id) || {}).name || '—' : '—';
-        const teacher = slot ? (byId('users', slot.teacher_id) || {}).name || '—' : '—';
+      ${rooms.map(({ room, slot, grade, branch, subject, teacher }) => {
         const status = slot ? 'در حال برگزاری' : bellNow ? 'خالی در این زنگ' : 'خالی اکنون';
         return `<tr class="dashboard-room-row ${slot ? 'is-occupied' : ''}" data-room-id="${esc(room.id)}">
-          <td><strong>${esc(room.name || '—')}</strong></td><td><span class="badge ${slot ? 'green' : ''}">${status}</span></td>
+          <td>${slot ? `<button type="button" class="dash-link" data-act="dash-room" data-id="${esc(room.id)}">${esc(room.name || '—')}</button>` : `<strong>${esc(room.name || '—')}</strong>`}</td><td><span class="badge ${slot ? 'green' : ''}">${status}</span></td>
           <td>${slot ? `<strong>${esc(grade || '—')}${branch ? ' · ' + esc(branch) : ''}</strong>` : '<span class="muted">—</span>'}</td>
           <td>${esc(subject)}</td><td>${esc(teacher)}</td></tr>`;
       }).join('')}
@@ -1227,7 +1285,7 @@ PAGES.users = () => {
       const br = String(grp.branch || subject.field || subject.branch || '');
       return `<tr${picked.has(Number(u.id)) ? ' style="background:#fef2f2"' : ''}>
       <td><input type="checkbox" data-pick="user" value="${u.id}" ${picked.has(Number(u.id)) ? 'checked' : ''}></td>
-      <td>${esc(fullName(u))}</td>
+      <td><strong>${esc(fullName(u))}</strong></td>
       <td>${u.role === 'student' ? '<span class="muted">—</span>' : badge(ROLE_FA[u.role] || u.role, u.role === 'manager' ? 'purple' : '')}</td>
       <td class="small">${gr ? esc(gr) : '<span class="muted">—</span>'}</td>
       <td class="small">${br ? esc(br) : '<span class="muted">—</span>'}</td>
@@ -2021,7 +2079,7 @@ function classReportTable(classId) {
       const avg = avgOfGrades(gs);
       const a = att.filter(x => Number(x.student_id) === Number(s.id));
       const pct = a.length ? Math.round(a.filter(x => x.status === 'present').length / a.length * 100) : null;
-      return `<tr><td>${esc(s.name)}</td>${cells}<td><b>${avg == null ? '—' : fa(avg.toFixed(2))}</b></td><td>${pct == null ? '—' : fa(pct) + '٪'}</td></tr>`;
+      return `<tr><td><strong>${esc(s.name)}</strong></td>${cells}<td><b>${avg == null ? '—' : fa(avg.toFixed(2))}</b></td><td>${pct == null ? '—' : fa(pct) + '٪'}</td></tr>`;
     }).join('')}
   </tbody></table>`;
 }

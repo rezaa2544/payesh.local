@@ -11,6 +11,7 @@ import 'package:payesh_sync/payesh_sync.dart';
 import 'package:payesh_ui/payesh_ui.dart';
 
 import '../notices/notices_screen.dart' show dayOffBanner;
+import '../classes/class_details.dart' show showRosterDialog;
 import '../school/school_source.dart';
 import '../pulse/pulse.dart';
 import '../pulse/d2.dart';
@@ -145,6 +146,46 @@ class _DashboardScreenState extends State<DashboardScreen> {
     ),
   );
 
+  /// ردیف ۲۳۶: tapping a row of «پوشش حضور» opens the live roster of that cohort —
+  /// the same list the «پایه و رشته» page shows ([LookupStudents]).
+  Future<void> _openCohort(BuildContext context, Coverage g) async {
+    final db = await c.source.recordsFor(role: c.role, uid: c.uid);
+    if (db == null || !context.mounted) return;
+    final detail = await ClassBook(db).cohortDetail(g.grade, g.branch);
+    if (!context.mounted) return;
+    await showRosterDialog(
+      context,
+      title: [
+        'دانش‌آموزان',
+        if (g.grade.isNotEmpty) g.grade,
+        if (g.branch.isNotEmpty) g.branch,
+      ].join(' '),
+      detail: detail,
+      field: g.branch.isNotEmpty,
+    );
+  }
+
+  /// ردیف ۲۳۶: tapping a row of «پوشش محل‌های برگزاری» opens the roster of the class in
+  /// session there — the same list «پوشش حضور» shows ([LookupStudents]).
+  Future<void> _openRoom(BuildContext context, RoomNow r) async {
+    final classId = r.classId;
+    if (classId == null) return;
+    final db = await c.source.recordsFor(role: c.role, uid: c.uid);
+    if (db == null || !context.mounted) return;
+    final detail = await ClassBook(db).classDetail(classId);
+    if (!context.mounted) return;
+    final where = [
+      r.cohort.isEmpty || r.cohort == '—' ? '' : r.cohort,
+      r.name,
+    ].where((e) => e.isNotEmpty).join(' · ');
+    await showRosterDialog(
+      context,
+      title: 'دانش‌آموزان $where',
+      detail: LookupDetail(students: detail.members, classes: const []),
+      field: false,
+    );
+  }
+
   Widget _coverageCard(Dashboard d, bool twoCol) {
     WebTone tone(Coverage g) => g.roster == 0
         ? (g.checked > 0 ? WebTone.amber : WebTone.none)
@@ -153,7 +194,7 @@ class _DashboardScreenState extends State<DashboardScreen> {
         : g.checked > 0
         ? WebTone.amber
         : WebTone.red;
-    final bs = twoCol ? 10.0 : null;
+    final bs = twoCol ? 8.6 : null;
     const strong = TextStyle(fontWeight: FontWeight.w800);
     return WebCard(
       key: const Key('dash-coverage'),
@@ -180,21 +221,36 @@ class _DashboardScreenState extends State<DashboardScreen> {
               bordered: true,
               fontSize: twoCol ? 12 : 13.5,
               minWidth: twoCol ? null : 680,
-              fixed: twoCol ? const [.14, .22, .18, .30, .16] : null,
+              fixed: twoCol ? const [.14, .21, .15, .35, .15] : null,
               cellPadding: twoCol
                   ? const EdgeInsets.symmetric(horizontal: 4.8, vertical: 6.4)
                   : const EdgeInsets.symmetric(horizontal: 7.2, vertical: 8),
               head: const [
                 'پایه',
                 'رشته',
-                'تعداد دانش‌آموزان',
+                'تعداد',
                 'حاضر / غایب / تأخیر',
                 'پوشش',
               ],
               rows: [
                 for (final (i, g) in d.coverage.indexed)
                   [
-                    Text(g.grade.isEmpty ? '—' : g.grade, style: strong),
+                    MouseRegion(
+                      cursor: SystemMouseCursors.click,
+                      child: GestureDetector(
+                        key: Key('dash-cov-open-$i'),
+                        behavior: HitTestBehavior.opaque,
+                        onTap: () => _openCohort(context, g),
+                        child: Text(
+                          g.grade.isEmpty ? '—' : g.grade,
+                          style: strong.copyWith(
+                            color: Web.primary,
+                            decoration: TextDecoration.underline,
+                            decorationThickness: 1.2,
+                          ),
+                        ),
+                      ),
+                    ),
                     Text(
                       g.branch.isNotEmpty
                           ? g.branch
@@ -205,29 +261,57 @@ class _DashboardScreenState extends State<DashboardScreen> {
                     ),
                     Text(
                       '${Web.fa(g.present)} / ${Web.fa(g.roster)}',
+                      key: Key('dash-cov-$i-n'),
                       style: strong,
                     ),
-                    WebWrap(
-                      spacing: 4,
-                      runSpacing: 4,
-                      children: [
-                        WebBadge(
-                          '${Web.fa(g.present)} حاضر',
-                          tone: WebTone.green,
-                          size: bs,
-                        ),
-                        WebBadge(
-                          '${Web.fa(g.absent)} غایب',
-                          tone: WebTone.red,
-                          size: bs,
-                        ),
-                        WebBadge(
-                          '${Web.fa(g.late)} تأخیر',
-                          tone: WebTone.amber,
-                          size: bs,
-                        ),
-                      ],
-                    ),
+                    /* ردیف ۲۳۶: سه نشان در یک ردیف، کنار هم — در ستون باریک کوچک می‌شوند */
+                    twoCol
+                        ? FittedBox(
+                            fit: BoxFit.scaleDown,
+                            alignment: AlignmentDirectional.centerStart,
+                            child: Row(
+                              mainAxisSize: MainAxisSize.min,
+                              spacing: 2,
+                              children: [
+                                WebBadge(
+                                  '${Web.fa(g.present)} حاضر',
+                                  tone: WebTone.green,
+                                  size: bs,
+                                ),
+                                WebBadge(
+                                  '${Web.fa(g.absent)} غایب',
+                                  tone: WebTone.red,
+                                  size: bs,
+                                ),
+                                WebBadge(
+                                  '${Web.fa(g.late)} تأخیر',
+                                  tone: WebTone.amber,
+                                  size: bs,
+                                ),
+                              ],
+                            ),
+                          )
+                        : WebWrap(
+                            spacing: 4,
+                            runSpacing: 4,
+                            children: [
+                              WebBadge(
+                                '${Web.fa(g.present)} حاضر',
+                                tone: WebTone.green,
+                                size: bs,
+                              ),
+                              WebBadge(
+                                '${Web.fa(g.absent)} غایب',
+                                tone: WebTone.red,
+                                size: bs,
+                              ),
+                              WebBadge(
+                                '${Web.fa(g.late)} تأخیر',
+                                tone: WebTone.amber,
+                                size: bs,
+                              ),
+                            ],
+                          ),
                     Align(
                       alignment: AlignmentDirectional.centerStart,
                       child: WebBadge(
@@ -298,14 +382,32 @@ class _DashboardScreenState extends State<DashboardScreen> {
               rows: [
                 for (final r in d.rooms)
                   [
-                    Text(
-                      r.name.isEmpty ? '—' : r.name,
-                      key: Key('dash-room-${r.id}'),
-                      style: TextStyle(
-                        fontWeight: FontWeight.w800,
-                        color: r.busy ? Web.green : null,
-                      ),
-                    ),
+                    r.classId == null
+                        ? Text(
+                            r.name.isEmpty ? '—' : r.name,
+                            key: Key('dash-room-${r.id}'),
+                            style: TextStyle(
+                              fontWeight: FontWeight.w800,
+                              color: r.busy ? Web.green : null,
+                            ),
+                          )
+                        : MouseRegion(
+                            cursor: SystemMouseCursors.click,
+                            child: GestureDetector(
+                              key: Key('dash-room-${r.id}'),
+                              behavior: HitTestBehavior.opaque,
+                              onTap: () => _openRoom(context, r),
+                              child: Text(
+                                r.name.isEmpty ? '—' : r.name,
+                                style: TextStyle(
+                                  fontWeight: FontWeight.w800,
+                                  color: Web.green,
+                                  decoration: TextDecoration.underline,
+                                  decorationThickness: 1.2,
+                                ),
+                              ),
+                            ),
+                          ),
                     Align(
                       alignment: AlignmentDirectional.centerStart,
                       child: WebBadge(
@@ -1072,7 +1174,12 @@ class _ReportsScreenState extends State<ReportsScreen> {
                     rows: [
                       for (final r in card.rows)
                         [
-                          Text(r.name),
+                          Text(
+                            r.name,
+                            style: Web.small.copyWith(
+                              fontWeight: FontWeight.w600,
+                            ),
+                          ),
                           for (final (id, _) in card.subjects)
                             Text(faDigits(r.valueOf(id))),
                           Text(

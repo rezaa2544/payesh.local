@@ -137,12 +137,30 @@ void main() {
     expect(textIn(tester, 'dash-away'), contains('غایب'));
     expect(badgeOf(tester, 'dash-covered'), '۱ از ۲ گروه دارای ثبت');
     expect(badgeOf(tester, 'dash-cov-0'), '۱۰۰٪');
+    // «تعداد»: حاضر / کل — the roster opens for the cohort the row stands for
+    await reveal(tester, 'dash-cov-open-0');
+    expect(textIn(tester, 'dash-cov-0-n'), '۱ / ۲');
+    await tapKey(tester, 'dash-cov-open-0');
+    expect(find.byKey(const Key('roster-dialog')), findsOneWidget);
+    expect(find.byKey(const Key('def-stu-21')), findsOneWidget);
+    expect(find.byKey(const Key('def-stu-22')), findsOneWidget);
+    expect(find.byKey(const Key('def-stu-23')), findsNothing);
+    await tapKey(tester, 'roster-close');
+    await settle(tester);
+    expect(find.byKey(const Key('roster-dialog')), findsNothing);
     await reveal(tester, 'dash-room-6');
     // Row 172: the web rooms table — class, lesson and teacher in their own cells
     expect(find.byKey(const Key('dash-room-6')), findsOneWidget);
     expect(find.textContaining('فیزیک'), findsWidgets);
     expect(find.textContaining('دبیر ریاضی'), findsWidgets);
     expect(find.text('در حال برگزاری'), findsOneWidget);
+    // Row 236: tapping the room opens the roster of the class in session there
+    await tapKey(tester, 'dash-room-6');
+    expect(find.byKey(const Key('roster-dialog')), findsOneWidget);
+    expect(find.byKey(const Key('def-stu-23')), findsOneWidget);
+    expect(find.byKey(const Key('def-stu-21')), findsNothing);
+    await tapKey(tester, 'roster-close');
+    await settle(tester);
     await reveal(tester, 'dash-recent');
     expect(find.text('جلسهٔ اولیا'), findsOneWidget);
     await tester.pumpWidget(const SizedBox());

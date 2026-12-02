@@ -4485,6 +4485,60 @@
      "has": "'F225-T01"
     }
    ]
+  },
+  {
+   "id": "act:dash-cohort",
+   "status": "native",
+   "wave": "W11",
+   "native": [
+    {
+     "file": "apps/payesh/app/lib/src/reports/reports_screen.dart",
+     "has": "Key('dash-cov-open-"
+    },
+    {
+     "file": "apps/payesh/app/lib/src/reports/reports_screen.dart",
+     "has": "Future<void> _openCohort("
+    },
+    {
+     "file": "apps/payesh/app/lib/src/classes/class_details.dart",
+     "has": "Future<void> showRosterDialog("
+    },
+    {
+     "file": "apps/payesh/packages/payesh_sync/lib/src/classes.dart",
+     "has": "cohortDetail("
+    }
+   ],
+   "tests": [
+    {
+     "file": "apps/payesh/app/test/reports_wave11_test.dart",
+     "has": "dash-cov-open"
+    }
+   ]
+  },
+  {
+   "id": "act:dash-room",
+   "status": "native",
+   "wave": "W11",
+   "native": [
+    {
+     "file": "apps/payesh/app/lib/src/reports/reports_screen.dart",
+     "has": "Key('dash-room-"
+    },
+    {
+     "file": "apps/payesh/app/lib/src/reports/reports_screen.dart",
+     "has": "Future<void> _openRoom("
+    },
+    {
+     "file": "apps/payesh/app/lib/src/classes/class_details.dart",
+     "has": "Future<void> showRosterDialog("
+    }
+   ],
+   "tests": [
+    {
+     "file": "apps/payesh/app/test/reports_wave11_test.dart",
+     "has": "'dash-room-6'"
+    }
+   ]
   }
  ]
 }
