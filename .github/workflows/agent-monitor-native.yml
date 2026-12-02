@@ -15,7 +15,7 @@ jobs:
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
         with:
-          ref: 4aaf3aa749a58a0b32b362d8202d329b03a0ef2e
+          ref: a806d52e702c555387fcc724cc778c0ca999bfc8
           fetch-depth: 0
           persist-credentials: false
       - name: دریافت فلاتر سنجاق‌شده با بررسی هش
@@ -54,6 +54,6 @@ jobs:
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
         if: always()
         with:
-          name: formatted-native-fleet-4aaf3aa7
+          name: formatted-native-fleet-a806d52e
           path: native-fleet-formatted/
           if-no-files-found: warn
