@@ -68,8 +68,32 @@ class _HealthPageState extends OwnerPageState<HealthPage> {
         const <String, Object?>{};
     final schools = r.list('schools');
     final infra = r.list('infra');
+    final generated = x['generated_at'];
+    final staleMs = x['stale_ms'];
+    final now = scope.now().millisecondsSinceEpoch;
+    final age = generated is num && generated.isFinite
+        ? now - generated
+        : double.infinity;
+    final maxAge = staleMs is num && staleMs.isFinite && staleMs > 0
+        ? staleMs
+        : 900000;
+    final fresh = reachable && age.isFinite && age >= -60000 && age <= maxAge;
+    final labeled = schools.where((school) {
+      final name = school['name'];
+      return name is String && RegExp(r'شبیه[‌ ]?سازی').hasMatch(name);
+    }).length;
 
     final children = <Widget>[
+      if (reachable && !fresh)
+        const Notice(
+          'زمان گزارش نامعتبر یا قدیمی است؛ وضعیت‌های زیر زنده نیستند.',
+          key: Key('fleet-health-stale'),
+        ),
+      if (labeled > 0)
+        Notice(
+          '${faNumber(labeled)} مدرسه برچسب شبیه‌سازی دارند؛ این داده‌ها اثبات اتصال مدارس واقعی نیستند و در شمارش آمده‌اند.',
+          key: const Key('fleet-health-simulation'),
+        ),
       if (!reachable)
         const Notice(
           'سرویس مانیتور کلادفلر در دسترس نیست؛ دادهٔ زیر ممکن است کهنه یا خالی باشد.',
@@ -116,13 +140,15 @@ class _HealthPageState extends OwnerPageState<HealthPage> {
                 faNumber(_int(s['users_active'])),
                 Pill(
                   '${s['relay_state'] ?? '—'}',
-                  tone: _relayTone('${s['relay_state']}'),
+                  tone: fresh ? _relayTone('${s['relay_state']}') : PayeshTone.warning,
                 ),
                 Pill(
                   _dbLabel('${s['db_state']}'),
-                  tone: _dbTone('${s['db_state']}'),
+                  tone: fresh ? _dbTone('${s['db_state']}') : PayeshTone.warning,
                 ),
-                s['online'] == true
+                !fresh
+                    ? const Pill('نامعلوم', tone: PayeshTone.warning)
+                    : s['online'] == true
                     ? const Pill('آنلاین', tone: PayeshTone.success)
                     : Pill(
                         'آفلاین · ${_ago(_int(s['stale_ms']))}',
@@ -151,7 +177,9 @@ class _HealthPageState extends OwnerPageState<HealthPage> {
             for (final it in infra)
               [
                 '${it['name'] ?? '—'}',
-                it['ok'] == true
+                !fresh || it['fresh'] != true
+                    ? const Pill('نامعلوم', tone: PayeshTone.warning)
+                    : it['ok'] == true
                     ? const Pill('سالم', tone: PayeshTone.success)
                     : const Pill('قطع', tone: PayeshTone.danger),
                 faNumber(_int(it['status'])),

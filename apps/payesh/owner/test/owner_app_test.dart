@@ -357,6 +357,8 @@ void main() {
       expect(find.byKey(const Key('health-configured')), findsOneWidget);
       // «پایشِ پایش»: بخش ناوگان زنده باید از snapshot مانیتور کلادفلر رندر شود
       expect(find.byKey(const Key('fleet-summary')), findsOneWidget);
+      expect(find.byKey(const Key('fleet-health-simulation')), findsOneWidget);
+      expect(find.byKey(const Key('fleet-health-stale')), findsOneWidget);
       expect(find.byKey(const Key('fleet-schools')), findsOneWidget);
       expect(find.byKey(const Key('fleet-infra')), findsOneWidget);
       await tester.tap(find.byType(DrawerButton));

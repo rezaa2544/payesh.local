@@ -279,7 +279,7 @@ final class FakeBackend implements OwnerHttp {
             'schools': [
               {
                 'school_id': 'school-01',
-                'name': 'مدرسهٔ نمونه ۱',
+                'name': 'مدرسهٔ شبیه‌سازی ۱',
                 'version': '0.9.111',
                 'students': 375,
                 'teachers': 24,
