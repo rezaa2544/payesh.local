@@ -51,6 +51,7 @@ class _HealthPageState extends OwnerPageState<HealthPage> {
       final remaining = maxAge - age;
       if (next == null || remaining < next!) next = remaining;
     }
+
     consider(body['generated_at']);
     for (final row in _fleet!.list('infra')) {
       if (row['fresh'] == true) consider(row['checked_at']);
@@ -124,6 +125,7 @@ class _HealthPageState extends OwnerPageState<HealthPage> {
       final elapsed = now - value;
       return elapsed >= -60000 && elapsed <= maxAge;
     }
+
     final labeled = schools.where((school) {
       final name = school['name'];
       return name is String && RegExp(r'شبیه[‌ ]?سازی').hasMatch(name);

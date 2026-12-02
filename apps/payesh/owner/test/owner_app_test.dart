@@ -21,7 +21,9 @@ Future<void> _pumpApp(
   tester.view.physicalSize = size;
   tester.view.devicePixelRatio = 1;
   addTearDown(tester.view.reset);
-  await tester.pumpWidget(OwnerApp(store: store, httpFactory: () => backend, now: now));
+  await tester.pumpWidget(
+    OwnerApp(store: store, httpFactory: () => backend, now: now),
+  );
   await tester.pumpAndSettle();
 }
 
@@ -332,7 +334,9 @@ void main() {
       },
     );
 
-    testWidgets('health expires infrastructure and snapshot without refresh', (tester) async {
+    testWidgets('health expires infrastructure and snapshot without refresh', (
+      tester,
+    ) async {
       var clock = 1730000000000;
       final be = FakeBackend()
         ..fleetRelayCheckedAt = clock - 899500
@@ -346,7 +350,8 @@ void main() {
       await _login(tester, 'owner', 'pw-owner-1');
       await _go(tester, 'health');
       final infra = find.byKey(const Key('fleet-infra'));
-      Finder state(String value) => find.descendant(of: infra, matching: find.text(value));
+      Finder state(String value) =>
+          find.descendant(of: infra, matching: find.text(value));
       expect(state('سالم'), findsOneWidget);
       expect(state('نامعلوم'), findsOneWidget);
       expect(find.byKey(const Key('fleet-health-stale')), findsNothing);
