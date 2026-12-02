@@ -104,7 +104,8 @@ const count = (pre) => puts.filter(k => k.startsWith(pre)).length;
   });
 
   s3mem.usingMeta = realUsing;
-  fs.rmSync(dir, { recursive: true, force: true });
+  st.close();
+  fs.rmSync(dir, { recursive: true, force: true, maxRetries: 5, retryDelay: 100 });
   console.log(`STORAGE-198 passed=${passed}/${passed + failed}`);
   process.exit(failed ? 1 : 0);
 })();

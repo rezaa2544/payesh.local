@@ -2009,7 +2009,9 @@ async function api(req, res, url, ip) {
   }
   if (p === '/api/admin/replica/key' && m === 'GET') {
     if (actor.role !== 'manager') return json({ ok: false, error: 'forbidden' }, 403);
-    const k = replicaPush.exportKey(DATA_DIR);
+    let k;
+    try { k = replicaPush.exportKey(DATA_DIR); }
+    catch (e) { return json({ ok: false, error: 'replica_key_unavailable' }, 400); }
     store.audit({ role: actor.role, action: 'replica_key_export', collection: 'users', after: { fingerprint: k.fingerprint } });
     return json({ ok: true, v: k.v, key: k.key, created_at: k.created_at, fingerprint: k.fingerprint, note: 'این کلید را در جای امنی (مثل مدیر‌رمز) نگه دارید؛ بدون آن، بازیابی از مقصد برون‌مرزی ممکن نیست. این کلید هرگز به جایی ارسال نمی‌شود.' });
   }

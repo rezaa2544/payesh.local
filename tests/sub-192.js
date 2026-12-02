@@ -21,8 +21,10 @@ async function check(name, fn) {
 
 const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'sub192-'));
 let n = 0;
+const stores = [];
 function school(settings = {}) {
   const st = openStore(path.join(dir, `db-${++n}.sqlite`));
+  stores.push(st);
   st.setMeta('schools:registry', { rev: 1, plain: { v: 1, schools: [{ id: 's-192', name: 'دبستان آزادی', active: true }], settings: Object.assign({ roles: { manager: 'required', teacher: 'free' } }, settings), grants: [], decisions: {} } });
   st.setMeta('schools:bound', { school_id: 's-192' });
   const mgr = st.insert('users', { name: 'مدیر', role: 'manager', active: true });
@@ -182,7 +184,8 @@ function decide(st, decisions = {}, grants = []) {
     assert.ok(h > 0 && wall > 0 && h < wall);
   });
 
-  fs.rmSync(dir, { recursive: true, force: true });
+  for (const st of stores) st.close();
+  fs.rmSync(dir, { recursive: true, force: true, maxRetries: 5, retryDelay: 100 });
   console.log(`SUB-192 passed=${passed}/${passed + failed}`);
   process.exit(failed ? 1 : 0);
 })();

@@ -206,8 +206,14 @@ function mutantRoot(m) {
     console.log(`MUTANTS total=${MUTANTS.length} killed=${killed}`);
   }
   console.log(`\n${FAIL ? 'DEVICE-LOGOUT-176-FAIL' : 'DEVICE-LOGOUT-176-OK'} checks=${res.pass + res.fail} mutants_killed=${killed}/${process.env.DL176_NO_MUTANTS === '1' ? 0 : MUTANTS.length}`);
-  for (const c of children) { try { c.kill('SIGKILL'); } catch (e) { /* gone */ } }
-  fs.rmSync(TMP, { recursive: true, force: true });
+  // On Windows the process and SQLite files may still be open after kill() returns.
+  await Promise.all(children.map(c => new Promise((resolve, reject) => {
+    if (c.exitCode !== null || c.signalCode !== null) return resolve();
+    const timer = setTimeout(() => reject(new Error('child did not exit before cleanup')), 10000);
+    c.once('exit', () => { clearTimeout(timer); resolve(); });
+    try { c.kill('SIGKILL'); } catch (e) { clearTimeout(timer); reject(e); }
+  })));
+  fs.rmSync(TMP, { recursive: true, force: true, maxRetries: 5, retryDelay: 100 });
   process.exit(FAIL ? 1 : 0);
 })().catch(e => {
   console.error('DEVICE-LOGOUT-176-ERROR', e && e.stack || e);

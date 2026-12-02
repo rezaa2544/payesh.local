@@ -318,6 +318,7 @@ const exists = rel => fs.existsSync(path.join(APP, rel));
     assert.strictEqual(read('client/app.js'), V1['client/app.js']);
     assert.strictEqual(read('server/index.js'), '// server v1\n');
     assert.strictEqual(read('server/util.js'), '// util v1\n', 'فایل حذف‌شده برگشت');
+    assert.strictEqual(exists('client/extra.js'), false, 'فایل افزوده‌شده باید حذف شود');
     const local = JSON.parse(fs.readFileSync(path.join(APP, 'releases', 'manifest.json'), 'utf8'));
     assert.strictEqual(local.version, '0.1.0');
   });

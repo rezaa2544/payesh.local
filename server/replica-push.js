@@ -44,25 +44,57 @@ const MAX_PLAIN = 64 * 1024 * 1024; /* همان سقف restore موجود */
 const sha256hex = (buf) => crypto.createHash('sha256').update(buf).digest('hex');
 const b64u = (buf) => Buffer.from(buf).toString('base64url');
 
-/* ── کلید رپلیکا: اولین‌بار ساخته می‌شود؛ 0600 ── */
+/* ── کلید رپلیکا: فقط کلید ذخیره‌شده قابل استفاده است؛ هر خطا fail-closed ── */
+function syncDirectory(dir) {
+  // libuv opens a Windows directory with backup semantics; FlushFileBuffers
+  // requires a write-capable handle. Other platforms require a read handle.
+  // Any unsupported operation or access failure remains fail-closed.
+  const fd = fs.openSync(dir, process.platform === 'win32' ? 'r+' : 'r');
+  try { fs.fsyncSync(fd); } finally { fs.closeSync(fd); }
+}
+function readReplicaKey(dataDir) {
+  const file = path.join(dataDir, KEY_FILE);
+  const j = JSON.parse(fs.readFileSync(file, 'utf8'));
+  const encoded = j && typeof j.key === 'string' ? j.key : '';
+  const key = Buffer.from(encoded, 'base64');
+  if (key.length !== 32 || key.toString('base64') !== encoded) throw new Error('invalid_replica_key');
+  return { key, file, created_at: j.created_at || null, fingerprint: sha256hex(key).slice(0, 16) };
+}
 function loadOrCreateReplicaKey(dataDir) {
   const file = path.join(dataDir, KEY_FILE);
+  function readKey() {
+    const saved = readReplicaKey(dataDir);
+    // Recheck both entries on every read, including after a failed sync.
+    // The parent must already exist; this code does not create ancestor chains.
+    syncDirectory(dataDir);
+    syncDirectory(path.dirname(path.resolve(dataDir)));
+    return saved;
+  }
+  try { return readKey(); } catch (e) { if (e.code !== 'ENOENT') throw e; }
+  try { fs.mkdirSync(dataDir); }
+  catch (e) { if (e.code !== 'EEXIST' || !fs.statSync(dataDir).isDirectory()) throw e; }
+  const rec = { v: 1, key: crypto.randomBytes(32).toString('base64'), created_at: new Date().toISOString() };
+  const temp = path.join(dataDir, '.replica-key-' + crypto.randomBytes(16).toString('hex') + '.tmp');
+  let fd;
+  let created = false;
   try {
-    const j = JSON.parse(fs.readFileSync(file, 'utf8'));
-    if (j && j.key) {
-      const key = Buffer.from(String(j.key), 'base64');
-      if (key.length === 32) return { key, file, created_at: j.created_at || null, fingerprint: sha256hex(key).slice(0, 16) };
-    }
-  } catch (e) { /* ساخته می‌شود */ }
-  const key = crypto.randomBytes(32);
-  const rec = { v: 1, key: key.toString('base64'), created_at: new Date().toISOString() };
-  try { fs.mkdirSync(dataDir, { recursive: true }); fs.writeFileSync(file, JSON.stringify(rec, null, 0), { mode: 0o600 }); }
-  catch (e) { /* فایل‌سیستم فقط‌خواندنی: کلید موقتی است و این نسخه ثبت نمی‌شود */ }
-  return { key, file, created_at: rec.created_at, fingerprint: sha256hex(key).slice(0, 16) };
+    fd = fs.openSync(temp, 'wx', 0o600);
+    created = true;
+    fs.writeFileSync(fd, JSON.stringify(rec));
+    fs.fsyncSync(fd);
+    fs.closeSync(fd); fd = undefined;
+    // Publishing a completed file by hard link is atomic and never replaces a
+    // key created by another process. Unsupported filesystems fail closed.
+    try { fs.linkSync(temp, file); } catch (e) { if (e.code !== 'EEXIST') throw e; }
+    return readKey();
+  } finally {
+    if (fd !== undefined) try { fs.closeSync(fd); } catch (e) { /* cleanup */ }
+    if (created) try { fs.unlinkSync(temp); } catch (e) { /* cleanup */ }
+  }
 }
 
 function keyFingerprint(dataDir) {
-  try { return loadOrCreateReplicaKey(dataDir).fingerprint; } catch (e) { return null; }
+  try { return readReplicaKey(dataDir).fingerprint; } catch (e) { return null; }
 }
 
 /* ── رمزگذاری/بازگشایی پاکت ── */
@@ -147,12 +179,14 @@ async function pushLatest(opts) {
   } catch (e) { return { ok: false, error: 'read_failed' }; }
   const hash = sha256hex(plain);
   const metaKey = 'replica_status';
-  try {
-    const prev = store.getMeta(metaKey, null);
-    if (!force && prev && prev.ok && prev.hash === hash) return { ok: true, skipped: 'unchanged', hash, bytes: plain.length };
-  } catch (e) { /* ادامه */ }
+  let prev = null;
+  try { prev = store.getMeta(metaKey, null); } catch (e) { /* remote verification remains mandatory */ }
   let keyPack;
   try { keyPack = loadOrCreateReplicaKey(dataDir); } catch (e) { return { ok: false, error: 'key_failed' }; }
+  if (prev && prev.fingerprint && prev.fingerprint !== keyPack.fingerprint) return { ok: false, error: 'key_mismatch' };
+  if (!force && prev && prev.ok && prev.hash === hash && prev.fingerprint === keyPack.fingerprint) {
+    return { ok: true, skipped: 'unchanged', hash, bytes: plain.length };
+  }
   const prefix = instancePrefix(cfg, instance);
   const envelope = encryptEnvelope(plain, keyPack.key, { instance, day: found.day });
   const scfg = { endpoint: cfg.endpoint, region: cfg.region, bucket: cfg.bucket, pathStyle: true, accessKey: cfg.accessKey, secret: cfg.secret };
@@ -164,8 +198,29 @@ async function pushLatest(opts) {
     sha256: hash, bytes: plain.length, envelope_bytes: envelope.length,
   }), 'utf8');
   try {
-    await s3.put(scfg, prefix + 'latest.json', envelope.toString('utf8'));
-    await s3.put(scfg, prefix + 'daily/' + found.file, envelope.toString('utf8'));
+    // Authenticate the current backup before replacing it. A missing or replaced
+    // local key must never destroy the only recoverable remote copy. The
+    // conditional write closes the race between verification and replacement.
+    async function authenticatedHeaders(key) {
+      let previous = null;
+      try { previous = await s3.call(scfg, { method: 'GET', key }); }
+      catch (e) {
+        if (!(e.status === 404 && /<Code>\s*NoSuchKey\s*<\/Code>/i.test(String(e.detail || '')))) throw e;
+      }
+      if (!previous) return { 'if-none-match': '*' };
+      try { decryptEnvelope(Buffer.from(previous.text, 'utf8'), keyPack.key); }
+      catch (e) { const err = new Error('remote_key_mismatch'); err.safeCode = 'remote_key_mismatch'; throw err; }
+      if (!previous.etag) { const err = new Error('remote_etag_missing'); err.safeCode = 'remote_etag_missing'; throw err; }
+      return { 'if-match': previous.etag };
+    }
+    const latestKey = prefix + 'latest.json';
+    const dailyKey = prefix + 'daily/' + found.file;
+    // Check both before mutating either object. Each conditional write also
+    // rejects changes between authentication and publication.
+    const headers = await authenticatedHeaders(latestKey);
+    const dailyHeaders = await authenticatedHeaders(dailyKey);
+    await s3.call(scfg, { method: 'PUT', key: dailyKey, body: envelope.toString('utf8'), headers: dailyHeaders });
+    await s3.call(scfg, { method: 'PUT', key: latestKey, body: envelope.toString('utf8'), headers });
     await s3.put(scfg, prefix + 'manifest.json', manifest.toString('utf8'));
   } catch (e) {
     const err = String((e && (e.detail || e.message)) || e).slice(0, 300);
@@ -185,7 +240,9 @@ async function downloadLatest(opts) {
   const cfg = replicaConfig();
   if (!cfg.enabled) return { ok: false, error: 'not_configured', missing: cfg.missing };
   let keyPack;
-  try { keyPack = loadOrCreateReplicaKey(dataDir); } catch (e) { return { ok: false, error: 'key_failed' }; }
+  // Restore is read-only: never generate a new key or require directory sync.
+  // This also permits recovery on systems that cannot durably publish a key.
+  try { keyPack = readReplicaKey(dataDir); } catch (e) { return { ok: false, error: 'key_failed' }; }
   const prefix = instancePrefix(cfg, instance);
   const scfg = { endpoint: cfg.endpoint, region: cfg.region, bucket: cfg.bucket, pathStyle: true, accessKey: cfg.accessKey, secret: cfg.secret };
   let envelopeText;
@@ -198,7 +255,7 @@ async function downloadLatest(opts) {
 }
 
 function exportKey(dataDir) {
-  const keyPack = loadOrCreateReplicaKey(dataDir);
+  const keyPack = readReplicaKey(dataDir);
   return { v: 1, key: keyPack.key.toString('base64'), created_at: keyPack.created_at, fingerprint: keyPack.fingerprint };
 }
 

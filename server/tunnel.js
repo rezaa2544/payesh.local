@@ -389,10 +389,19 @@ function reconcileSoon() {
   soon.unref?.();
 }
 
+/* درخواست‌های هم‌زمان را پشت هم اجرا کن: تغییر حالت وسط یک دور نباید گم شود.
+   شکست یک دور نیز نباید صف دورهای بعدی را قفل کند. */
+let reconcileQueue = Promise.resolve();
+function reconcile() {
+  const next = reconcileQueue.then(reconcileOnce);
+  reconcileQueue = next.catch(() => {});
+  return next;
+}
+
 /** یک دور: تونل‌ها را با حالت فعلی هماهنگ می‌کند و نشانی‌های اعلام‌شده را تازه می‌کند. */
-async function reconcile() {
+async function reconcileOnce() {
   const store = mgr.store;
-  if (!store || mgr.busy) return null;
+  if (!store) return null;
   mgr.busy = true;
   try {
     const mode = connectMode(store);

@@ -6181,6 +6181,18 @@ async function waitFor(fn, ms = 15000) {
       console.log('    ' + r.stdout.trim().split('\n').pop());
     });
 
+  await test('Headless updater: no web UI, server library updates, downgrade blocked', async () => {
+    const { spawnSync } = require('child_process');
+    const r = spawnSync(process.execPath, [path.join(ROOT, 'tests/headless-update-regression.cjs')], { encoding: 'utf8', cwd: ROOT, timeout: 30000 });
+    assert.strictEqual(r.status, 0, 'headless-update-regression: ' + (r.stderr || '') + (r.stdout || ''));
+    assert.match(r.stdout, /HEADLESS-UPDATE-REGRESSION-OK/);
+  });
+  await test('Headless service upgrade: remove known stale UI, preserve libraries and other files', async () => {
+    const { spawnSync } = require('child_process');
+    const r = spawnSync(process.execPath, [path.join(ROOT, 'tests/data-service-upgrade-safety.cjs')], { encoding: 'utf8', cwd: ROOT, timeout: 30000 });
+    assert.strictEqual(r.status, 0, 'data-service-upgrade-safety: ' + (r.stderr || '') + (r.stdout || ''));
+    assert.match(r.stdout, /DATA-SERVICE-UPGRADE-SAFETY-OK/);
+  });
   /* ── ردیف ۱۷۱: آینهٔ گیت‌هاب — فهرست خالیِ منبع اول، فهرست پرِ منبع بعدی را پنهان نمی‌کند ── */
   await test('ردیف ۱۷۱: آینهٔ فهرست — خالیِ دامنه برنده نیست؛ نخستین فهرست غیرخالی (۵ بررسی)',
     async () => {
@@ -6411,6 +6423,13 @@ async function waitFor(fn, ms = 15000) {
     console.log('    ' + r.stdout.trim().split('\n').pop());
   });
 
+  await test('ایمنی کلید بکاپ: فایل خراب بازنویسی نمی‌شود، خطای ذخیره آپلود را متوقف می‌کند و ساخت هم‌زمان کلید واحد دارد', async () => {
+    const { spawnSync } = require('child_process');
+    const r = spawnSync(process.execPath, [path.join(ROOT, 'tests/replica-key-safety.cjs')], { encoding: 'utf8', cwd: ROOT, timeout: 60000 });
+    assert.strictEqual(r.status, 0, 'replica-key-safety: ' + (r.stdout || '') + (r.stderr || ''));
+    assert.match(r.stdout, /REPLICA-KEY-SAFETY-OK/);
+  });
+
   /* ── «پایشِ پایش»: ضربان قلب ناوگان سمت مدرسه (fleet-report) ────────────── */
   await test('پایشِ پایش: گزارش‌دهندهٔ ناوگان مدرسه — زمان‌بند، payload فقط شمارش (بدون PII)، نگاشت db_state، fail-soft بدون محیط، تحمل مانیتور خاموش/خراب (۶ بررسی)', async () => {
     const { spawnSync } = require('child_process');
@@ -6427,6 +6446,37 @@ async function waitFor(fn, ms = 15000) {
     console.log('    ' + r.stdout.trim().split('\n').pop());
   });
 
+  /* پایش ناوگان: پوشش واقعی، بدون شمارش دوباره یا زمان آینده. */
+  await test('پایش ناوگان: بازه‌های پوشش، مرزها و جداسازی مدارس', async () => {
+    const { spawnSync } = require('child_process');
+    const r = spawnSync(process.execPath, ['--experimental-sqlite', '--disable-warning=ExperimentalWarning', path.join(ROOT, 'tests/monitor-coverage.cjs')], { encoding: 'utf8', cwd: ROOT, timeout: 60000 });
+    assert.strictEqual(r.status, 0, 'monitor-coverage: ' + (r.stdout || '') + (r.stderr || ''));
+    console.log('    ' + r.stdout.trim().split('\n').pop());
+  });
+  await test('داشبورد مالک: نمایش و تازه‌سازی پایش در حالت خالی یا قطع', async () => {
+    const { spawnSync } = require('child_process');
+    const r = spawnSync(process.execPath, [path.join(ROOT, 'tests/owner-fleet-dashboard.cjs')], { encoding: 'utf8', cwd: ROOT, timeout: 60000 });
+    assert.strictEqual(r.status, 0, 'owner-fleet-dashboard: ' + (r.stdout || '') + (r.stderr || ''));
+    console.log('    ' + r.stdout.trim().split('\n').pop());
+  });
+  await test('سلامت ناوگان: دادهٔ قدیمی، پاسخ خارج از ترتیب و خروجی کهنه مردود است', async () => {
+    const { spawnSync } = require('child_process');
+    const r = spawnSync(process.execPath, [path.join(ROOT, 'tests/owner-fleet-health-safety.cjs')], { encoding: 'utf8', cwd: ROOT, timeout: 60000 });
+    assert.strictEqual(r.status, 0, 'owner-fleet-health-safety: ' + (r.stdout || '') + (r.stderr || ''));
+    assert.match(r.stdout, /OWNER-FLEET-HEALTH-SAFETY-OK/);
+  });
+  await test('مانیتور: هشدار رکوردهای دارای برچسب شبیه‌سازی', async () => {
+    const { spawnSync } = require('child_process');
+    const r = spawnSync(process.execPath, ['--experimental-sqlite', '--disable-warning=ExperimentalWarning', path.join(ROOT, 'tests/monitor-simulation.cjs')], { encoding: 'utf8', cwd: ROOT, timeout: 60000 });
+    assert.strictEqual(r.status, 0, 'monitor-simulation: ' + (r.stdout || '') + (r.stderr || ''));
+    console.log('    ' + r.stdout.trim().split('\n').pop());
+  });
+  await test('انتشار: بازساخت بدون تغییر ثابت و تغییر یا حذف فایل با نسخهٔ تکراری مردود است', async () => {
+    const { spawnSync } = require('child_process');
+    const r = spawnSync(process.execPath, [path.join(ROOT, 'tests/release-build-stability.cjs')], { encoding: 'utf8', cwd: ROOT, timeout: 60000 });
+    assert.strictEqual(r.status, 0, 'release-build-stability: ' + (r.stdout || '') + (r.stderr || ''));
+    console.log('    ' + r.stdout.trim().split('\n').pop());
+  });
   childExited = true;
   child.kill('SIGTERM');
   await new Promise(r => setTimeout(r, 300));

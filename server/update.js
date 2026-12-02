@@ -61,6 +61,9 @@ function localManifest() {
     return { version: '0.0.0', built_at: null, files: [] };
   }
 }
+function manifestFingerprint(manifest) {
+  return crypto.createHash('sha256').update(JSON.stringify(manifest)).digest('hex');
+}
 
 /* ── آینه‌ها ───────────────────────────────────────────────────────── */
 function bases(store) {
@@ -134,7 +137,7 @@ async function remoteManifest(store, { force = false } = {}) {
     try {
       const txt = await get(url, { timeoutMs: 9000 });
       const j = JSON.parse(txt);
-      if (!j || !j.version || !Array.isArray(j.files)) { errors.push(base + ' → مانیفست نامعتبر'); continue; }
+      if (!j || typeof j.version !== 'string' || !/^\d+\.\d+\.\d+$/.test(j.version) || !Array.isArray(j.files)) { errors.push(base + ' → مانیفست نامعتبر'); continue; }
       const value = { ok: true, base, manifest: j, errors, fetched_at: nowISO() };
       cache = { at: now, value, ttl: CHECK_TTL };
       return Object.assign({}, value, { cached: false });
@@ -152,16 +155,19 @@ function isUpdatable(p) {
   const rel = String(p || '').replace(/\\/g, '/');
   if (!rel || rel.includes('..') || rel.startsWith('/') || /^[A-Za-z]:/.test(rel)) return false;
   if (!/^[A-Za-z0-9._\-\/]+$/.test(rel)) return false;
+  // The installed API-only service must not download or restore the browser UI.
+  // client/lib contains shared modules required by the server (e.g. s3mini.js).
+  if (process.env.PAYESH_HEADLESS === '1' && rel.startsWith('client/') && !/^client\/lib\/[A-Za-z0-9._-]+\.js$/.test(rel)) return false;
   if (ALLOWED_FILE.includes(rel)) return true;
   return ALLOWED_PREFIX.some(pre => rel.startsWith(pre) && rel.length > pre.length);
 }
 function isServerPath(p) {
   const rel = String(p || '');
-  return rel.startsWith('server/') || ALLOWED_FILE.includes(rel);
+  return rel.startsWith('server/') || (process.env.PAYESH_HEADLESS === '1' && rel.startsWith('client/lib/')) || ALLOWED_FILE.includes(rel);
 }
 function kindOf(p) {
   const rel = String(p || '');
-  if (rel.startsWith('client/')) return 'client';
+  if (rel.startsWith('client/')) return process.env.PAYESH_HEADLESS === '1' && rel.startsWith('client/lib/') ? 'server' : 'client';
   if (rel.startsWith('docs/')) return 'docs';
   return 'server';
 }
@@ -189,6 +195,12 @@ async function plan(store, { force = false } = {}) {
     };
   }
   const remote = rm.manifest;
+  // A newly installed API-only service must not replace its newer files with an
+  // older public manifest while CI or a coordinated release is in progress.
+  if (process.env.PAYESH_HEADLESS === '1' && cmpVersion(remote.version, local.version) < 0) {
+    return { ok: false, available: false, error: 'downgrade_blocked',
+      local_version: local.version, remote_version: remote.version, checked_at: rm.fetched_at, source: sourceLabel(store) };
+  }
   const localMap = new Map((local.files || []).map(f => [f.path, f.sha256]));
   const remotePaths = new Set((remote.files || []).map(f => f.path));
 
@@ -214,6 +226,7 @@ async function plan(store, { force = false } = {}) {
     _manifest: remote,
     notes: remote.notes || [],
     local_version: local.version,
+    base_fingerprint: manifestFingerprint(local),
     remote_version: remote.version,
     built_at: remote.built_at || null,
     changed, removed, client, server,
@@ -358,11 +371,29 @@ async function apply(store, { force = true, by = 'manager', reuse = null } = {})
   progress = { state: 'checking', version: null, done: 0, total: 0, bytes: 0, started_at: nowISO(), finished_at: null, error: null };
   const root = appRoot();
   let stage = null;
+  let undo = null;
   try {
     const p = reuse && reuse.plan ? reuse.plan : await plan(store, { force });
     if (!p.ok) {
-      progress = Object.assign({}, progress, { state: 'error', error: 'source_unreachable', finished_at: nowISO() });
-      return { ok: false, error: 'source_unreachable', errors: p.errors || [] };
+      const reason = p.error || 'source_unreachable';
+      progress = Object.assign({}, progress, { state: 'error', error: reason, finished_at: nowISO() });
+      return { ok: false, error: reason, errors: p.errors || [] };
+    }
+    // A previously staged plan must not bypass the downgrade guard either.
+    if (process.env.PAYESH_HEADLESS === '1' && cmpVersion(p.remote_version, localManifest().version) < 0) {
+      progress = Object.assign({}, progress, { state: 'error', error: 'downgrade_blocked', finished_at: nowISO() });
+      return { ok: false, error: 'downgrade_blocked' };
+    }
+    // Revalidate staged plans before downloading, backing up or writing anything.
+    if (typeof p.remote_version !== 'string' || !/^\d+\.\d+\.\d+$/.test(p.remote_version) ||
+        !Array.isArray(p.changed) || !Array.isArray(p.removed) ||
+        p.changed.some(f => !f || !isUpdatable(f.path)) || p.removed.some(rel => !isUpdatable(rel))) {
+      progress = Object.assign({}, progress, { state: 'error', error: 'update_not_writable', finished_at: nowISO() });
+      return { ok: false, error: 'update_not_writable' };
+    }
+    if (!p.base_fingerprint || p.base_fingerprint !== manifestFingerprint(localManifest())) {
+      progress = Object.assign({}, progress, { state: 'error', error: 'stale_plan', finished_at: nowISO() });
+      return { ok: false, error: 'stale_plan' };
     }
     if (!p.available) {
       progress = { state: 'idle', version: p.local_version, done: 0, total: 0, bytes: 0, started_at: null, finished_at: nowISO(), error: null };
@@ -394,6 +425,13 @@ async function apply(store, { force = true, by = 'manager', reuse = null } = {})
       }
     }
 
+    // The installed base can change during a download. Never apply a delta
+    // calculated against a different manifest; a fresh plan is required.
+    if (p.base_fingerprint !== manifestFingerprint(localManifest())) {
+      if (stage && !(reuse && reuse.stage)) fs.rmSync(stage, { recursive: true, force: true });
+      progress = Object.assign({}, progress, { state: 'error', error: 'stale_plan', finished_at: nowISO() });
+      return { ok: false, error: 'stale_plan' };
+    }
     /* ── نسخهٔ فعلی را کنار بگذار (برای بازگشت) ── */
     progress = Object.assign({}, progress, { state: 'applying' });
     const backupDir = path.join(backupsDir(), 'update-' + version);
@@ -412,11 +450,42 @@ async function apply(store, { force = true, by = 'manager', reuse = null } = {})
       fs.copyFileSync(src, dst);
       backedUp.push(rel);
     }
+    // Preserve both the installation and writable-overlay entries before the
+    // first mutation so an ordinary application error can be rolled back.
+    const undoDir = path.join(backupDir, '_transaction');
+    const entries = [];
+    for (const rel of [...new Set(touched)]) {
+      for (const [kind, base] of [['root', root], ['overlay', overlayDir()]]) {
+        if (kind === 'overlay' && !rel.startsWith('client/')) continue;
+        const target = path.join(base, kind === 'overlay' ? clientRel(rel) : rel);
+        const backup = path.join(undoDir, kind, rel);
+        const existed = fs.existsSync(target);
+        if (existed) { fs.mkdirSync(path.dirname(backup), { recursive: true }); fs.copyFileSync(target, backup); }
+        entries.push({ kind, rel, target, backup, existed });
+      }
+    }
+    const manifestPath = path.join(releasesDir(), 'manifest.json');
+    const historyPath = path.join(releasesDir(), 'history', version + '.json');
+    for (const [kind, target] of [['manifest', manifestPath], ['history', historyPath]]) {
+      const backup = path.join(undoDir, kind + '.json');
+      const existed = fs.existsSync(target);
+      if (existed) { fs.mkdirSync(path.dirname(backup), { recursive: true }); fs.copyFileSync(target, backup); }
+      entries.push({ kind, target, backup, existed });
+    }
+    fs.mkdirSync(undoDir, { recursive: true });
+    // This inventory supports complete manual rollback. It is not yet a
+    // crash-recovery journal; a process interruption still requires recovery.
+    fs.writeFileSync(path.join(undoDir, 'entries.json'), JSON.stringify({
+      version: 1,
+      entries: entries.map(({kind, rel, existed}) => ({kind, rel, existed})),
+    }));
+    undo = { entries, dirty: new Set(), backupDir };
     /* ── جای‌گذاری فایل‌های جدید ── */
     const written = [];
     const overlaid = [];
     const blocked = [];
     for (const f of p.changed) {
+      if (!isUpdatable(f.path)) throw new Error('update_not_writable');
       const src = path.join(stage, f.path);
       const dst = path.join(root, f.path);
       try {
@@ -424,6 +493,12 @@ async function apply(store, { force = true, by = 'manager', reuse = null } = {})
         const tmp = dst + '.new-' + process.pid;
         fs.copyFileSync(src, tmp);
         fs.renameSync(tmp, dst);
+        undo.dirty.add(dst);
+        if (f.kind === 'client') {
+          const oldOverlay = path.join(overlayDir(), clientRel(f.path));
+          try { fs.unlinkSync(oldOverlay); undo.dirty.add(oldOverlay); }
+          catch (e) { if (!e || e.code !== 'ENOENT') throw e; }
+        }
         written.push(f.path);
         continue;
       } catch (e) {
@@ -432,33 +507,44 @@ async function apply(store, { force = true, by = 'manager', reuse = null } = {})
       }
       if (!isUpdatable(f.path)) throw new Error('update_not_writable');
       if (f.kind === 'client') {
-        const dst2 = path.join(overlayDir(), f.path);
+        const dst2 = path.join(overlayDir(), clientRel(f.path));
         fs.mkdirSync(path.dirname(dst2), { recursive: true });
+        undo.dirty.add(dst2);
         fs.copyFileSync(src, dst2);
         overlaid.push(f.path);
       } else {
         blocked.push(f.path);
       }
     }
-    if (blocked.length && !written.length && !overlaid.length) {
-      return { ok: false, error: 'needs_admin', detail: blocked.slice(0, 5).join(', '),
-        files: blocked.length };
+    if (blocked.length) {
+      const e = new Error('needs_admin: ' + blocked.slice(0, 5).join(', '));
+      e.code = 'needs_admin';
+      throw e;
     }
 
     /* ── حذف فایل‌هایی که در نسخهٔ نو نیستند ── */
     const deleted = [];
     for (const rel of p.removed) {
+      if (!isUpdatable(rel)) throw new Error('update_not_writable');
       const dst = path.join(root, rel);
-      try { fs.unlinkSync(dst); deleted.push(rel); } catch (e) { /* نبود */ }
+      try { fs.unlinkSync(dst); undo.dirty.add(dst); deleted.push(rel); }
+      catch (e) { if (!e || e.code !== 'ENOENT') throw e; }
+      if (rel.startsWith('client/')) {
+        const oldOverlay = path.join(overlayDir(), clientRel(rel));
+        try { fs.unlinkSync(oldOverlay); undo.dirty.add(oldOverlay); }
+        catch (e) { if (!e || e.code !== 'ENOENT') throw e; }
+      }
     }
 
     /* ── مانیفست و تاریخچهٔ محلی ── */
     const remote = p._manifest || remoteManifestCache() || {};
     fs.mkdirSync(releasesDir(), { recursive: true });
-    fs.writeFileSync(path.join(releasesDir(), 'manifest.json'), JSON.stringify(remote, null, 2));
+    undo.dirty.add(manifestPath);
+    fs.writeFileSync(manifestPath, JSON.stringify(remote, null, 2));
     const histDir = path.join(releasesDir(), 'history');
     fs.mkdirSync(histDir, { recursive: true });
-    fs.writeFileSync(path.join(histDir, version + '.json'), JSON.stringify(remote, null, 2));
+    undo.dirty.add(historyPath);
+    fs.writeFileSync(historyPath, JSON.stringify(remote, null, 2));
 
     const record = {
       version, from_version: p.local_version, files: written.length + overlaid.length, removed: deleted.length,
@@ -483,8 +569,23 @@ async function apply(store, { force = true, by = 'manager', reuse = null } = {})
       notes: record.notes,
     };
   } catch (e) {
+    const failures = [];
+    if (undo) {
+      for (const entry of undo.entries.slice().reverse()) {
+        if (!undo.dirty.has(entry.target)) continue;
+        try {
+          if (entry.existed) {
+            fs.mkdirSync(path.dirname(entry.target), { recursive: true });
+            fs.copyFileSync(entry.backup, entry.target);
+          } else {
+            fs.rmSync(entry.target, { force: true });
+          }
+        } catch (restoreError) { failures.push(entry.target + ': ' + errText(restoreError)); }
+      }
+    }
     progress = Object.assign({}, progress, { state: 'error', error: errText(e), finished_at: nowISO() });
-    return { ok: false, error: 'apply_failed', detail: errText(e) };
+    if (failures.length) return { ok: false, error: 'rollback_failed', detail: failures.slice(0, 5).join('; '), backup: undo.backupDir };
+    return { ok: false, error: e.code === 'needs_admin' ? 'needs_admin' : 'apply_failed', detail: errText(e), rolled_back: !!undo };
   } finally {
     running = false;
   }
@@ -557,30 +658,48 @@ function clearStaged() {
 function rollback(store) {
   const last = store ? store.getMeta('update:last', null) : null;
   if (!last || !last.version) return { ok: false, error: 'nothing_to_rollback' };
+  if (typeof last.version !== 'string' || !/^\d+\.\d+\.\d+$/.test(last.version)) return { ok: false, error: 'rollback_inventory_invalid' };
   const backupDir = path.join(backupsDir(), 'update-' + last.version);
   let manifest = null;
   try { manifest = JSON.parse(fs.readFileSync(path.join(backupDir, '_manifest.json'), 'utf8')); }
   catch (e) { return { ok: false, error: 'backup_missing' }; }
 
   const root = appRoot();
-  const restored = [];
-  const walk = (dir, base = dir) => {
-    for (const e of fs.readdirSync(dir, { withFileTypes: true })) {
-      const full = path.join(dir, e.name);
-      if (e.isDirectory()) { walk(full, base); continue; }
-      const rel = path.relative(base, full).split(path.sep).join('/');
-      if (rel === '_manifest.json' || !isUpdatable(rel)) continue;
-      const dst = path.join(root, rel);
-      fs.mkdirSync(path.dirname(dst), { recursive: true });
-      fs.copyFileSync(full, dst);
-      restored.push(rel);
+  const undoDir = path.join(backupDir, '_transaction');
+  let inventory;
+  try { inventory = JSON.parse(fs.readFileSync(path.join(undoDir, 'entries.json'), 'utf8')); }
+  catch (e) { return { ok: false, error: 'rollback_inventory_missing' }; }
+  if (!inventory || inventory.version !== 1 || !Array.isArray(inventory.entries)) return { ok: false, error: 'rollback_inventory_invalid' };
+  const items = [];
+  for (const entry of inventory.entries) {
+    if (!entry || typeof entry.existed !== 'boolean') return { ok: false, error: 'rollback_inventory_invalid' };
+    let target, backup;
+    if (entry.kind === 'root' || entry.kind === 'overlay') {
+      if (!isUpdatable(entry.rel) || (entry.kind === 'overlay' && !entry.rel.startsWith('client/'))) return { ok: false, error: 'rollback_inventory_invalid' };
+      target = path.join(entry.kind === 'root' ? root : overlayDir(), entry.kind === 'root' ? entry.rel : clientRel(entry.rel));
+      backup = path.join(undoDir, entry.kind, entry.rel);
+    } else if (entry.kind === 'manifest' || entry.kind === 'history') {
+      target = entry.kind === 'manifest' ? path.join(releasesDir(), 'manifest.json') : path.join(releasesDir(), 'history', last.version + '.json');
+      backup = path.join(undoDir, entry.kind + '.json');
+    } else return { ok: false, error: 'rollback_inventory_invalid' };
+    if (entry.existed && !fs.existsSync(backup)) return { ok: false, error: 'backup_missing' };
+    items.push({ target, backup, existed: entry.existed, kind: entry.kind });
+  }
+  if (items.filter(x => x.kind === 'manifest').length !== 1 || items.filter(x => x.kind === 'history').length !== 1) return { ok: false, error: 'rollback_inventory_invalid' };
+  // Restore code and overlay before publishing the previous manifest.
+  const ordered = items.filter(x => x.kind !== 'manifest').concat(items.filter(x => x.kind === 'manifest'));
+  let restored = 0;
+  try {
+    for (const item of ordered) {
+      if (item.existed) {
+        fs.mkdirSync(path.dirname(item.target), { recursive: true });
+        fs.copyFileSync(item.backup, item.target);
+      } else fs.rmSync(item.target, { force: true });
+      restored++;
     }
-  };
-  try { walk(backupDir); } catch (e) { return { ok: false, error: 'backup_missing' }; }
-
-  fs.writeFileSync(path.join(releasesDir(), 'manifest.json'), JSON.stringify(manifest, null, 2));
-  store.setMeta('update:last', { rolled_back: true, version: last.version, to_version: manifest.version, at: nowISO(), files: restored.length });
-  return { ok: true, rolled_back: true, version: manifest.version, files: restored.length, restart: true };
+  } catch (e) { return { ok: false, error: 'rollback_failed', detail: errText(e), files: restored }; }
+  store.setMeta('update:last', { rolled_back: true, version: last.version, to_version: manifest.version, at: nowISO(), files: restored });
+  return { ok: true, rolled_back: true, version: manifest.version, files: restored, restart: true };
 }
 
 /* ── بررسی خودکار دوره‌ای ─────────────────────────────────────────── */

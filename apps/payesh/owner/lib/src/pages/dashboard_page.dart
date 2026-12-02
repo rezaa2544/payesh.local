@@ -5,6 +5,7 @@ import 'package:payesh_owner_api/payesh_owner_api.dart';
 import 'package:payesh_ui/payesh_ui.dart';
 
 import '../infra/arch_card.dart';
+import '../monitor/fleet_dashboard_card.dart';
 import '../monitor/live_panel.dart';
 import '../power/activity.dart';
 import '../schools/school_registry.dart';
@@ -240,6 +241,12 @@ class _DashboardPageState extends OwnerPageState<DashboardPage> {
       children: [
         // ردیف ۱۸۰ (طرح ۲): کارت‌های KPI اول صفحه
         if (d2) content,
+        if (api.session?.claims.role == OwnerRole.owner)
+          FleetDashboardCard(
+            api: api,
+            now: scope.now,
+            openHealth: scope.open == null ? null : () => scope.open!('health'),
+          ),
         ?pair,
         // ردیف ۱۵۳: بار لحظه‌ای و مسیر بار (پیش‌نیاز حالت‌های معماری)
         // خواستهٔ مالک: دو ستون — راست «بار لحظه‌ای»، چپ «مسیر دیتابیس» (در باریک زیر هم)

@@ -15,7 +15,7 @@
 //   Without the secrets set, /ingest and /api/* answer 503 configured:false (fail-closed).
 //
 // Uptime (honest definition): every accepted heartbeat "covers" COVER_MS (6 min = 5 min
-// interval + 1 min slack). uptime_pct = min(100, covered_ms / window_ms). A school that
+// interval + 1 min slack). uptime_pct = covered union within the elapsed window / window_ms (minute precision). A school that
 // never sends is 0%, not "unknown" — unknown schools are simply absent from the table.
 
 const STALE_MS = 15 * 60 * 1000;       // no heartbeat for 15 min ⇒ offline
@@ -218,12 +218,28 @@ export class FleetStore2 {
   }
 
   _uptimePct(schoolId, windowMs, now) {
-    const from = Math.floor((now - windowMs) / 60000);
-    const r = this.sql.exec('SELECT count(*) AS c FROM samples WHERE school_id = ? AND minute >= ?', schoolId, from).toArray()[0];
-    const covered = (Number(r?.c || 0) * COVER_MS);
+    if (!Number.isFinite(windowMs) || windowMs <= 0) return 0;
+    const windowStart = now - windowMs;
+    // A heartbeat covers [sample, sample + COVER_MS), not future time. Include
+    // samples just before the window because their coverage may overlap it.
+    const from = Math.floor((windowStart - COVER_MS) / 60000);
+    const to = Math.floor(now / 60000);
+    // All intervals have equal length, so the immediately previous sample has
+    // the furthest previous end. Aggregate in SQLite; do not transfer each row
+    // to JavaScript for every school and window.
+    const row = this.sql.exec(`
+      WITH ordered AS (
+        SELECT minute, LAG(minute) OVER (ORDER BY minute) AS previous
+        FROM samples WHERE school_id = ? AND minute >= ? AND minute <= ?
+      )
+      SELECT COALESCE(SUM(MAX(0,
+        MIN(?, minute * 60000 + ?) -
+        MAX(?, minute * 60000, COALESCE(previous * 60000 + ?, ?))
+      )), 0) AS covered FROM ordered`,
+      schoolId, from, to, now, COVER_MS, windowStart, COVER_MS, windowStart).toArray()[0];
+    const covered = Number(row?.covered || 0);
     return Math.min(100, Math.round((covered / windowMs) * 1000) / 10);
   }
-
   _schoolRows(now) {
     return this.sql.exec('SELECT * FROM schools ORDER BY seen_at DESC').toArray().map((r) => ({
       school_id: r.school_id, name: r.name, version: r.version, students: r.students, teachers: r.teachers,
@@ -289,6 +305,8 @@ export class FleetStore2 {
       schools_total: schools.length,
       schools_online: online.length,
       schools_offline: schools.length - online.length,
+      // This is a label warning, not proof that any unlabelled record is real.
+      labeled_simulation_count: schools.filter((s) => /شبیه[‌ ]?سازی/.test(s.name || '')).length,
       fleet_uptime_pct_24h: uptime24,
       fleet_uptime_pct_7d: uptime7,
       students_total: schools.reduce((a, s) => a + (s.students || 0), 0),
@@ -307,7 +325,7 @@ export class FleetStore2 {
       alerts_open: (schools.length - online.length) + infraRows.filter((i) => !i.ok || !i.fresh).length,
     };
     return json({ ok: true, v: 2, generated_at: now, stale_ms: STALE_MS, kpi, worst, events, infra: infraRows,
-      definitions: { uptime: 'هر ضربان قلب ۶ دقیقه پوشش حساب می‌شود (فاصلهٔ ۵ دقیقه + ۱ دقیقه امان)؛ مدارس غایب ۰٪.',
+      definitions: { uptime: 'هر ضربان تا ۶ دقیقه پوشش دارد؛ بازه‌های هم‌پوشان یک‌بار و فقط تا زمان فعلی شمرده می‌شوند (دقت دقیقه‌ای).',
         offline: `بدون ضربان قلب بیش از ${Math.round(STALE_MS / 60000)} دقیقه` } });
   }
 
@@ -350,7 +368,12 @@ export class FleetStore2 {
     if (!this._configured('owner')) return new Response('not_configured\n', { status: 503, headers: { 'content-type': 'text/csv; charset=utf-8' } });
     const now = Date.now();
     const schools = this._schoolRows(now);
-    const esc = (v) => `"${String(v ?? '').replace(/"/g, '""')}"`;
+    const esc = (v) => {
+      let text = String(v ?? '');
+      // Prevent spreadsheet programs from evaluating user-controlled strings.
+      if (typeof v === 'string' && /^[\s\x00-\x1f]*[=+\-@]/.test(text)) text = "'" + text;
+      return `"${text.replace(/"/g, '""')}"`;
+    };
     const head = ['school_id', 'name', 'online', 'last_seen_iso', 'stale_min', 'version', 'students', 'teachers', 'users_active',
       'db_state', 'relay_state', 'latency_ms', 'uptime_pct_24h', 'uptime_pct_7d', 'region', 'first_seen_iso'].join(',');
     const lines = schools.map((s) => [s.school_id, s.name, s.online ? 1 : 0, new Date(s.seen_at).toISOString(),

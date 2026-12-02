@@ -80,9 +80,15 @@ const files = [
   .map(f => ({ path: f.path, kind: kindOf(f.path), sha256: sha(f.abs), size: fs.statSync(f.abs).size }));
 
 const sum = (list, pick) => list.filter(pick).reduce((a, f) => a + f.size, 0);
+const histFile = path.join(HISTORY, VERSION + '.json');
+const prev = fs.existsSync(histFile) ? JSON.parse(fs.readFileSync(histFile, 'utf8')) : null;
+// Rebuilding an identical release must not create a needless [skip ci] commit on main.
+const identical = prev && prev.version === VERSION && typeof prev.built_at === 'string'
+  && JSON.stringify(prev.files) === JSON.stringify(files)
+  && JSON.stringify(prev.notes || []) === JSON.stringify(NOTES);
 const manifest = {
   version: VERSION,
-  built_at: new Date().toISOString(),
+  built_at: identical ? prev.built_at : new Date().toISOString(),
   notes: NOTES,
   shell: { android: VERSION },
   files,
@@ -95,21 +101,21 @@ const manifest = {
   total_size: files.reduce((a, f) => a + f.size, 0),
 };
 
-fs.writeFileSync(path.join(RELEASES, 'manifest.json'), JSON.stringify(manifest, null, 2));
-
 /* تاریخچه: برای هر شمارهٔ نسخه یک «عکس فوری» نگه می‌داریم تا دلتا محاسبه شود.
    اگر فایل‌های یک نسخهٔ منتشرشده تغییر کنند، باید شمارهٔ نسخه بالا برود. */
-const histFile = path.join(HISTORY, VERSION + '.json');
-if (fs.existsSync(histFile)) {
-  const prev = JSON.parse(fs.readFileSync(histFile, 'utf8'));
+if (prev) {
   const prevMap = new Map((prev.files || []).map(f => [f.path, f.sha256]));
-  const diff = files.filter(f => prevMap.get(f.path) !== f.sha256).length;
+  const current = new Set(files.map(f => f.path));
+  const diff = files.filter(f => prevMap.get(f.path) !== f.sha256).length
+    + [...prevMap.keys()].filter(p => !current.has(p)).length
+    + (JSON.stringify(prev.notes || []) === JSON.stringify(NOTES) ? 0 : 1);
   if (diff && !process.env.FORCE) {
     console.error(`\n⛔ نسخهٔ ${VERSION} قبلاً ساخته شده و ${diff} فایل تغییر کرده است.`);
     console.error('   شمارهٔ نسخه را بالا ببرید (npm version patch) یا با FORCE=1 اجرا کنید.\n');
     process.exit(1);
   }
 }
+fs.writeFileSync(path.join(RELEASES, 'manifest.json'), JSON.stringify(manifest, null, 2));
 fs.writeFileSync(histFile, JSON.stringify(manifest, null, 2));
 
 console.log(`📦 manifest نسخهٔ ${VERSION} — ${files.length} فایل (کلاینت ${manifest.counts.client}، سرور ${manifest.counts.server})، ${(manifest.total_size / 1024).toFixed(1)}KB`);
