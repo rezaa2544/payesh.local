@@ -102,37 +102,43 @@ class _FleetDashboardCardState extends State<FleetDashboardCard> {
       'students_total',
       'users_active_total',
     ];
-    final complete = k != null && required.every((name) {
-      final v = k[name];
-      return v is num && v.isFinite && v >= 0;
-    });
+    final complete =
+        k != null &&
+        required.every((name) {
+          final v = k[name];
+          return v is num && v.isFinite && v >= 0;
+        });
     num numeric(String name) {
       final value = k?[name];
       return value is num && value.isFinite ? value : 0;
     }
+
     final total = numeric('schools_total');
     final online = numeric('schools_online');
     final infraTotal = numeric('infra_total');
     final infraOk = numeric('infra_ok');
     final alerts = numeric('alerts_open');
     final uptime = numeric('fleet_uptime_pct_24h');
-    final inconsistent = online > total || infraOk > infraTotal || uptime > 100 ||
+    final inconsistent =
+        online > total ||
+        infraOk > infraTotal ||
+        uptime > 100 ||
         (alerts == 0 && (online < total || infraOk < infraTotal));
     final status = r == null
         ? 'loading'
         : !r.ok || body == null
-            ? 'unavailable'
-            : body['configured'] == false
-                ? 'unconfigured'
-                : body['reachable'] != true || k == null
-                    ? 'unavailable'
-                    : !age.isFinite || age < -60000 || age > staleAfter
-                        ? 'stale'
-                        : !complete || inconsistent || total == 0 || infraTotal == 0
-                            ? 'incomplete'
-                            : alerts > 0
-                                ? 'alerts'
-                                : 'ok';
+        ? 'unavailable'
+        : body['configured'] == false
+        ? 'unconfigured'
+        : body['configured'] != true || body['reachable'] != true || k == null
+        ? 'unavailable'
+        : !age.isFinite || age < -60000 || age > staleAfter
+        ? 'stale'
+        : !complete || inconsistent || total == 0 || infraTotal == 0
+        ? 'incomplete'
+        : alerts > 0
+        ? 'alerts'
+        : 'ok';
     final message = switch (status) {
       'loading' => 'در حال دریافت گزارش پایش…',
       'unavailable' => 'دریافت گزارش پایش ناموفق بود',
@@ -142,9 +148,15 @@ class _FleetDashboardCardState extends State<FleetDashboardCard> {
       'alerts' => '${faNumber(alerts.toInt())} هشدار باز',
       _ => 'بدون هشدار',
     };
-    final showValues = status == 'ok' || status == 'alerts' || status == 'stale' || status == 'incomplete';
+    final showValues =
+        status == 'ok' ||
+        status == 'alerts' ||
+        status == 'stale' ||
+        status == 'incomplete';
     String number(Object? value) => value is num && value.isFinite
-        ? value is int ? faNumber(value) : faDigits(value)
+        ? value is int
+              ? faNumber(value)
+              : faDigits(value)
         : '—';
     final simulation = k?['labeled_simulation_count'];
     return Card(
@@ -154,24 +166,56 @@ class _FleetDashboardCardState extends State<FleetDashboardCard> {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
-            Row(children: [
-              Expanded(child: Text('پایش ناوگان', style: Theme.of(context).textTheme.titleMedium)),
-              if (widget.openHealth != null)
-                TextButton(key: const Key('fleet-dashboard-open'), onPressed: widget.openHealth, child: const Text('گزارش کامل')),
-            ]),
-            Semantics(liveRegion: true, child: Text(message, key: Key('fleet-dashboard-$status'))),
+            Row(
+              children: [
+                Expanded(
+                  child: Text(
+                    'پایش ناوگان',
+                    style: Theme.of(context).textTheme.titleMedium,
+                  ),
+                ),
+                if (widget.openHealth != null)
+                  TextButton(
+                    key: const Key('fleet-dashboard-open'),
+                    onPressed: widget.openHealth,
+                    child: const Text('گزارش کامل'),
+                  ),
+              ],
+            ),
+            Semantics(
+              liveRegion: true,
+              child: Text(message, key: Key('fleet-dashboard-$status')),
+            ),
             if (showValues && timestamp is num && timestamp.isFinite)
-              Text('آخرین گزارش: ${faNumber((age < 0 ? 0 : age ~/ 60000))} دقیقه پیش', key: const Key('fleet-dashboard-age')),
-            if (showValues && simulation is num && simulation.isFinite && simulation > 0)
-              Text('${faNumber(simulation.toInt())} مدرسه برچسب شبیه‌سازی دارند؛ این داده‌ها نشانهٔ اتصال مدارس واقعی نیستند و در شمارش زیر آمده‌اند.', key: const Key('fleet-dashboard-simulation')),
+              Text(
+                'آخرین گزارش: ${faNumber((age < 0 ? 0 : age ~/ 60000))} دقیقه پیش',
+                key: const Key('fleet-dashboard-age'),
+              ),
+            if (showValues &&
+                simulation is num &&
+                simulation.isFinite &&
+                simulation > 0)
+              Text(
+                '${faNumber(simulation.toInt())} مدرسه برچسب شبیه‌سازی دارند؛ این داده‌ها نشانهٔ اتصال مدارس واقعی نیستند و در شمارش زیر آمده‌اند.',
+                key: const Key('fleet-dashboard-simulation'),
+              ),
             if (showValues && k != null)
-              Wrap(spacing: 20, runSpacing: 8, children: [
-                Text('مدارس آنلاین: ${number(k['schools_online'])} / ${number(k['schools_total'])}', key: const Key('fleet-dashboard-online')),
-                Text('پوشش ۲۴ ساعت: ${number(k['fleet_uptime_pct_24h'])}٪'),
-                Text('دانش‌آموزان: ${number(k['students_total'])}'),
-                Text('کاربران فعال: ${number(k['users_active_total'])}'),
-                Text('سلامت زیرساخت: ${number(k['infra_ok'])} / ${number(k['infra_total'])}'),
-              ]),
+              Wrap(
+                spacing: 20,
+                runSpacing: 8,
+                children: [
+                  Text(
+                    'مدارس آنلاین: ${number(k['schools_online'])} / ${number(k['schools_total'])}',
+                    key: const Key('fleet-dashboard-online'),
+                  ),
+                  Text('پوشش ۲۴ ساعت: ${number(k['fleet_uptime_pct_24h'])}٪'),
+                  Text('دانش‌آموزان: ${number(k['students_total'])}'),
+                  Text('کاربران فعال: ${number(k['users_active_total'])}'),
+                  Text(
+                    'سلامت زیرساخت: ${number(k['infra_ok'])} / ${number(k['infra_total'])}',
+                  ),
+                ],
+              ),
           ],
         ),
       ),
