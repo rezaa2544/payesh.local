@@ -255,6 +255,8 @@ final class FakeBackend implements OwnerHttp {
             'content_default': 'deny',
             'security': 'NOT VERIFIED',
           });
+        case '/health/fleet/report':
+          return _j(200, {'configured': false});
         case '/health/fleet':
           // «پایشِ پایش»: snapshot زندهٔ ناوگان از سرویس مانیتور کلادفلر.
           return _j(200, {
