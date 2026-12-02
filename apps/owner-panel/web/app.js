@@ -589,6 +589,8 @@
         h('div', { class: 'card-h' }, [h('h2', { text: 'پایش ناوگان' }), alertBadge, h('small', { 'data-fleet': 'generated-at', text: 'آخرین گزارش: ' + faDate(rep.generated_at) }),
           h('button', { type: 'button', class: 'lnk', 'data-action': 'fleet-open', onclick: function () { show('health'); } },
             [h('span', { text: 'گزارش کامل' }), icon('M15 18l-6-6 6-6')])]),
+        Number(k.labeled_simulation_count) > 0 ? h('p', { 'data-fleet': 'simulation', role: 'status',
+          text: faNum(k.labeled_simulation_count) + ' مدرسه برچسب شبیه‌سازی دارند؛ این داده‌ها نشانهٔ اتصال مدارس واقعی نیستند و در شمارش زیر آمده‌اند.' }) : null,
         h('div', { class: 'stats' }, [
           stat('مدارس آنلاین', faNum(k.schools_online) + ' / ' + faNum(k.schools_total), 'از کل ناوگان', 'fleet-online'),
           stat('پوشش ۲۴ ساعت', faNum(k.fleet_uptime_pct_24h) + '٪', 'ضربان قلب مدارس', 'fleet-uptime24'),

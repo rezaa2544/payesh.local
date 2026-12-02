@@ -6440,6 +6440,12 @@ async function waitFor(fn, ms = 15000) {
     assert.strictEqual(r.status, 0, 'owner-fleet-dashboard: ' + (r.stdout || '') + (r.stderr || ''));
     console.log('    ' + r.stdout.trim().split('\n').pop());
   });
+  await test('مانیتور: هشدار رکوردهای دارای برچسب شبیه‌سازی', async () => {
+    const { spawnSync } = require('child_process');
+    const r = spawnSync(process.execPath, ['--disable-warning=ExperimentalWarning', path.join(ROOT, 'tests/monitor-simulation.cjs')], { encoding: 'utf8', cwd: ROOT, timeout: 60000 });
+    assert.strictEqual(r.status, 0, 'monitor-simulation: ' + (r.stdout || '') + (r.stderr || ''));
+    console.log('    ' + r.stdout.trim().split('\n').pop());
+  });
   childExited = true;
   child.kill('SIGTERM');
   await new Promise(r => setTimeout(r, 300));

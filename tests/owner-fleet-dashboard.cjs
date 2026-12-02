@@ -87,6 +87,12 @@ async function setup(dashboard, report) {
     const x = await setup(null, valid());
     assert.ok(x.doc.querySelector('#dash-fleet')); assert.ok(x.doc.querySelector('#page .state[data-state="error"]')); x.close();
   });
+  await test('مدارس برچسب‌خوردهٔ شبیه‌سازی به‌روشنی از واقعیت تفکیک می‌شوند', async () => {
+    const r = valid(); r.kpi.labeled_simulation_count = 2;
+    const x = await setup(active, r);
+    const note = x.doc.querySelector('#dash-fleet [data-fleet="simulation"]');
+    assert.ok(note); assert.match(note.textContent, /شبیه‌سازی/); assert.match(note.textContent, /واقعی/); x.close();
+  });
   await test('درخواست معلق از مهلت عبور کند دادهٔ قبلی سالم باقی نمی‌ماند و تلاش بعدی ممکن است', async () => {
     const x = await setup(active, valid());
     x.setReport('hang'); x.timer()(); await tick(); x.expire(); await tick();
@@ -100,5 +106,5 @@ async function setup(dashboard, report) {
     x.timer()(); await tick(); assert.notEqual(x.doc.querySelector('[data-metric="fleet-online"]').textContent, first);
     assert.ok(x.calls() >= 2); await x.app.show('plans'); assert.equal(x.timer(), null); x.close();
   });
-  console.log('TOTAL ' + passed + '/11');
+  console.log('TOTAL ' + passed + '/12');
 })().catch(e => { console.error(e.stack || e); process.exitCode = 1; });

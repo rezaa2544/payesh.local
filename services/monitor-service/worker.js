@@ -303,6 +303,8 @@ export class FleetStore2 {
       schools_total: schools.length,
       schools_online: online.length,
       schools_offline: schools.length - online.length,
+      // This is a label warning, not proof that any unlabelled record is real.
+      labeled_simulation_count: schools.filter((s) => /شبیه[‌ ]?سازی/.test(s.name || '')).length,
       fleet_uptime_pct_24h: uptime24,
       fleet_uptime_pct_7d: uptime7,
       students_total: schools.reduce((a, s) => a + (s.students || 0), 0),
