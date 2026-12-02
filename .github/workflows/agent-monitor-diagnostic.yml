@@ -19,7 +19,7 @@ jobs:
           if not token:
               print('RESULT token_not_configured')
               sys.exit(1)
-          request = urllib.request.Request('https://monitor.payeshschool.ir/api/fleet/report', headers={'x-payesh-owner': token, 'Accept': 'application/json'})
+          request = urllib.request.Request('https://monitor.payeshschool.ir/api/fleet/report', headers={'x-payesh-owner': token, 'Accept': 'application/json', 'User-Agent': 'node'})
           try:
               with urllib.request.urlopen(request, timeout=15) as response:
                   status = response.status
