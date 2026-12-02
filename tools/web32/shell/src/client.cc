@@ -92,6 +92,10 @@ void ShellClient::OnRenderProcessTerminated(CefRefPtr<CefBrowser> browser,
   }
   ShellLog(L"renderer terminated, status " + std::to_wstring(last_status_) + L" (count " +
            std::to_wstring(crashes_ + 1) + L")" + mem);
+  // Every death puts a fresh copy on the desktop (overwritten each time): whatever the
+  // outcome — a retry that works, the single-process relaunch, a hard kill that skips
+  // the give-up box — the school sends one file and support sees the reason codes.
+  CopyShellLogToDesktop();
   if (++crashes_ <= 3) {
     browser->GetMainFrame()->LoadURL(kAppUrl);
     return;

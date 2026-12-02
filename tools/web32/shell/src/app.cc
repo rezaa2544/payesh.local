@@ -45,7 +45,8 @@ void ShellApp::OnBeforeCommandLineProcessing(const CefString& process_type,
   cl->AppendSwitchWithValue("js-flags", "--max-old-space-size=640");
   // Last-resort fallback: after repeated renderer deaths the shell relaunches itself
   // with --payesh-single; run everything in one process then (no renderer to die).
-  if (CefCommandLine::GetGlobalCommandLine()->HasSwitch("payesh-single")) {
+  if (CefCommandLine::GetGlobalCommandLine()->HasSwitch("payesh-single") ||
+      PayeshForceSingleProcess()) {
     cl->AppendSwitch("single-process");
   }
   cl->AppendSwitch("disable-extensions");
