@@ -1,57 +1,33 @@
-name: آزمون پیش‌نویس پایش بومی
+name: شاهد مستقل آزمون پایش
 on:
   push:
     branches: [agent/monitor-test-evidence]
 permissions:
   contents: read
 jobs:
-  native-fleet:
+  evidence:
     runs-on: ubuntu-latest
     timeout-minutes: 25
-    env:
-      FLUTTER_VERSION: '3.47.9'
-      FLUTTER_LINUX_SHA256: '25ed8c3c29d51a7353f2a944310b478af8214920639524b19c50a19e6c044c5a'
-      FLUTTER_SUPPRESS_ANALYTICS: 'true'
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
         with:
           ref: 610fe02eecd2cf8fff7e720d40236545b7296804
           fetch-depth: 0
           persist-credentials: false
-      - name: دریافت فلاتر سنجاق‌شده با بررسی هش
-        run: |
-          set -euo pipefail
-          F="flutter_linux_${FLUTTER_VERSION}-stable.tar.xz"
-          curl -fsSL --retry 3 -o "$RUNNER_TEMP/$F" "https://storage.googleapis.com/flutter_infra_release/releases/stable/linux/$F"
-          echo "${FLUTTER_LINUX_SHA256}  $RUNNER_TEMP/$F" | sha256sum -c -
-          tar -xJf "$RUNNER_TEMP/$F" -C "$RUNNER_TEMP"
-          git config --global --add safe.directory "$RUNNER_TEMP/flutter"
-          echo "$RUNNER_TEMP/flutter/bin" >> "$GITHUB_PATH"
-      - name: دریافت وابستگی‌های قفل‌شده
-        id: pubget
-        working-directory: apps/payesh
-        run: flutter pub get --enforce-lockfile
-      - name: قالب‌بندی فایل‌های تغییرکرده
-        id: format
-        working-directory: apps/payesh/owner
-        run: |
-          dart format lib/src/monitor/fleet_dashboard_card.dart lib/src/pages/dashboard_page.dart test/fleet_dashboard_card_test.dart test/support/fake_backend.dart
-          mkdir -p "$GITHUB_WORKSPACE/native-fleet-formatted"
-          cp lib/src/monitor/fleet_dashboard_card.dart "$GITHUB_WORKSPACE/native-fleet-formatted/"
-          cp lib/src/pages/dashboard_page.dart "$GITHUB_WORKSPACE/native-fleet-formatted/"
-          cp test/fleet_dashboard_card_test.dart "$GITHUB_WORKSPACE/native-fleet-formatted/"
-          cp test/support/fake_backend.dart "$GITHUB_WORKSPACE/native-fleet-formatted/"
-      - name: آزمون ویجت جدید و پس‌رفت پنل مالک
-        if: ${{ steps.format.outcome == 'success' }}
-        working-directory: apps/payesh/owner
-        run: flutter test --reporter expanded test/fleet_dashboard_card_test.dart test/owner_app_test.dart
-      - name: تحلیل ایستای فایل‌های تغییرکرده
-        if: ${{ always() && steps.format.outcome == 'success' }}
-        working-directory: apps/payesh/owner
-        run: dart analyze lib/src/monitor/fleet_dashboard_card.dart lib/src/pages/dashboard_page.dart test/fleet_dashboard_card_test.dart test/support/fake_backend.dart
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1
+        with:
+          node-version: '22'
+          package-manager-cache: false
+      - name: نصب وابستگی‌های قفل‌شده
+        run: npm ci --no-audit --no-fund
+      - name: ثبت خروجی خام آزمون مطابق قانون پروژه
+        run: bash docs/cloud/reports/evidence/run-tests-evidence.sh
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
         if: always()
         with:
-          name: formatted-native-fleet-610fe02e
-          path: native-fleet-formatted/
-          if-no-files-found: warn
+          name: monitor-test-evidence-610fe02e
+          path: |
+            docs/cloud/reports/evidence/mission-05-tests-run.log
+            docs/cloud/reports/evidence/tests-run-610fe02-*.log
+            docs/cloud/reports/evidence/tests-run-FAILED-*.log
+          if-no-files-found: error
