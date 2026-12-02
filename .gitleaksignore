@@ -63,6 +63,8 @@ tools/sim/docker-compose.sim.yml:generic-api-key:146
 tools/sim/docker-compose.sim.yml:generic-api-key:84
 
 # Git-history scan baseline (gitleaks git) - same reviewed test fixtures/vectors in older commits.
+# 2026-12-02: اثر انگشت گیت‌محورِ همان فیکسچر connect-165 (Strong-Pass-165 در خط ۲۴۶) در کامیت 8bdbdfb (۲۰۲۶-۱۱-۱۶)؛ پس از سبزشدن اسکن dir آشکار شد. همان فیکسچر مرورشده، هیچ راز واقعی‌ای نیست.
+8bdbdfb584cfacf84bf361db9f51457bf5bbd0c9:tests/connect-165.js:generic-api-key:246
 05889f9746b10cab1a3d883fcbf29d2b92f2595d:apps/payesh/app/test/attendance_wave2_test.dart:generic-api-key:17
 40d797570f9c84a285102260854b6af1a78b119d:apps/payesh/app/test/grades_wave3_test.dart:generic-api-key:18
 4d7005947ca5cfc6bf2a0f9138d2dd891da4cd0c:apps/payesh/owner/test/local_mode_test.dart:generic-api-key:550
