@@ -84,9 +84,9 @@ void main() {
           expect(
             contrastRatio(fg, bg),
             // the template's amber-on-amber-bg is 4.40:1, the same documented notch as zinc-500
-            greaterThanOrEqualTo(t.isQuicklook && tone == PayeshTone.warning
-                ? 4.3
-                : wcagAA),
+            greaterThanOrEqualTo(
+              t.isQuicklook && tone == PayeshTone.warning ? 4.3 : wcagAA,
+            ),
             reason: '$tone',
           );
         }

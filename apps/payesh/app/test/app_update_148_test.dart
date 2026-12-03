@@ -79,8 +79,14 @@ void main() {
     final ci = File('../../../.github/workflows/native-client.yml')
         .readAsStringSync();
     // ردیف ۱۹۲: CI نسخهٔ تکی را از ریشه (package.json) می‌خواند؛ هیچ اعدادی زیرمسیرهای جدا باقی نماند
-    expect(ci, contains("PKG=\$(node -p \"require('../../package.json').version\")"));
-    expect(ci, contains(r'--build-name=$PKG')); // APK / AAB / Windows (bash + pwsh)
+    expect(
+      ci,
+      contains("PKG=\$(node -p \"require('../../package.json').version\")"),
+    );
+    expect(
+      ci,
+      contains(r'--build-name=$PKG'),
+    ); // APK / AAB / Windows (bash + pwsh)
     expect(ci, isNot(contains('--build-name=0.2.')));
     expect(ci, isNot(contains('--build-name=1.1.')));
     expect(ci, isNot(contains('--build-name=0.9.')));

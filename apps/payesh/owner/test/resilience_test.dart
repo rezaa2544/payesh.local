@@ -559,20 +559,26 @@ void main() {
       expect(ownerVersion, v.group(1));
     });
 
-    test('CI نسخهٔ تکی را از package.json ریشه می‌خواند (build-name + نصب‌کننده)', () {
-      final ci = File('../../../.github/workflows/native-client.yml')
-          .readAsStringSync();
-      // نسخهٔ یکپارچهٔ سه‌بخشی: CI هیچ عددی مستقیماً در خودش ندارد؛ همه از package.json ریشه می‌آید
-      expect(ci, contains("PKG=\$(node -p \"require('../../package.json').version\")"));
-      expect(ci, contains(r'--build-name=$PKG'));
-      expect(ci, isNot(contains('--build-name=1.1.')));
-      expect(ci, isNot(contains('--build-name=0.9.')));
-      expect(ci, isNot(contains('--build-name=0.2.')));
-      // عدد ساخت فقط در --build-number و PAYESH_OWNER_BUILD می‌ماند
-      expect(ci, contains('PAYESH_OWNER_BUILD=\${{ github.run_number }}'));
-      expect(ci, contains('payesh-owner-native.iss'));
-      expect(ci, contains('OWNER-VERSION'));
-    });
+    test(
+      'CI نسخهٔ تکی را از package.json ریشه می‌خواند (build-name + نصب‌کننده)',
+      () {
+        final ci = File('../../../.github/workflows/native-client.yml')
+            .readAsStringSync();
+        // نسخهٔ یکپارچهٔ سه‌بخشی: CI هیچ عددی مستقیماً در خودش ندارد؛ همه از package.json ریشه می‌آید
+        expect(
+          ci,
+          contains("PKG=\$(node -p \"require('../../package.json').version\")"),
+        );
+        expect(ci, contains(r'--build-name=$PKG'));
+        expect(ci, isNot(contains('--build-name=1.1.')));
+        expect(ci, isNot(contains('--build-name=0.9.')));
+        expect(ci, isNot(contains('--build-name=0.2.')));
+        // عدد ساخت فقط در --build-number و PAYESH_OWNER_BUILD می‌ماند
+        expect(ci, contains('PAYESH_OWNER_BUILD=\${{ github.run_number }}'));
+        expect(ci, contains('payesh-owner-native.iss'));
+        expect(ci, contains('OWNER-VERSION'));
+      },
+    );
   });
 }
 

@@ -216,81 +216,73 @@ void main() {
     });
   });
 
-  group(
-    'row 179/191: the owner panel wears «قالب کوییک» (the owner panel look)',
-    () {
-      testWidgets(
-        'light + dark: quicklook tokens, school green / warm orange primary, radius 22, stadium nav pill',
-        (tester) async {
-          final store = MemorySettingsStore({'origin': _origin});
-          await _pumpApp(tester, backend: FakeBackend(), store: store);
-          final app = tester.widget<MaterialApp>(find.byType(MaterialApp));
-          final light = app.theme!.extension<PayeshTokens>()!;
-          final dark = app.darkTheme!.extension<PayeshTokens>()!;
-          expect(light.look, PayeshLook.quicklook);
-          expect(dark.look, PayeshLook.quicklook);
-          expect(light, same(PayeshTokens.quicklookLight));
-          expect(dark, same(PayeshTokens.quicklookDark));
-          // row 191 «قالب کوییک» (client/quicklook.css): light «داشبورد مدرسه»
-          // --bg #EEEFF4 under white cards, school green #087E55, --radius 22px;
-          // dark «داشبورد کوییک» --bg #211713 under #2C211B cards, warm orange #E0713D
-          expect(app.theme!.colorScheme.primary, const Color(0xFF087E55));
-          expect(app.theme!.scaffoldBackgroundColor, const Color(0xFFEEEFF4));
-          expect(app.darkTheme!.colorScheme.primary, const Color(0xFFE0713D));
-          expect(
-            app.darkTheme!.scaffoldBackgroundColor,
-            const Color(0xFF211713),
-          );
-          expect(
-            (app.theme!.cardTheme.shape! as RoundedRectangleBorder)
-                .borderRadius,
-            const BorderRadius.all(Radius.circular(22)),
-          );
-          // row 191: the soft lift of quicklook.css --shadow in light, flat in dark
-          expect(app.theme!.cardTheme.elevation, 3, reason: 'soft lift');
-          expect(
-            app.darkTheme!.cardTheme.elevation ?? 0,
-            0,
-            reason: 'flat cards',
-          );
-          expect(
-            (app.theme!.cardTheme.shape! as RoundedRectangleBorder).side.color,
-            const Color(0xFFD7D8DE),
-            reason: 'quicklook frame (light)',
-          );
-          // login page: brand mark + (flat) backdrop
-          expect(find.byType(PayeshBrandMark), findsOneWidget);
-          expect(find.byKey(const Key('payesh-backdrop')), findsNothing);
-          await _login(tester, 'owner', 'pw-owner-1');
-          expect(find.byKey(const Key('owner-brand')), findsOneWidget);
-          // active item: a soft grey pill with ink text (no gradient, no glow)
-          final rail = Theme.of(
-            tester.element(find.byKey(const Key('nav-rail'))),
-          ).navigationRailTheme;
-          expect(rail.indicatorColor, const Color(0xFF087E55));
-          expect(rail.selectedIconTheme?.color, const Color(0xFFFFFFFF));
-          expect(rail.indicatorShape, const StadiumBorder());
-          // NEG: classic stays classic
-          expect(
-            PayeshUi.light().extension<PayeshTokens>()!.look,
-            PayeshLook.classic,
-          );
-          expect(tester.takeException(), isNull);
-          // روشن → تاریک: same look, dark zinc surfaces
-          await tester.tap(find.byKey(const Key('theme')));
-          await tester.pumpAndSettle();
-          await tester.tap(find.byKey(const Key('theme')));
-          await tester.pumpAndSettle();
-          final ctx = tester.element(find.byKey(const Key('nav-rail')));
-          expect(Theme.of(ctx).brightness, Brightness.dark);
-          expect(ctx.tokens.look, PayeshLook.quicklook);
-          expect(ctx.tokens.bg, const Color(0xFF211713));
-          expect(store.values['theme'], 'dark');
-          expect(tester.takeException(), isNull);
-        },
-      );
-    },
-  );
+  group('row 179/191: the owner panel wears «قالب کوییک» (the owner panel look)', () {
+    testWidgets(
+      'light + dark: quicklook tokens, school green / warm orange primary, radius 22, stadium nav pill',
+      (tester) async {
+        final store = MemorySettingsStore({'origin': _origin});
+        await _pumpApp(tester, backend: FakeBackend(), store: store);
+        final app = tester.widget<MaterialApp>(find.byType(MaterialApp));
+        final light = app.theme!.extension<PayeshTokens>()!;
+        final dark = app.darkTheme!.extension<PayeshTokens>()!;
+        expect(light.look, PayeshLook.quicklook);
+        expect(dark.look, PayeshLook.quicklook);
+        expect(light, same(PayeshTokens.quicklookLight));
+        expect(dark, same(PayeshTokens.quicklookDark));
+        // row 191 «قالب کوییک» (client/quicklook.css): light «داشبورد مدرسه»
+        // --bg #EEEFF4 under white cards, school green #087E55, --radius 22px;
+        // dark «داشبورد کوییک» --bg #211713 under #2C211B cards, warm orange #E0713D
+        expect(app.theme!.colorScheme.primary, const Color(0xFF087E55));
+        expect(app.theme!.scaffoldBackgroundColor, const Color(0xFFEEEFF4));
+        expect(app.darkTheme!.colorScheme.primary, const Color(0xFFE0713D));
+        expect(app.darkTheme!.scaffoldBackgroundColor, const Color(0xFF211713));
+        expect(
+          (app.theme!.cardTheme.shape! as RoundedRectangleBorder).borderRadius,
+          const BorderRadius.all(Radius.circular(22)),
+        );
+        // row 191: the soft lift of quicklook.css --shadow in light, flat in dark
+        expect(app.theme!.cardTheme.elevation, 3, reason: 'soft lift');
+        expect(
+          app.darkTheme!.cardTheme.elevation ?? 0,
+          0,
+          reason: 'flat cards',
+        );
+        expect(
+          (app.theme!.cardTheme.shape! as RoundedRectangleBorder).side.color,
+          const Color(0xFFD7D8DE),
+          reason: 'quicklook frame (light)',
+        );
+        // login page: brand mark + (flat) backdrop
+        expect(find.byType(PayeshBrandMark), findsOneWidget);
+        expect(find.byKey(const Key('payesh-backdrop')), findsNothing);
+        await _login(tester, 'owner', 'pw-owner-1');
+        expect(find.byKey(const Key('owner-brand')), findsOneWidget);
+        // active item: a soft grey pill with ink text (no gradient, no glow)
+        final rail = Theme.of(tester.element(find.byKey(const Key('nav-rail'))))
+            .navigationRailTheme;
+        expect(rail.indicatorColor, const Color(0xFF087E55));
+        expect(rail.selectedIconTheme?.color, const Color(0xFFFFFFFF));
+        expect(rail.indicatorShape, const StadiumBorder());
+        // NEG: classic stays classic
+        expect(
+          PayeshUi.light().extension<PayeshTokens>()!.look,
+          PayeshLook.classic,
+        );
+        expect(tester.takeException(), isNull);
+        // روشن → تاریک: same look, dark zinc surfaces
+        await tester.tap(find.byKey(const Key('theme')));
+        await tester.pumpAndSettle();
+        await tester.tap(find.byKey(const Key('theme')));
+        await tester.pumpAndSettle();
+        final ctx = tester.element(find.byKey(const Key('nav-rail')));
+        expect(Theme.of(ctx).brightness, Brightness.dark);
+        expect(ctx.tokens.look, PayeshLook.quicklook);
+        expect(ctx.tokens.bg, const Color(0xFF211713));
+        expect(store.values['theme'], 'dark');
+        expect(tester.takeException(), isNull);
+      },
+    );
+  });
 
   group('all nine pages', () {
     testWidgets(

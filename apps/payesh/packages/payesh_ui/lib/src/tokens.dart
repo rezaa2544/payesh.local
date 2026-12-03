@@ -323,9 +323,8 @@ final class PayeshTokens extends ThemeExtension<PayeshTokens> {
 
   /// Card / button radius: 18 for «نبض» (`--radius: 18px`), 10 for «مینیمال», 22 for «کوییک»,
   /// [radius] otherwise.
-  double get cardRadius => isNabd
-      ? 18
-      : (isMinimal ? 10 : (isQuicklook ? 22 : radius));
+  double get cardRadius =>
+      isNabd ? 18 : (isMinimal ? 10 : (isQuicklook ? 22 : radius));
 
   /// The active-item / primary-button gradient of the web panels.
   LinearGradient get primaryGradient => LinearGradient(

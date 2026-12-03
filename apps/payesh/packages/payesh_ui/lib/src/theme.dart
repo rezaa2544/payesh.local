@@ -127,9 +127,13 @@ abstract final class PayeshUi {
       navigationRailTheme: t.isPanel
           ? NavigationRailThemeData(
               backgroundColor: t.isMinimal ? t.navBg : t.card,
-              indicatorColor: (t.isMinimal || t.isQuicklook) ? (t.isMinimal ? t.soft : t.primary) : t.primary,
+              indicatorColor: (t.isMinimal || t.isQuicklook)
+                  ? (t.isMinimal ? t.soft : t.primary)
+                  : t.primary,
               selectedIconTheme: IconThemeData(
-                color: (t.isMinimal || t.isQuicklook) ? (t.isMinimal ? t.ink : onPrimary) : onPrimary,
+                color: (t.isMinimal || t.isQuicklook)
+                    ? (t.isMinimal ? t.ink : onPrimary)
+                    : onPrimary,
               ),
               unselectedIconTheme: IconThemeData(color: t.muted),
               selectedLabelTextStyle: TextStyle(
@@ -178,7 +182,9 @@ abstract final class PayeshUi {
                 (s) => IconThemeData(
                   size: t.isMinimal ? 22 : null,
                   color: s.contains(WidgetState.selected)
-                      ? (t.isMinimal || t.isQuicklook ? (t.isMinimal ? t.link : t.onPrimary) : onPrimary)
+                      ? (t.isMinimal || t.isQuicklook
+                            ? (t.isMinimal ? t.link : t.onPrimary)
+                            : onPrimary)
                       : (t.isMinimal ? t.ink : t.muted),
                 ),
               ),
@@ -186,7 +192,9 @@ abstract final class PayeshUi {
                 (s) => TextStyle(
                   fontSize: t.isMinimal ? 14 : null,
                   color: s.contains(WidgetState.selected)
-                      ? (t.isMinimal ? t.ink : (t.isQuicklook ? t.onPrimary : onPrimary))
+                      ? (t.isMinimal
+                            ? t.ink
+                            : (t.isQuicklook ? t.onPrimary : onPrimary))
                       : t.ink,
                   fontWeight: s.contains(WidgetState.selected)
                       ? (t.isMinimal ? FontWeight.w800 : FontWeight.w700)
@@ -233,7 +241,9 @@ abstract final class PayeshUi {
           shape: (t.isMinimal || t.isQuicklook) ? small : shape,
           backgroundColor: (t.isMinimal || t.isQuicklook) ? t.primary : null,
           foregroundColor: (t.isMinimal || t.isQuicklook) ? t.onPrimary : null,
-          elevation: t.isQuicklook && b == Brightness.light ? 2 : (t.isNabd ? 2 : (t.isMinimal ? 0 : null)),
+          elevation: t.isQuicklook && b == Brightness.light
+              ? 2
+              : (t.isNabd ? 2 : (t.isMinimal ? 0 : null)),
           shadowColor: t.isQuicklook && b == Brightness.light
               // the glow of client/quicklook.css `.btn.primary` (light)
               ? const Color(0x47087E55)
@@ -310,7 +320,9 @@ abstract final class PayeshUi {
           minimumSize: minButton,
           shape: (t.isMinimal || t.isQuicklook) ? small : shape,
           foregroundColor: (t.isMinimal || t.isQuicklook) ? t.ink : null,
-          side: (t.isMinimal || t.isQuicklook) ? BorderSide(color: t.line) : null,
+          side: (t.isMinimal || t.isQuicklook)
+              ? BorderSide(color: t.line)
+              : null,
         ),
       ),
       textButtonTheme: TextButtonThemeData(
@@ -359,7 +371,9 @@ abstract final class PayeshUi {
         shape: t.isQuicklook
             ? const StadiumBorder()
             : (t.isMinimal
-                  ? RoundedRectangleBorder(borderRadius: BorderRadius.circular(6))
+                  ? RoundedRectangleBorder(
+                      borderRadius: BorderRadius.circular(6),
+                    )
                   : null),
       ),
       sliderTheme: (t.isMinimal || t.isQuicklook)
