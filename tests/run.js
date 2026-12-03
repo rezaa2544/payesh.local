@@ -5840,7 +5840,7 @@ async function waitFor(fn, ms = 15000) {
     });
 
   /* ── ردیف/FE-01: ارتقای مهندسی فرانت‌اند — قفل ارسال، debounce، کش پایدار، تایپ‌بندی، idempotency ── */
-  await test('FE-01: FormKit کلاینت (debounce/کش پایدار/قفل ارسال/اعتبارسنج تایپ‌شده) + برابری کلاینت/سرور + idempotency ثبت‌نام/پرداخت + سنجش سریع‌کلیک',
+  await test('FE-01: FormKit + برابری تایپ‌شدهٔ کلاینت/سرور + idempotency + سریع‌کلیک + آفلاین/جداسازی مدرسه + سنجهٔ خام کارایی',
     async () => {
       const { spawnSync } = require('child_process');
       const r1 = spawnSync(process.execPath, [path.join(ROOT, 'tests/fe01-formkit.js')], { encoding: 'utf8', cwd: ROOT, timeout: 60000 });
@@ -5851,7 +5851,11 @@ async function waitFor(fn, ms = 15000) {
       assert.strictEqual(r3.status, 0, 'fe01-idempotency: ' + (r3.stdout || '').split('\n').filter(l => /^FAIL|IDEMPOTENCY/.test(l)).join(' | ') + (r3.stderr || ''));
       const r4 = spawnSync(process.execPath, ['--experimental-sqlite', '--disable-warning=ExperimentalWarning', path.join(ROOT, 'tests/fe01-frontend.js')], { encoding: 'utf8', cwd: ROOT, timeout: 180000 });
       assert.strictEqual(r4.status, 0, 'fe01-frontend: ' + (r4.stdout || '').split('\n').filter(l => /^FAIL|FRONTEND/.test(l)).join(' | ') + (r4.stderr || ''));
-      console.log('    ' + r1.stdout.trim().split('\n').pop() + ' · ' + r2.stdout.trim().split('\n').pop() + ' · ' + r3.stdout.trim().split('\n').pop() + ' · ' + r4.stdout.trim().split('\n').pop());
+      const r5 = spawnSync(process.execPath, ['--experimental-sqlite', '--disable-warning=ExperimentalWarning', path.join(ROOT, 'tests/fe01-offline.js')], { encoding: 'utf8', cwd: ROOT, timeout: 120000 });
+      assert.strictEqual(r5.status, 0, 'fe01-offline: ' + (r5.stdout || '').split('\n').filter(l => /^FAIL|OFFLINE/.test(l)).join(' | ') + (r5.stderr || ''));
+      const r6 = spawnSync(process.execPath, ['--experimental-sqlite', '--disable-warning=ExperimentalWarning', path.join(ROOT, 'tests/fe01-metrics.js')], { encoding: 'utf8', cwd: ROOT, timeout: 180000 });
+      assert.strictEqual(r6.status, 0, 'fe01-metrics: ' + (r6.stdout || '').split('\n').filter(l => /^FAIL|METRICS/.test(l)).join(' | ') + (r6.stderr || ''));
+      console.log('    ' + [r1, r2, r3, r4, r5, r6].map(r => r.stdout.trim().split('\n').pop()).join(' · '));
     });
 
   /* ── ردیف ۱۵۲: پشتیبانی — پیام و گزارش مشکل کاربران به مالک (سرور مدرسه ← صندوقچه ← پنل مالک) ── */

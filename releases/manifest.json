@@ -1,18 +1,18 @@
 {
-  "version": "0.9.119",
-  "built_at": "2026-12-02T20:27:38.909Z",
+  "version": "0.9.120",
+  "built_at": "2026-12-03T04:08:38.566Z",
   "notes": [
-    "فهرست و شمارش دانش‌آموزان همه‌جای پنل وب با «پایه و رشته» و اپ مدرسه یکسان شد: دانش‌آموزِ غیرفعال دیگر در فهرست‌ها و شمارها (حضور و غیاب، نمره، گزارش‌ها، هزینه‌ها، ارجاع به مشاور، حذف کلاس/پایه/رشته، کلاس‌ها و داشبورد) دیده و شمرده نمی‌شود."
+    "مهندسی فرانت‌اند (ردیف FE-01): دکمهٔ ثبت پس از اولین کلیک قفل می‌شود و فقط خطای موقت دوباره‌اش را فعال می‌کند؛ جستجو با debounce؛ کش پایدارِ نسخه‌دار با ابطال صریح؛ اعتبارسنجهٔ تایپ‌شدهٔ هم‌معنا در کلاینت و سرور؛ idempotency ثبت‌نام و پرداخت؛ پس از انقضای نشست، نوشتن‌های غیرایدپوتنت کورکورانه تکرار نمی‌شوند؛ کش دستگاه فقط در دامنهٔ همان مدرسه خوانده می‌شود؛ نشانگر «ذخیره‌شده روی دستگاه / در انتظار همگام‌سازی / همگام‌شده» به نوار کناری اضافه شد."
   ],
   "shell": {
-    "android": "0.9.119"
+    "android": "0.9.120"
   },
   "files": [
     {
       "path": "client/app.js",
       "kind": "client",
-      "sha256": "c03983cfa71cc2fbf7f92f7fd6e3195c63e46406adac68afaf8974f89f94f48a",
-      "size": 265393
+      "sha256": "1b4c51ba81a77066ff927c7ac80ed1be827980a3d56d601741901abf08506103",
+      "size": 270424
     },
     {
       "path": "client/authz.js",
@@ -43,6 +43,12 @@
       "kind": "client",
       "sha256": "a16b6927f2aadfed0f91ea8c49e3e9d9fcece8f0800f00b1549e0f1486ab4b62",
       "size": 10042
+    },
+    {
+      "path": "client/formkit.js",
+      "kind": "client",
+      "sha256": "693ac79d70e8a09e84e2861a5770746639758107a6d86c187343e7aa82d70d7e",
+      "size": 17573
     },
     {
       "path": "client/icons/apple-touch-icon.png",
@@ -95,8 +101,8 @@
     {
       "path": "client/index.html",
       "kind": "client",
-      "sha256": "69ba040f42f29199c1874a2a3d7f1bd201a271c6cfd345e3624783e394144292",
-      "size": 1977
+      "sha256": "bf2638d4974e0ee181da0dc4dea4906d6bb1927ff44a997dd00fdb8917bbbc95",
+      "size": 2013
     },
     {
       "path": "client/insights.js",
@@ -155,8 +161,8 @@
     {
       "path": "client/pages.js",
       "kind": "client",
-      "sha256": "871dac348fa6bd307899deba709cdf9f2ba30e7f0cfd64e47c7d33b4833f8e39",
-      "size": 323465
+      "sha256": "6800ed4a6cf6ab04560a2a97166e8c9415a351e9510dfe742a083f3eef644eea",
+      "size": 325288
     },
     {
       "path": "client/provider-postgrest.js",
@@ -197,14 +203,14 @@
     {
       "path": "client/styles.css",
       "kind": "client",
-      "sha256": "dd600c56a4401154a3bf524fbce834116ade7a942f2ad07abc9fb43358f9701f",
-      "size": 23852
+      "sha256": "dbd818d93fa16ac6b18d35d72c1edfe698b5b07064d3029d951cd6687a3440fa",
+      "size": 24795
     },
     {
       "path": "client/sw.js",
       "kind": "client",
-      "sha256": "c2aa17dd3e1ca5061e238a156a7f22c1788d8ec5ee6b15c519af9bcb1384b6fa",
-      "size": 8698
+      "sha256": "2f0a32c0b081565b9b8b951d5d9816f002b604559e76fce3a9265bd31ae8ce60",
+      "size": 8715
     },
     {
       "path": "client/sync-schedule.js",
@@ -233,8 +239,8 @@
     {
       "path": "package.json",
       "kind": "server",
-      "sha256": "c47cec73a36ce794a060419a6804f20ed951de90c51ac4377fa23f5274e9c43f",
-      "size": 8706
+      "sha256": "ca64cc58377a03c4a6b0873323d43b3002fa522e564eccb2e21605e76ce3b535",
+      "size": 8707
     },
     {
       "path": "server/academic-year.js",
@@ -581,8 +587,8 @@
     {
       "path": "server/school-registry.js",
       "kind": "server",
-      "sha256": "c2f40af7209a15ab4486bc1ea2d90c5eaab62944fe1d503af7ecaa7dd52d39c4",
-      "size": 73679
+      "sha256": "f2f9c3c50ebb6c50b13c705e022073abeb67901efd5ab496387b1c4ae4b86ae4",
+      "size": 79758
     },
     {
       "path": "server/scope.js",
@@ -675,6 +681,12 @@
       "size": 4254
     },
     {
+      "path": "server/validate.js",
+      "kind": "server",
+      "sha256": "0ffc802828b02be8ce9647d24ee4238a6b17702929bf3774bcb2dee3d4bb5ed8",
+      "size": 7137
+    },
+    {
       "path": "server/vendor/README.md",
       "kind": "server",
       "sha256": "0ab57522352b3497cbaff723bfe1987db713e29023267b0757448c08fed41a94",
@@ -712,10 +724,10 @@
     }
   ],
   "counts": {
-    "client": 36,
-    "server": 81
+    "client": 37,
+    "server": 82
   },
-  "client_size": 1784401,
-  "server_size": 1330254,
-  "total_size": 3114655
+  "client_size": 1809824,
+  "server_size": 1343471,
+  "total_size": 3153295
 }

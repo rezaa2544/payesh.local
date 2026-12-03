@@ -329,3 +329,12 @@ tr:last-child td{border-bottom:0}
 .wn-ver{font-weight:700;font-size:13.5px;margin:14px 0 4px;color:var(--ink,inherit)}
 .wn-list{margin:0;padding-inline-start:20px;line-height:1.95;font-size:13px}
 .wn-list li{margin-bottom:4px}
+
+/* ردیف/FE-01 (بند ۷): نشانگر قابل‌تشخیص وضعیت همگام‌سازی در پایین نوار کناری */
+.d2-syncpill { display:flex; align-items:center; gap:6px; font-size:11.5px; font-weight:600; padding:5px 10px; border-radius:999px; margin-bottom:8px; border:1px solid transparent; line-height:1.4; }
+.d2-syncpill.is-synced { color:#166534; background:#f0fdf4; border-color:#bbf7d0; }
+.d2-syncpill.is-pending { color:#92400e; background:#fffbeb; border-color:#fde68a; }
+.d2-syncpill.is-device  { color:#3730a3; background:#eef2ff; border-color:#c7d2fe; }
+[data-theme="dark"] .d2-syncpill.is-synced { color:#86efac; background:rgba(22,101,52,.25); border-color:#166534; }
+[data-theme="dark"] .d2-syncpill.is-pending { color:#fcd34d; background:rgba(146,64,14,.25); border-color:#92400e; }
+[data-theme="dark"] .d2-syncpill.is-device  { color:#c7d2fe; background:rgba(55,48,163,.30); border-color:#3730a3; }

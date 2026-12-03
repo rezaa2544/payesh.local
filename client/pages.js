@@ -170,6 +170,7 @@ function shellHtml(view) {
       <nav class="d2-nav">${mkNav(false)}</nav>
       <div class="d2-foot">
         ${calm ? upd : ''}
+        ${syncStatePillHtml()}
         <div class="d2-acc"><span class="avatar">${esc(String(S.user ? S.user.name : '').trim().charAt(0))}</span><span class="d2-bn"><b>${esc(S.user ? S.user.name : '')}</b><small>${esc(ROLE_FA[role] || role)}</small></span></div>
         <div class="d2-theme">${themeButtonHtml('theme-side')}</div>
       </div>
@@ -263,6 +264,21 @@ function updateBarBody() {
 }
 function isUpdateDismissed(version) {
   try { return localStorage.getItem('payesh.upd.dismiss') === String(version); } catch (e) { return false; }
+}
+/* ردیف/FE-01 (بند ۷): وضعیت «ذخیره‌شده روی دستگاه / در انتظار همگام‌سازی /
+   همگام‌شده» همیشه در پایین نوار کناری برای کاربر قابل تشخیص است.
+   منبع: S.online (آبزور کامپوننت اتصال) و S.queue (صف پایدار IndexedDB). */
+function syncStatePillHtml() {
+  if (!S.user) return '';
+  const q = (S.queue && S.queue.length) || 0;
+  const off = !S.online || S.offline;
+  if (off) {
+    return '<div class="d2-syncpill is-device" data-sync-state="device" role="status" title="سرور مدرسه در دسترس نیست؛ تغییرات روی همین دستگاه می‌مانند و با اولین اتصال ارسال می‌شوند">💾 ذخیره‌شده روی دستگاه</div>';
+  }
+  if (q > 0) {
+    return '<div class="d2-syncpill is-pending" data-sync-state="pending" role="status" title="' + fa(q) + ' تغییر هنوز به سرور نرسیده؛ برنامه آن‌ها را خودکار ارسال می‌کند">⏳ ' + fa(q) + ' تغییر در انتظار همگام‌سازی</div>';
+  }
+  return '<div class="d2-syncpill is-synced" data-sync-state="synced" role="status" title="همهٔ تغییرات این دستگاه با سرور همگام شده‌اند">✅ همگام‌شده</div>';
 }
 function offlineBarHtml() {
   if (S.online) return '';
