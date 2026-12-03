@@ -567,7 +567,9 @@ void main() {
         // نسخهٔ یکپارچهٔ سه‌بخشی: CI هیچ عددی مستقیماً در خودش ندارد؛ همه از package.json ریشه می‌آید
         expect(
           ci,
-          contains("PKG=\$(node -p \"require('../../package.json').version\")"),
+          contains(
+            "PKG=\$(node -p \"require('../../../package.json').version\")",
+          ),
         );
         expect(ci, contains(r'--build-name=$PKG'));
         expect(ci, isNot(contains('--build-name=1.1.')));

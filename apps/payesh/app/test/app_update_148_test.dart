@@ -81,7 +81,7 @@ void main() {
     // ردیف ۱۹۲: CI نسخهٔ تکی را از ریشه (package.json) می‌خواند؛ هیچ اعدادی زیرمسیرهای جدا باقی نماند
     expect(
       ci,
-      contains("PKG=\$(node -p \"require('../../package.json').version\")"),
+      contains("PKG=\$(node -p \"require('../../../package.json').version\")"),
     );
     expect(
       ci,
