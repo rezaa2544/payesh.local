@@ -163,21 +163,21 @@ class _SignupScreenState extends State<SignupScreen> {
   void _submit() {
     _idemKey ??= _newIdemKey();
     widget.controller.submitSignup(
-    SchoolSignup(
-      schoolName: _c['school']!.text,
-      level: _level ?? '',
-      province: _province ?? '',
-      county: _county ?? '',
-      village: _c['village']!.text,
-      phone: _c['phone']!.text,
-      staffCount: _c['staff']!.text,
-      studentCount: _c['students']!.text,
-      managerName: _c['manager']!.text,
-      username: _c['username']!.text,
-      password: _c['password']!.text,
-      idempotencyKey: _idemKey,
-    ),
-  );
+      SchoolSignup(
+        schoolName: _c['school']!.text,
+        level: _level ?? '',
+        province: _province ?? '',
+        county: _county ?? '',
+        village: _c['village']!.text,
+        phone: _c['phone']!.text,
+        staffCount: _c['staff']!.text,
+        studentCount: _c['students']!.text,
+        managerName: _c['manager']!.text,
+        username: _c['username']!.text,
+        password: _c['password']!.text,
+        idempotencyKey: _idemKey,
+      ),
+    );
   }
 
   Widget _frame(List<Widget> children) => Scaffold(
