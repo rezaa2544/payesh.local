@@ -102,13 +102,13 @@ jobs:
           node tool/web32_sqlite_check.mjs "$RUNNER_TEMP/sq.js" "$RUNNER_TEMP/sqlite3mc.wasm" "$RUNNER_TEMP/fx.b64" | tee -a "$GITHUB_WORKSPACE/web32-conformance.txt"
           grep -q '^WEB32-IO-OK' "$GITHUB_WORKSPACE/web32-conformance.txt"
           grep -q '^WEB32-SQLITE-OK 6' "$GITHUB_WORKSPACE/web32-conformance.txt"
-      - name: flutter build web — school app (0.2.${{ github.run_number }}) + owner panel (1.1.${{ github.run_number }})
+      - name: flutter build web — school app + owner panel (نسخهٔ یکپارچهٔ package.json)
         run: |
           set -euo pipefail
           FLAGS="--release --no-web-resources-cdn --no-wasm-dry-run --no-source-maps -O2"
-          (cd apps/payesh/app && flutter build web $FLAGS --build-name=0.2.${{ github.run_number }} \
+          (cd apps/payesh/app && flutter build web $FLAGS --build-name=$(node -p "require('./package.json').version") \
             --dart-define=PAYESH_APP_BUILD=${{ github.run_number }} --dart-define=PAYESH_SERVERS_URL=$SERVERS_URL)
-          (cd apps/payesh/owner && flutter build web $FLAGS --build-name=1.1.${{ github.run_number }} \
+          (cd apps/payesh/owner && flutter build web $FLAGS --build-name=$(node -p "require('./package.json').version") \
             --dart-define=PAYESH_OWNER_BUILD=${{ github.run_number }})
           cp "$RUNNER_TEMP/sqlite3mc.wasm" apps/payesh/app/build/web/
           for d in apps/payesh/app/build/web apps/payesh/owner/build/web; do
@@ -194,8 +194,8 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
-          node tools/web32/web32-gate.mjs --app app web32-out/app --version 0.2.$RUN | tee web32-out/gate.txt
-          node tools/web32/web32-gate.mjs --app owner web32-out/owner --version 1.1.$RUN | tee -a web32-out/gate.txt
+          node tools/web32/web32-gate.mjs --app app web32-out/app --version $(node -p "require('./package.json').version") | tee web32-out/gate.txt
+          node tools/web32/web32-gate.mjs --app owner web32-out/owner --version $(node -p "require('./package.json').version") | tee -a web32-out/gate.txt
           [ "$(grep -c '^WEB32-GATE-OK' web32-out/gate.txt)" = 2 ]
       - name: Delta-update manifests (app32-update.json, owner32-update.json) + portable zips
         shell: pwsh

@@ -13,7 +13,11 @@ import 'package:flutter/material.dart';
 ///   Neutral zinc surfaces, hairline borders, flat cards (no glow, no gradients), radius 10, one
 ///   violet accent; the active navigation item is a soft grey pill with ink text. Light and dark
 ///   are both first-class (each app has a روشن / تاریک / سیستم switch).
-enum PayeshLook { classic, nabd, minimal }
+/// * [quicklook] — row 191, «قالب کوییک»: light «داشبورد مدرسه» (soft #EEEFF4 page, white cards,
+///   hairlines, radius 22, pill buttons/nav items, the school green #087E55) and dark «داشبورد
+///   کوییک» (warm #211713, #2C211B cards, the gold-orange #E0713F filled buttons with dark ink,
+///   #F0913F accent). 1:1 with client/quicklook.css (web), same radius, the same status colours.
+enum PayeshLook { classic, nabd, minimal, quicklook }
 
 /// Design tokens of the Payesh design system. Colours are the web client's CSS variables
 /// (client/styles.css `:root` and its `prefers-color-scheme: dark` block, or client/pulse.css for
@@ -199,11 +203,69 @@ final class PayeshTokens extends ThemeExtension<PayeshTokens> {
     onPrimary: Color(0xFF09090B),
   );
 
+  /// «قالب کوییک» — light (client/quicklook.css :root). «داشبورد مدرسه»: green #087E55 on the
+  /// soft #EEEFF4 page; white pill cards, hairline #E4E5EA borders, radius 22.
+  static const PayeshTokens quicklookLight = PayeshTokens(
+    look: PayeshLook.quicklook,
+    bg: Color(0xFFEEEFF4),
+    card: Color(0xFFFFFFFF),
+    ink: Color(0xFF292D37),
+    muted: Color(0xFF63646C), // template #a2a3aa — darkened to pass AA on --bg
+    line: Color(0xFFE4E5EA),
+    frame: Color(0xFFD7D8DE),
+    primary: Color(0xFF087E55),
+    primary2: Color(0xFF066A47),
+    soft: Color(0xFFF2F3F7),
+    success: Color(0xFF087E55),
+    successBg: Color(0xFFE9F5EF),
+    danger: Color(0xFFB42318),
+    dangerBg: Color(0xFFFCEAE8),
+    warning: Color(0xFFB45309),
+    warningBg: Color(0xFFFDEED9),
+    info: Color(0xFF6D28D9),
+    infoBg: Color(0xFFF1EFFE),
+    accent: Color(0xFF087E55),
+    ink2: Color(0xFF4C4E58),
+    navBg: Color(0xFFFFFFFF),
+    track: Color(0xFFE6E7ED),
+    onPrimary: Color(0xFFFFFFFF),
+  );
+
+  /// «قالب کوییک» — dark (client/quicklook.css `[data-theme="dark"]`). Warm #211713 page,
+  /// #2C211B cards, #E0713F filled buttons with dark ink, #F0913F links/accent.
+  static const PayeshTokens quicklookDark = PayeshTokens(
+    look: PayeshLook.quicklook,
+    bg: Color(0xFF211713),
+    card: Color(0xFF2C211B),
+    ink: Color(0xFFF3E9DD),
+    muted: Color(0xFFB8A48F),
+    line: Color(0xFF3D2F26),
+    frame: Color(0xFF4A3A2E),
+    primary: Color(0xFFE0713D),
+    primary2: Color(0xFFC05F2E),
+    soft: Color(0xFF352820),
+    success: Color(0xFF35C07C),
+    successBg: Color(0xFF1F3328),
+    danger: Color(0xFFFF9D8A),
+    dangerBg: Color(0xFF3A201A),
+    warning: Color(0xFFF0B429),
+    warningBg: Color(0xFF372A12),
+    info: Color(0xFFD8B4FE),
+    infoBg: Color(0xFF2E2340),
+    accent: Color(0xFFF0913F),
+    ink2: Color(0xFFE2D5C6),
+    navBg: Color(0xFF2C211B),
+    track: Color(0xFF352820),
+    onPrimary: Color(0xFF2A1A10),
+  );
+
   /// Tokens of [look] for [brightness].
   static PayeshTokens of(PayeshLook look, Brightness brightness) =>
       switch ((look, brightness)) {
         (PayeshLook.minimal, Brightness.light) => minimalLight,
         (PayeshLook.minimal, Brightness.dark) => minimalDark,
+        (PayeshLook.quicklook, Brightness.light) => quicklookLight,
+        (PayeshLook.quicklook, Brightness.dark) => quicklookDark,
         (PayeshLook.nabd, Brightness.light) => nabdLight,
         (PayeshLook.nabd, Brightness.dark) => nabdDark,
         (_, Brightness.light) => light,
@@ -230,19 +292,40 @@ final class PayeshTokens extends ThemeExtension<PayeshTokens> {
   /// so the boxes of a page stand apart; = [line] for the older looks.
   final Color frame;
 
-  /// Links and accents (violet for «مینیمال», the primary otherwise).
-  Color get link => isMinimal ? accent : primary;
+  /// Links and accents (violet for «مینیمال»). «کوییک» dark: #F0913F (6.6:1 on cards); «کوییک»
+  /// light: #066A47 (the template's own primary-2, 6.0:1 on the page) so links pass WCAG AA —
+  /// accents (rings, bars, chips, filled buttons) stay on [accent] #087E55 as in quicklook.css.
+  Color get link {
+    if (!isMinimal && !isQuicklook) return primary;
+    if (isQuicklook) {
+      // «کوییک» light links: primary2 #066A47 (6.0:1 on the page); «کوییک» dark links:
+      // accent #F0913F. Decide by the page luminance so copyWith/lerp token sets keep
+      // the right link colour instead of relying on token identity.
+      return bg.computeLuminance() >= 0.5 ? primary2 : accent;
+    }
+    return accent;
+  }
 
   bool get isNabd => look == PayeshLook.nabd;
 
   /// Row 179: «مینیمال حرفه‌ای».
   bool get isMinimal => look == PayeshLook.minimal;
 
+  /// Design 2 layout («مینیمال» geometry: flat pill buttons, framed cards); shared by
+  /// «مینیمال» and «کوییک» — colours/radii come from the tokens of each look.
+  bool get isDesign2 => isMinimal || isQuicklook;
+
   /// A panel look (نبض or مینیمال) — full component theme instead of the Material defaults.
   bool get isPanel => look != PayeshLook.classic;
 
-  /// Card / button radius: 18 for «نبض» (`--radius: 18px`), 10 for «مینیمال», [radius] otherwise.
-  double get cardRadius => isNabd ? 18 : (isMinimal ? 10 : radius);
+  /// «قالب کوییک»: radius 22 (`--radius: 22px`) — the pill-like cards of the template.
+  bool get isQuicklook => look == PayeshLook.quicklook;
+
+  /// Card / button radius: 18 for «نبض» (`--radius: 18px`), 10 for «مینیمال», 22 for «کوییک»,
+  /// [radius] otherwise.
+  double get cardRadius => isNabd
+      ? 18
+      : (isMinimal ? 10 : (isQuicklook ? 22 : radius));
 
   /// The active-item / primary-button gradient of the web panels.
   LinearGradient get primaryGradient => LinearGradient(

@@ -1,7 +1,7 @@
 name: payesh_data
 description: Local data engine of the Payesh native client — SQLite with the same contract as client/engine-web.js (row 70).
 publish_to: none
-version: 0.1.0
+version: 1.2.0
 resolution: workspace
 environment:
   sdk: ^3.13.0

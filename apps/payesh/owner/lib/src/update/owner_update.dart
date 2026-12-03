@@ -18,9 +18,10 @@ const String ownerExe = 'payesh_owner.exe';
 /// شمارهٔ ساخت همین برنامه (CI: `--dart-define=PAYESH_OWNER_BUILD=<run_number>`).
 const int ownerBuild = int.fromEnvironment('PAYESH_OWNER_BUILD');
 
-/// دو بخش اول نسخه (همان `version:` در pubspec.yaml). بخش سوم = شمارهٔ ساخت CI، پس با هر
-/// تغییرِ منتشرشده نسخه هم عوض می‌شود و به‌روزرسانی آن را می‌بیند (CI: `--build-name`).
-const String ownerVersionBase = '1.1';
+/// نسخهٔ یکپارچهٔ همهٔ نصب‌کننده‌ها (همان `version:` در pubspec.yaml و ریشه‌ی package.json).
+/// از ردیف ۱۹۲ («همه چیز ۱.۲.۰»): یک نسخه برای همهٔ پنل‌ها و نصب‌کننده‌ها؛ به‌روزرسانی با شمارهٔ
+/// ساخت CI سنجیده می‌شود (نمایشی ثابت: `1.2.0`).
+const String ownerVersionBase = '1.2.0';
 
 const UpdateChannel ownerChannel = UpdateChannel(
   id: 'owner',
@@ -46,7 +47,7 @@ final Uri defaultBlobBase = ownerChannel.blobBase;
 /// اندروید: بستهٔ کامل آخرین نسخه (همان انتشار owner-continuous).
 final Uri defaultApkUrl = ownerChannel.apkUrl;
 
-/// نسخهٔ نمایشی یک ساخت: `1.1.<build>`.
+/// نسخهٔ نمایشی یک ساخت: `1.2.0` (نسخهٔ یکپارچهٔ انتشار).
 String versionOf(int build) => ownerChannel.versionOf(build);
 
 /// نسخهٔ همین برنامه (نوار بالا).

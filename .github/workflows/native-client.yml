@@ -567,9 +567,10 @@ jobs:
           set -euo pipefail
           flutter config --no-analytics >/dev/null
           flutter pub get --enforce-lockfile
-          # ردیف ۱۴۸: نسخه = 0.2.<run_number> و همان شماره در برنامه (چراغ به‌روزرسانی)
-          flutter build apk --release --build-number=${{ github.run_number }} --build-name=0.2.${{ github.run_number }} --dart-define=PAYESH_APP_BUILD=${{ github.run_number }} --dart-define=PAYESH_SERVERS_URL=https://s3.ir-central1.arvanstorage.ir/payesh-madrese/payesh/pub/school-servers.json
-          flutter build appbundle --release --build-number=${{ github.run_number }} --build-name=0.2.${{ github.run_number }} --dart-define=PAYESH_APP_BUILD=${{ github.run_number }} --dart-define=PAYESH_SERVERS_URL=https://s3.ir-central1.arvanstorage.ir/payesh-madrese/payesh/pub/school-servers.json
+          # ردیف ۱۹۲: نسخهٔ یکپارچه برای همه (package.json ریشه)؛ به‌روزرسانی با شمارهٔ ساخت سنجیده می‌شود
+          PKG=$(node -p "require('../../package.json').version")
+          flutter build apk --release --build-number=${{ github.run_number }} --build-name=$PKG --dart-define=PAYESH_APP_BUILD=${{ github.run_number }} --dart-define=PAYESH_SERVERS_URL=https://s3.ir-central1.arvanstorage.ir/payesh-madrese/payesh/pub/school-servers.json
+          flutter build appbundle --release --build-number=${{ github.run_number }} --build-name=$PKG --dart-define=PAYESH_APP_BUILD=${{ github.run_number }} --dart-define=PAYESH_SERVERS_URL=https://s3.ir-central1.arvanstorage.ir/payesh-madrese/payesh/pub/school-servers.json
       - name: Native gate on the REAL APK/AAB
         run: |
           set -euo pipefail
@@ -666,7 +667,8 @@ jobs:
           flutter config --no-analytics | Out-Null
           flutter pub get --enforce-lockfile
           if ($LASTEXITCODE -ne 0) { throw 'pub get failed' }
-          flutter build windows --release --build-name=0.2.${{ github.run_number }} --dart-define=PAYESH_APP_BUILD=${{ github.run_number }} --dart-define=PAYESH_SERVERS_URL=https://s3.ir-central1.arvanstorage.ir/payesh-madrese/payesh/pub/school-servers.json
+          $pkg = node -p "require('../../package.json').version"
+          flutter build windows --release --build-name=$pkg --dart-define=PAYESH_APP_BUILD=${{ github.run_number }} --dart-define=PAYESH_SERVERS_URL=https://s3.ir-central1.arvanstorage.ir/payesh-madrese/payesh/pub/school-servers.json
           if ($LASTEXITCODE -ne 0) { throw 'flutter build windows failed' }
       # Row 77: the installer must run on a clean Windows without the VC++ redistributable,
       # so the MSVC runtime DLLs the binaries import are deployed app-locally (allowed by
@@ -818,9 +820,8 @@ jobs:
           Copy-Item client\lib\*.js "$stage\client\lib\"
           Copy-Item package.json $stage
           if (Test-Path releases\manifest.json) { Copy-Item releases\manifest.json "$stage\releases\" }
-          # ردیف ۱۴۵: نسخه = <major.minor از pubspec>.<run_number> ⇒ هر انتشار نسخهٔ تازه دارد (مثل پنل مالک)
-          $mm = (Select-String -Path 'apps\payesh\app\pubspec.yaml' -Pattern '^version:\s*([0-9]+\.[0-9]+)\.').Matches[0].Groups[1].Value
-          $v = "$mm.${{ github.run_number }}"
+          # ردیف ۱۹۲: نسخهٔ یکپارچه = package.json ریشه
+          $v = node -p "require('./package.json').version"
           "APP-VERSION $v"
           & $iscc "/DAppVersion=$v" "/DStageDir=$stage" 'install\windows\data-service\payesh-data-service.iss' 2>&1 | Tee-Object -FilePath native-out\iscc-data-service.log
           if ($LASTEXITCODE -ne 0) { Get-Content native-out\iscc-data-service.log -Tail 15; throw "ISCC failed ($LASTEXITCODE)" }
@@ -843,9 +844,8 @@ jobs:
           $iscc = @(Get-ChildItem 'C:\Program Files (x86)\Inno Setup*','C:\Program Files\Inno Setup*' -Filter ISCC.exe -Recurse -ErrorAction SilentlyContinue | Sort-Object FullName -Descending | Select-Object -First 1).FullName
           if (-not $iscc) { throw 'ISCC not found' }
           "ISCC: $iscc"
-          # ردیف ۱۴۵: نسخه = <major.minor از pubspec>.<run_number> ⇒ هر انتشار نسخهٔ تازه دارد (مثل پنل مالک)
-          $mm = (Select-String -Path 'apps\payesh\app\pubspec.yaml' -Pattern '^version:\s*([0-9]+\.[0-9]+)\.').Matches[0].Groups[1].Value
-          $v = "$mm.${{ github.run_number }}"
+          # ردیف ۱۹۲: نسخهٔ یکپارچه = package.json ریشه
+          $v = node -p "require('./package.json').version"
           "APP-VERSION $v"
           # ردیف ۱۷۰ (D-51): سرویس داده درون همین نصب‌کننده — دانلود جداگانهٔ «سرور» وجود ندارد
           $ds = (Resolve-Path 'native-out\payesh-data-service-setup.exe').Path
@@ -1132,12 +1132,13 @@ jobs:
           # 100000+run: always above every WebView owner build (versionCode = run_number)
           BN=$((100000 + ${{ github.run_number }}))
           # PAYESH_OWNER_BUILD: شمارهٔ ساخت برای «به‌روزرسانی برنامه» (ADR 126 §۱۲)
-          # نسخه = <major.minor از pubspec>.<run_number> ⇒ با هر تغییرِ منتشرشده عوض می‌شود (نوار بالا)
-          OV="$(sed -nE 's/^version:[[:space:]]*([0-9]+\.[0-9]+)\..*/\1/p' pubspec.yaml).${{ github.run_number }}"
-          echo "OWNER-VERSION $OV"
-          flutter build apk --release --build-number=$BN --build-name=1.1.${{ github.run_number }} --dart-define=PAYESH_OWNER_BUILD=${{ github.run_number }}
-          flutter build appbundle --release --build-number=$BN --build-name=1.1.${{ github.run_number }} --dart-define=PAYESH_OWNER_BUILD=${{ github.run_number }}
-          [ "$OV" = "1.1.${{ github.run_number }}" ] || { echo "::error::pubspec version ($OV) and --build-name differ"; exit 1; }
+          # ردیف ۱۹۲: نسخهٔ یکپارچهٔ سه‌بخشی pubspec = package.json ریشه؛ همان و تنها «--build-name»
+          PKG=$(node -p "require('../../package.json').version")
+          OV="$(sed -nE 's/^version:[[:space:]]*([0-9]+\.[0-9]+\.[0-9]+)\+.*/\1/p' pubspec.yaml)"
+          echo "OWNER-VERSION $PKG (pubspec: $OV)"
+          flutter build apk --release --build-number=$BN --build-name=$PKG --dart-define=PAYESH_OWNER_BUILD=${{ github.run_number }}
+          flutter build appbundle --release --build-number=$BN --build-name=$PKG --dart-define=PAYESH_OWNER_BUILD=${{ github.run_number }}
+          [ "$OV" = "$PKG" ] || { echo "::error::pubspec version ($OV) and package.json ($PKG) differ"; exit 1; }
       - name: Native gate + identity + signature on the REAL owner APK/AAB
         env:
           READY: ${{ steps.signing.outputs.ready }}
@@ -1240,7 +1241,8 @@ jobs:
           flutter pub get --enforce-lockfile
           if ($LASTEXITCODE -ne 0) { throw 'pub get failed' }
           # PAYESH_OWNER_BUILD: شمارهٔ ساخت برای به‌روزرسانی درجا (فقط تغییرات، ADR 126 §۱۲)
-          flutter build windows --release --build-name=1.1.${{ github.run_number }} --dart-define=PAYESH_OWNER_BUILD=${{ github.run_number }}
+          PKG=$(node -p "require('../../package.json').version")
+          flutter build windows --release --build-name=$PKG --dart-define=PAYESH_OWNER_BUILD=${{ github.run_number }}
           if ($LASTEXITCODE -ne 0) { throw 'flutter build windows failed' }
           Pop-Location
           $vs = & "${env:ProgramFiles(x86)}\Microsoft Visual Studio\Installer\vswhere.exe" -latest -property installationPath
@@ -1286,9 +1288,8 @@ jobs:
           choco install innosetup --no-progress -y | Out-Null
           $iscc = @(Get-ChildItem 'C:\Program Files (x86)\Inno Setup*','C:\Program Files\Inno Setup*' -Filter ISCC.exe -Recurse -ErrorAction SilentlyContinue | Sort-Object FullName -Descending | Select-Object -First 1).FullName
           if (-not $iscc) { throw 'ISCC not found' }
-          # نسخهٔ نصب‌کننده = همان نسخهٔ برنامه: <major.minor>.<run_number>
-          $mm = (Select-String -Path 'apps\payesh\owner\pubspec.yaml' -Pattern '^version:\s*([0-9]+\.[0-9]+)\.').Matches[0].Groups[1].Value
-          $v = "$mm.${{ github.run_number }}"
+          # نسخهٔ نصب‌کننده = نسخهٔ یکپارچهٔ package.json ریشه
+          $v = node -p "require('./package.json').version"
           "OWNER-VERSION $v"
           New-Item -ItemType Directory -Force native-out | Out-Null
           & $iscc "/DAppVersion=$v" 'apps\payesh\owner\windows\installer\payesh-owner-native.iss' 2>&1 | Tee-Object -FilePath owner-out\iscc-owner.log

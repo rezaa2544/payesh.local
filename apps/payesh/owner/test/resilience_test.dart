@@ -547,33 +547,29 @@ void main() {
   });
 
   group('نسخه', () {
-    test('نسخهٔ نمایشی = pubspec (major.minor) + شمارهٔ ساخت', () {
+    test('نسخهٔ نمایشی = نسخهٔ یکپارچهٔ pubspec (سه‌بخشی)', () {
+      // ردیف ۱۹۲: یک نسخهٔ یکسان برای همهٔ پنل‌ها و نصب‌کننده‌ها؛ به‌روزرسانی با شمارهٔ ساخت سنجیده می‌شود.
       final pub = File('pubspec.yaml').readAsStringSync();
       final v = RegExp(
-        r'^version:\s*(\d+)\.(\d+)\.',
+        r'^version:\s*(\d+\.\d+\.\d+)\+',
         multiLine: true,
       ).firstMatch(pub)!;
-      expect(ownerVersionBase, '${v.group(1)}.${v.group(2)}');
-      expect(versionOf(141), '$ownerVersionBase.141');
-      expect(ownerVersion, versionOf(ownerBuild));
+      expect(ownerVersionBase, v.group(1));
+      expect(versionOf(141), v.group(1));
+      expect(ownerVersion, v.group(1));
     });
 
-    test('CI نسخه را با هر ساخت عوض می‌کند (build-name + نصب‌کننده)', () {
+    test('CI نسخهٔ تکی را از package.json ریشه می‌خواند (build-name + نصب‌کننده)', () {
       final ci = File('../../../.github/workflows/native-client.yml')
           .readAsStringSync();
-      final base = RegExp.escape(ownerVersionBase);
-      expect(
-        RegExp(
-          'flutter build windows --release --build-name=$base\\.\\\$\\{\\{ github.run_number \\}\\}',
-        ).hasMatch(ci),
-        isTrue,
-      );
-      expect(
-        RegExp(
-          'flutter build apk --release --build-number=\\\$BN --build-name=$base\\.\\\$\\{\\{ github.run_number \\}\\}',
-        ).hasMatch(ci),
-        isTrue,
-      );
+      // نسخهٔ یکپارچهٔ سه‌بخشی: CI هیچ عددی مستقیماً در خودش ندارد؛ همه از package.json ریشه می‌آید
+      expect(ci, contains("PKG=\$(node -p \"require('../../package.json').version\")"));
+      expect(ci, contains(r'--build-name=$PKG'));
+      expect(ci, isNot(contains('--build-name=1.1.')));
+      expect(ci, isNot(contains('--build-name=0.9.')));
+      expect(ci, isNot(contains('--build-name=0.2.')));
+      // عدد ساخت فقط در --build-number و PAYESH_OWNER_BUILD می‌ماند
+      expect(ci, contains('PAYESH_OWNER_BUILD=\${{ github.run_number }}'));
       expect(ci, contains('payesh-owner-native.iss'));
       expect(ci, contains('OWNER-VERSION'));
     });

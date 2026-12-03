@@ -43,12 +43,12 @@ abstract final class PayeshUi {
           brightness: b,
         ).copyWith(
           primary: t.primary,
-          onPrimary: t.isMinimal
+          onPrimary: (t.isMinimal || t.isQuicklook)
               ? t.onPrimary
               : (b == Brightness.light
                     ? Colors.white
                     : const Color(0xFF0B1220)),
-          tertiary: t.isMinimal ? t.accent : null,
+          tertiary: (t.isMinimal || t.isQuicklook) ? t.accent : null,
           primaryContainer: t.isPanel ? t.soft : null,
           onPrimaryContainer: t.isPanel ? t.ink : null,
           surface: t.card,
@@ -66,12 +66,15 @@ abstract final class PayeshUi {
     final shape = RoundedRectangleBorder(
       borderRadius: BorderRadius.all(Radius.circular(t.cardRadius)),
     );
-    final onPrimary = t.isMinimal
+    final onPrimary = (t.isMinimal || t.isQuicklook)
         ? t.onPrimary
         : (b == Brightness.light ? Colors.white : const Color(0xFF0B1220));
     // Row 180 (design 2): buttons and inputs are radius 8, cards 10, dialogs 14.
+    // Row 191 («قالب کوییک»): buttons and nav items are full pills (stadium), radius 14 inputs.
     final small = RoundedRectangleBorder(
-      borderRadius: BorderRadius.circular(t.isMinimal ? 8 : t.cardRadius),
+      borderRadius: t.isQuicklook
+          ? BorderRadius.circular(999)
+          : BorderRadius.circular(t.isMinimal ? 8 : t.cardRadius),
     );
     const minButton = Size(
       PayeshTokens.minTouchTarget,
@@ -104,10 +107,17 @@ abstract final class PayeshUi {
         // row 190 «مینیمال» light: a hint of lift under the stronger frame
         elevation: t.isNabd
             ? 3
-            : (t.isMinimal && b == Brightness.light ? 1 : 0),
-        shadowColor: t.isNabd
-            ? t.glow
-            : (t.isMinimal ? const Color(0x40000000) : null),
+            : (t.isQuicklook && b == Brightness.light
+                  ? 3
+                  : (t.isMinimal && b == Brightness.light ? 1 : 0)),
+        shadowColor: t.isQuicklook
+            // the soft lift of client/quicklook.css `--shadow` (light only)
+            ? (b == Brightness.light
+                  ? const Color(0x14292D37)
+                  : const Color(0x73000000))
+            : (t.isNabd
+                  ? t.glow
+                  : (t.isMinimal ? const Color(0x40000000) : null)),
         surfaceTintColor: t.isPanel ? Colors.transparent : null,
         margin: EdgeInsets.zero,
         shape: shape.copyWith(side: BorderSide(color: t.frame)),
@@ -117,14 +127,16 @@ abstract final class PayeshUi {
       navigationRailTheme: t.isPanel
           ? NavigationRailThemeData(
               backgroundColor: t.isMinimal ? t.navBg : t.card,
-              indicatorColor: t.isMinimal ? t.soft : t.primary,
+              indicatorColor: (t.isMinimal || t.isQuicklook) ? (t.isMinimal ? t.soft : t.primary) : t.primary,
               selectedIconTheme: IconThemeData(
-                color: t.isMinimal ? t.ink : onPrimary,
+                color: (t.isMinimal || t.isQuicklook) ? (t.isMinimal ? t.ink : onPrimary) : onPrimary,
               ),
               unselectedIconTheme: IconThemeData(color: t.muted),
               selectedLabelTextStyle: TextStyle(
-                color: t.isMinimal ? t.ink : t.primary,
-                fontWeight: FontWeight.w700,
+                color: (t.isMinimal || t.isQuicklook)
+                    ? (t.isMinimal ? t.ink : onPrimary)
+                    : t.primary,
+                fontWeight: FontWeight.w800,
                 fontFamily: PayeshTokens.fontFamily,
                 package: PayeshTokens.fontPackage,
               ),
@@ -133,11 +145,13 @@ abstract final class PayeshUi {
                 fontFamily: PayeshTokens.fontFamily,
                 package: PayeshTokens.fontPackage,
               ),
-              indicatorShape: RoundedRectangleBorder(
-                borderRadius: BorderRadius.circular(
-                  t.isMinimal ? 8 : PayeshTokens.radius,
-                ),
-              ),
+              indicatorShape: t.isQuicklook
+                  ? const StadiumBorder()
+                  : RoundedRectangleBorder(
+                      borderRadius: BorderRadius.circular(
+                        t.isMinimal ? 8 : PayeshTokens.radius,
+                      ),
+                    ),
             )
           : null,
       navigationDrawerTheme: t.isPanel
@@ -145,22 +159,26 @@ abstract final class PayeshUi {
               // row 190: the phone menu is bolder — ink icons, w600 labels, a clearly framed
               // chosen item
               backgroundColor: t.isMinimal ? t.navBg : t.card,
-              indicatorColor: t.isMinimal
-                  ? (b == Brightness.light ? t.card : t.soft)
-                  : t.primary,
-              indicatorShape: RoundedRectangleBorder(
-                side: t.isMinimal
-                    ? BorderSide(color: t.frame)
-                    : BorderSide.none,
-                borderRadius: BorderRadius.circular(
-                  t.isMinimal ? 8 : PayeshTokens.radius,
-                ),
-              ),
+              indicatorColor: t.isQuicklook
+                  ? t.primary
+                  : (t.isMinimal
+                        ? (b == Brightness.light ? t.card : t.soft)
+                        : t.primary),
+              indicatorShape: t.isQuicklook
+                  ? const StadiumBorder()
+                  : RoundedRectangleBorder(
+                      side: t.isMinimal
+                          ? BorderSide(color: t.frame)
+                          : BorderSide.none,
+                      borderRadius: BorderRadius.circular(
+                        t.isMinimal ? 8 : PayeshTokens.radius,
+                      ),
+                    ),
               iconTheme: WidgetStateProperty.resolveWith(
                 (s) => IconThemeData(
                   size: t.isMinimal ? 22 : null,
                   color: s.contains(WidgetState.selected)
-                      ? (t.isMinimal ? t.link : onPrimary)
+                      ? (t.isMinimal || t.isQuicklook ? (t.isMinimal ? t.link : t.onPrimary) : onPrimary)
                       : (t.isMinimal ? t.ink : t.muted),
                 ),
               ),
@@ -168,7 +186,7 @@ abstract final class PayeshUi {
                 (s) => TextStyle(
                   fontSize: t.isMinimal ? 14 : null,
                   color: s.contains(WidgetState.selected)
-                      ? (t.isMinimal ? t.ink : onPrimary)
+                      ? (t.isMinimal ? t.ink : (t.isQuicklook ? t.onPrimary : onPrimary))
                       : t.ink,
                   fontWeight: s.contains(WidgetState.selected)
                       ? (t.isMinimal ? FontWeight.w800 : FontWeight.w700)
@@ -212,11 +230,14 @@ abstract final class PayeshUi {
         // «نبض»: دکمهٔ اصلی با سایهٔ درخشان (pulse `.btn.primary`)
         style: FilledButton.styleFrom(
           minimumSize: minButton,
-          shape: t.isMinimal ? small : shape,
-          backgroundColor: t.isMinimal ? t.primary : null,
-          foregroundColor: t.isMinimal ? t.onPrimary : null,
-          elevation: t.isNabd ? 2 : (t.isMinimal ? 0 : null),
-          shadowColor: t.isNabd ? t.glow : null,
+          shape: (t.isMinimal || t.isQuicklook) ? small : shape,
+          backgroundColor: (t.isMinimal || t.isQuicklook) ? t.primary : null,
+          foregroundColor: (t.isMinimal || t.isQuicklook) ? t.onPrimary : null,
+          elevation: t.isQuicklook && b == Brightness.light ? 2 : (t.isNabd ? 2 : (t.isMinimal ? 0 : null)),
+          shadowColor: t.isQuicklook && b == Brightness.light
+              // the glow of client/quicklook.css `.btn.primary` (light)
+              ? const Color(0x47087E55)
+              : (t.isNabd ? t.glow : null),
         ),
       ),
       // «نبض»: دیالوگ، کلید، نوار پیشرفت، جدول و راهنما با همان زبان بصری
@@ -287,48 +308,61 @@ abstract final class PayeshUi {
       outlinedButtonTheme: OutlinedButtonThemeData(
         style: OutlinedButton.styleFrom(
           minimumSize: minButton,
-          shape: t.isMinimal ? small : shape,
-          foregroundColor: t.isMinimal ? t.ink : null,
-          side: t.isMinimal ? BorderSide(color: t.line) : null,
+          shape: (t.isMinimal || t.isQuicklook) ? small : shape,
+          foregroundColor: (t.isMinimal || t.isQuicklook) ? t.ink : null,
+          side: (t.isMinimal || t.isQuicklook) ? BorderSide(color: t.line) : null,
         ),
       ),
       textButtonTheme: TextButtonThemeData(
         style: TextButton.styleFrom(
           minimumSize: minButton,
-          foregroundColor: t.isMinimal ? t.link : null,
+          foregroundColor: (t.isMinimal || t.isQuicklook) ? t.link : null,
         ),
       ),
       inputDecorationTheme: InputDecorationTheme(
         filled: true,
-        fillColor: t.card,
+        fillColor: t.isQuicklook ? t.soft : t.card,
         border: OutlineInputBorder(
           borderRadius: BorderRadius.circular(_fieldRadius(t)),
-          borderSide: BorderSide(color: t.isMinimal ? t.line : t.muted),
+          borderSide: BorderSide(
+            color: (t.isMinimal || t.isQuicklook) ? t.line : t.muted,
+          ),
         ),
         enabledBorder: OutlineInputBorder(
           borderRadius: BorderRadius.circular(_fieldRadius(t)),
-          borderSide: BorderSide(color: t.isMinimal ? t.line : t.muted),
+          borderSide: BorderSide(
+            color: (t.isMinimal || t.isQuicklook) ? t.line : t.muted,
+          ),
+        ),
+        disabledBorder: OutlineInputBorder(
+          borderRadius: BorderRadius.circular(_fieldRadius(t)),
+          borderSide: BorderSide(
+            color: (t.isMinimal || t.isQuicklook) ? t.line : t.muted,
+          ),
         ),
         // «نبض»: focus ring in the primary colour (pulse.css `--ring`)
+        // «کوییک»: primary border on a card fill (quicklook.css `.input:focus`)
         focusedBorder: t.isPanel
             ? OutlineInputBorder(
                 borderRadius: BorderRadius.circular(_fieldRadius(t)),
                 borderSide: BorderSide(
-                  color: t.isMinimal ? t.ink : t.primary,
-                  width: t.isMinimal ? 1.5 : 2,
+                  color: t.primary,
+                  width: (t.isMinimal || t.isQuicklook) ? 1.5 : 2,
                 ),
               )
             : null,
       ),
       chipTheme: ChipThemeData(
         backgroundColor: t.isMinimal ? t.card : t.soft,
-        selectedColor: t.isMinimal ? t.primary : null,
+        selectedColor: (t.isMinimal || t.isQuicklook) ? t.primary : null,
         side: BorderSide(color: t.line),
-        shape: t.isMinimal
-            ? RoundedRectangleBorder(borderRadius: BorderRadius.circular(6))
-            : null,
+        shape: t.isQuicklook
+            ? const StadiumBorder()
+            : (t.isMinimal
+                  ? RoundedRectangleBorder(borderRadius: BorderRadius.circular(6))
+                  : null),
       ),
-      sliderTheme: t.isMinimal
+      sliderTheme: (t.isMinimal || t.isQuicklook)
           ? SliderThemeData(
               trackHeight: 6,
               activeTrackColor: t.accent,
@@ -343,9 +377,11 @@ abstract final class PayeshUi {
   }
 }
 
-double _fieldRadius(PayeshTokens t) => t.isMinimal
-    ? PayeshTokens.radiusSmall
-    : (t.isNabd ? PayeshTokens.radius - 2 : PayeshTokens.radiusSmall);
+double _fieldRadius(PayeshTokens t) => t.isQuicklook
+    ? 14
+    : (t.isMinimal
+          ? PayeshTokens.radiusSmall
+          : (t.isNabd ? PayeshTokens.radius - 2 : PayeshTokens.radiusSmall));
 
 extension PayeshThemeX on BuildContext {
   PayeshTokens get tokens =>

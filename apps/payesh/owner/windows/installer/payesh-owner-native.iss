@@ -11,7 +11,7 @@
 ;  profile; the remembered server address (%LOCALAPPDATA%\PayeshOwner\origin.txt)
 ;  is kept and read by the native app.
 ;  Build (repo root):
-;    ISCC.exe /DAppVersion=1.0.0 apps\payesh\owner\windows\installer\payesh-owner-native.iss
+;    ISCC.exe /DAppVersion=1.2.0 apps\payesh\owner\windows\installer\payesh-owner-native.iss
 ;  Output: native-out\payesh-owner-setup.exe
 ;  Signing: never here. CI signs only with the optional owner Authenticode secrets.
 ; ═══════════════════════════════════════════════════════════════════

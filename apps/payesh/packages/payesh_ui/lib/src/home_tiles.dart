@@ -209,8 +209,8 @@ class PayeshHeaderCard extends StatelessWidget {
     return Container(
       decoration: BoxDecoration(
         borderRadius: BorderRadius.circular(t.cardRadius + 2),
-        color: t.isMinimal ? t.card : null,
-        gradient: t.isMinimal
+        color: t.isDesign2 ? t.card : null,
+        gradient: t.isDesign2
             ? null
             : LinearGradient(
                 begin: AlignmentDirectional.topStart.resolve(
@@ -237,13 +237,13 @@ class PayeshHeaderCard extends StatelessWidget {
             width: 52,
             height: 52,
             decoration: BoxDecoration(
-              gradient: t.isMinimal ? null : t.primaryGradient,
-              color: t.isMinimal ? t.infoBg : null,
-              borderRadius: BorderRadius.circular(t.isMinimal ? 10 : 16),
+              gradient: t.isDesign2 ? null : t.primaryGradient,
+              color: t.isDesign2 ? t.infoBg : null,
+              borderRadius: BorderRadius.circular(t.cardRadius),
             ),
             child: Icon(
               icon,
-              color: t.isMinimal
+              color: t.isDesign2
                   ? t.primary
                   : Theme.of(context).colorScheme.onPrimary,
               size: 28,

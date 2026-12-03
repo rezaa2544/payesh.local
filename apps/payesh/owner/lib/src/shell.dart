@@ -421,7 +421,7 @@ class _OwnerShellState extends State<OwnerShell> {
     // on the overview «سلام، همه‌چیز روبه‌راه است» (or how many guard findings need a look). With
     // the 240 sidebar the head keeps only «✦ نسخه · تازه‌ها», the bell and the avatar; the DB
     // light and the work mode sit on the date line, theme / sign-out and the role in the foot.
-    final d2 = tk.isMinimal;
+    final d2 = tk.isDesign2;
     final d2Wide = d2 && size == SizeClass.expanded;
     final today = JalaliDate.fromDateTime(widget.now());
     final guard = widget.guard;

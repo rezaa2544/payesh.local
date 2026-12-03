@@ -1,7 +1,7 @@
 name: payesh_secure
 description: Device secret storage of the Payesh native app (row 72) — SecureStore contract, Windows DPAPI implementation, test fake, the database-key manager and the e2e1 device-side encryption (row 107).
 publish_to: none
-version: 0.1.0
+version: 1.2.0
 resolution: workspace
 environment:
   sdk: ^3.13.0

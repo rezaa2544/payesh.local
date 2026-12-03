@@ -868,7 +868,7 @@ class _OwnerAppState extends State<OwnerApp> {
       child: PayeshMaterialApp(
         navigatorKey: _nav,
         // ردیف ۱۷۹: طرح «مینیمال حرفه‌ای» (انتخاب مالک) با پوستهٔ روشن / تاریک / سیستم
-        look: PayeshLook.minimal,
+        look: PayeshLook.quicklook,
         title: 'پنل مالک پایش',
         themeMode: _theme,
         // ردیف ۱۷۹: پس از هر به‌روزرسانی یک‌بار «چه چیزهایی تازه است؟»

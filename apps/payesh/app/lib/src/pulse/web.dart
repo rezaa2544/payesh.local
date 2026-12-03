@@ -6,6 +6,8 @@
 //   .card .btn(.primary/.ghost/.sm/.xs/.danger) .badge(.green/.red/.amber/.purple) .item .list
 //   table/th/td .table-wrap .topbar(h2) .nowchip .stat .grid .banner .updbar .pill-tabs .field
 //   .input .sidebar .navitem(.on) .navgroup .main
+// Row 191 — «قالب کوییک»: the same parser, the web's quicklook.css values (radius 22, pill
+// items, school green #087E55 / warm dark #211713 with the gold-orange accent #E0713F).
 import 'dart:math' as math;
 
 import 'package:flutter/material.dart';
@@ -45,6 +47,8 @@ final class WebPalette {
     Color? track,
     Color? link,
     Color? frame,
+    this.roundness = 10,
+    this.chipRadius = 6,
   }) : ink2 = ink2 ?? ink,
        frame = frame ?? line,
        navBg = navBg ?? card,
@@ -57,6 +61,12 @@ final class WebPalette {
   /// Row 190: the outline of a card / section — a step darker than the inner hairlines.
   final Color frame;
 
+  /// Row 191: the card corner radius of this look (minimal 10 · nabd 18 · quicklook 22).
+  final double roundness;
+
+  /// Row 191: the outlined chip corner radius (minimal 6 · nabd 6 · quicklook 999 pill).
+  final double chipRadius;
+
   final Color primary, primary2, bg, card, ink, muted, line, soft, accent;
   final Color green, greenBg, red, redBg, amber, amberBg, purple, purpleBg;
   final Color deleteInk, onPrimary;
@@ -67,6 +77,7 @@ final class WebPalette {
 
   /// The old «نبض» light palette (client/pulse.css `:root`).
   static const nabdLight = WebPalette(
+    roundness: 18,
     primary: Color(0xFF0D9488),
     primary2: Color(0xFF0F766E),
     bg: Color(0xFFEEF7F5),
@@ -106,6 +117,49 @@ final class WebPalette {
   /// From the app's design tokens (row 179: every look, both brightnesses).
   factory WebPalette.fromTokens(PayeshTokens t, Brightness b) {
     if (t.isNabd && b == Brightness.light) return nabdLight;
+    if (t.isQuicklook) {
+      // client/quicklook.css: light = white pill cards on #EEEFF4 with the soft --shadow;
+      // dark = flat warm frames (the hairline carries the card, no lift)
+      final quicklookDark = b == Brightness.dark;
+      return WebPalette(
+        primary: t.primary,
+        primary2: t.primary2,
+        bg: t.bg,
+        card: t.card,
+        ink: t.ink,
+        muted: t.muted,
+        line: t.line,
+        soft: t.soft,
+        accent: t.accent,
+        green: t.success,
+        greenBg: t.successBg,
+        red: t.danger,
+        redBg: t.dangerBg,
+        amber: t.warning,
+        amberBg: t.warningBg,
+        purple: t.info,
+        purpleBg: t.infoBg,
+        deleteInk: t.danger,
+        onPrimary: t.onPrimary,
+        ink2: t.ink2,
+        navBg: t.navBg,
+        track: t.track,
+        link: t.link,
+        frame: t.frame,
+        roundness: 22,
+        chipRadius: 999,
+        flat: true,
+        shadow: quicklookDark
+            ? const <BoxShadow>[]
+            : const [
+                BoxShadow(
+                  color: Color(0x14292D37),
+                  offset: Offset(0, 10),
+                  blurRadius: 30,
+                ),
+              ],
+      );
+    }
     final dark = b == Brightness.dark;
     return WebPalette(
       primary: t.isNabd ? t.primary2 : t.primary,
@@ -171,7 +225,7 @@ final class WebPalette {
 /// current [WebPalette].
 abstract final class Web {
   static WebPalette _p = WebPalette.fromTokens(
-    PayeshTokens.minimalLight,
+    PayeshTokens.quicklookLight,
     Brightness.light,
   );
 
@@ -226,7 +280,13 @@ abstract final class Web {
     FontFeature('ss01'),
   ];
 
-  static double get radius => _p.flat ? 10.0 : 18.0;
+  static double get radius => _p.roundness;
+
+  /// `.card` radius of the active look (22 «کوییک» · 10 «مینیمال»).
+  static double roundnessForCard() => _p.roundness;
+
+  /// `.chip` radius of the active look (999 «کوییک» · 6 otherwise).
+  static double roundnessForChip() => _p.chipRadius;
 
   /// `body{font-size:15px;line-height:1.7}`.
   static const fontSize = 15.0;

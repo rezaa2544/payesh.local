@@ -1,6 +1,6 @@
 ﻿; ═══════════════════════════════════════════════════════════════════
 ;  نصب‌کنندهٔ استاندارد ویندوز — پایش-لوکال
-;  ساخته می‌شود با Inno Setup 6:   ISCC.exe /DAppVersion=0.3.2 installer\payesh.iss
+;  ساخته می‌شود با Inno Setup 6:   ISCC.exe /DAppVersion=1.2.0 installer\payesh.iss
 ;  خروجی: releases\payesh-setup.exe  (نام ثابت = لینک دانلود همیشگی)
 ; ═══════════════════════════════════════════════════════════════════
 #ifndef AppVersion

@@ -3,7 +3,7 @@
 ;  جدا از installer/payesh.iss (اپ مدرسه): AppId، پوشهٔ نصب، نام میان‌بر
 ;  و فایل اجرایی همه متفاوت‌اند. نصب «فقط برای کاربر جاری»، بدون UAC.
 ;  ساخت (ریشهٔ مخزن):
-;    ISCC.exe /DAppVersion=0.9.2 apps\owner-panel\installer\payesh-owner.iss
+;    ISCC.exe /DAppVersion=1.2.0 apps\owner-panel\installer\payesh-owner.iss
 ;  خروجی: releases\owner\payesh-owner-setup.exe
 ;  امضا: این فایل خودش امضا نمی‌کند؛ workflow فقط با Secret مالک
 ;  (PAYESH_OWNER_WIN_PFX_B64/PASS) خروجی را امضا و Authenticode را تأیید می‌کند.

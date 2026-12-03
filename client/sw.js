@@ -9,7 +9,7 @@
    ═══════════════════════════════════════════════════════════════════ */
 'use strict';
 
-const CACHE = 'payesh-app-v16';
+const CACHE = 'payesh-app-v17';
 const VERSION_KEY = '/__payesh_version';
 /* شل کامل: هر چیزی که برای باز شدن برنامه لازم است — آفلاین بدون شبکه */
 const SHELL = [

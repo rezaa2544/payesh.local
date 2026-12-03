@@ -1,7 +1,7 @@
 name: payesh_update
 description: "Payesh installable apps — in-app updates (row 148): Windows delta update (changed files only) with resume, retries and automatic relaunch; Android in-app APK install; live update light."
 publish_to: none
-version: 0.1.0
+version: 1.2.0
 resolution: workspace
 environment:
   sdk: ^3.13.0
