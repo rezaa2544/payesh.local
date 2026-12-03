@@ -1,18 +1,18 @@
-base_sha=2f55d79e83aef035055100d3d99c7c1742dd420a
-date_utc=2026-12-02T21:17:06Z
+base_sha=2c5c3ee96d2bb0f632cad0be75a075381c5f501c
+date_utc=2026-12-03T08:16:01Z
 command=bash docs/cloud/reports/evidence/gen-audit-evidence.sh
 # شاهد ساختاری ممیزی ۰۵–۱۱
 # تولید: bash docs/cloud/reports/evidence/gen-audit-evidence.sh
-# تاریخ اجرای آزمون (از لاگ خام): 2026-12-02T21:14:00Z
-# SHA اجرای آزمون (از لاگ خام): 2f55d79e83aef035055100d3d99c7c1742dd420a
-# اثر انگشت کد محصول (log / HEAD): 43db1ede377b132480f268cc72ca4820c33cde0e33617651a0cddc204080325c / 43db1ede377b132480f268cc72ca4820c33cde0e33617651a0cddc204080325c
-# هش بدنهٔ خام (بازمحاسبه‌شده): 3100df0016361fe60ff2d24123db16b411fea768f85da6b4dcd2529acc4e5031
-# شمارش بدنه: 207 ✓ / 0 ✗ — SUMMARY: SUMMARY pass=207 fail=0
-# آزمون‌های ثبت‌شده: 207 · گزارش‌شده: 207
+# تاریخ اجرای آزمون (از لاگ خام): 2026-12-03T08:12:49Z
+# SHA اجرای آزمون (از لاگ خام): 2c5c3ee96d2bb0f632cad0be75a075381c5f501c
+# اثر انگشت کد محصول (log / HEAD): 753f41b458f1ab18d1014de7efb733a572f907320de9f490b9517e04e108f92b / 753f41b458f1ab18d1014de7efb733a572f907320de9f490b9517e04e108f92b
+# هش بدنهٔ خام (بازمحاسبه‌شده): aa45751875dd591f6143cf44eeef94151cca891dddd8736934fcd930c0db3bd9
+# شمارش بدنه: 208 ✓ / 0 ✗ — SUMMARY: SUMMARY pass=208 fail=0
+# آزمون‌های ثبت‌شده: 208 · گزارش‌شده: 208
 # branch: main
 
 ## آزمون واقعی مخزن (از لاگ خام، بدون دست‌کاری)
-SUMMARY: SUMMARY pass=207 fail=0
+SUMMARY: SUMMARY pass=208 fail=0
 EXIT: 0
 ادعای اسناد: 88 آزمون موفق
 احکام اسناد ۰۶–۱۱: PASS=26 FAIL=40 UNKNOWN=7 BLOCKED=0 TOTAL=73
