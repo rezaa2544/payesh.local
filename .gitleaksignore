@@ -1,10 +1,12 @@
 # Gitleaks baseline - historical findings reviewed 2026-11-28 (CI hardening task).
 # All 52 findings are test vectors/fixtures, third-party sqlite3mc sources, or local sim keys.
 # No real production secret was found. New findings outside this baseline fail the security-scan workflow.
+# 2026-12-03: فیکسچر مرورشدهٔ tests/fe01-idempotency.js (سطر ۶۷) — «sk-fe01-idempotency» راز واقعی نیست؛ رمزِ stub حافظه‌ای S3 در آزمون idempotency ثبت‌نام (همان ردیف FE-01، کامیت 5f8321c). هیچ رازی افزوده نشد.
 # 2026-12-02: فیکسچر مرورشدهٔ tests/connect-165.js از خط ۲۴۶ به ۲۵۶ جلو آمد (بخش C-09 تست‌های تونل، +۱۰ خط بالای همان فایل)؛ همان فیکسچر است (رمز تست راه‌اندازی محلی Strong-Pass-165)، هیچ راز جدیدی اضافه نشد.
 # 2026-12-01 (دوم): همان فیکسچرهای مرورشده — خط‌ها از 134027b (پایش ناوگان، +۲ خط روی local_platform_test.dart) و از ردیف ۲۲۸ این انتشار (پیش‌دبستانی در LEVELS، +۱ خط روی schools-vectors.json) جلو آمدند؛ هیچ راز/فیکسچر جدیدی نیست.
 # 2026-12-01: فیکسچر مرورشدهٔ tests/fleet-report.js (const SECRET — رمز تست مانیتور دروغین، فقط لوکال) اضافه شد؛ هیچ راز واقعی نیست.
 # 2026-11-29: اثر انگشت grades_wave3_test.dart از خط ۲۰ به ۲۱ منتقل شد (a4f13857 یک خط بالا افزود)؛ همان فیکسچر مرورشده (const secret32 — کلید تست ویجت) است، هیچ فیکسچر/راز جدیدی به baseline اضافه نشد.
+tests/fe01-idempotency.js:generic-api-key:67
 apps/payesh/app/test/attendance_wave2_test.dart:generic-api-key:20
 apps/payesh/app/test/family_wave5_test.dart:generic-api-key:24
 apps/payesh/app/test/grades_wave3_test.dart:generic-api-key:21
