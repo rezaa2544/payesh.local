@@ -10,6 +10,7 @@ dependencies:
     sdk: flutter
   flutter_localizations:
     sdk: flutter
+  payesh_core:
 dev_dependencies:
   crypto: ^3.0.6
   flutter_test:

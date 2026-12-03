@@ -9,13 +9,14 @@
    ═══════════════════════════════════════════════════════════════════ */
 'use strict';
 
-const CACHE = 'payesh-app-v13';
+const CACHE = 'payesh-app-v14';
 const VERSION_KEY = '/__payesh_version';
 /* شل کامل: هر چیزی که برای باز شدن برنامه لازم است — آفلاین بدون شبکه */
 const SHELL = [
   '/', '/index.html', '/manifest.webmanifest',
   '/styles.css', '/pulse.css',
   '/app.js', '/pages.js', '/import.js', '/schedule.js', '/diag.js', '/scan.js',
+  '/formkit.js',
   '/authz.js', '/sync-schedule.js', '/engine-web.js', '/outbox-web.js', '/secure-web.js', '/pulse.js',
   '/insights.js', '/discipline-rules.js',
   '/cloud-baked.js',

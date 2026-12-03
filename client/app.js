@@ -2416,27 +2416,39 @@ if (typeof document !== 'undefined') {
    کنش‌ها و فرم‌ها — واگذاری رویداد (بدون هیچ inline handler)
    ═══════════════════════════════════════════════════════════════════ */
 
-/* جستجوها: هر کادری که data-search دارد، بعد از ۲۵۰ میلی‌ثانیه سکوت */
+/* debounce مشترک (client/formkit.js — FormKit)؛ اگر فایل بارگذاری نشود، بازگشتی درون‌خطی
+   همان رفتار قبلی (۲۵۰ms) را می‌دهد تا جستجو بدون وقفه کار کند. */
+const formDebounce = (typeof FormKit !== 'undefined' && FormKit.debounce)
+  ? FormKit.debounce
+  : function (fn, wait) {
+      const w = Math.max(0, Number.isFinite(wait) ? wait : 250);
+      let timer = null;
+      return function (...args) {
+        if (timer) clearTimeout(timer);
+        timer = setTimeout(() => { timer = null; fn(...args); }, w);
+      };
+    };
+
+/* جستجوها: هر کادری که data-search دارد، بعد از ۲۵۰ میلی‌ثانیه سکوت (یک شمارندهٔ مشترک) */
+const debouncedListSearch = formDebounce(() => render(), 250);
 document.addEventListener('input', (e) => {
   const el = e.target.closest('[data-search]');
   if (!el) return;
   S[el.getAttribute('data-search')] = el.value;
-  clearTimeout(window._q);
-  window._q = setTimeout(() => render(), 250);
+  debouncedListSearch();
 });
 
 /* Row 180 — جستجوی سریع نوار کناری (طرح ۲): همان S.q صفحهٔ کاربران/دانش‌آموزان؛
    اگر جای دیگری هستیم، پس از ۲۵۰ میلی‌ثانیه به همان صفحه می‌رویم. Ctrl K = فوکوس. */
+const debouncedSideSearch = formDebounce((route) => {
+  if (route && S.route !== route) location.hash = '#/' + route;
+  else render();
+}, 250);
 document.addEventListener('input', (e) => {
   const el = e.target.closest('[data-side-search]');
   if (!el) return;
   S.q = el.value;
-  clearTimeout(window._sq);
-  window._sq = setTimeout(() => {
-    const route = el.getAttribute('data-side-search');
-    if (route && S.route !== route) location.hash = '#/' + route;
-    else render();
-  }, 250);
+  debouncedSideSearch(el.getAttribute('data-side-search'));
 });
 document.addEventListener('keydown', (e) => {
   if (!(e.ctrlKey || e.metaKey) || String(e.key || '').toLowerCase() !== 'k') return;
@@ -2625,8 +2637,17 @@ function liveSpinIcon(el) {
 }
 
 function liveBegin(el) {
-  const noBusy = /^(modal-bg|modal-close|nav|go)$/.test(String(el && el.getAttribute('data-act') || ''));
+  const act = el && el.getAttribute ? String(el.getAttribute('data-act') || '') : '';
+  const noBusy = /^(modal-bg|modal-close|nav|go)$/.test(act);
   if (el && !noBusy && !el.classList.contains('is-busy')) el.classList.add('is-busy');
+  /* ردیف/FE-01: کلیک کیبورد روی دکمهٔ در حال اجرا (focus + Enter) از pointer-events:none
+     بی‌خبر است؛ پس خودِ عنصر هم قفل می‌شود: disabled + aria-busy تا هم منطق هم اعلام
+     دسترس‌پذیری بداند «در حال پردازش» است. modal-close/nav همیشه آزاد می‌مانند. */
+  let disabledSet = false, ariaSet = false;
+  if (el && !noBusy) {
+    if ('disabled' in el && !el.disabled) { el.disabled = true; disabledSet = true; }
+    if (el.setAttribute && el.getAttribute && el.getAttribute('aria-busy') !== 'true') { el.setAttribute('aria-busy', 'true'); ariaSet = true; }
+  }
   const restoreIcon = noBusy ? null : liveSpinIcon(el);
   LIVE_COUNT += 1;
   liveBar(true);
@@ -2644,6 +2665,8 @@ function liveBegin(el) {
       if (restoreIcon) { try { restoreIcon(); } catch (e) { /* noop */ } }
       if (el && el.classList) {
         el.classList.remove('is-busy');
+        if (disabledSet) el.disabled = false;
+        if (ariaSet && el.removeAttribute) el.removeAttribute('aria-busy');
         el.classList.add('done-flash');
         setTimeout(() => { try { el.classList.remove('done-flash'); } catch (e) { /* noop */ } }, 450);
       }
@@ -2658,6 +2681,10 @@ function liveBegin(el) {
 document.addEventListener('click', (e) => {
   const el = e.target.closest('[data-act]');
   if (!el || el.disabled) return;
+  /* ردیف/FE-01: دکمه‌ای که کنش قبلی‌اش در جریان است — با ماوس یا با کیبورد —
+     دوباره اجرا نمی‌شود. modal-close/nav همیشه باز می‌مانند. */
+  const actNow = String(el.getAttribute('data-act') || '');
+  if (el.classList && el.classList.contains('is-busy') && !/^(modal-bg|modal-close|nav|go)$/.test(actNow)) return;
   const done = liveBegin(el);
   /* بدنهٔ کنش همان‌جا و هم‌زمان اجرا می‌شود (مثل قبل) تا هیچ واکنشی
      عقب نیفتد؛ فقط نشانگر و خطاگیری اضافه شده است. */

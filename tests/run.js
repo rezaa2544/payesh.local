@@ -5839,6 +5839,21 @@ async function waitFor(fn, ms = 15000) {
       console.log('    ' + r.stdout.trim().split('\n').pop());
     });
 
+  /* ── ردیف/FE-01: ارتقای مهندسی فرانت‌اند — قفل ارسال، debounce، کش پایدار، تایپ‌بندی، idempotency ── */
+  await test('FE-01: FormKit کلاینت (debounce/کش پایدار/قفل ارسال/اعتبارسنج تایپ‌شده) + برابری کلاینت/سرور + idempotency ثبت‌نام/پرداخت + سنجش سریع‌کلیک',
+    async () => {
+      const { spawnSync } = require('child_process');
+      const r1 = spawnSync(process.execPath, [path.join(ROOT, 'tests/fe01-formkit.js')], { encoding: 'utf8', cwd: ROOT, timeout: 60000 });
+      assert.strictEqual(r1.status, 0, 'fe01-formkit: ' + (r1.stdout || '').split('\n').filter(l => /^FAIL|FE01-FORMKIT/.test(l)).join(' | ') + (r1.stderr || ''));
+      const r2 = spawnSync(process.execPath, [path.join(ROOT, 'tests/fe01-typed-parity.js')], { encoding: 'utf8', cwd: ROOT, timeout: 60000 });
+      assert.strictEqual(r2.status, 0, 'fe01-typed-parity: ' + (r2.stdout || '').split('\n').filter(l => /^FAIL|PARITY/.test(l)).join(' | ') + (r2.stderr || ''));
+      const r3 = spawnSync(process.execPath, ['--experimental-sqlite', '--disable-warning=ExperimentalWarning', path.join(ROOT, 'tests/fe01-idempotency.js')], { encoding: 'utf8', cwd: ROOT, timeout: 180000 });
+      assert.strictEqual(r3.status, 0, 'fe01-idempotency: ' + (r3.stdout || '').split('\n').filter(l => /^FAIL|IDEMPOTENCY/.test(l)).join(' | ') + (r3.stderr || ''));
+      const r4 = spawnSync(process.execPath, ['--experimental-sqlite', '--disable-warning=ExperimentalWarning', path.join(ROOT, 'tests/fe01-frontend.js')], { encoding: 'utf8', cwd: ROOT, timeout: 180000 });
+      assert.strictEqual(r4.status, 0, 'fe01-frontend: ' + (r4.stdout || '').split('\n').filter(l => /^FAIL|FRONTEND/.test(l)).join(' | ') + (r4.stderr || ''));
+      console.log('    ' + r1.stdout.trim().split('\n').pop() + ' · ' + r2.stdout.trim().split('\n').pop() + ' · ' + r3.stdout.trim().split('\n').pop() + ' · ' + r4.stdout.trim().split('\n').pop());
+    });
+
   /* ── ردیف ۱۵۲: پشتیبانی — پیام و گزارش مشکل کاربران به مالک (سرور مدرسه ← صندوقچه ← پنل مالک) ── */
   await test('ردیف ۱۵۲: پشتیبانی — تیکت مهرشده در صندوقچه، صف ارسال بی‌گم‌شدن، ادغام پاسخ مالک، پیش از دروازهٔ اشتراک (۶ بررسی)',
     async () => {

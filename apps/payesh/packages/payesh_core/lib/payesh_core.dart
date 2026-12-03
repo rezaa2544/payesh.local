@@ -5,3 +5,4 @@ export 'src/api.dart';
 export 'src/clock.dart';
 export 'src/ids.dart';
 export 'src/errors.dart';
+export 'src/iran_divisions.dart';

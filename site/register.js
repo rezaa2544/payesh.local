@@ -7,6 +7,20 @@
   if (!form) return;
   var msg = document.getElementById('register-msg');
   var btn = document.getElementById('register-submit');
+  /* FE-01: کلیدِ یکتا برای این فرم — اگر شبکه قطع شود و کاربر دوباره بفرستد،
+     سرور پاسخ همان درخواست قبلی را برمی‌گرداند (نه درخواست دوم). با موفقیت،
+     کلید تازه می‌شود تا ثبت مدرسهٔ دوم واقعاً ثبت شود. */
+  var makeKey = function () {
+    try {
+      if (window.crypto && crypto.randomUUID) return 'web-' + crypto.randomUUID();
+      var a = new Uint8Array(16);
+      window.crypto.getRandomValues(a);
+      return 'web-' + Array.prototype.map.call(a, function (b) { return (b + 256).toString(16).slice(1); }).join('');
+    } catch (e) {
+      return 'web-' + Date.now().toString(36) + '-' + Math.random().toString(36).slice(2, 10);
+    }
+  };
+  var idemKey = makeKey();
   var digits = function (v) { return String(v == null ? '' : v).replace(/[۰-۹]/g, function (d) { return String('۰۱۲۳۴۵۶۷۸۹'.indexOf(d)); }).replace(/[^\d]/g, ''); };
   var faNum = function (v) { return String(v == null ? '' : v).replace(/\d/g, function (d) { return '۰۱۲۳۴۵۶۷۸۹'[d]; }); };
   var fail = function (t) { msg.textContent = t; msg.className = 'form-msg err'; };
@@ -30,6 +44,7 @@
       manager_name: String(form.manager_name.value || '').trim(),
       description: String(form.description.value || '').trim().slice(0, 500),
       website: String(form.website.value || ''), /* تلهٔ ربات؛ انسان نمی‌بیند */
+      idempotency_key: idemKey,
     };
     btn.disabled = true;
     msg.textContent = 'در حال ارسال…';
@@ -47,6 +62,7 @@
       var j = out.j || {};
       if (out.status === 200 && j.ok) {
         form.reset();
+        idemKey = makeKey(); /* موفقیت ⇒ کلید تازه تا ثبت مدرسهٔ بعدی واقعاً انجام شود */
         done('درخواست شما ثبت شد ✓ پس از بررسی، برای هماهنگی ساخت پنل مدرسه با همین شمارهٔ تماس با شما تماس می‌گیریم.');
         return;
       }

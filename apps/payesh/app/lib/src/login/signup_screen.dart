@@ -1,3 +1,5 @@
+import 'dart:math';
+
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:payesh_sync/payesh_sync.dart';
@@ -149,7 +151,18 @@ class _SignupScreenState extends State<SignupScreen> {
     ),
   );
 
-  void _submit() => widget.controller.submitSignup(
+  /* ردیف/FE-01: کلیدِ یکتایِ این فرم تا موفقیت. اگر شبکه بیفتد و کاربر دوباره بزند،
+     سرور همان پاسخِ درخواستِ قبلی را برمی‌گرداند (نه درخواستِ دوم). */
+  String? _idemKey;
+  String _newIdemKey() {
+    const alphabet = 'abcdefghijklmnopqrstuvwxyz0123456789';
+    final r = Random.secure();
+    return 'app-${List.generate(24, (_) => alphabet[r.nextInt(alphabet.length)]).join()}';
+  }
+
+  void _submit() {
+    _idemKey ??= _newIdemKey();
+    widget.controller.submitSignup(
     SchoolSignup(
       schoolName: _c['school']!.text,
       level: _level ?? '',
@@ -162,8 +175,10 @@ class _SignupScreenState extends State<SignupScreen> {
       managerName: _c['manager']!.text,
       username: _c['username']!.text,
       password: _c['password']!.text,
+      idempotencyKey: _idemKey,
     ),
   );
+  }
 
   Widget _frame(List<Widget> children) => Scaffold(
     appBar: AppBar(

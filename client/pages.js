@@ -6,6 +6,12 @@
 
 const PAGES = {};
 
+/* ردیف/FE-01: «school» در سلامت سرور رشتهٔ نام است و در بوت‌استرپ شیء — یک خوانندهٔ دوحالته */
+function schoolNameOf(v) {
+  if (!v) return '';
+  return typeof v === 'string' ? v : (v.name || '');
+}
+
 /* ردیف ۱۷۹: طرح «مینیمال حرفه‌ای» با پوستهٔ روشن / تاریک / سیستم به انتخاب کاربر.
    انتخاب در localStorage «payesh.theme» می‌ماند (بدون آن = پیرو سیستم‌عامل) و پیش از ساخته
    شدن صفحه روی <html data-theme> می‌نشیند تا رنگ اشتباه چشمک نزند. */
@@ -159,7 +165,7 @@ function shellHtml(view) {
   return `
   <div class="shell">
     <aside class="sidebar">
-      <div class="brand d2-brand"><img class="d2-logo brand-mark" src="/icons/logo-mark.png" alt="پایش"><span class="d2-bn"><b>${esc((S.server.school && S.server.school.name) || 'پایش-لوکال')}</b><small>${esc(role === 'manager' ? 'مدیر مدرسه' : (ROLE_FA[role] || role))}</small></span></div>
+      <div class="brand d2-brand"><img class="d2-logo brand-mark" src="/icons/logo-mark.png" alt="پایش"><span class="d2-bn"><b>${esc(schoolNameOf(S.server.school) || 'پایش-لوکال')}</b><small>${esc(role === 'manager' ? 'مدیر مدرسه' : (ROLE_FA[role] || role))}</small></span></div>
       ${sideSearchHtml(role)}
       <nav class="d2-nav">${mkNav(false)}</nav>
       <div class="d2-foot">
@@ -381,11 +387,13 @@ function renderPair() {
         <button class="btn grow" type="button" data-act="scan-open">📷 اسکن QR</button>
       </div>`;
 
+  /* ردیف/FE-01: /api/health «school» را رشتهٔ نام می‌دهد و /api/bootstrap شیء را — هر دو را می‌پذیریم */
+  const schoolLabel = schoolNameOf(S.server.school);
   setApp(`
   <div class="auth">
     <img class="logo-img" src="/icons/logo.png" alt="پایش — سامانهٔ مدیریت مدرسه">
     <h1>ورود به پایش</h1>
-    <div class="sub">${S.server.school ? esc(S.server.school) : 'سامانهٔ مدرسه'}</div>
+    <div class="sub">${schoolLabel ? esc(schoolLabel) : 'سامانهٔ مدرسه'}</div>
     <form data-form="${mode === 'pair' ? 'pair' : 'login'}" class="card" autocomplete="off">${body}</form>
     ${claimCard()}
     <div class="card tight small muted">
@@ -3300,7 +3308,7 @@ function managerSystemSections() {
   ${card(`<b>دستگاه‌های متصل</b><div id="devices-box" class="small muted" style="margin-top:6px">برای دیدن فهرست، دکمه را بزنید.</div>
     <button class="btn sm" style="margin-top:8px" data-act="devices-list">نمایش دستگاه‌ها</button>`)}
   ${card(`<b>تنظیمات مدرسه</b>
-    <label class="field" style="margin-top:8px"><span>نام مدرسه</span><input class="input" id="set-name" value="${esc((S.server.school && S.server.school.name) || '')}"></label>
+    <label class="field" style="margin-top:8px"><span>نام مدرسه</span><input class="input" id="set-name" value="${esc(schoolNameOf(S.server.school))}"></label>
     <div class="row"><button class="btn sm" data-act="settings-save">ذخیره</button></div>
     <div class="small muted" style="margin-top:8px">قابلیت‌ها: ${Object.entries((S.server.school && S.server.school.capabilities) || {}).filter(([, v]) => v).map(([k]) => esc(k)).join(' · ')}</div>`)}
   ${(() => {
