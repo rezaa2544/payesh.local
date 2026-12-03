@@ -1,0 +1,240 @@
+/* پایش — «قالب کوییک» (ردیف UI-QUICK، دستور مالک ۱۴۰۵-۰۹)
+   الهام‌گرفته از «قالب داشبورد فارسی کوییک» با هویت مدرسه‌ای پایش. فقط ظاهر؛ هیچ منطق یا
+   داده‌ای این‌جا تغییر نمی‌کند. همهٔ کامپوننت‌های موجود صرفاً از متغیرها و CSS زیر تغذیه می‌شوند.
+   روشن = «داشبورد مدرسه» (سفید روی خاکستری نرم، سبز #087e55، قرص‌های گرد)؛
+   تیره = «داشبورد ورزشی» (قهوه‌ای تیره با نارنجی‌طلاری، مثل صحنهٔ تیرهٔ قالب). */
+
+/* ── روشن (پیش‌فرض) ─────────────────────────────────────────────── */
+:root {
+  --bg: #eeeff4;
+  --card: #ffffff;
+  --ink: #292d37;
+  --muted: #63646c;          /* قالب: #a2a3aa — تیره‌تر برای 4.5:1 روی متن */
+  --line: #e4e5ea;
+  --frame: #d7d8de;
+  --soft: #f2f3f7;
+  --primary: #087e55;
+  --primary-2: #066a47;
+  --accent: #087e55;
+  --green: #087e55;
+  --green-bg: #e9f5ef;
+  --red: #b42318;
+  --red-bg: #fceae8;
+  --amber: #b45309;
+  --amber-bg: #fdeed9;
+  --purple: #6d28d9;
+  --purple-bg: #f1effe;
+  --radius: 22px;            /* کارت‌ها و دکمه‌ها قرص‌مانند مثل قالب (۲۲–۲۷px) */
+  --shadow: 0 10px 30px rgba(41, 45, 55, .08);
+  --shadow-lift: 0 16px 44px rgba(41, 45, 55, .12);
+  --ring: 0 0 0 3px rgba(8, 126, 85, .18);
+  --on-primary: #ffffff;
+  --input-line: #e2e3e9;
+  --ink2: #4c4e58;
+  --nav-bg: #ffffff;
+  --track: #e6e7ed;
+  --link: #087e55;
+  --av-bg: #e9edf1;
+}
+
+/* ── تیره (انتخاب کاربر یا پیروی از سیستم با پوستهٔ تاریک) ────────── */
+@media (prefers-color-scheme: dark) {
+  :root {
+    --bg: #211713;
+    --card: #2c211b;
+    --ink: #f3e9dd;
+    --muted: #b8a48f;
+    --line: #3d2f26;
+    --frame: #4a3a2e;
+    --soft: #352820;
+    --primary: #e0713d;
+    --primary-2: #c05f2e;
+    --accent: #f0913f;
+    --green: #35c07c;
+    --green-bg: #1f3328;
+    --red: #ff9d8a;
+    --red-bg: #3a201a;
+    --amber: #f0b429;
+    --amber-bg: #372a12;
+    --purple: #d8b4fe;
+    --purple-bg: #2e2340;
+    --shadow: none;
+    --shadow-lift: 0 18px 50px rgba(0, 0, 0, .45);
+    --ring: 0 0 0 3px rgba(224, 113, 61, .30);
+    --on-primary: #2a1a10;
+    --input-line: #3d2f26;
+    --ink2: #e2d5c6;
+    --nav-bg: #2c211b;
+    --track: #352820;
+    --link: #f0913f;
+    --av-bg: #352820;
+  }
+}
+
+html.dark, body.dark, [data-theme="dark"] {
+  --bg: #211713;
+  --card: #2c211b;
+  --ink: #f3e9dd;
+  --muted: #b8a48f;
+  --line: #3d2f26;
+  --frame: #4a3a2e;
+  --soft: #352820;
+  --primary: #e0713d;
+  --primary-2: #c05f2e;
+  --accent: #f0913f;
+  --green: #35c07c;
+  --green-bg: #1f3328;
+  --red: #ff9d8a;
+  --red-bg: #3a201a;
+  --amber: #f0b429;
+  --amber-bg: #372a12;
+  --purple: #d8b4fe;
+  --purple-bg: #2e2340;
+  --shadow: none;
+  --shadow-lift: 0 18px 50px rgba(0, 0, 0, .45);
+  --ring: 0 0 0 3px rgba(224, 113, 61, .30);
+  --on-primary: #2a1a10;
+  --input-line: #3d2f26;
+  --ink2: #e2d5c6;
+  --nav-bg: #2c211b;
+  --track: #352820;
+  --link: #f0913f;
+  --av-bg: #352820;
+}
+
+[data-theme="light"] {
+  --bg: #eeeff4;
+  --card: #ffffff;
+  --ink: #292d37;
+  --muted: #63646c;
+  --line: #e4e5ea;
+  --frame: #d7d8de;
+  --soft: #f2f3f7;
+  --primary: #087e55;
+  --primary-2: #066a47;
+  --accent: #087e55;
+  --green: #087e55;
+  --green-bg: #e9f5ef;
+  --red: #b42318;
+  --red-bg: #fceae8;
+  --amber: #b45309;
+  --amber-bg: #fdeed9;
+  --purple: #6d28d9;
+  --purple-bg: #f1effe;
+  --shadow: 0 10px 30px rgba(41, 45, 55, .08);
+  --shadow-lift: 0 16px 44px rgba(41, 45, 55, .12);
+  --ring: 0 0 0 3px rgba(8, 126, 85, .18);
+  --on-primary: #ffffff;
+  --input-line: #e2e3e9;
+  --ink2: #4c4e58;
+  --nav-bg: #ffffff;
+  --track: #e6e7ed;
+  --link: #087e55;
+  --av-bg: #e9edf1;
+}
+
+/* ── بدنه و تایپوگرافی ───────────────────────────────────────────── */
+body { font-size: 14px; }
+
+/* ── پوسته (Shell): سایدبار کپسولی سفید مثل ریل قالب ──────────────── */
+@media (min-width: 900px) {
+  .shell { grid-template-columns: 262px 1fr; gap: 18px; padding: 18px 18px 18px 0; }
+  .sidebar {
+    position: sticky; top: 18px; height: calc(100vh - 36px); border-radius: 26px;
+    border: 1px solid var(--line); background: var(--nav-bg); box-shadow: var(--shadow);
+    padding: 18px 14px; overflow: auto; border-inline-end: 1px solid var(--line);
+  }
+  .main { padding: 6px 22px 40px 0; }
+}
+.sidebar .brand.d2-brand { padding: 2px 8px 14px; gap: 11px; }
+.d2-logo { width: 38px; height: 38px; border-radius: 50%; background: var(--primary); padding: 6px; box-shadow: 0 3px 8px rgba(8, 126, 85, .25); }
+.d2-bn b { font-size: 14px; font-weight: 800; }
+.d2-search { border-radius: 999px; background: var(--soft); border-color: transparent; margin-bottom: 14px; }
+.d2-search:focus-within { border-color: var(--primary); background: var(--card); }
+
+/* گزینه‌های منو: قرص کامل؛ فعال = پرِ سبز با سایهٔ ملایم */
+.navitem {
+  border-radius: 999px; padding: .6rem .95rem; font-size: 13.5px; color: var(--ink2);
+  transition: background .18s ease, color .18s ease, transform .18s ease;
+}
+.navitem span:first-child { font-size: 17px; }
+.navitem:hover { background: var(--soft); color: var(--ink); transform: translateX(-3px); }
+.navitem.on, .navitem.on:hover {
+  background: var(--primary); color: var(--on-primary); font-weight: 800; transform: none;
+  box-shadow: 0 6px 16px rgba(8, 126, 85, .32);
+}
+[data-theme="dark"] .navitem.on, [data-theme="dark"] .navitem.on:hover { box-shadow: 0 6px 16px rgba(224, 113, 61, .30); }
+@media (prefers-color-scheme: dark) {
+  .navitem.on, .navitem.on:hover { box-shadow: 0 6px 16px rgba(224, 113, 61, .30); }
+  :root[data-theme="light"] .navitem.on, :root[data-theme="light"] .navitem.on:hover { box-shadow: 0 6px 16px rgba(8, 126, 85, .32); }
+}
+
+/* سرگروه‌های منو — «پیکربندی»، «خروجی»، «کارهای روزانه»، «دیگر» */
+.navgroup {
+  font-size: 10.5px; color: var(--muted); letter-spacing: .6px; font-weight: 700;
+  margin: 16px 10px 5px; padding-top: 12px; border-top: 1px solid var(--line);
+}
+.navgroup:first-child { border-top: 0; padding-top: 0; margin-top: 6px; }
+
+/* ── کارت‌ها ─────────────────────────────────────────────────────── */
+.card { border-radius: 24px; padding: 18px; box-shadow: var(--shadow); border-color: var(--line); }
+.card.tight { border-radius: 18px; }
+.card-h h3, .card-h h3 small { color: var(--ink); }
+
+/* ── دکمه‌ها: قرص سبز مثل قالب ───────────────────────────────────── */
+.btn { border-radius: 999px; min-height: 44px; font-weight: 700; transition: transform .15s ease, background .18s ease, box-shadow .18s ease; }
+.btn.primary { background: var(--primary); border-color: var(--primary); color: var(--on-primary); box-shadow: 0 4px 14px rgba(8, 126, 85, .28); }
+.btn.primary:hover { background: var(--primary-2); border-color: var(--primary-2); color: var(--on-primary); }
+.btn.primary:active, .btn:active { transform: scale(.97); }
+.btn.ghost { border-color: transparent; background: var(--soft); }
+.btn.ghost:hover { background: var(--track); }
+.btn.danger { border-color: var(--red-bg); }
+
+/* ── فرم‌ها و ورودی‌ها ───────────────────────────────────────────── */
+.input, .btn.sched-top-action { font-size: 13px; }
+.input {
+  border-radius: 14px; border: 1px solid var(--input-line); background: var(--soft);
+  min-height: 44px; padding: .55rem .8rem; transition: border-color .15s ease, background .15s ease, box-shadow .15s ease;
+}
+.input:focus { outline: none; border-color: var(--primary); background: var(--card); box-shadow: var(--ring); }
+select.input { cursor: pointer; }
+
+/* ── نشان‌ها و تراشه‌ها: قرص ─────────────────────────────────────── */
+.badge { border-radius: 999px; }
+.chip { border-radius: 999px !important; padding: 4px 12px !important; }
+
+/* ── جدول‌ها: تمیز و مدرسه‌ای ────────────────────────────────────── */
+table th { font-size: 11.5px; color: var(--muted); letter-spacing: .2px; border-bottom: 2px solid var(--line); }
+table td { border-bottom: 1px solid var(--line); }
+.table-wrap { border-radius: 18px; }
+tr:hover td { background: color-mix(in srgb, var(--soft) 55%, transparent); }
+
+/* ── داشبورد مدیر: حلقه، ستون‌ها و فهرست‌ها مثل قالب ─────────────── */
+.mgrid .ring { background: conic-gradient(var(--primary) calc(var(--p) * 1%), var(--track) 0); }
+.mgrid .ring > div { border-radius: 50%; }
+.mgrid .bar i { border-radius: 999px; background: repeating-linear-gradient(135deg, color-mix(in srgb, var(--primary) 26%, var(--track)) 0 5px, var(--track) 5px 7px); }
+.mgrid .bar.on i { background: var(--primary); box-shadow: 0 4px 12px rgba(8, 126, 85, .35); }
+.mgrid .card-h .lnk { color: var(--link); font-weight: 700; }
+.mgrid .av, .mgrid .n-ic { border-radius: 12px; }
+.dashboard-topbar h2 { font-weight: 800; }
+
+/* نوار «یک نگاه به امروز» — شاخص‌های کلیدی پرتکرار مدیر */
+.quick-strip { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 12px; margin: 14px 0 16px; }
+.quick-mini { display: flex; align-items: center; gap: 11px; background: var(--card); border: 1px solid var(--line); border-radius: 20px; padding: 12px 14px; text-decoration: none; box-shadow: var(--shadow); transition: transform .15s ease, box-shadow .2s ease; }
+a.quick-mini:hover { transform: translateY(-2px); box-shadow: var(--shadow-lift); }
+.quick-mini .qm-ico { width: 42px; height: 42px; flex: none; border-radius: 13px; display: grid; place-items: center; font-size: 19px; background: var(--soft); }
+.quick-mini b { font-size: 17px; line-height: 1.15; color: var(--ink); display: block; }
+.quick-mini small { font-size: 11px; color: var(--muted); line-height: 1.5; display: block; }
+.quick-mini.warn { border-inline-start: 4px solid var(--amber); }
+.quick-mini.ok { border-inline-start: 4px solid var(--green); }
+
+/* نوار به‌روزرسانی و همگام‌سازی: قرص مینیمال */
+.d2-syncpill { border-radius: 999px !important; }
+.updbar { border-radius: 999px; }
+
+/* نوار پایین موبایل */
+.bn.on { border-radius: 14px; }
+.bottomnav { border-top-color: var(--line); }
+
+/* پوشش */
+@media (prefers-reduced-motion: reduce) { *, *::before, *::after { transition: none !important; animation: none !important; } }

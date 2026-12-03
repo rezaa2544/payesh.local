@@ -74,30 +74,60 @@ const ROLE_FA = {
 /* حالت گوشی/بدون سرور (در app.js تعریف می‌شود) */
 function isPhoneMode() { return typeof PHONE_MODE !== 'undefined' && PHONE_MODE; }
 
-function navConfig(role) {
-  const base = [];
-  if (role === 'manager') {
-    base.push(['home', '🏠', 'داشبورد'], ['users', '👥', 'کاربران'], ['followup', '⚠️', 'پیگیری'], ['classes', '🏛️', 'کلاس‌ها'],
-      ['schedule', '🗓️', 'برنامه'], ['attendance-report', '✅', 'حضور'], ['leaves', '📨', 'مرخصی‌ها'], ['reports', '📑', 'گزارش‌ها'], ['cqueue', '📨', 'ارجاع مشاور'], ['pmsgs', '💬', 'پیام اولیا'],
-      ['fees', '💰', 'هزینه‌ها'], ['sms', '✉️', 'پیامک'],
-      ['announcements', '📢', 'اطلاعیه‌ها'], ['health', '🩺', 'سلامت'], ['network', '🌐', 'شبکه'],
-      ['cloud', '☁️', 'حافظهٔ ابری'], ['system', '⚙️', 'سیستم']);
-  } else if (role === 'teacher') {
-    base.push(['home', '🏠', 'امروز'], ['schedule', '🗓️', 'برنامه'], ['attendance', '✅', 'حضور'], ['grades', '📝', 'نمره'],
-      ['students', '👥', 'دانش‌آموزان'], ['pmsgs', '💬', 'پیام اولیا'], ['announcements', '📢', 'اطلاعیه‌ها'], ['system', '⚙️', 'سیستم']);
-  } else if (role === 'parent') {
-    base.push(['home', '👨‍👩‍👦', 'فرزندان'], ['schedule', '🗓️', 'برنامه'], ['leaves', '📨', 'مرخصی'], ['announcements', '📢', 'اطلاعیه‌ها'], ['system', '⚙️', 'سیستم']);
-  } else if (role === 'student') {
-    base.push(['home', '🏠', 'خانه'], ['schedule', '🗓️', 'برنامه'], ['record', '📁', 'پرونده'], ['announcements', '📢', 'اطلاعیه‌ها'], ['system', '⚙️', 'سیستم']);
-  } else if (role === 'counselor') {
-    /* ردیف ۱۸۷ (تعریفِ p2): خانهٔ مشاور «صف ارجاع» است. ردیف ۱۹۷ (F29): + همهٔ دانش‌آموزان و پیام/وقت ملاقات */
-    base.push(['cqueue', '📨', 'صف ارجاع'], ['cstudents', '🎓', 'دانش‌آموزان'], ['pmsgs', '💬', 'پیام و ملاقات'], ['home', '🏠', 'خانه'], ['announcements', '📢', 'اطلاعیه‌ها'], ['system', '⚙️', 'سیستم']);
-  } else {
-    base.push(['home', '🏠', 'خانه'], ['announcements', '📢', 'اطلاعیه‌ها'], ['system', '⚙️', 'سیستم']);
-  }
+/* ردیف UI-QUICK (دستور مالک): «منو را دسته‌بندی کامل کن» — گروه‌های منو برای همهٔ نقش‌ها.
+   «پیکربندی» = چیزی که مدیر در آغاز سال وارد/چیده می‌کند (کاربران، کلاس‌ها، برنامهٔ هفتگی با
+   روزهای فعال و زنگ‌ها)؛ «خروجی» = گزارش‌ها و خروجی‌ها؛ «کارهای روزانه» = کارهای پرتکرار روز؛
+   «دیگر» = تنظیمات و موارد سیستم. «سلامت» از منوی مدیر حذف شد: صفحهٔ #/health در وب وجود ندارد
+   (در اپ نیتیو صفحهٔ بومی دارد و همان‌جا زیر «دیگر» است). معاون/قائم‌مقام = منوی مدیر
+   (هم‌تراز با permRole در اپ نیتیو و با تست roles_187). */
+const NAV_GROUPS = {
+  manager: [
+    ['', [['home', '🏠', 'داشبورد']]],
+    ['کارهای روزانه', [['followup', '⚠️', 'پیگیری'], ['leaves', '📨', 'مرخصی‌ها'], ['pmsgs', '💬', 'پیام اولیا'], ['cqueue', '📨', 'ارجاع مشاور'], ['announcements', '📢', 'اطلاعیه‌ها'], ['fees', '💰', 'هزینه‌ها'], ['sms', '✉️', 'پیامک']]],
+    ['پیکربندی', [['users', '👥', 'کاربران'], ['classes', '🏛️', 'کلاس‌ها'], ['schedule', '🗓️', 'برنامهٔ هفتگی']]],
+    ['خروجی', [['reports', '📑', 'گزارش‌ها'], ['attendance-report', '✅', 'حضور']]],
+    ['دیگر', [['health', '🩺', 'سلامت'], ['network', '🌐', 'شبکه'], ['cloud', '☁️', 'حافظهٔ ابری'], ['system', '⚙️', 'سیستم']]],
+  ],
+  teacher: [
+    ['', [['home', '🏠', 'امروز']]],
+    ['کارهای روزانه', [['schedule', '🗓️', 'برنامه'], ['attendance', '✅', 'حضور'], ['grades', '📝', 'نمره'], ['students', '👥', 'دانش‌آموزان'], ['pmsgs', '💬', 'پیام اولیا'], ['announcements', '📢', 'اطلاعیه‌ها']]],
+    ['دیگر', [['system', '⚙️', 'سیستم']]],
+  ],
+  parent: [
+    ['', [['home', '👨‍👩‍👦', 'فرزندان']]],
+    ['کارهای روزانه', [['schedule', '🗓️', 'برنامه'], ['leaves', '📨', 'مرخصی'], ['announcements', '📢', 'اطلاعیه‌ها']]],
+    ['دیگر', [['system', '⚙️', 'سیستم']]],
+  ],
+  student: [
+    ['', [['home', '🏠', 'خانه']]],
+    ['کارهای روزانه', [['schedule', '🗓️', 'برنامه'], ['record', '📁', 'پرونده'], ['announcements', '📢', 'اطلاعیه‌ها']]],
+    ['دیگر', [['system', '⚙️', 'سیستم']]],
+  ],
+  /* ترتیب قبلی منو حفظ شده: «صف ارجاع» اولین آیتم است؛ گروه‌بندی روی همان ترتیب چیده شده */
+  counselor: [
+    ['کارهای روزانه', [['cqueue', '📨', 'صف ارجاع'], ['cstudents', '🎓', 'دانش‌آموزان'], ['pmsgs', '💬', 'پیام و ملاقات'], ['announcements', '📢', 'اطلاعیه‌ها']]],
+    ['دیگر', [['home', '🏠', 'خانه'], ['system', '⚙️', 'سیستم']]],
+  ],
+  fallback: [
+    ['', [['home', '🏠', 'خانه']]],
+    ['کارهای روزانه', [['announcements', '📢', 'اطلاعیه‌ها']]],
+    ['دیگر', [['system', '⚙️', 'سیستم']]],
+  ],
+};
+
+function navGroups(role) {
+  const r = (role === 'manager' || role === 'vice' || role === 'deputy') ? 'manager'
+    : NAV_GROUPS[role] ? role : 'fallback';
   /* روی گوشی «شبکه» و «حافظهٔ ابری» معنا ندارد (سروری در کار نیست) */
-  if (isPhoneMode()) return base.filter(([r]) => r !== 'network' && r !== 'cloud');
-  return base;
+  const drop = isPhoneMode() ? new Set(['network', 'cloud']) : new Set();
+  return NAV_GROUPS[r].map(([title, items]) => [title, items.filter(([route]) => !drop.has(route))])
+    .filter(([, items]) => items.length);
+}
+
+function navConfig(role) {
+  const flat = [];
+  for (const [, items] of navGroups(role)) flat.push(...items);
+  return flat;
 }
 
 /* نوار همیشگیِ بالای برنامه: نسخه + چراغ وضعیت (سبز = به‌روز، کهربایی = نسخهٔ تازه،
@@ -153,13 +183,20 @@ function shellHtml(view) {
   const role = S.role || 'student';
   const nav = navConfig(role);
   const cloudDot = role === 'manager' && !(S.server && S.server.cloudReady) && !(S.server && S.server.publicUrl);
-  const mkNav = (mobile) => nav.map(([r, ico, label]) => {
+  /* ردیف UI-QUICK: نسخهٔ دسکتاپ سرگروه‌ها را می‌سازد («پیکربندی»، «خروجی»، «کارهای روزانه»، «دیگر»)؛
+     نوار پایین گوشی بدون سرگروه می‌ماند (جای کم است). */
+  const mkNavItem = ([r, ico, label]) => {
     const on = S.route === r || (r === 'home' && ['home', 'child', 'record'].includes(S.route));
     const dot = r === 'cloud' && cloudDot ? '<span class="d2-dot" title="حافظهٔ ابری هنوز تنظیم نشده" aria-label="نیاز به تنظیم"></span>' : '';
-    return mobile
-      ? `<a class="bn ${on ? 'on' : ''}" href="#/${r}"><span class="ico">${ico}</span>${esc(label)}</a>`
-      : `<a class="navitem ${on ? 'on' : ''}" href="#/${r}"><span>${ico}</span>${esc(label)}${dot}</a>`;
-  }).join('');
+    return `<a class="navitem ${on ? 'on' : ''}" href="#/${r}"><span>${ico}</span>${esc(label)}${dot}</a>`;
+  };
+  const mkNav = (mobile) => mobile
+    ? nav.map(([r, ico, label]) => {
+      const on = S.route === r || (r === 'home' && ['home', 'child', 'record'].includes(S.route));
+      return `<a class="bn ${on ? 'on' : ''}" href="#/${r}"><span class="ico">${ico}</span>${esc(label)}</a>`;
+    }).join('')
+    : navGroups(role).map(([title, items]) =>
+      `${title ? `<div class="navgroup">${esc(title)}</div>` : ''}${items.map(mkNavItem).join('')}`).join('');
   const upd = updateBarHtml();
   const calm = updateBarIsCalm(upd);
   return `
@@ -674,6 +711,28 @@ function dashRoomModal(roomId) {
   openStudentsModal(['دانش‌آموزان', g, b || cls.name].filter(Boolean).join(' '), students, !!b);
 }
 
+/* ردیف UI-QUICK: «یک نگاه به امروز» — شاخص‌های پرتکرار مدیر، همه با محاسبات محافظت‌شده
+   (هر خطا فقط همان کارت را صفر می‌کند؛ داشبورد هرگز از کار نمی‌افتد). */
+function quickMini(ico, href, value, sub, tone) {
+  const t = tone || (Number(value) > 0 ? 'warn' : 'ok');
+  return `<a class="quick-mini ${t}" href="#/${href}"><span class="qm-ico" aria-hidden="true">${ico}</span><span class="qm-t"><b>${fa(Number(value) || 0)}</b><small>${esc(sub)}</small></span></a>`;
+}
+function todayStripHtml() {
+  let unreadMsgs = 0, openRefs = 0, followups = 0, leavesPending = 0, sessionsToday = 0;
+  try { unreadMsgs = pmsgSorted(list('parent_msgs').filter(pmsgRecipient)).filter(m => (m.status || 'open') === 'open').length; } catch (e) { unreadMsgs = 0; }
+  try { openRefs = list('counselor_refs').filter(r => r && r.status === 'open').length; } catch (e) { openRefs = 0; }
+  try { followups = followupCount(); } catch (e) { followups = 0; }
+  try { leavesPending = leavePendingCount(); } catch (e) { leavesPending = 0; }
+  try { sessionsToday = list('schedule').filter(x => Number(x.weekday) === weekdayIndex()).length; } catch (e) { sessionsToday = 0; }
+  return `<div class="quick-strip" id="dash-today-strip" aria-label="یک نگاه به امروز">
+    ${quickMini('🗓️', 'schedule', sessionsToday, 'زنگ چیده‌شده برای امروز', sessionsToday > 0 ? 'ok' : 'ok')}
+    ${quickMini('⚠️', 'followup', followups, 'دانش‌آموز نیازمند پیگیری')}
+    ${quickMini('📨', 'leaves', leavesPending, 'درخواست مرخصی در انتظار تأیید')}
+    ${quickMini('💬', 'pmsgs', unreadMsgs, 'پیام بی‌پاسخ اولیا')}
+    ${quickMini('🧭', 'cqueue', openRefs, 'ارجاع باز به مشاور')}
+  </div>`;
+}
+
 function managerHome() {
   const students = sortBy(list('users').filter(rosterStudent), 'name');
   const today = todayISO();
@@ -743,6 +802,7 @@ function managerHome() {
       ${recentAnn.length ? `<ul class="lst">${recentAnn.map(a => `<li><span class="n-ic">${'<svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/></svg>'}</span><div class="nm"><b>${esc(a.title)}</b><small>${esc(fa(jdate(a.date)))}</small></div><a class="d2-go" href="#/announcements" aria-label="باز کردن">${chev}</a></li>`).join('')}</ul>` : '<div class="small muted d2-empty">اطلاعیه‌ای نیست</div>'}
     </section>
   </div>
+  ${todayStripHtml()}
 
   <div class="dashboard-coverage-grid">
   <section id="dashboard-attendance-coverage">${card(`<div class="row between" style="margin-bottom:10px"><div><b class="dashboard-card-title">پوشش حضور امروز · پایه و رشته</b><div class="small muted">تعداد دانش‌آموزانی که حضورشان برای امروز ثبت شده است.</div></div><span class="badge ${doneCount ? 'green' : 'amber'}">${fa(doneCount)} از ${fa(coverage.length)} گروه دارای ثبت</span></div>
