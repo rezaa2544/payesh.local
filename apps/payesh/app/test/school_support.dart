@@ -78,7 +78,12 @@ final class MemorySchool implements SchoolSource {
   );
 
   @override
-  void queued() => nudges++;
+  void queued() {
+    nudges++;
+    // row 212: a queued local write is a local change — open pages re-read (Gateway source
+    // behaves the same).
+    bump.value++;
+  }
 
   @override
   Listenable get changed => bump;

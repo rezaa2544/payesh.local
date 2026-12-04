@@ -19,6 +19,7 @@
 import 'package:payesh_data/payesh_data.dart';
 
 import 'class_notes.dart';
+import 'classes.dart' show classMember, studentBranchOf, studentGradeOf;
 import 'grade_scheme.dart';
 import 'records.dart';
 import 'school_exams.dart';
@@ -772,9 +773,6 @@ final class UserDirectory {
       final grp =
           groups[SchoolRecords.asInt(subject['class_id'])] ??
           const <String, Object?>{};
-      String pick(List<Object?> xs) => xs
-          .map(SchoolRecords.str)
-          .firstWhere((x) => x.isNotEmpty, orElse: () => '');
       out.add(
         SchoolUser(
           id: r.id,
@@ -782,8 +780,10 @@ final class UserDirectory {
           className: classes[SchoolRecords.asInt(r.data['class_id'])] ?? '',
           kids: [for (final k in kidRows) fullName(k.data)],
           queued: queued.contains(r.id),
-          grade: pick([grp['grade'], subject['grade']]),
-          branch: pick([grp['branch'], subject['field'], subject['branch']]),
+          // row 212: the same two helpers every other page uses, so the users table, the
+          // classes page and the reports cannot show different پایه/رشته for one student.
+          grade: studentGradeOf(subject, grp),
+          branch: studentBranchOf(subject, grp),
         ),
       );
     }
@@ -806,7 +806,11 @@ final class UserDirectory {
           if (SchoolRecords.asInt(s.data['teacher_id']) == db.uid)
             ?SchoolRecords.asInt(s.data['class_id']),
     };
-    final classes = await _classNames();
+    final classRows = await db.allOrEmpty('classes');
+    final classes = {
+      for (final c in classRows) c.id: SchoolRecords.str(c.data['name']),
+    };
+    final byId = {for (final c in classRows) c.id: c.data};
     // row 200: scores grouped once per student (was a scan of every grade per student)
     final scores = <int, List<num?>>{};
     final rawGrades = <int, List<Map<String, Object?>>>{};
@@ -832,7 +836,15 @@ final class UserDirectory {
     for (final r in await db.all(users)) {
       if (r.data['role'] != 'student') continue;
       final cid = SchoolRecords.asInt(r.data['class_id']);
-      if (!all && !mine.contains(cid)) continue;
+      // row 212: the teacher's list follows the same roster rule as attendance and the marks
+      // sheet — a student of a field group (پایه + رشته, no «کلاس») was in the teacher's
+      // attendance sheet but missing from «دانش‌آموزان».
+      if (!all) {
+        final member = cid != null && cid != 0
+            ? mine.contains(cid)
+            : mine.any((id) => classMember(byId[id] ?? const {}, id, r.data));
+        if (!member) continue;
+      }
       final u = SchoolUser(
         id: r.id,
         data: r.data,
@@ -1376,6 +1388,53 @@ final class UserDirectory {
     return out;
   }
 
+  /// Row 212: which boxes of a student row hold this parent (by the relation of the link).
+  static ({String name, String phone}) _contactKeys(Object? relation) =>
+      switch (SchoolRecords.str(relation)) {
+        'پدر' || 'father' => (name: 'father_name', phone: 'father_phone'),
+        'مادر' || 'mother' => (name: 'mother_name', phone: 'mother_phone'),
+        _ => (name: 'guardian_name', phone: 'guardian_phone'),
+      };
+
+  /// Row 212: the other direction of [saveFull]. A parent's name and mobile are also written
+  /// in the linked students' `father_*` / `mother_*` / `guardian_*` boxes — the student form,
+  /// the family card and the printed profile read those. Editing the parent account used to
+  /// leave the child showing the old name (and the old mobile) until someone re-saved the
+  /// student, so two sections of the app told two different stories about the same person.
+  /// Returns the students to write with their new data — nothing is written here, so the caller
+  /// can check the queue has room for all of it first.
+  Future<List<(EngineRow, Map<String, Object?>)>> _parentContactPlan(
+    int id,
+    Map<String, Object?> data,
+  ) async {
+    if (SchoolRecords.str(data['role']) != 'parent') return const [];
+    final name = SchoolRecords.str(data['name']);
+    final phone = SchoolRecords.str(data['phone']);
+    if (name.isEmpty && phone.isEmpty) return const [];
+    final out = <(EngineRow, Map<String, Object?>)>[];
+    for (final l in await db.allOrEmpty('parent_links')) {
+      if (SchoolRecords.asInt(l.data['parent_id']) != id) continue;
+      final kid = await db.get(
+        users,
+        SchoolRecords.asInt(l.data['student_id']) ?? -1,
+      );
+      if (kid == null) continue;
+      final keys = _contactKeys(l.data['relation']);
+      final next = <String, Object?>{...kid.data};
+      var changed = false;
+      if (name.isNotEmpty && SchoolRecords.str(next[keys.name]) != name) {
+        next[keys.name] = name;
+        changed = true;
+      }
+      if (phone.isNotEmpty && SchoolRecords.str(next[keys.phone]) != phone) {
+        next[keys.phone] = phone;
+        changed = true;
+      }
+      if (changed) out.add((kid, next));
+    }
+    return out;
+  }
+
   /// `user-edit`: name, mobile, active, birth date, gender and the extra fields.
   Future<RecordWrite> edit(
     int id, {
@@ -1401,8 +1460,20 @@ final class UserDirectory {
     _extras(data, prev.data, extra);
     _alignName(data, prev.data);
     if (_same(data, prev.data)) return const RecordWrite('تغییری نبود');
-    final k = await db.put(users, id, data, prev: prev);
-    return RecordWrite('کاربر ویرایش شد', id: id, keys: [k]);
+    // row 212: the linked students' «نام/همراه پدر» boxes follow this parent
+    final contacts = await _parentContactPlan(id, data);
+    db.requireRoom(1 + contacts.length);
+    final keys = <String>[await db.put(users, id, data, prev: prev)];
+    var kids = 0;
+    for (final (kid, next) in contacts) {
+      keys.add(await db.put(users, kid.id, next, prev: kid));
+      kids++;
+    }
+    return RecordWrite(
+      'کاربر ویرایش شد${kids == 0 ? '' : ' — مشخصات در پروندهٔ $kids دانش‌آموز هم به‌روز شد'}',
+      id: id,
+      keys: keys,
+    );
   }
 
   /// ردیف ۱۹۷ (F45/F47): ویرایش کامل هر نقش با همان فهرست فرم «کاربر جدید» — پیش از این
@@ -1530,11 +1601,22 @@ final class UserDirectory {
         ? await db.existing(users, d.childId!, 'این دانش‌آموز')
         : null;
     final same = _same(data, prev.data);
-    if (same && relinks.isEmpty && child == null) {
+    // row 212: a parent's name/mobile also live in the linked students' contact boxes (a stale
+    // copy is repaired even when the parent row itself did not change)
+    final contacts = await _parentContactPlan(id, data);
+    if (same && relinks.isEmpty && child == null && contacts.isEmpty) {
       return const RecordWrite('تغییری نبود');
     }
-    db.requireRoom((same ? 0 : 1) + relinks.length + (child == null ? 0 : 1));
+    db.requireRoom(
+      (same ? 0 : 1) +
+          relinks.length +
+          (child == null ? 0 : 1) +
+          contacts.length,
+    );
     final keys = <String>[if (!same) await db.put(users, id, data, prev: prev)];
+    for (final (kid, next) in contacts) {
+      keys.add(await db.put(users, kid.id, next, prev: kid));
+    }
     for (final l in relinks) {
       keys.add(
         await db.put('parent_links', l.id, {
@@ -1545,6 +1627,9 @@ final class UserDirectory {
     }
     var msg = 'کاربر ویرایش شد';
     if (role != prevRole) msg += ' — سمت: ${roleFa[role] ?? role}';
+    if (contacts.isNotEmpty) {
+      msg += ' — مشخصات در پروندهٔ ${contacts.length} دانش‌آموز هم به‌روز شد';
+    }
     if (child != null) {
       final lid = await db.newId('parent_links');
       keys.add(
@@ -1667,12 +1752,19 @@ final class UserDirectory {
     }
     final rows = await _rows();
     await _uniquePhone(SchoolRecords.str(data['phone']), id, rows);
-    if (_same(data, prev.data)) return const RecordWrite('تغییری نبود');
+    // row 212: saving a parent's profile writes their name/mobile into the children's boxes
+    final contacts = await _parentContactPlan(id, data);
+    if (_same(data, prev.data) && contacts.isEmpty) {
+      return const RecordWrite('تغییری نبود');
+    }
     final linked = (await db.allOrEmpty('parent_links'))
         .where((l) => SchoolRecords.asInt(l.data['student_id']) == id)
         .length;
-    db.requireRoom(1 + linked);
+    db.requireRoom(1 + linked + contacts.length);
     final keys = [await db.put(users, id, data, prev: prev)];
+    for (final (kid, next) in contacts) {
+      keys.add(await db.put(users, kid.id, next, prev: kid));
+    }
     var parents = 0;
     if (prev.data['role'] == 'student') {
       // the web client links with «father» (user form) or «پدر»/«مادر» (import) — both count

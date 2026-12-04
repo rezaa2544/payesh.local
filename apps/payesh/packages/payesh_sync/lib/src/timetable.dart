@@ -24,6 +24,7 @@ import 'package:payesh_data/payesh_data.dart';
 import 'classes.dart' show gradeLevel, normName, sameGrade, sameBranch;
 import 'records.dart';
 import 'school_structure.dart';
+import 'users.dart' show fullName;
 
 const List<String> schedDayFa = [
   'شنبه',
@@ -990,7 +991,7 @@ final class Timetable {
         if (u.data['role'] == 'teacher' && u.data['active'] != false)
           TeacherOption(
             u.id,
-            _s(u.data['name']),
+            fullName(u.data),
             day != null &&
                 period != null &&
                 _busyAtoms(

@@ -9,6 +9,7 @@ import 'package:payesh_data/payesh_data.dart';
 import 'classes.dart' show rosterStudent;
 import 'class_notes.dart' show ClassNotes;
 import 'records.dart';
+import 'users.dart' show fullName;
 
 /// One row of `counselor_refs` with what the queue shows about the student.
 final class CounselorRef {
@@ -77,7 +78,7 @@ final class CounselorQueue {
       out.add(
         CounselorRef(
           row: r,
-          studentName: SchoolRecords.str(u?.data['name']),
+          studentName: u == null ? '' : fullName(u.data),
           cohort: [
             SchoolRecords.str(u?.data['grade']),
             SchoolRecords.str(u?.data['branch']),
@@ -107,9 +108,7 @@ final class CounselorQueue {
         .where((u) => mine == null || mine.contains(_cid(u.data['class_id'])))
         .toList();
     s.sort(
-      (a, b) =>
-          SchoolRecords.str(a.data['name'])
-              .compareTo(SchoolRecords.str(b.data['name'])),
+      (a, b) => fullName(a.data).compareTo(fullName(b.data)),
     );
     return s;
   }

@@ -402,8 +402,16 @@ final class GatewayAttendanceSource
     return SchoolRecords(engine: e, outbox: ob, role: role, uid: uid);
   }
 
+  /// A write just landed in the local database (its op is queued for the server). Every open
+  /// page reads the same database, so they are told right now: row 212 — before this only a
+  /// sync pull announced a change, so editing a student (name, class, پایه/رشته) in «کاربران»
+  /// kept showing the old values in «حضور و غیاب», «نمرات»، «گزارش‌ها» and the class page until
+  /// the next pull.
   @override
-  void queued() => _auto?.notifyEnqueued();
+  void queued() {
+    _auto?.notifyEnqueued();
+    _changed.value++;
+  }
 
   /// Row 177: app visible (true) / hidden or minimised (false). Hidden ⇒ no timers, no feed
   /// connection, no requests; visible again ⇒ reconnect and catch up once.

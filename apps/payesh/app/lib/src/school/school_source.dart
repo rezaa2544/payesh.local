@@ -23,10 +23,13 @@ abstract interface class SchoolSource {
   /// The local school database for this user, or null when the device has none yet.
   Future<SchoolRecords?> recordsFor({required String role, required int uid});
 
-  /// New ops were queued: send them soon (AutoSync.notifyEnqueued).
+  /// New ops were queued — a local write just happened: send them soon
+  /// (AutoSync.notifyEnqueued) **and** fire [changed], because every open page reads the same
+  /// local database and must show the new values at once (row 212).
   void queued();
 
-  /// Fires after local data changed (e.g. a pull finished); open pages re-read.
+  /// Fires after local data changed — a write on any page, or a finished pull; open pages
+  /// re-read.
   Listenable get changed;
 
   /// W7: credential actions on the school's own server; null when this device is not on one
