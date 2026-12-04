@@ -142,8 +142,10 @@ function scopeRemovals(store, actor, scope, info, prev, existing) {
   if (goneStudents.length) {
     if (canRead('users')) {
       for (const sid of goneStudents) {
+        /* ردیف حذف‌شده هم برداشته می‌شود: نسخهٔ محلی دستگاه آن را دارد
+           (tombstone حذف‌شده برای اسکوپِ تنگ‌شده دیگر نمی‌رسد). */
         const row = store.get('users', sid);
-        if (row && !policy.rowInScope(scope, 'users', row)) push('users', sid);
+        if (!row || !policy.rowInScope(scope, 'users', row)) push('users', sid);
       }
     }
     for (const name of STUDENT_REF_COLLECTIONS) {
@@ -166,7 +168,7 @@ function scopeRemovals(store, actor, scope, info, prev, existing) {
     if (canRead('classes')) {
       for (const cid of goneClasses) {
         const row = store.get('classes', cid);
-        if (row && !policy.rowInScope(scope, 'classes', row)) push('classes', cid);
+        if (!row || !policy.rowInScope(scope, 'classes', row)) push('classes', cid);
       }
     }
     for (const name of ['schedule', 'attendance', 'grades']) {

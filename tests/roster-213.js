@@ -21,6 +21,7 @@
         RI-07 فهرست تازه هم allowlist کاربران را رعایت می‌کند (کد ملی/تلفن نشت نمی‌کند)
         RI-08 مدیر: scope.all و بدون ردیف اضافه
         RI-14 ولی: پیوند فرزند، دیدن دادهٔ او، و برداشتن پیوند ⇒ حذف از نسخهٔ محلی
+        RI-15 حذف دانش‌آموز: tombstone به دبیر می‌رسد و از نسخهٔ محلی برداشته می‌شود
      B. HTTP واقعی (سرور بالا می‌آید):
         RI-09 setup/ورود/فهرست دبیر، نوشتن نمرهٔ گروه خود، رد نمره/حضور گروه دیگر
         RI-10 جابه‌جایی دبیر (کلاس تازه) فهرست تازه را در pull بعدی می‌آورد
@@ -233,6 +234,18 @@ function localSchool() {
     const dels = p2.deleted.map(d => d.collection + '/' + d.id);
     ok(dels.includes('users/' + L.s2) && dels.includes('grades/502'), 'فرزند و داده‌هایش از نسخهٔ محلی برداشته شد: ' + JSON.stringify(dels));
     return 'parent link → scope → removal';
+  });
+
+  await check('RI-15', 'حذف دانش‌آموز: tombstone او به دبیر می‌رسد و از نسخهٔ محلی برداشته می‌شود', () => {
+    const before = sync.pull(store, actorT, { since: '1970-01-01T00:00:00.000Z' });
+    store.remove('users', L.s7);
+    const after = sync.pull(store, actorT, { since: before.server_time, scope_version: before.scope.version });
+    ok(!after.scope.student_ids.includes(L.s7), 'از scope بیرون رفت');
+    const dels = after.deleted.map(d => d.collection + '/' + d.id);
+    ok(dels.includes('users/' + L.s7), 'ردیف حذف‌شده به دستگاه دبیر رسید: ' + JSON.stringify(dels));
+    const mgr = sync.pull(store, actorM, { since: '1970-01-01T00:00:00.000Z' });
+    ok(mgr.deleted.some(d => d.collection === 'users' && Number(d.id) === L.s7), 'مدیر tombstone را می‌بیند');
+    return 'deleted user propagated';
   });
 
   /* ── B. HTTP واقعی ────────────────────────────────────────────────── */

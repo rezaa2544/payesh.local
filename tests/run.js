@@ -6510,7 +6510,7 @@ async function waitFor(fn, ms = 15000) {
   /* ── ردیف ۲۱۳: یک هویت دانش‌آموز/کاربر در همهٔ امکانات — کلاس و «پایه + رشته» ──
      اسکوپ دبیر/ولی، نوشتن نمره و حضور با هویت درست، فهرست تازه در pull پس از
      تغییر عضویت، و همان قاعده در Gateway با RLS و جداسازی مستأجر. */
-  await test('ردیف ۲۱۳: دانش‌آموز/کاربر یک هویت در همهٔ امکانات — اسکوپ «پایه + رشته» در سرور محلی و Gateway، نمره/حضور با هویت درست، فهرست تازه و حذف عضویتی در pull (دبیر و ولی)، جداسازی مستأجر (۱۵ بررسی)',
+  await test('ردیف ۲۱۳: دانش‌آموز/کاربر یک هویت در همهٔ امکانات — اسکوپ «پایه + رشته» در سرور محلی و Gateway، نمره/حضور با هویت درست، فهرست تازه و حذف عضویتی در pull (دبیر، ولی، دانش‌آموز حذف‌شده)، جداسازی مستأجر (۱۵ بررسی)',
     async () => {
       const { spawnSync } = require('child_process');
       const r = spawnSync(process.execPath, ['--experimental-sqlite', '--disable-warning=ExperimentalWarning', path.join(ROOT, 'tests/roster-213.js')], { encoding: 'utf8', cwd: ROOT, timeout: 180000 });
