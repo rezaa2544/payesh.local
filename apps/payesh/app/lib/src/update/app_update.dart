@@ -15,8 +15,8 @@ const String appRepo = 'rezaa2544/payesh.local';
 const int appBuild = int.fromEnvironment('PAYESH_APP_BUILD');
 
 /// نسخهٔ یکپارچهٔ همهٔ نصب‌کننده‌ها (همان `version:` در pubspec.yaml و ریشه‌ی package.json).
-/// از ردیف ۱۹۲ («همه چیز ۱.۲.۰»): نسخه هر جا و برای همه همین است؛ به‌روزرسانی با شمارهٔ ساخت CI سنجیده می‌شود.
-const String appVersionBase = '1.2.0';
+/// از ردیف ۱۹۲ («همه چیز یک نسخه»): نسخه هر جا و برای همه همین است؛ به‌روزرسانی با شمارهٔ ساخت CI سنجیده می‌شود.
+const String appVersionBase = '1.3.0';
 
 const UpdateChannel appChannel = UpdateChannel(
   id: 'app',

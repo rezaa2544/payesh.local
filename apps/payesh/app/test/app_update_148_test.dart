@@ -69,7 +69,7 @@ void main() {
     );
     expect(appChannel.exeName, 'payesh_app.exe');
     expect(appChannel.stagingFolder, 'PayeshNative');
-    // ردیف ۱۹۲: نسخهٔ یکپارچهٔ سه‌بخشی pubspec = همان «--build-name=1.2.0» در CI
+    // ردیف ۱۹۲: نسخهٔ یکپارچهٔ سه‌بخشی pubspec = همان «--build-name=1.3.0» در CI
     final pub = File('pubspec.yaml').readAsStringSync();
     final m = RegExp(
       r'^version:\s*(\d+\.\d+\.\d+)\+',
