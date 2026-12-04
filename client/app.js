@@ -2479,6 +2479,18 @@ document.addEventListener('input', (e) => {
   debouncedListSearch();
 });
 
+/* «داشبورد کوییک»: فیلتر زندهٔ ردیف‌ها (workout-row / history tr / session) بدون رندر دوباره */
+document.addEventListener('input', (e) => {
+  const el = e.target && e.target.closest ? e.target.closest('[data-board-filter]') : null;
+  if (!el) return;
+  const q = String(el.value || '').trim();
+  const scope = el.closest('.ql-scene');
+  if (!scope) return;
+  scope.querySelectorAll('.board-filterable').forEach(row => {
+    row.classList.toggle('board-hidden', !!q && String(row.textContent || '').indexOf(q) < 0);
+  });
+});
+
 /* Row 180 — جستجوی سریع نوار کناری (طرح ۲): همان S.q صفحهٔ کاربران/دانش‌آموزان؛
    اگر جای دیگری هستیم، پس از ۲۵۰ میلی‌ثانیه به همان صفحه می‌رویم. Ctrl K = فوکوس. */
 const debouncedSideSearch = formDebounce((route) => {
@@ -2998,6 +3010,17 @@ async function handleActionClick(e, el) {
     }
     case 'goto-network': go('network'); return;
     case 'goto': go(el.getAttribute('data-route')); return;
+    /* «داشبورد کوییک»: جابه‌جایی بین سه صحنه و ورق‌زدن ماه تقویم */
+    case 'board-mode': {
+      const m = String(el.getAttribute('data-mode') || 'finance');
+      S.boardMode = (m === 'fitness' || m === 'admin' || m === 'finance') ? m : 'finance';
+      render(); return;
+    }
+    case 'board-month': {
+      const dir = Number(el.getAttribute('data-dir') || 0) === 1 ? 1 : -1;
+      S.boardMonthOffset = Math.max(-24, Math.min(24, Number(S.boardMonthOffset || 0) + dir));
+      render(); return;
+    }
     case 'print': window.print(); return;
     case 'update-check': await checkUpdate(false); render(); return;
     case 'update-now': await updOneClick(); return;

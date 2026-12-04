@@ -82,7 +82,7 @@ function isPhoneMode() { return typeof PHONE_MODE !== 'undefined' && PHONE_MODE;
    (هم‌تراز با permRole در اپ نیتیو و با تست roles_187). */
 const NAV_GROUPS = {
   manager: [
-    ['', [['home', '🏠', 'داشبورد']]],
+    ['', [['home', '🏠', 'داشبورد'], ['board', '🎨', 'داشبورد کوییک']]],
     ['کارهای روزانه', [['followup', '⚠️', 'پیگیری'], ['leaves', '📨', 'مرخصی‌ها'], ['pmsgs', '💬', 'پیام اولیا'], ['cqueue', '📨', 'ارجاع مشاور'], ['announcements', '📢', 'اطلاعیه‌ها'], ['fees', '💰', 'هزینه‌ها'], ['sms', '✉️', 'پیامک']]],
     ['پیکربندی', [['users', '👥', 'کاربران'], ['classes', '🏛️', 'کلاس‌ها'], ['schedule', '🗓️', 'برنامهٔ هفتگی']]],
     ['خروجی', [['reports', '📑', 'گزارش‌ها'], ['attendance-report', '✅', 'حضور']]],
@@ -4273,3 +4273,457 @@ function actDiscAdd(sid) {
     <button class="btn primary block">ثبت</button>
   </form>`);
 }
+
+/* ══════════════ «داشبورد کوییک» (ردیف UI-QUICK) ══════════════
+   سه صحنهٔ قالبی که مالک تأیید کرده بود («عالی»)، این‌بار با دادهٔ واقعی همین سامانه:
+     🌿 «داشبورد مدرسه» (روشن): وصول ثبت‌شدهٔ امسال (شهریه/کمک)، نمودار شش‌ماههٔ اخیر،
+        روند تراکمی سال تحصیلی، آخرین پرداخت‌ها و «پرداخت‌های ضروریِ پیشِ رو» (از دفتر هزینهٔ
+        دانش‌آموزی، فقط موارد اجباری با سررسید آینده).
+     ⚡ «داشبورد ورزشی» (تیره): «برنامهٔ هفتگی مدرسه» از روی «برنامهٔ هفتگی» (هر روز شنبه تا
+        جمعه؛ وضعیت هر روز نسبت به امروز)، تقویم جلالی ماه با روزهای دارای زنگ، و «برنامه‌های
+        پیش رو» از وقت ملاقات‌های تعیین‌شده (نوع appointment، وضعیت scheduled).
+     ▥ «مدیریت» (تیره): زنگ چیده‌شده در برنامهٔ هفتگی، پرداخت‌های ثبت‌شدهٔ امروز، وقت
+        ملاقات‌های پیشِ رو و پوشش ثبت حضور امروز (نوار پیشرفت واقعی).
+   هیچ عددی ساختگی نیست؛ هر بخش که داده‌ای ندارد حالت خالیِ صادقانه نشان می‌دهد. مبالغ به
+   ریال و با همان ثبت‌های «کمک‌ها و شهریه» محاسبه می‌شود (بخشنامهٔ ۱۴۰۵: مدرسهٔ دولتی شهریهٔ
+   اجباری ندارد — بنابراین نمودار در نبود ردیف شهریه، کمک‌های داوطلبانه را نشان می‌دهد). */
+
+/* ── تاریخ جلالی: تبدیل شمسی→میلادی (همتای client/import.js impToGregorian) ── */
+function boardJalaliToGy(jy, jm, jd) {
+  let gy = jy <= 979 ? 621 : 1600;
+  jy -= jy <= 979 ? 0 : 979;
+  let days = 365 * jy + Math.floor(jy / 33) * 8 + Math.floor((jy % 33 + 3) / 4) + 78 + jd + (jm < 7 ? (jm - 1) * 31 : (jm - 7) * 30 + 186);
+  gy += 400 * Math.floor(days / 146097); days %= 146097;
+  if (days > 36524) { gy += 100 * Math.floor((--days) / 36524); days %= 36524; if (days >= 365) days++; }
+  gy += 4 * Math.floor(days / 1461); days %= 1461;
+  if (days > 365) { gy += Math.floor((days - 1) / 365); days = (days - 1) % 365; }
+  let gd = days + 1;
+  const sal = [0, 31, ((gy % 4 === 0 && gy % 100 !== 0) || gy % 400 === 0) ? 29 : 28, 31, 30, 31, 30, 31, 31, 30, 31, 30, 31];
+  let gm = 1;
+  for (; gm <= 12 && gd > sal[gm]; gm++) gd -= sal[gm];
+  return [gy, gm, gd];
+}
+function boardIsoOf(gy, gm, gd) {
+  return gy + '-' + String(gm).padStart(2, '0') + '-' + String(gd).padStart(2, '0');
+}
+function boardJt(iso) {
+  const d = new Date(String(iso || '').slice(0, 10) + 'T12:00:00');
+  if (isNaN(d)) return null;
+  return toJalali(d.getFullYear(), d.getMonth() + 1, d.getDate());
+}
+function boardJMonthLen(jy, jm) {
+  if (jm <= 6) return 31;
+  if (jm <= 11) return 30;
+  const a = boardJalaliToGy(jy, 12, 1), b = boardJalaliToGy(jy + 1, 1, 1);
+  return Math.round((Date.UTC(b[0], b[1] - 1, b[2]) - Date.UTC(a[0], a[1] - 1, a[2])) / 86400000);
+}
+function boardShiftIso(iso, days) {
+  const d = new Date(String(iso).slice(0, 10) + 'T12:00:00');
+  if (isNaN(d)) return '';
+  d.setDate(d.getDate() + days);
+  return boardIsoOf(d.getFullYear(), d.getMonth() + 1, d.getDate());
+}
+function boardSchoolYearStartIso() {
+  const t = boardJt(todayISO()) || (() => { const n = new Date(); return toJalali(n.getFullYear(), n.getMonth() + 1, n.getDate()); })();
+  const sy = t[1] >= 7 ? t[0] : t[0] - 1;
+  const g = boardJalaliToGy(sy, 7, 1);
+  return boardIsoOf(g[0], g[1], g[2]);
+}
+function boardMonthAdd(jy, jm, k) {
+  let m = jm + k, y = jy;
+  while (m > 12) { m -= 12; y += 1; }
+  while (m < 1) { m += 12; y -= 1; }
+  return [y, m];
+}
+const boardFaMonth = i => J_MONTHS[i - 1];
+function boardMoney(n) { return fa(Number(n || 0).toLocaleString('en-US')); }
+
+/* ردیف‌های «کمک‌ها» (بی‌حذف)؛ هر خطا ⇒ فهرست خالی (محافظت‌شده) */
+function boardContributions() {
+  try { return list('contributions').filter(c => c && !c.deleted); } catch (e) { return []; }
+}
+
+/* آمار وصول: سال تحصیلی، هفتهٔ جاری/قبل، شش ماه اخیر، امروز، آخرین پرداخت‌ها */
+function boardFinanceStats() {
+  const rows = boardContributions();
+  const today = todayISO();
+  const startIso = boardSchoolYearStartIso();
+  const sum = (arr, pred) => arr.reduce((a, r) => a + (pred && !pred(r) ? 0 : (Number(r.amount) || 0)), 0);
+  const isTuition = r => String(r.kind || 'voluntary') === 'tuition';
+  const inYear = r => String(r.date || '').slice(0, 10) >= startIso;
+  const yearRows = rows.filter(inYear);
+  const yearTuition = sum(yearRows, isTuition);
+  const yearVoluntary = sum(yearRows, r => !isTuition(r));
+  const d = (a, b) => String(a || '').slice(0, 10) >= b;
+  const weekTotal = sum(rows, r => d(r.date, boardShiftIso(today, -6)));
+  const prevWeekTotal = sum(rows, r => { const s = String(r.date || '').slice(0, 10); return s >= boardShiftIso(today, -13) && s <= boardShiftIso(today, -7); });
+  const todayCount = rows.filter(r => String(r.date || '').slice(0, 10) === today).length;
+  const hasTuition = rows.some(isTuition);
+  const scoped = hasTuition ? rows.filter(isTuition) : rows.filter(r => !isTuition(r));
+  const sDay = boardJt(today);
+  const months = [];
+  for (let k = 5; k >= 0; k -= 1) {
+    const base = sDay || [0, 1, 1];
+    const [jy, jm] = boardMonthAdd(base[0], base[1], -k);
+    const mStart = boardIsoOf(...boardJalaliToGy(jy, jm, 1));
+    const mEnd = boardIsoOf(...boardJalaliToGy(jy, jm, boardJMonthLen(jy, jm)));
+    const total = scoped.reduce((a, r) => { const s = String(r.date || '').slice(0, 10); return s >= mStart && s <= mEnd ? a + (Number(r.amount) || 0) : a; }, 0);
+    months.push({ jy, jm, label: boardFaMonth(jm), total, current: k === 0 });
+  }
+  const latest = rows.slice().sort((a, b) => (String(b.date || '') + String(b.id || '').padStart(6, '0')).localeCompare(String(a.date || '') + String(a.id || '').padStart(6, '0'))).slice(0, 5);
+  const totalAll = sum(rows);
+  return { today, startIso, yearTuition, yearVoluntary, weekTotal, prevWeekTotal, todayCount, hasTuition, months, latest, totalAll,
+    yearTotal: yearTuition + yearVoluntary };
+}
+
+/* مسیر موج برای «روند سال»: ارزش‌ها → منحنی نرم (Catmull-Rom به Bézier) */
+function boardWave(values) {
+  const W = 300, H = 120, PAD = 10;
+  if (!values.length) return { line: '', area: '' };
+  const max = Math.max.apply(null, values.concat([1]));
+  const pts = values.map((v, i) => [values.length === 1 ? W / 2 : PAD + i * ((W - 2 * PAD) / (values.length - 1)), H - 16 - (v / max) * (H - 42)]);
+  let d = 'M' + pts[0][0].toFixed(1) + ' ' + pts[0][1].toFixed(1);
+  for (let i = 0; i < pts.length - 1; i += 1) {
+    const p0 = pts[Math.max(0, i - 1)], p1 = pts[i], p2 = pts[i + 1], p3 = pts[Math.min(pts.length - 1, i + 2)];
+    const c1x = p1[0] + (p2[0] - p0[0]) / 6, c1y = p1[1] + (p2[1] - p0[1]) / 6;
+    const c2x = p2[0] - (p3[0] - p1[0]) / 6, c2y = p2[1] - (p3[1] - p1[1]) / 6;
+    d += 'C' + c1x.toFixed(1) + ' ' + c1y.toFixed(1) + ' ' + c2x.toFixed(1) + ' ' + c2y.toFixed(1) + ' ' + p2[0].toFixed(1) + ' ' + p2[1].toFixed(1);
+  }
+  const last = pts[pts.length - 1], first = pts[0];
+  return { line: d, area: d + 'L' + last[0].toFixed(1) + ' ' + H + 'L' + first[0].toFixed(1) + ' ' + H + 'Z' };
+}
+
+/* برنامه‌های پیش رو: وقت ملاقات‌های تعیین‌شدهٔ اولیا (واقعی؛ در نبودشان حالت خالی) */
+function boardAppointments() {
+  try {
+    const today = todayISO();
+    return list('parent_msgs')
+      .filter(m => m && m.kind === 'appointment' && m.status === 'scheduled' && String(m.appt_date || '').slice(0, 10) >= today)
+      .sort((a, b) => String(a.appt_date || '').localeCompare(String(b.appt_date || '')) || String(a.appt_time || '').localeCompare(String(b.appt_time || '')));
+  } catch (e) { return []; }
+}
+function boardStudentName(id) {
+  try { const u = id ? byId('users', Number(id)) : null; return (u && u.name) || ''; } catch (e) { return ''; }
+}
+
+/* هفتهٔ جاری (شنبه‌مبنا) برای «برنامهٔ هفتگی» */
+function boardWeekRows() {
+  const today = todayISO();
+  const wIdx = weekdayIndex();
+  /* هفته از شنبه (شاخص ۰) شروع می‌شود؛ di همان شاخص شنبه‌مبنیا است */
+  const start = boardShiftIso(today, -wIdx);
+  const bells = [];
+  for (let i = 0; i < 7; i += 1) {
+    const iso = boardShiftIso(start, i);
+    const di = i;
+    let rows = [];
+    try { rows = list('schedule').filter(s => Number(s.weekday) === di); } catch (e) { rows = []; }
+    const subjects = [];
+    rows.forEach(s => { const n = (byId('subjects', s.subject_id) || {}).name; if (n && !subjects.includes(n)) subjects.push(n); });
+    bells.push({ iso, di, label: J_DAYS[di], count: rows.length, subjects: subjects.slice(0, 2), extra: rows.length ? undefined : undefined });
+  }
+  return bells;
+}
+
+/* تقویم جلالیِ ماهِ جاری/آفست؛ روزهای دارای زنگ سبز می‌شوند */
+function boardCalendarHtml() {
+  const today = todayISO();
+  const off = Number(S.boardMonthOffset || 0);
+  const base = boardJt(today);
+  const [jy, jm] = boardMonthAdd(base[0], base[1], off);
+  const firstIso = boardIsoOf(...boardJalaliToGy(jy, jm, 1));
+  const firstDow = weekdayIndex(new Date(firstIso + 'T12:00:00'));
+  const len = boardJMonthLen(jy, jm);
+  const hasBell = iso => { try { return list('schedule').some(s => Number(s.weekday) === weekdayIndex(new Date(iso + 'T12:00:00'))); } catch (e) { return false; } };
+  let cells = '';
+  for (let i = 0; i < firstDow; i += 1) cells += '<span></span>';
+  for (let d = 1; d <= len; d += 1) {
+    const iso = boardIsoOf(...boardJalaliToGy(jy, jm, d));
+    const cls = [iso === today ? 'today' : '', iso !== today && hasBell(iso) ? 'green' : ''].filter(Boolean).join(' ');
+    cells += `<b class="${cls}">${fa(d)}</b>`;
+  }
+  const back = `<button type="button" data-act="board-month" data-dir="-1" aria-label="ماه قبل">›</button>`;
+  const fwd = `<button type="button" data-act="board-month" data-dir="1" aria-label="ماه بعد">‹</button>`;
+  const cal = `<section class="calendar-box" aria-label="تقویم ${esc(boardFaMonth(jm) + ' ' + fa(jy))}">
+      <div class="calendar-title"><strong>${esc(boardFaMonth(jm) + ' ' + fa(jy))}</strong><div>${back}${fwd}</div></div>
+      <div class="weekdays"><span>ش</span><span>ی</span><span>د</span><span>س</span><span>چ</span><span>پ</span><span>ج</span></div>
+      <div class="calendar-days">${cells}</div>
+      <div class="calendar-legend"><span class="lg-green"></span>روزهای دارای زنگ</div>
+    </section>`;
+  return cal;
+}
+
+function boardInitMode() { return S.boardMode || 'finance'; }
+
+/* ══ صحنهٔ ۱: «داشبورد مدرسه» (روشن) ══ */
+function boardFinanceScene(ctx) {
+  const f = ctx.finance;
+  const chevron = '<svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><path d="m15 18-6-6 6-6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+  const emptyRow = '<tr><td colspan="4" class="muted" style="text-align:center;padding:18px">هنوز پرداختی ثبت نشده است — ثبت از صفحهٔ «کمک‌های مردمی» در نسخهٔ بومی یا پس از ورود مدیر انجام می‌شود.</td></tr>';
+  const histRows = f.latest.length ? f.latest.map(c => {
+    const payer = boardStudentName(c.student_id) || String(c.payer || '—');
+    const initial = String(payer).trim().charAt(0) || '؟';
+    const kindFa = String(c.kind || 'voluntary') === 'tuition' ? 'شهریه' : 'کمک داوطلبانه';
+    return `<tr class="board-filterable"><td><div class="payee"><span aria-hidden="true">${esc(initial)}</span><div><b>${esc(payer)}</b><small>${esc(kindFa)}${c.receipt_no ? ' · رسید ' + esc(c.receipt_no) : ''}</small></div></div></td><td>${esc(jdate(c.date || ''))}</td><td class="status">ثبت شد</td><td>${boardMoney(c.amount)}</td></tr>`;
+  }).join('') : emptyRow;
+  const maxMonth = Math.max.apply(null, f.months.map(m => m.total).concat([0]));
+  const bars = f.months.map(m => {
+    const h = maxMonth > 0 ? Math.max(3, Math.round(m.total * 100 / maxMonth)) : 0;
+    const label = Math.round(m.total / 10000000); /* میلیون ریال → فقط برای راهنما */
+    return `<div class="bar-col${m.current ? ' chosen' : ''}" ${m.current ? `data-v="${boardMoney(m.total)} ریال"` : ''} title="${esc(m.label)}: ${boardMoney(m.total)} ریال${label ? '' : ''}"><i style="--h:${h}%"></i><span>${esc(m.label)}</span></div>`;
+  }).join('');
+  const cumulative = [];
+  f.months.reduce((a, m) => { const n = a + m.total; cumulative.push(n); return n; }, 0);
+  const wave = boardWave(cumulative);
+  const delta = f.prevWeekTotal > 0 ? Math.round((f.weekTotal - f.prevWeekTotal) * 100 / f.prevWeekTotal) : null;
+  const deltaBadge = delta === null ? '<span class="badge flat">—</span>'
+    : `<span class="badge">${delta >= 0 ? '+' : ''}${fa(delta)}٪</span>`;
+  const chartTitle = f.hasTuition ? 'نرخ رشد وصول شهریه' : 'کمک‌های داوطلبانه هر ماه';
+  const chartSub = f.hasTuition ? 'برگرفته از ثبت‌های «شهریه»' : 'برگرفته از ثبت‌های «کمک داوطلبانه»';
+  const yearLabel = f.hasTuition ? 'شهریهٔ امسال' : 'کمک امسال';
+  const feeRows = ctx.upcomingFees;
+  const feeHtml = feeRows.length
+    ? `<div class="mandatory-list">${feeRows.slice(0, 3).map(x => `<div class="mandatory-item board-filterable"><span aria-hidden="true">${esc(x.ico)}</span><div><b>${esc(x.title)}</b><small>${esc(x.due ? jdate(x.due) : 'بدون سررسید')}${Number(x.remaining || 0) > 0 ? ' · مانده ' + boardMoney(x.remaining) + ' ریال' : ''}</small></div></div>`).join('')}</div>
+       <p>${fa(feeRows.length)} پرداخت ضروریِ پیشِ رو در دفتر هزینهٔ مدرسه</p>`
+    : `<div class="empty-note">پرداخت ضروریِ آینده‌ای در «دفتر هزینهٔ دانش‌آموزی» ثبت نشده است.<p><a href="#/fees">رفتن به دفتر هزینه ←</a></p></div>`;
+  return `
+  <section class="ql-scene ql-finance${boardInitMode() === 'finance' ? ' active' : ''}" id="ql-scene-finance" aria-label="داشبورد مدرسه">
+    <header class="topbar">
+      <div class="brand"><span aria-hidden="true">پ</span> پایش</div>
+      <nav class="topnav" aria-label="منوی سریع">
+        <a class="selected" href="#/board" aria-current="page">داشبورد</a>
+        <a href="#/reports">گزارش‌ها</a>
+        <a href="#/fees">تراکنش‌ها</a>
+        <a href="#/users">مخاطبان</a>
+      </nav>
+      <div class="header-tools">
+        <a class="icon-btn" href="#/home" aria-label="بازگشت به داشبورد اصلی" title="داشبورد اصلی">${chevron.replace('m15 18-6-6 6-6', 'm9 18 6-6-6-6')}</a>
+        <a class="avatar me" href="#/system" title="حساب من" aria-label="حساب من">${esc(String((S.user && S.user.name) || 'م').trim().charAt(0))}</a>
+      </div>
+    </header>
+
+    <div class="welcome">
+      <h1>${esc(ctx.greeting)}، <span>${esc(ctx.roleFa)}</span></h1>
+      <div>
+        <span class="date-pill">${esc(ctx.todayLong)}</span>
+        <span class="date-pill now-pill">${esc(ctx.bellNowLabel)}</span>
+      </div>
+    </div>
+
+    <div class="finance-shell">
+      <aside class="rail light" aria-label="میان‌برها">
+        <a class="rail-btn on" href="#/board" aria-current="page" aria-label="نمای کلی">▦</a>
+        <a class="rail-btn" href="#/reports" aria-label="گزارش‌ها">📈</a>
+        <a class="rail-btn" href="#/fees" aria-label="دفتر هزینه">🧾</a>
+        <a class="rail-btn" href="#/schedule" aria-label="برنامهٔ هفتگی">🗓️</a>
+        <hr>
+        <a class="rail-btn" href="#/announcements" aria-label="اطلاعیه‌ها">📣</a>
+        <a class="rail-btn" href="#/pmsgs" aria-label="پیام اولیا">💬</a>
+        <a class="rail-btn bottom" href="#/system" aria-label="سیستم">⚙️</a>
+      </aside>
+
+      <main class="financial-grid">
+        <article class="card wallet-card">
+          <div class="card-title"><div><h2>کیف پول مدرسه</h2><p>از روی ثبت‌های «کمک‌ها و شهریه» — بدون اتصال بانکی</p></div><a class="corner" href="#/fees" aria-label="جزئیات">↖</a></div>
+          <div class="credit-card" aria-label="کارت مدرسه">
+            <div class="credit-top"><strong>PAYESH</strong><span aria-hidden="true">)))</span></div>
+            <small>کارت مدرسه — دفتر ثبت داخلی</small>
+            <div class="balance">${boardMoney(f.yearTotal)}</div>
+            <div class="credit-bottom"><span>ریال · از ${esc(jdate(f.startIso))}</span><span>امسال</span></div>
+          </div>
+          <div class="card sub-split" aria-label="تفکیک سال تحصیلی">
+            <div class="revenue"><div><p>${esc(yearLabel)}</p><strong>${boardMoney(f.hasTuition ? f.yearTuition : f.yearVoluntary)} <small>ریال</small></strong></div><span class="badge">${esc(f.hasTuition ? 'شهریه' : 'کمک')}</span></div>
+            <div class="revenue"><div><p>${esc(f.hasTuition ? 'کمک داوطلبانه (امسال)' : '—')}</p><strong>${boardMoney(f.hasTuition ? f.yearVoluntary : 0)} <small>ریال</small></strong></div></div>
+          </div>
+          <div class="revenue week-line"><div><p>وصول هفت روز اخیر</p><strong>${boardMoney(f.weekTotal)} <small>ریال</small></strong></div>${deltaBadge}</div>
+        </article>
+
+        <article class="card engagement">
+          <div class="card-title"><h2>${esc(chartTitle)}<small class="card-sub">${esc(chartSub)}</small></h2><span class="period-note">۶ ماه اخیر</span></div>
+          ${maxMonth > 0 ? `<div class="chart-wrap" role="img" aria-label="نمودار میله‌ای ${esc(chartTitle)}">
+            <div class="bars">${bars}</div>
+          </div>` : '<div class="empty-note tall">هنوز پرداختی در این بازه ثبت نشده است.</div>'}
+        </article>
+
+        <article class="card total-card">
+          <div class="card-title"><div><h2>روند سال تحصیلی</h2><p>مجموع تراکمی پرداخت‌های ثبت‌شده</p></div></div>
+          <div class="total"><p>مجموع شش ماه اخیر</p><strong>${boardMoney(f.months.reduce((a, m) => a + m.total, 0))}</strong><small>ریال · ${esc(boardFaMonth((boardJt(todayISO()) || [0, 1, 1])[1]))} تا امروز</small></div>
+          ${wave.line ? `<svg class="wave" viewBox="0 0 300 120" preserveAspectRatio="none" role="img" aria-label="روند تراکمی">
+            <defs><linearGradient id="ql-gfill" x1="0" y1="0" x2="0" y2="1"><stop stop-color="#128657" stop-opacity=".3"/><stop offset="1" stop-color="#128657" stop-opacity="0"/></linearGradient></defs>
+            <path class="wave-area" fill="url(#ql-gfill)" d="${wave.area}"/>
+            <path class="wave-line" d="${wave.line}"/>
+          </svg>` : '<div class="empty-note">داده‌ای برای روند نیست.</div>'}
+          <div class="money-actions"><a class="primary" href="#/fees">دفتر هزینه ↗</a><a href="#/reports">گزارش‌ها ↙</a></div>
+        </article>
+
+        <article class="card history">
+          <div class="card-title"><div><h2>تاریخچهٔ پرداخت‌ها</h2><p>آخرین پرداخت‌های ثبت‌شده در کمک‌ها و شهریه</p></div><a class="corner" href="#/fees" aria-label="همهٔ تراکنش‌ها">↖</a></div>
+          <div class="table-scroll">
+            <table>
+              <thead><tr><th>پرداخت‌کننده / دانش‌آموز</th><th>تاریخ</th><th>وضعیت</th><th>مبلغ (ریال)</th></tr></thead>
+              <tbody>${histRows}</tbody>
+            </table>
+          </div>
+        </article>
+
+        <div class="side-cards">
+          <article class="card credit-amount">
+            <div class="card-title"><div><h2>جمع وصول امسال</h2><p>${esc(jdate(f.startIso))} تا امروز</p></div><span aria-hidden="true">🏦</span></div>
+            <div class="revenue"><strong>${boardMoney(f.yearTotal)}</strong><span class="badge flat">ریال</span></div>
+            <p class="mini-line">شهریه ${boardMoney(f.yearTuition)} · کمک ${boardMoney(f.yearVoluntary)}</p>
+          </article>
+          <article class="card mandatory">
+            <div class="card-title"><div><h2>پرداخت‌های ضروری</h2><p>هزینه‌های اجباریِ دفتر هزینهٔ مدرسه با سررسید آینده</p></div><a class="corner" href="#/fees" aria-label="دفتر هزینه">↖</a></div>
+            ${feeHtml}
+          </article>
+        </div>
+      </main>
+    </div>
+  </section>`;
+}
+
+/* ══ صحنهٔ ۲/۳: «داشبورد ورزشی» و «پنل مدیریت» (تیره) — یک صحنه با دو نما (مثل قالب) ══ */
+function boardDarkScene(ctx) {
+  const mode = boardInitMode();
+  const darkActive = mode === 'fitness' || mode === 'admin';
+  return `
+  <section class="ql-scene ql-dark${darkActive ? ' active' : ''}" id="ql-scene-dark" aria-label="${mode === 'admin' ? 'پنل مدیریت' : 'داشبورد ورزشی'}">
+    <aside class="rail dark" aria-label="ابزارها">
+      <span class="fitness-logo" aria-hidden="true">↔</span>
+      <div class="fitness-menu">
+        <a class="rail-btn on" href="#/board" aria-current="page" aria-label="نمای کلی">▦</a>
+        <a class="rail-btn" href="#/schedule" aria-label="برنامه">📊</a>
+        <a class="rail-btn" href="#/reports" aria-label="گزارش‌ها">📈</a>
+        <a class="rail-btn" href="#/pmsgs" aria-label="پیام‌ها">💬</a>
+        <a class="rail-btn" href="#/announcements" aria-label="اطلاعیه‌ها">📣</a>
+        <a class="rail-btn" href="#/system" aria-label="سیستم">⚙️</a>
+      </div>
+    </aside>
+
+    <main class="glass workout-panel">
+      <header class="fitness-header">
+        <div><h1>${esc(ctx.greeting)}${ctx.userName ? '، ' + esc(ctx.userName) : ''} 🌅</h1><p>امروز ${esc(ctx.todayLong)}${ctx.bellNowLabel ? ' · ' + esc(ctx.bellNowLabel) : ''}</p></div>
+        <div class="fit-tools">
+          <label class="search-box"><svg viewBox="0 0 24 24" width="14" height="14" aria-hidden="true"><circle cx="10" cy="10" r="6"/><path d="m15 15 6 6"/></svg><input type="search" data-board-filter placeholder="بین برنامه‌ها جستجو کن…" aria-label="جستجو در این صفحه"></label>
+          <a class="icon-btn" href="#/announcements" aria-label="اطلاعیه‌ها"><svg viewBox="0 0 24 24" width="19" height="19" aria-hidden="true"><path d="M5 17h14l-2-3V9a5 5 0 0 0-10 0v5zM10 21h4"/></svg>${ctx.hasAnnouncements ? '<i></i>' : ''}</a>
+        </div>
+      </header>
+      <div class="view-workouts"${mode === 'admin' ? ' style="display:none"' : ''}>${boardWorkoutInner(ctx)}</div>
+      <div class="view-admin"${mode === 'fitness' ? ' style="display:none"' : ''}>${boardAdminInner(ctx)}</div>
+    </main>
+
+    <aside class="glass profile-panel" aria-label="خلاصهٔ مدرسه">
+      <header class="profile-head"><span class="avatar warm" aria-hidden="true">${esc(String(ctx.userName || 'م').trim().charAt(0))}</span><div><strong>${esc(ctx.userName || ctx.roleFa)}</strong><small>${esc(ctx.roleFa)}</small></div><a class="more" href="#/system" aria-label="حساب من">•••</a></header>
+      <div class="body-stats" aria-label="مدرسه در یک نگاه">
+        <div><b>${fa(ctx.counts.students)}</b><span>دانش‌آموز</span></div>
+        <div><b>${fa(ctx.counts.teachers)}</b><span>دبیر</span></div>
+        <div><b>${fa(ctx.counts.classes)}</b><span>کلاس</span></div>
+      </div>
+      ${boardCalendarHtml()}
+      <div class="schedule-title"><h2>برنامه‌های پیش رو</h2><a href="#/pmsgs">مشاهده همه</a></div>
+      <div class="sessions-wrap">${ctx.appointmentsHtml}</div>
+    </aside>
+  </section>`;
+}
+
+function boardSessionsHtml() {
+  const appts = boardAppointments();
+  if (!appts.length) {
+    return '<div class="empty-note">وقت ملاقاتِ تعیین‌شده‌ای پیشِ رو ثبت نشده است.<p><a href="#/pmsgs">رفتن به پیام اولیا ←</a></p></div>';
+  }
+  return appts.slice(0, 3).map(m => {
+    const sid = boardStudentName(m.student_id);
+    return `<a class="session board-filterable" href="#/pmsgs"><span class="session-thumb" aria-hidden="true">📅</span><span class="session-body"><span class="session-tag">وقت ملاقات</span><strong>${esc(sid || 'ملاقات خانواده')}</strong><small>${esc(m.appt_time ? 'ساعت ' + m.appt_time : 'زمان تعیین‌شده')}${m.want_time ? ' · خواسته‌شده: ' + esc(m.want_time) : ''}</small></span><span class="session-date">${esc(jdate(m.appt_date))}</span></a>`;
+  }).join('');
+}
+
+function boardWorkoutInner(ctx) {
+  const week = ctx.week;
+  const today = todayISO();
+  const rowsHtml = week.map(d => {
+    const state = d.iso < today ? 'done' : d.iso === today ? 'progress' : 'scheduled';
+    const status = state === 'done' ? 'برگزار شد ✓' : state === 'progress' ? 'امروز' : 'برنامه‌ریزی شده';
+    const subj = d.subjects.length ? esc(d.subjects.join(' · ')) : 'زنگی چیده نشده';
+    return `<a class="workout-row board-filterable" href="#/schedule"><span><small class="${state}">${esc(d.label)} ${esc(jdate(d.iso))}</small><b>${d.count ? fa(d.count) + ' زنگ — ' + subj : 'بدون برنامه'}</b></span><span class="workout-status ${state}">${esc(status)}</span></a>`;
+  }).join('');
+  const total = week.reduce((a, d) => a + d.count, 0);
+  return `
+        <div class="workout-heading">
+          <div><h2>برنامهٔ ورزشی و زنگ صبحگاهی هفته</h2><p>از روی «برنامهٔ هفتگی» مدرسه — ${fa(total)} زنگ چیده شده</p></div>
+          <a class="orange" href="#/schedule">＋ افزودن برنامه</a>
+        </div>
+        <div class="workout-list">${total ? rowsHtml : '<div class="empty-note tall">هنوز زنگی در «برنامهٔ هفتگی» چیده نشده است.<p><a href="#/schedule">رفتن به برنامهٔ هفتگی ←</a></p></div>'}</div>`;
+}
+
+function boardAdminInner(ctx) {
+  const a = ctx.admin;
+  return `
+        <div class="workout-heading">
+          <div><h2>پنل مدیریت مدرسه</h2><p>خلاصهٔ واقعیِ ثبت‌های همین سامانه</p></div>
+        </div>
+        <div class="admin-stats">
+          <article><strong>${fa(a.bellsWeek)}</strong><span>زنگ چیده‌شده در برنامهٔ هفتگی</span></article>
+          <article><strong>${fa(a.paidToday)}</strong><span>پرداخت ثبت‌شدهٔ امروز</span></article>
+          <article><strong>${fa(a.apptUpcoming)}</strong><span>وقت ملاقات پیشِ رو</span></article>
+        </div>
+        <div class="progress-note">پوشش ثبت حضور امروز — از ${fa(a.students)} دانش‌آموز، حضور ${fa(a.marked)} نفر ثبت شده (<b>${fa(a.coverage)}٪</b>)</div>
+        <progress class="progress-bar" max="100" value="${a.coverage}" aria-label="پوشش ثبت حضور امروز"></progress>
+        <p class="progress-hint"><a href="#/attendance-report">رفتن به گزارش حضور ←</a></p>`;
+}
+
+/* ══ صفحهٔ «داشبورد کوییک» ══ */
+PAGES.board = () => {
+  if (S.role !== 'manager' && S.role !== 'vice' && S.role !== 'deputy') {
+    return pageHead('داشبورد کوییک') + empty('این صفحه برای مدیر مدرسه است.');
+  }
+  const f = boardFinanceStats();
+  const today = todayISO();
+  const students = (() => { try { return list('users').filter(rosterStudent).length; } catch (e) { return 0; } })();
+  const teachers = (() => { try { return list('users').filter(u => u && u.role === 'teacher').length; } catch (e) { return 0; } })();
+  const classCount = (() => { try { return list('classes').filter(c => String(c.kind || 'class') !== 'room').length; } catch (e) { return 0; } })();
+  const marked = (() => { try { const ids = new Set(); list('attendance').forEach(a => { if (a && a.date === today && a.student_id != null) ids.add(Number(a.student_id)); }); return ids.size; } catch (e) { return 0; } })();
+  const coverage = students ? Math.min(100, Math.round(marked * 100 / students)) : 0;
+  const bellsWeek = (() => { try { return list('schedule').length; } catch (e) { return 0; } })();
+  const upcomingFees = (() => { try {
+    const t = today;
+    return feeList('fee_items')
+      .filter(x => x && x.active !== false && x.mandatory !== false && String(x.due_date || '').slice(0, 10) >= t)
+      .sort((a, b) => String(a.due_date || '').localeCompare(String(b.due_date || '')))
+      .map(x => {
+        let remaining = 0;
+        try {
+          remaining = feeAssignmentDebts(feeList('fee_assignments').filter(a => Number(a.item_id) === Number(x.id)), feeList('fee_payments')).reduce((a, r) => a + (r.remaining || 0), 0);
+        } catch (e) { remaining = 0; }
+        return { title: x.title || 'هزینه', due: x.due_date || '', remaining, ico: '🧾' };
+      });
+  } catch (e) { return []; } })();
+  const appts = boardAppointments();
+  const mode = boardInitMode();
+  const bellNow = (() => { try { return currentBell(); } catch (e) { return null; } })();
+  const hour = now().getHours();
+  const ctx = {
+    finance: f,
+    week: boardWeekRows(),
+    greeting: hour < 12 ? 'صبح بخیر' : hour < 17 ? 'ظهر بخیر' : hour < 20 ? 'عصر بخیر' : 'شب بخیر',
+    userName: String((S.user && S.user.name) || '').trim(),
+    roleFa: 'مدیر مدرسه',
+    todayLong: J_DAYS[weekdayIndex()] + '، ' + fa(jdate(today)),
+    bellNowLabel: bellNow ? 'الان در: ' + (bellNow.label || ('زنگ ' + fa(bellNow.order))) : 'بین زنگ‌های درسی',
+    hasAnnouncements: (() => { try { return list('announcements').length > 0; } catch (e) { return false; } })(),
+    counts: { students, teachers, classes: classCount },
+    appointmentsHtml: boardSessionsHtml(),
+    admin: { bellsWeek, paidToday: f.todayCount, apptUpcoming: appts.length, students, marked, coverage },
+    upcomingFees,
+  };
+  return `<div class="qlb" data-ql-mode="${esc(mode)}">
+    ${boardFinanceScene(ctx)}
+    ${boardDarkScene(ctx)}
+    <nav class="ql-switcher" aria-label="تغییر حالت داشبورد">
+      <span class="switch-label">تغییر حالت</span>
+      <button type="button" data-act="board-mode" data-mode="fitness" aria-pressed="${mode === 'fitness'}" class="${mode === 'fitness' ? 'active' : ''}">⚡ <span>داشبورد ورزشی</span></button>
+      <button type="button" data-act="board-mode" data-mode="finance" aria-pressed="${mode === 'finance'}" class="${mode === 'finance' ? 'active' : ''}">🌿 <span>داشبورد مدرسه</span></button>
+      <button type="button" data-act="board-mode" data-mode="admin" aria-pressed="${mode === 'admin'}" class="${mode === 'admin' ? 'active' : ''}">▥ <span>مدیریت</span></button>
+    </nav>
+    <p class="ql-note">اعداد این صفحه از ثبت‌های همین سامانه محاسبه می‌شوند؛ هیچ عددی نمونه یا ساختگی نیست.</p>
+  </div>`;
+};
