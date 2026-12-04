@@ -6,6 +6,8 @@ const parentMsgs = require('./parent-msgs');
 const financeFees = require('./school-fees'); /* ردیف ۲۲۲ */
 const yearRollover = require('./year-rollover');
 const examRules = require('./exam-rules');
+/* ردیف ۲۱۳: تنها قاعدهٔ «عضویت دانش‌آموز در کلاس/گروه پایه+رشته» — سرور محلی و ابری */
+const roster = require('./roster');
 /* ───────────────────────────────────────────────────────────────────
    سیاست دسترسی — همان ایدهٔ fail-closed پایش اصلی
    هر کالکشن ناشناس = رد. هر نقش ناشناس = رد. اسکوپ خواندن سمت سرور.
@@ -297,6 +299,11 @@ function canRead(role, collection) {
 }
 
 /* ── اسکوپ: چه چیزی را این کاربر می‌تواند ببیند ── */
+/* کلاس یک شناسه — نبودِ ردیف کلاس (دادهٔ قدیمی/آزمون) نباید اسکوپ را بشکند */
+function classOf(store, cid) {
+  if (!cid) return null;
+  try { return (store && store.get && store.get('classes', cid)) || null; } catch (e) { return null; }
+}
 function buildScope(store, user) {
   user = Object.assign({}, user, { role: permRole(user && user.role) });
   const scope = {
@@ -313,12 +320,13 @@ function buildScope(store, user) {
   /* ردیف ۱۹۴: کالکشن‌هایی که تیک‌های مدیر برای کل مدرسه باز کرده‌اند */
   scope.grantRead = grantReads(user);
   if (user.role === 'teacher') {
-    const rows = store.byRef('schedule', 'ref2', user.id);
-    rows.forEach(s => { if (s.class_id != null) scope.classIds.add(Number(s.class_id)); });
-    if (user.class_id) scope.classIds.add(Number(user.class_id));
-    store.all('users').forEach(u => {
-      if (u.role === 'student' && scope.classIds.has(Number(u.class_id))) scope.studentIds.add(Number(u.id));
-    });
+    /* ردیف ۲۱۳: کلاس‌های برنامه + کلاس خودش + گروه‌های «پایه + رشته»ی برنامه‌اش.
+       دانش‌آموزِ بی‌کلاسِ همان پایه+رشته هم عضو فهرست دبیر است (همان قاعدهٔ
+       حضور و غیاب اپ بومی) — نمره و پرونده هم دیگر او را از دست نمی‌دهند. */
+    const groups = roster.teacherGroups(store, user);
+    groups.classIds.forEach(id => scope.classIds.add(id));
+    groups.cohorts.forEach(c => scope.cohorts.add(c));
+    groups.students.forEach(id => scope.studentIds.add(id));
     return scope;
   }
   if (user.role === 'parent') {
@@ -327,8 +335,12 @@ function buildScope(store, user) {
     });
     scope.studentIds.forEach(sid => {
       const st = store.get('users', sid);
-      if (st && st.class_id != null) scope.classIds.add(Number(st.class_id));
-      if (st && st.grade) scope.cohorts.add(String(st.grade).trim() + '|' + String(st.branch || '').trim());
+      if (!st) return;
+      const cid = roster.intId(st.class_id);
+      if (cid) scope.classIds.add(cid);
+      /* پایه/رشتهٔ مؤثر: اول کلاس، بعد خودِ فرزند — با همان یکسان‌سازی */
+      const c = roster.userCohort(st, classOf(store, cid));
+      if (c) scope.cohorts.add(c);
     });
     return scope;
   }
@@ -349,8 +361,10 @@ function buildScope(store, user) {
   }
   if (user.role === 'student') {
     scope.studentIds.add(Number(user.id));
-    if (user.class_id != null) scope.classIds.add(Number(user.class_id));
-    if (user.grade) scope.cohorts.add(String(user.grade).trim() + '|' + String(user.branch || '').trim());
+    const cid = roster.intId(user.class_id);
+    if (cid) scope.classIds.add(cid);
+    const c = roster.userCohort(user, classOf(store, cid));
+    if (c) scope.cohorts.add(c);
     return scope;
   }
   return scope;
@@ -377,7 +391,8 @@ function rowInScope(scope, collection, row) {
       return Number(row.parent_id) === uid;
     case 'schedule':
       return scope.classIds.has(Number(row.class_id)) ||
-        (row.grade && scope.cohorts && scope.cohorts.has(String(row.grade).trim() + '|' + String(row.branch || '').trim())) ||
+        /* ردیف ۲۱۳: «پایه + رشته» با یکسان‌سازی (همان کلید گروه‌ها) */
+        (row.grade && scope.cohorts && scope.cohorts.has(roster.cohortKey(row.grade, row.branch || row.field))) ||
         (scope.role === 'teacher' && Number(row.teacher_id) === uid);
     case 'classes':
       return scope.classIds.has(Number(row.id));
@@ -466,8 +481,10 @@ function recipientMsgWrite(store, user, role, row, existing) {
   return { ok: true };
 }
 
-/* آیا کاربر اجازهٔ نوشتن این ردیف را دارد؟ (مالکیت، نه فقط نقش) */
-function canWriteRow(store, user, role, collection, row, existing) {
+/* آیا کاربر اجازهٔ نوشتن این ردیف را دارد؟ (مالکیت، نه فقط نقش)
+   opts.groups: گروه‌های ازپیش‌محاسبه‌شدهٔ دبیر — یک push با ۲۰۰ ردیف نباید
+   برای هر ردیف کل کاربران/کلاس‌ها را دوباره بخواند (server/sync.js می‌دهد). */
+function canWriteRow(store, user, role, collection, row, existing, opts) {
   role = permRole(role);
   /* ردیف ۱۹۴: ناحیهٔ تیک‌خورده ⇒ همان قواعد مدیر برای همین کالکشن (و فقط همین) */
   /* ردیف ۱۹۷: درخواست مرخصی ناقص/نادرست از هیچ نقشی پذیرفته نمی‌شود (حذف = row تهی) */
@@ -556,20 +573,32 @@ function canWriteRow(store, user, role, collection, row, existing) {
   if (role === 'manager') return { ok: true };
 
   if (role === 'teacher') {
-    const rows = store.byRef('schedule', 'ref2', user.id);
-    const myClasses = new Set(rows.map(s => Number(s.class_id)).filter(Boolean));
-    if (user.class_id) myClasses.add(Number(user.class_id));
-    const belongs = (cid) => cid != null && myClasses.has(Number(cid));
+    /* ردیف ۲۱۳: یک فهرست برای همهٔ امکانات — کلاس‌های برنامه + گروه‌های
+       «پایه + رشته» (همان قاعدهٔ attendance اپ بومی). */
+    const groups = (opts && opts.groups) || roster.teacherGroups(store, user);
+    const belongs = (cid) => cid != null && groups.classIds.has(Number(cid));
+    /* عضویت واقعی دانش‌آموز در همان کلاس/گروهِ ردیف — هویت نباید جابه‌جا شود:
+       نه در حضور، نه در نمره (پیش‌تر نمره این بررسی را نداشت و ردیف نمرهٔ
+       دانش‌آموزِ کلاس دیگر با class_id دلخواه پذیرفته می‌شد). */
+    const studentOf = (row) => {
+      const st = store.get('users', row.student_id);
+      if (!st || !roster.inRoster(st)) return { ok: false, error: 'student_not_in_class' };
+      const cls = classOf(store, row.class_id) || { id: Number(row.class_id), kind: 'class' };
+      if (roster.memberOfClass(cls, st)) return { ok: true, student: st };
+      return { ok: false, error: 'student_not_in_class' };
+    };
 
     if (collection === 'attendance') {
       if (!belongs(row.class_id)) return { ok: false, error: 'out_of_scope' };
-      const st = store.get('users', row.student_id);
-      if (!st || Number(st.class_id) !== Number(row.class_id)) return { ok: false, error: 'student_not_in_class' };
+      const m = studentOf(row);
+      if (!m.ok) return m;
       if (!ATT_STATUS.includes(row.status)) return { ok: false, error: 'bad_status' };
       return { ok: true };
     }
     if (collection === 'grades') {
       if (!belongs(row.class_id)) return { ok: false, error: 'out_of_scope' };
+      const m = studentOf(row);
+      if (!m.ok) return m;
       if (row.score != null && (Number(row.score) < 0 || Number(row.score) > 20)) return { ok: false, error: 'bad_score' };
       if (row.kind && !GRADE_KINDS.includes(row.kind)) return { ok: false, error: 'bad_kind' };
       /* تأیید نمره فقط با مدیر است */
@@ -587,7 +616,7 @@ function canWriteRow(store, user, role, collection, row, existing) {
     }
     if (collection === 'internships') {
       const st = store.get('users', row.student_id);
-      if (!st || !belongs(st.class_id)) return { ok: false, error: 'out_of_scope' };
+      if (!st || !roster.inRoster(st) || !roster.memberOfGroups(groups, st)) return { ok: false, error: 'out_of_scope' };
       return { ok: true };
     }
     if (collection === 'discipline') {
@@ -755,4 +784,6 @@ module.exports = {
   collectionAllowed, canRead, canWrite, buildScope, rowInScope, canWriteRow, teacherCanDelete,
   USER_PUBLIC_FIELDS, USER_IDENTITY_FIELDS, SECRET_FIELD_RE, isSecretField,
   scrubUser, scrubUserFor, scrubUserIdentity,
+  /* ردیف ۲۱۳: قاعدهٔ کانونیک عضویت (کلاس یا «پایه + رشته») برای بقیهٔ مسیرها */
+  roster,
 };

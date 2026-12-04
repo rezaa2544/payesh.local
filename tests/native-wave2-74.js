@@ -24,6 +24,8 @@ const path = require('path');
 const ROOT = path.resolve(__dirname, '..');
 const F = {
   book: 'apps/payesh/packages/payesh_sync/lib/src/attendance.dart',
+  // ردیف ۲۱۲: قاعدهٔ عضویت کلاس/گروه در یک جا (classes.dart `classMember`)
+  classes: 'apps/payesh/packages/payesh_sync/lib/src/classes.dart',
   owner: 'apps/payesh/packages/payesh_sync/lib/src/device_owner.dart',
   access: 'apps/payesh/packages/payesh_sync/lib/src/school_access.dart',
   ctrl: 'apps/payesh/app/lib/src/attendance/attendance_controller.dart',
@@ -74,15 +76,19 @@ function nw2Semantics(s) {
   const b = code(s.book);
   const web = s.pages.slice(s.pages.indexOf('async function actAttendanceSave'));
   const fn = web.slice(0, web.indexOf('\n}\n'));
-  // roster
-  assert(/rosterStudent\(u\) && Number\(u\.class_id\) === Number\(classId\)/.test(fn), 'web roster rule changed — re-check parity');
-  // وب: همان قانون Flutter (role student + active) در تابع مشترک rosterStudent
-  assert(/function rosterStudent\(u\) \{ return u && u\.role === 'student' && u\.active !== false && u\.active !== 0; \}/.test(s.pages), 'web rosterStudent rule changed — re-check parity');
-  // ردیف ۱۹۷-Q04: همان class_id، یا (بی‌کلاس) عضو گروه «پایه + رشته» همان کلاس — سرور همین
-  // دانش‌آموزان را با structure-repair به همان کلاس وصل می‌کند، پس وب پس از همگام‌سازی همین را می‌بیند
-  const member = /static bool _isMember\([\s\S]*?\n  \}/.exec(b);
-  assert(member && /if \(u\['role'\] != 'student'\) return false;/.test(member[0]) &&
-    /if \(own != 0\) return own == id;/.test(member[0]) && /return fieldGroupMember\(cls, u\);/.test(member[0]) &&
+  // roster — ردیف ۲۱۲: یک قاعده در دو سمت
+  assert(/const roster = classRoster\(classId\);/.test(fn), 'web attendance save must use the one classRoster rule');
+  // وب: همان قانون Flutter (غیرفعال/حذف‌شده در همهٔ شکل‌ها) در تابع مشترک rosterStudent
+  assert(/function rosterStudent\(u\) \{ return !!u && u\.role === 'student' && !inactiveStudentRow\(u\); \}/.test(s.pages), 'web rosterStudent rule changed — re-check parity');
+  const pageRoster = /function classRoster\(classId\) \{[\s\S]*?\n\}/.exec(s.pages);
+  assert(pageRoster && /rosterStudent\(u\)/.test(pageRoster[0]) && /placeMemberOfClass\(cls, u\)/.test(pageRoster[0]), 'web classRoster must be rosterStudent + class_id or place group');
+  // ردیف ۲۱۲: این قاعده یک جا شد (`classMember` در classes.dart) تا حضور، برگهٔ نمره، کارنامهٔ
+  // کلاسی و فهرست دانش‌آموزان دبیر از هم جدا نشوند؛ فهرست حضور همان تابع را صدا می‌زند.
+  const member = /bool classMember\([\s\S]*?\n\}/.exec(code(s.classes));
+  assert(member && /if \(!rosterStudent\(u\)\) return false;/.test(member[0]) &&
+    /if \(u\['deleted'\] == true\) return false;/.test(member[0]) &&
+    /if \(own != 0\) return own == classId;/.test(member[0]) && /return fieldGroupMember\(cls, u\);/.test(member[0]) &&
+    /static bool _isMember\([\s\S]*?=> classMember\(cls, id, u\);/.test(b) &&
     /if \(!_isMember\(cls, classId, u\.data\)\) continue;/.test(b), 'Dart roster must be role student + same class_id (or its grade+field group)');
   // default present + skip unchanged
   // ردیف ۱۹۷: پیش‌فرض = «حاضر»، جز مرخصی تمام‌روز تأییدشده ⇒ «موجه» (وب attDefaultStatus، Dart leaveAllDay)

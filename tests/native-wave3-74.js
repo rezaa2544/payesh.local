@@ -25,6 +25,8 @@ const path = require('path');
 const ROOT = path.resolve(__dirname, '..');
 const F = {
   book: 'apps/payesh/packages/payesh_sync/lib/src/grades.dart',
+  // ردیف ۲۱۲: قاعدهٔ عضویت کلاس/گروه در یک جا (classes.dart `classMember`)
+  classes: 'apps/payesh/packages/payesh_sync/lib/src/classes.dart',
   att: 'apps/payesh/packages/payesh_sync/lib/src/attendance.dart',
   ctrl: 'apps/payesh/app/lib/src/grades/grades_controller.dart',
   screen: 'apps/payesh/app/lib/src/grades/grades_screen.dart',
@@ -132,8 +134,17 @@ function nw3Semantics(s) {
   const dw = /static const Set<String> writers = \{([^}]+)\};/.exec(b);
   assert(dw && JSON.stringify(dw[1].split(',').map(x => x.trim().replace(/'/g, '')).sort()) === JSON.stringify(w), 'writers ≠ policy ' + w);
   // roster
-  assert(/rosterStudent\(u\) && Number\(u\.class_id\) === Number\(sel\.class\)/.test(webGrades(s)), 'web roster rule changed');
-  assert(/engine\.byRef\('users', 'class_id', classId\)/.test(b) && /if \(u\.data\['role'\] != 'student'\) continue;/.test(b) && /u\.data\['active'\] == false/.test(b), 'Dart roster must be active students of the class');
+  // ردیف ۲۱۲: یک قاعده در دو سمت — وب با `classRoster` (کلاس خودش یا گروه «پایه + رشته»)
+  // و بومی با `classMember` (classes.dart)؛ دانش‌آموز مدرسهٔ رشته‌محور که «کلاس» ندارد
+  // هم در برگهٔ نمرهٔ گروه خودش است و غیرفعال/حذف‌شده در هیچ‌کدام.
+  assert(/classRoster\(sel\.class\)/.test(webGrades(s)), 'web roster must be the one classRoster rule');
+  const pageRoster = /function classRoster\(classId\) \{[\s\S]*?\n\}/.exec(s.pages);
+  assert(pageRoster && /rosterStudent\(u\)/.test(pageRoster[0]) && /placeMemberOfClass\(cls, u\)/.test(pageRoster[0]), 'web classRoster must be rosterStudent + class_id or place group');
+  // ردیف ۲۱۲: همان قاعدهٔ عضویت حضور (`classMember` در classes.dart)
+  const member = /bool classMember\([\s\S]*?\n\}/.exec(code(s.classes));
+  assert(member && /if \(!rosterStudent\(u\)\) return false;/.test(member[0]) &&
+    /return fieldGroupMember\(cls, u\);/.test(member[0]) &&
+    /if \(!classMember\(cls, classId, u\.data\)\) continue;/.test(b), 'Dart roster must be active students of the class (the one classMember rule)');
   return '0..20 · skip empty/unchanged · ' + dartKeys.length + ' fields · kind/status = web · writers=' + w.join('/');
 }
 

@@ -126,7 +126,6 @@ These rules apply to `server/gateway.js` (cloud Gateway and Directory). They are
 Tests: `tests/gateway-67.js` (real Gateway processes + PostgreSQL): GW67‑RID‑01..04, RL‑01..04, VER‑01..02, KS‑01..04, DR‑01..03 and a short load test LOAD‑01 (baseline vs hardened instance: zero errors on both, one unique request id and one access-log line per response, p95 budget).
 
 ## 7. Device identity (row 65)
-
 Design and rationale: `docs/cloud/65-device-identity.md`.
 
 - `session.token` is an access token. It lives `PAYESH_ACCESS_TTL_MIN` (default 15 min) and is never extended. On `401 unauthorized`, call refresh once and retry.
@@ -137,3 +136,25 @@ Design and rationale: `docs/cloud/65-device-identity.md`.
 - Any request made with a session of a revoked device, and any refresh of a revoked device, gets `401 {error:"device_revoked", reason, wipe:true}`. The client must destroy its keys and local data (row 44).
 - New devices beyond the per-user cap get `409 {error:"device_limit", limit, active}`.
 - An expired refresh token gets `401 device_expired`; the client must log in or pair again.
+
+## 8. Scope and roster membership (row 213)
+
+The school roster is one identity across every feature: a student belongs to its `class_id`, and — when it has no `class_id` (a پایه+رشته field school, or before the manager links it) — to the class whose grade and branch match its own. Grade/branch compare after the same normalization the native app uses (`sameGrade`/`sameBranch` in `packages/payesh_sync/lib/src/classes.dart`: «۱۰» = «دهم», «نقشه‌کشی» = «نقشه کشی»). Inactive students and students in «نیازمند پیگیری» are in no group. The single rule lives in `server/roster.js` and is used by `server/policy.js` (school server) and `server/scope.js` (Gateway), so a teacher sees the same roster in attendance, grades, reports and the student file.
+
+Additive fields (allowed within major 1; `additionalProperties` stays open):
+
+| Where | Field | Meaning |
+|---|---|---|
+| `GET /api/gw/v1/pull` query | `scope_version` | Optional. The `scope.version` the device already has. Equal ⇒ the server skips re-sending the roster. |
+| `GET /api/gw/v1/pull` response | `scope` | `{role, all, self_id, class_ids, student_ids, cohorts, version}` — the membership the server just applied. `version` is a short stable hash; a change means membership changed. |
+| `GET /api/gw/v1/pull` response | `roster` | `{users: [{collection,id,version,data}], classes: [...]}` — the in-scope roster rows, same shape as feed rows without `seq`/`op`. `null` when the device already has this `scope_version`. |
+| `GET /api/v1/pull` (school server) | `scope`, `scope_version` | Same `scope` block; the roster rows arrive inside `collections.users`/`collections.classes`; rows that left the scope arrive in `deleted` (see `sync-v1.md` §1 rule 7). |
+
+Client rules:
+
+1. Apply `roster` (Gateway) or the re-sent `collections.users`/`collections.classes` (school server) as normal row upserts. They are idempotent and bounded by the caller's own scope.
+2. Store `scope.version` and send it as `scope_version` on the next pull; skip nothing else.
+3. When `scope.version` changes, drop local rows that are no longer in the scope: a `users` row whose id is neither `self_id` nor in `student_ids`; a `classes` row whose id is not in `class_ids`; a student-linked row (`attendance`, `grades`, `leaves`, `discipline`, `internships`, `parent_links`) whose `student_id` is not in `student_ids` and whose `class_id` is not in `class_ids`. On the school server the equivalent rows already arrive in `deleted`.
+4. Never widen scope from the client: `scope` is read-only output, and a `scope`/`role` value in a query, header or body is ignored.
+
+Write-side identity: for `attendance` and `grades` the row's `class_id` must be a class/group of the actor **and** the `student_id` must really be a member of it; `internships`/`discipline` follow the same membership rule. A mismatch is `403 student_not_in_class` (a class outside the actor's schedule is still `403 out_of_scope`), and a batch that contains one such operation is refused atomically. Cover: `tests/roster-213.js` (RI-01..RI-13: school server + real HTTP + PGlite/RLS with two tenants).

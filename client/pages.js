@@ -906,7 +906,7 @@ PAGES.attendance = (params) => {
     const classes = sortBy(list('classes').filter(c => S.role !== 'teacher' || mine.has(Number(c.id))), 'name');
     return pageHead('حضور و غیاب', 'کلاس را انتخاب کنید') + card(classes.length
       ? `<div class="list">${classes.map(c => {
-          const n = list('users').filter(u => rosterStudent(u) && Number(u.class_id) === Number(c.id)).length;
+          const n = classRosterCount(c.id);
           const done = attendanceFor(c.id, date).length;
           return `<a class="item" href="#/attendance/${c.id}">
             <div class="grow"><div class="t">${esc(c.name)}</div><div class="s">${fa(n)} دانش‌آموز · ${fa(c.grade || '')}</div></div>
@@ -915,7 +915,7 @@ PAGES.attendance = (params) => {
       : empty('کلاسی به شما تخصیص نیافته است.'));
   }
 
-  const roster = sortBy(list('users').filter(u => rosterStudent(u) && Number(u.class_id) === clsId), 'name');
+  const roster = classRoster(clsId);
   const existing = new Map(attendanceFor(clsId, date).map(a => [Number(a.student_id), a]));
   const cls = byId('classes', clsId) || {};
   const draft = S.attDraft && S.attDraft.key === clsId + ':' + date ? S.attDraft : (S.attDraft = { key: clsId + ':' + date, map: new Map() });
@@ -1145,8 +1145,9 @@ PAGES.grades = (params) => {
     if (!terms.includes(sel.term)) sel.term = terms[0];
     const retakeOnly = scheme === 'numeric' && sel.term === RETAKE_TERM;
     const retakeIds = retakeOnly ? new Set(retakeRows(sel.class, sel.subject).map(r => Number(r.student_id))) : null;
-    const roster = sortBy(list('users').filter(u => rosterStudent(u) && Number(u.class_id) === Number(sel.class)
-      && (!retakeIds || retakeIds.has(Number(u.id)))), 'name');
+    /* ردیف ۲۱۲: دانش‌آموز گروه «پایه + رشته» (بی‌کلاس) هم در برگهٔ نمرهٔ گروهش هست —
+       همان قاعدهٔ واحد `classRoster` همهٔ صفحه‌ها (هم‌قاعده با `classMember` اپ بومی). */
+    const roster = classRoster(sel.class).filter(u => !retakeIds || retakeIds.has(Number(u.id)));
     const subject = byId('subjects', sel.subject) || {};
     const existing = new Map(list('grades')
       .filter(g => Number(g.class_id) === Number(sel.class) && Number(g.subject_id) === Number(sel.subject) && String(g.term) === String(sel.term))
@@ -1229,7 +1230,10 @@ PAGES.students = () => {
   const myClasses = new Set(list('schedule').filter(s => Number(s.teacher_id) === Number(S.user.id)).map(s => Number(s.class_id)));
   /* ردیف ۱۸۷: همهٔ دانش‌آموزان فقط برای مدیر/معاون (سرور هم همین را می‌دهد) */
   const all = S.role === 'manager';
-  const students = sortBy(list('users').filter(u => rosterStudent(u) && (all || myClasses.has(Number(u.class_id)))), 'name');
+  /* ردیف ۲۱۲: دبیر دانش‌آموزان گروه‌های پایه+رشتهٔ خودش را هم می‌بیند (کلاس‌محور
+     `class_id` داشت؛ رشته‌محور ندارد و فهرستش خالی می‌ماند). */
+  const myField = u => [...myClasses].some(id => placeMemberOfClass(byId('classes', id), u));
+  const students = sortBy(list('users').filter(u => rosterStudent(u) && (all || myClasses.has(Number(u.class_id)) || myField(u))), 'name');
   const q = (S.q || '').trim();
   const rows = students.filter(s => !q || String(s.name).includes(q));
   return `${pageHead(all ? 'دانش‌آموزان مدرسه' : 'دانش‌آموزان من', fa(students.length) + ' نفر', '')}
@@ -1698,7 +1702,52 @@ function gradeKey(v) {
   const l = typeof impGradeLevel === 'function' ? impGradeLevel(v) : 0;
   return l ? 'L' + l : defKey(v);
 }
-function rosterStudent(u) { return u && u.role === 'student' && u.active !== false && u.active !== 0; }
+/* «دانش‌آموزِ غیرفعال/حذف‌شده» — یک تعریف، نه چند تعریف.
+   سرور همین فیلد را جاهای مختلف متفاوت می‌خواند: `server/index.js` صفر و
+   `false` را غیرفعال می‌داند، `server/scope.js` رشتهٔ `'false'` را، و
+   `server/roster.js` فقط `false`/`deleted: true`. مرورگر همهٔ شکل‌های شناخته‌شده
+   را غیرفعال می‌شمارد تا هیچ‌کدام از این ردیف‌ها در فهرست/شمارش نیاید. */
+function inactiveStudentRow(u) {
+  if (!u) return true;
+  const a = u.active;
+  if (a === false || a === 0 || a === 'false' || a === '0') return true;
+  const d = u.deleted;
+  return d === true || d === 'true';
+}
+function rosterStudent(u) { return !!u && u.role === 'student' && !inactiveStudentRow(u); }
+/* عضویت در «گروه پایه + رشته» — مدرسهٔ رشته‌محور (هنرستان/متوسطهٔ دوم) برای دانش‌آموز
+   «کلاس» نمی‌سازد؛ او با پایه و رشته جایش را پیدا می‌کند. همان قاعده‌ای که
+   `server/roster.js` (`memberOfClass`) و `classMember` اپ بومی دارند:
+   `class_id` خودِ دانش‌آموز همیشه مقدم است، دانش‌آموز غیرفعال/حذف‌شده و
+   «نیازمند پیگیری» عضو هیچ گروهی نیست، و کلاس/اتاق بدون پایه و رشته گروه ندارد. */
+function placeMemberOfClass(cls, u) {
+  if (!cls || !u) return false;
+  if (String(cls.kind || '') === 'room') return false;
+  if (!rosterStudent(u)) return false;
+  if (Number(u.class_id) || 0) return false;
+  if (String(u.followup_reason || '').trim()) return false;
+  const g = String(cls.grade || '').trim();
+  const b = String(cls.branch || '').trim();
+  if (!g || !b) return false;
+  const ug = gradeKey(u.grade);
+  const ub = defKey(u.field || u.branch);
+  return ug !== '' && ub !== '' && ug === gradeKey(g) && ub === defKey(b);
+}
+/* یک قاعده برای «دانش‌آموزان یک کلاس/گروه» در همهٔ صفحه‌ها: `class_id` خودش،
+   یا عضویت گروه پایه+رشته (`placeMemberOfClass`). پیش‌تر هر صفحه فیلتر خودش
+   را داشت: بعضی `active !== false` (ردیفِ `active: 0` را جا می‌گذاشتند)، بعضی
+   هیچ فیلتری نداشتند — پس شمارِ کلاس با فهرست همان کلاس یکی نبود، کارنامه
+   دانش‌آموز غیرفعال را چاپ می‌کرد و در مدرسهٔ رشته‌محور فهرست گروه خالی بود. */
+function classRoster(classId) {
+  const cls = byId('classes', classId) || {};
+  return sortBy(list('users').filter(u => rosterStudent(u) &&
+    (Number(u.class_id) === Number(classId) || placeMemberOfClass(cls, u))), 'name');
+}
+function classRosterCount(classId) {
+  const cls = byId('classes', classId) || {};
+  return list('users').filter(u => rosterStudent(u) &&
+    (Number(u.class_id) === Number(classId) || placeMemberOfClass(cls, u))).length;
+}
 function stuPlace(u) {
   const c = u.class_id ? byId('classes', u.class_id) : null;
   const inCls = c && String(c.kind || '') !== 'room';
@@ -1764,7 +1813,7 @@ PAGES.classes = () => {
   if (S.role !== 'manager') return pageHead('کلاس‌ها') + empty('دسترسی ندارید.');
   const all = sortBy(list('classes'), 'name');
   const subjects = sortBy(list('subjects'), 'name');
-  const countOf = id => list('users').filter(u => rosterStudent(u) && Number(u.class_id) === Number(id)).length;
+  const countOf = id => classRosterCount(id);
   /* گروه‌های خودکارِ ورود دسته‌ایِ قدیمی (kind='group') دیگر کلاس نیستند؛
      کلاس فقط چیزی است که مدیر خودش ساخته است. */
   const rooms = sortBy(all.filter(c => String(c.kind || '') === 'room'), 'name');
@@ -2150,7 +2199,7 @@ PAGES.reports = () => {
 };
 
 function classReportTable(classId) {
-  const roster = sortBy(list('users').filter(u => rosterStudent(u) && Number(u.class_id) === Number(classId)), 'name');
+  const roster = classRoster(classId);
   const subs = [...new Set(list('grades').filter(g => Number(g.class_id) === Number(classId)).map(g => g.subject_id))]
     .sort((a, b) => alphaCompare((byId('subjects', a) || {}).name, (byId('subjects', b) || {}).name));
   const att = list('attendance').filter(a => Number(a.class_id) === Number(classId));
@@ -2782,7 +2831,10 @@ function actCrefAdd(pick, presetReason) {
   /* ردیف ۲۲۳: «ارجاع خودکار» — علت از سیگنال‌های تحلیل خودکار پر می‌شود؛ مدیر/دبیر فقط تأیید می‌کند */
   const preset = String(presetReason || '').trim();
   const mine = S.role === 'teacher' ? myTeachClassIds() : null;
-  const studs = sortBy(list('users').filter(u => rosterStudent(u) && (!mine || mine.has(Number(u.class_id)))), 'name');
+  /* ردیف ۲۱۲: دبیر دانش‌آموز گروه «پایه + رشته»ٔ کلاس‌های خودش را هم می‌بیند */
+  const inScope = u => !mine || mine.has(Number(u.class_id))
+    || [...mine].some(id => placeMemberOfClass(byId('classes', id), u));
+  const studs = sortBy(list('users').filter(u => rosterStudent(u) && inScope(u)), 'name');
   S.modalTitle = 'ارجاع به مشاور';
   modal(`<form data-form="cref">
     <label class="field"><span>دانش‌آموز</span><select class="input" name="student_id" required>
@@ -3593,7 +3645,9 @@ async function actAttendanceSave(classId, bell) {
     /* اگر چیزی دستی تغییر نکرده، همه «حاضر» فرض می‌شوند */
   }
   const date = todayISO();
-  const roster = list('users').filter(u => rosterStudent(u) && Number(u.class_id) === Number(classId));
+  /* ردیف ۲۱۲: یک قاعده برای «دانش‌آموزان این کلاس/گروه» — همان `classRoster`
+     همهٔ صفحه‌ها (کلاس خودش یا گروه پایه+رشته؛ غیرفعال/حذف‌شده هیچ‌کدام). */
+  const roster = classRoster(classId);
   const existing = new Map(attendanceFor(classId, date).map(a => [Number(a.student_id), a]));
   /* ردیف ۱۹۷ Q10: روز تعطیل/غیرحضوری ⇒ غیبت و تأخیر ثبت نمی‌شود (سرور هم day_off می‌دهد) */
   const off = dayOffOf(date);
@@ -3714,7 +3768,7 @@ function actLeaveAdd() {
   /* ردیف ۱۹۷: مدیر برای هر دانش‌آموز ثبت می‌کند (تماس تلفنی ولی)؛ ولی فقط برای فرزند خودش */
   const manager = S.role === 'manager';
   const kids = S.role === 'parent' ? myChildren()
-    : manager ? sortBy(list('users').filter(u => rosterStudent(u)), 'name') : [S.user];
+    : manager ? sortBy(list('users').filter(rosterStudent), 'name') : [S.user];
   S.modalTitle = manager ? 'ثبت مرخصی دانش‌آموز' : 'درخواست مرخصی';
   modal(`<form data-form="leave">
     <label class="field"><span>دانش‌آموز</span><select class="input" name="student_id">

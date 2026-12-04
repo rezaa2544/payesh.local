@@ -55,6 +55,20 @@ function diagLoginKey(u) {
 function diagUsers() { return list('users'); }
 function diagName(u) { return String((u && (u.name || u.full_name)) || '؟'); }
 
+/* هر مجموعه‌ای که ردیفش با `student_id` به یک حساب دانش‌آموز گره خورده است.
+   یک فهرست، دو کاربرد: (۱) انتقالِ کامل هنگام ادغام دو حساب، (۲) یافتنِ
+   ردیف‌های یتیم. اگر پیش‌تر یک مجموعه این‌جا جا می‌ماند، ادغام حساب تکراری
+   ردیف‌های آن را روی حسابِ پاک‌شده جا می‌گذاشت و همان ردیف‌ها بعداً به‌صورت
+   «ردیفِ وابسته به دانش‌آموزِ پاک‌شده» درمی‌آمدند. */
+const DIAG_STUDENT_COLLECTIONS = [
+  ['grades', 'نمره'],
+  ['attendance', 'حضور'],
+  ['discipline', 'انضباطی'],
+  ['leaves', 'مرخصی'],
+  ['internships', 'کارآموزی'],
+  ['counselor_refs', 'ارجاع مشاور'],
+];
+
 /* ── آزمون‌ها ─────────────────────────────────────────────────────
    هر آزمون: { id, cat, title, desc, severity, safe, check(), fix(), guide }
    check() → { ok:true } یا { ok:false, count, items, msg }
@@ -136,7 +150,7 @@ const DIAG_CHECKS = [
     id: 'dup-person', cat: 'data', severity: 'critical', safe: false,
     title: 'کاربر تکراری (یک نفر، دو حساب)',
     desc: 'هم‌نام + هم‌شماره یا هم‌کدملی یا هم‌تاریخ تولد — احتمالاً یک نفر دو بار ثبت شده',
-    guide: 'با «ادغام» حساب دوم را در اولی جمع کنید: نمرات، حضور، مرخصی و پیوند ولی منتقل می‌شوند و حساب تکراری حذف می‌شود.',
+    guide: 'با «ادغام» حساب دوم را در اولی جمع کنید: نمرات، حضور، انضباطی، مرخصی، کارآموزی، ارجاع مشاور و پیوند ولی منتقل می‌شوند و حساب تکراری حذف می‌شود.',
     check() {
       const by = Object.create(null);
       for (const u of diagUsers()) {
@@ -202,6 +216,37 @@ const DIAG_CHECKS = [
       const bad = list('parent_links').filter(l => !byId('users', l.parent_id) || !byId('users', l.student_id));
       return bad.length
         ? { ok: false, count: bad.length, items: bad.slice(0, 20), msg: bad.length + ' پیوند ولی به کاربرِ پاک‌شده اشاره می‌کند' }
+        : { ok: true };
+    },
+  },
+
+  {
+    /* ردیف‌های وابسته به «دانش‌آموز» که صاحبشان دیگر در فهرست کاربران نیست.
+       منبع این وضعیت: حذفِ حساب. سرور مدرسه هنگام حذف کاربر فقط خودِ حساب و
+       پیوندهای ولی را پاک می‌کند؛ نمره/حضور/انضباطی/مرخصی/کارآموزی/ارجاع
+       مشاورِ او می‌مانند. پیش از این هیچ‌جا دیده نمی‌شدند: در کارنامه و
+       میانگین‌های کلاس شمرده می‌شدند ولی نامی برای نمایش نداشتند.
+       تعمیر خودکار ندارد: پاک‌کردنِ این ردیف‌ها نابودیِ داده است و انتقالشان
+       فقط با تصمیم انسان (ادغام یا ساختن دوبارهٔ حساب) معنا دارد. */
+    id: 'orphan-student-row', cat: 'data', severity: 'warning', safe: false,
+    title: 'ردیفِ وابسته به دانش‌آموزِ پاک‌شده',
+    desc: 'نمره، حضور، انضباطی، مرخصی، کارآموزی یا ارجاع مشاوری که به دانش‌آموزی اشاره می‌کند که دیگر در فهرست کاربران نیست',
+    guide: 'اگر حساب اشتباهی حذف شده، همان حساب را دوباره بسازید تا ردیف‌ها دوباره به آن برگردند؛ اگر حساب تکراری بود، با «ادغام» ردیف‌هایش را به حساب درست منتقل کنید. تا آن موقع این ردیف‌ها در میانگین و شمارش‌های کلاس می‌آیند ولی نامی برای نمایش ندارند.',
+    check() {
+      const bad = [];
+      for (const [collection, label] of DIAG_STUDENT_COLLECTIONS) {
+        for (const row of list(collection)) {
+          if (row.student_id == null) continue;
+          if (byId('users', row.student_id)) continue;
+          bad.push({ id: row.id, collection, student_id: row.student_id, label });
+        }
+      }
+      return bad.length
+        ? {
+          ok: false, count: bad.length,
+          msg: bad.length + ' ردیف به دانش‌آموزی اشاره می‌کند که در فهرست کاربران نیست',
+          items: bad.slice(0, 50).map(x => ({ id: x.id, name: x.label + ' #' + x.id, note: 'دانش‌آموز ' + x.student_id })),
+        }
         : { ok: true };
     },
   },
@@ -486,18 +531,20 @@ function diagMergeUsers(keepId, dropIds) {
   patch.followup_reason = ''; /* ردیف ۲۰۵: خالی، نه حذف (سرور ادغام می‌کند) */
   putLocal('users', patch);
 
-  /* ۲) داده‌های وابسته منتقل می‌شوند */
+  /* ۲) داده‌های وابسته منتقل می‌شوند — از فهرستِ واحد، تا هیچ مجموعه‌ای جا نماند */
   let moved = 0;
   for (const id of drops) {
-    for (const g of list('grades').filter(x => Number(x.student_id) === id)) { putLocal('grades', Object.assign({}, g, { student_id: Number(keepId) })); moved += 1; }
-    for (const a of list('attendance').filter(x => Number(x.student_id) === id)) { putLocal('attendance', Object.assign({}, a, { student_id: Number(keepId) })); moved += 1; }
+    for (const [collection] of DIAG_STUDENT_COLLECTIONS) {
+      for (const row of list(collection).filter(x => Number(x.student_id) === id)) {
+        putLocal(collection, Object.assign({}, row, { student_id: Number(keepId) }));
+        moved += 1;
+      }
+    }
     for (const l of list('parent_links').filter(x => Number(x.student_id) === id)) {
       const dup = list('parent_links').some(x => Number(x.parent_id) === Number(l.parent_id) && Number(x.student_id) === Number(keepId));
       if (dup) removeLocal('parent_links', l.id);
       else { putLocal('parent_links', Object.assign({}, l, { student_id: Number(keepId) })); moved += 1; }
     }
-    for (const d of list('discipline').filter(x => Number(x.student_id) === id)) { putLocal('discipline', Object.assign({}, d, { student_id: Number(keepId) })); moved += 1; }
-    for (const lv of list('leaves').filter(x => Number(x.student_id) === id)) { putLocal('leaves', Object.assign({}, lv, { student_id: Number(keepId) })); moved += 1; }
     /* حساب تکراری حذف می‌شود (تنها حذفِ این عملیات) */
     removeLocal('users', id);
   }
@@ -534,7 +581,7 @@ function diagAct(act, el, id) {
           <button class="btn sm" data-act="diag-merge-open" data-id="${diagEsc(it.key)}" data-check="${c.id}">ادغام</button>
         </td></tr>`;
       }
-      const note = it.reason || it.nid || (it.score != null ? 'نمره ' + it.score : '') || it.key || '';
+      const note = it.reason || it.note || it.nid || (it.score != null ? 'نمره ' + it.score : '') || it.key || '';
       return `<tr><td>${fa(i + 1)}</td><td>${diagEsc(it.name || it.key || '—')}</td>
         <td class="small muted">${diagEsc(note)}</td><td></td></tr>`;
     }).join('');
@@ -560,7 +607,7 @@ function diagAct(act, el, id) {
     S.modalTitle = 'ادغام کاربران تکراری';
     const opts = gid => grp.map(u => `<option value="${u.id}" ${Number(u.id) === Number(gid) ? 'selected' : ''}>${diagEsc(diagName(u))} — ${diagEsc(u.phone || u.national_id || '')}</option>`).join('');
     return modal(`<div class="small" style="line-height:2">
-        این ${fa(grp.length)} حساب احتمالاً یک نفرند. یکی را «اصلی» انتخاب کنید؛ نمرات، حضور، مرخصی و پیوند والدین بقیه به آن منتقل و بقیه حذف می‌شوند.
+        این ${fa(grp.length)} حساب احتمالاً یک نفرند. یکی را «اصلی» انتخاب کنید؛ نمرات، حضور، انضباطی، مرخصی، کارآموزی، ارجاع مشاور و پیوند والدین بقیه به آن منتقل و بقیه حذف می‌شوند.
       </div>
       <label class="field"><span>حساب اصلی (نگه داشته می‌شود)</span>
         <select class="input" id="diag-keep">${opts(grp[0].id)}</select></label>

@@ -21,6 +21,8 @@ const transfer = require('./transfer');
 const crypto = require('node:crypto');
 const scopeMod = require('./scope');
 const policy = require('./policy');
+/* ردیف ۲۱۳: خلاصهٔ اسکوپ و فهرست درون‌اسکوپ (همان قاعدهٔ سرور محلی) */
+const roster = require('./roster');
 const privacy = require('./privacy'); /* row 88: export role allowlist, tombstone retention, cross-school refusal */
 const fc = require('./field-crypto'); /* ردیف ۸۷: فیلدهای حساس در jsonb مهرشده‌اند */
 
@@ -697,6 +699,9 @@ async function upsertProduct(pool, tenantId, { collection, id, data = {}, base_v
       const cur = await c.query(`select data from ${PRODUCT_TABLE} where collection = $1 and record_id = $2`, [col, rid]);
       const verdict = scopeMod.canWriteRow(scope, col, Object.assign({}, clean, { id: rid }), cur.rows.length ? cur.rows[0].data : null);
       if (!verdict.ok) throw new TenancyError(verdict.error, 403, { collection: col, id: rid });
+      /* ردیف ۲۱۳: هویت دانش‌آموزِ ردیف (کلاس/گروه) — پیش از هر نوشتن */
+      const who = await scopeMod.rosterVerdict(c, scope, col, Object.assign({}, clean, { id: rid }));
+      if (who && !who.ok) throw new TenancyError(who.error, 403, { collection: col, id: rid });
     }
     const out = await upsertInTx(c, col, rid, clean, base_version);
     return out.conflict ? { conflict: true, version: out.version, data: null } : { conflict: false, row: out.row };
@@ -713,6 +718,9 @@ async function deleteProduct(pool, tenantId, { collection, id, claims = null }) 
       const curData = cur.rows.length ? cur.rows[0].data : null;
       const verdict = scopeMod.canWriteRow(scope, col, curData || {}, curData);
       if (!verdict.ok) throw new TenancyError(verdict.error, 403, { collection: col, id: Number(id) });
+      /* ردیف ۲۱۳: حذف هم هویت ردیف را بررسی می‌کند (نه فقط کلاس) */
+      const who = await scopeMod.rosterVerdict(c, scope, col, curData || {});
+      if (who && !who.ok) throw new TenancyError(who.error, 403, { collection: col, id: Number(id) });
     }
     return deleteInTx(c, col, Number(id));
   });
@@ -769,6 +777,9 @@ async function applyOps(pool, tenantId, { ops = [], device_id = null, claims = n
         const target = p.type === 'del' ? (existing || {}) : Object.assign({}, p.payload, { id: p.id });
         const verdict = scopeMod.canWriteRow(scope, p.collection, target, existing);
         if (!verdict.ok) throw new TenancyError(verdict.error, 403, { uid: p.uid, collection: p.collection, id: p.id });
+        /* ردیف ۲۱۳: هویت دانش‌آموز در ردیف (همان قاعدهٔ سرور محلی) */
+        const who = await scopeMod.rosterVerdict(c, scope, p.collection, target);
+        if (who && !who.ok) throw new TenancyError(who.error, 403, { uid: p.uid, collection: p.collection, id: p.id });
       }
     }
     const applied = [];
@@ -935,7 +946,7 @@ async function compressFeed(pool, tenantId, { hotDays = FEED_DEFAULT_HOT_DAYS } 
 }
 
 /* خواندن صفحه‌ای feed از مکان‌نمای seq — دقیقاً یک‌بار، بدون تکرار/جاافتادگی */
-async function listFeed(pool, tenantId, { sinceSeq = 0, collection = null, limit = FEED_DEFAULT_LIMIT, claims = null } = {}) {
+async function listFeed(pool, tenantId, { sinceSeq = 0, collection = null, limit = FEED_DEFAULT_LIMIT, claims = null, scopeVersion = null } = {}) {
   const since = Number(sinceSeq);
   if (!Number.isFinite(since) || since < 0) throw new TenancyError('bad_since_seq', 400);
   const lim = Math.max(1, Math.min(FEED_MAX_LIMIT, Number(limit) || FEED_DEFAULT_LIMIT));
@@ -964,13 +975,59 @@ async function listFeed(pool, tenantId, { sinceSeq = 0, collection = null, limit
     }));
     /* ردیف ۵۷: فیلدهای رازگونهٔ users فقط برای مدیر در feed می‌آیند */
     const feedRows = scope ? rows.map(r => scrubUsersRow(scope, r)) : rows;
+    /* ردیف ۲۱۳: فهرست درون‌اسکوپ (users/classes) در هر pull — تغییر عضویت
+       (دبیر تازه، جابه‌جایی دانش‌آموز) ردیف تازه در feed ندارد؛ بدون این
+       بخش، نسخهٔ محلی دستگاه فهرست کهنه/خالی می‌ماند. idempotent و کران‌دار
+       به اندازهٔ فهرست همان کاربر، با همان اسکوپ/allowlist. دستگاه شناخته‌شده
+       با `scope_version` برابر، دوباره نمی‌گیرد. */
+    const summary = scope ? roster.scopeSummary(scope) : null;
+    const sameScope = !!(summary && scopeVersion != null && String(scopeVersion) === summary.version);
+    const rosterRows = scope && !sameScope ? await scopedRoster(c, scope) : null;
     return {
       rows: feedRows, count: feedRows.length, more,
       next_seq: rows.length ? rows[rows.length - 1].seq : since,
-      scope: scope ? { role: scope.role, all: scope.all } : { role: 'internal', all: true },
+      scope: summary || { role: 'internal', all: true },
+      roster: rosterRows,
       limits: { max_limit: FEED_MAX_LIMIT, default_keep_days: FEED_DEFAULT_KEEP_DAYS },
     };
   });
+}
+
+/* ردیف ۲۱۳: ردیف‌های فهرست (کلاس‌ها و دانش‌آموزان درون اسکوپ) — همان شکل
+   ردیف feed بدون seq/op، تا کلاینت با همان مسیر putMany بنویسد. */
+async function scopedRoster(c, scope) {
+  const users = [];
+  const classes = [];
+  const studentIds = (scope.studentIds || []).map(Number).filter(n => Number.isInteger(n) && n > 0);
+  const classIds = (scope.classIds || []).map(Number).filter(n => Number.isInteger(n) && n > 0);
+  if (!scope.all && scopeMod.canReadCollection(scope, 'users') && !(scope.grantRead || []).includes('users')) {
+    const ids = [...new Set([Number(scope.uid), ...studentIds])].filter(n => Number.isInteger(n) && n > 0);
+    if (ids.length) {
+      const q = await c.query(
+        `select collection, record_id, version, data, deleted_at, updated_at
+           from ${PRODUCT_TABLE} r
+          where collection = 'users' and deleted_at is null and record_id = any($1::bigint[])
+          order by record_id asc`, [ids]
+      );
+      for (const row of q.rows) {
+        const pr = scrubUsersRow(scope, productRowOf(row));
+        users.push({ collection: 'users', id: pr.id, version: pr.version, data: pr.data });
+      }
+    }
+  }
+  if (!scope.all && scopeMod.canReadCollection(scope, 'classes') && classIds.length) {
+    const q = await c.query(
+      `select collection, record_id, version, data, deleted_at, updated_at
+         from ${PRODUCT_TABLE} r
+        where collection = 'classes' and deleted_at is null and record_id = any($1::bigint[])
+        order by record_id asc`, [classIds]
+    );
+    for (const row of q.rows) {
+      const pr = productRowOf(row);
+      classes.push({ collection: 'classes', id: pr.id, version: pr.version, data: pr.data });
+    }
+  }
+  return { users, classes };
 }
 
 /* retention: حذف ردیف‌های قدیمی‌تر از پنجرهٔ نگه‌داری — فقط همان مستأجر (RLS) */

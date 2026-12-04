@@ -7,6 +7,7 @@
 const crypto = require('node:crypto');
 const { nowISO, normalizeMobile } = require('./util');
 const policy = require('./policy');
+const roster = require('./roster');
 const tenantCtx = require('./tenant-context');
 const auth = require('./auth');
 const convergence = require('./convergence');
@@ -46,6 +47,140 @@ function normalizePhone(v) {
     .replace(/[٠-٩]/g, d => '٠١٢٣٤٥٦٧٨٩'.indexOf(d))
     .replace(/\D/g, '');
 }
+
+/* ── ردیف ۲۱۳: اسکوپ عضویت‌محور و تغییر فهرست ─────────────────────────
+   چرا: pull فقط ردیف‌های «تغییرکرده» را می‌فرستد. وقتی عضویت عوض می‌شود
+   (دبیر تازه به گروهی منصوب می‌شود، دانش‌آموز از گروهی می‌رود)، ردیف
+   دانش‌آموزان ممکن است قدیمی‌تر از مکان‌نمای همان دستگاه باشد و هرگز نرسد
+   (فهرست خالی می‌ماند)؛ برعکسش هم ردیفِ کسی که دیگر در اسکوپ نیست در نسخهٔ
+   محلی می‌ماند. پس:
+     ۱) هر pull بلوک `scope` را می‌آورد: کلاس‌ها/دانش‌آموزان/«پایه + رشته»ها
+        با یک نسخهٔ کوتاه. تغییر نسخه = عضویت عوض شده.
+     ۲) ردیف‌های users و classes درون اسکوپ همیشه (و برای دستگاهِ شناخته‌شده
+        با `scope_version` متفاوت، برنامه هم) دوباره فرستاده می‌شوند —
+        idempotent و کران‌دار به اندازهٔ فهرست همان کاربر.
+   مجوز تغییر نمی‌کند: هر ردیف پیش از فرستادن از همان `rowInScope` می‌گذرد و
+   `users` همان allowlist همیشگی را دارد؛ مدیر (`all`) هیچ ردیف اضافه‌ای
+   نمی‌گیرد (دلتا برایش کامل است). */
+const scopeInfo = (scope) => roster.scopeSummary(scope);
+
+/* ردیف‌هایی که به‌خاطر عضویت (نه تغییر) هم فرستاده می‌شوند */
+const ROSTER_COLLECTIONS = ['users', 'classes'];
+const SCOPE_CHANGE_COLLECTIONS = ['schedule'];
+/* کالکشن‌هایی که ردیفشان به یک دانش‌آموز بسته است (ایندکس ref2 = student_id) */
+const STUDENT_REF_COLLECTIONS = ['attendance', 'grades', 'leaves', 'internships', 'parent_links'];
+/* ترتیب پیمایش برای حذف‌های عضویتی (کالکشن‌های بی‌ایندکس، آخر) */
+const SCOPE_PRUNE_SCAN = ['discipline'];
+
+function appendScopeRows(store, actor, scope, list, collections, names) {
+  const grantedUsers = !!(scope.grantRead && scope.grantRead.has('users'));
+  for (const name of names) {
+    if (!list.includes(name)) continue;
+    if (name === 'users' && grantedUsers) continue;   /* نواحی تمام‌مدرسه‌ای: دلتا کامل است */
+    if (scope.grantRead && scope.grantRead.has(name)) continue; /* تیک «کل مدرسه»: دلتا کامل است */
+    if (!policy.collectionAllowed(name)) continue;
+    if (!policy.canReadFor(Object.assign({}, actor.user, { role: actor.role }), name)) continue;
+    const out = collections[name] || [];
+    if (out.length >= ROW_LIMIT) continue;
+    const have = new Set(out.map(r => Number(r.id)));
+    const extra = [];
+    for (const row of store.all(name)) {
+      const id = Number(row.id);
+      if (have.has(id)) continue;
+      if (!policy.rowInScope(scope, name, row)) continue;
+      /* همان قاعدهٔ دلتا: users غیرمدیر فقط allowlist (هویتی فقط ردیف خودش) */
+      const data = name === 'users' && actor.role !== 'manager'
+        ? policy.scrubUserFor({ id: scope.selfId }, Object.assign({}, row))
+        : Object.assign({}, row);
+      extra.push(data);
+      if (out.length + extra.length >= ROW_LIMIT) break;
+    }
+    if (extra.length) collections[name] = out.concat(extra);
+  }
+}
+
+/* ── ردیف ۲۱۳: برداشتن ردیف‌هایی که از اسکوپ بیرون رفتند ───────────────
+   وقتی دانش‌آموزی از کلاس/گروه یک دبیر بیرون می‌رود (یا پیوند ولی حذف
+   می‌شود)، هیچ ردیفی «تغییر» نکرده تا به دستگاه برسد؛ نسخهٔ محلی فهرست
+   کهنه را نگه می‌داشت. سرور اسکوپِ همان دستگاه را در متادیتا نگه می‌دارد و
+   در اولین pull پس از تغییر، ردیف‌های بیرون‌رفته را در همان `deleted`
+   قرارداد می‌فرستد (کلاینت فقط از نسخهٔ محلی برمی‌دارد؛ حذف سمت سرور
+   نیست). فقط ردیف‌هایی که دیگر واقعاً در اسکوپ نیستند و نقش حق خواندنشان
+   را دارد. */
+const SCOPE_SNAP_PREFIX = 'scope:snap:';
+function scopeSnapshotOf(store, deviceId) {
+  if (!deviceId) return null;
+  const v = store.getMeta(SCOPE_SNAP_PREFIX + String(deviceId), null);
+  return v && typeof v === 'object' && v.version ? v : null;
+}
+function saveScopeSnapshot(store, deviceId, info) {
+  if (!deviceId) return;
+  store.setMeta(SCOPE_SNAP_PREFIX + String(deviceId), {
+    version: info.version,
+    student_ids: info.student_ids,
+    class_ids: info.class_ids,
+    at: nowISO(),
+  });
+}
+function scopeRemovals(store, actor, scope, info, prev, existing) {
+  const out = [];
+  if (!prev || prev.version === info.version) return out;
+  const canRead = (name) => policy.collectionAllowed(name) &&
+    policy.canReadFor(Object.assign({}, actor.user, { role: actor.role }), name);
+  const seen = new Set((existing || []).map(d => String(d.collection) + ':' + Number(d.id)));
+  const push = (collection, id) => {
+    const key = collection + ':' + Number(id);
+    if (seen.has(key)) return;
+    seen.add(key);
+    out.push({ collection, id: Number(id), at: nowISO() });
+  };
+  const curStudents = new Set((info.student_ids || []).map(Number));
+  const curClasses = new Set((info.class_ids || []).map(Number));
+  const goneStudents = (prev.student_ids || []).map(Number).filter(id => id > 0 && !curStudents.has(id));
+  const goneClasses = (prev.class_ids || []).map(Number).filter(id => id > 0 && !curClasses.has(id));
+
+  if (goneStudents.length) {
+    if (canRead('users')) {
+      for (const sid of goneStudents) {
+        const row = store.get('users', sid);
+        if (row && !policy.rowInScope(scope, 'users', row)) push('users', sid);
+      }
+    }
+    for (const name of STUDENT_REF_COLLECTIONS) {
+      if (!canRead(name)) continue;
+      for (const sid of goneStudents) {
+        for (const row of store.byRef(name, 'ref2', sid)) {
+          if (!policy.rowInScope(scope, name, row)) push(name, row.id);
+        }
+      }
+    }
+    for (const name of SCOPE_PRUNE_SCAN) {
+      if (!canRead(name)) continue;
+      const gone = new Set(goneStudents);
+      for (const row of store.all(name)) {
+        if (gone.has(Number(row.student_id)) && !policy.rowInScope(scope, name, row)) push(name, row.id);
+      }
+    }
+  }
+  if (goneClasses.length) {
+    if (canRead('classes')) {
+      for (const cid of goneClasses) {
+        const row = store.get('classes', cid);
+        if (row && !policy.rowInScope(scope, 'classes', row)) push('classes', cid);
+      }
+    }
+    for (const name of ['schedule', 'attendance', 'grades']) {
+      if (!canRead(name)) continue;
+      for (const cid of goneClasses) {
+        for (const row of store.byRef(name, 'ref1', cid)) {
+          if (!policy.rowInScope(scope, name, row)) push(name, row.id);
+        }
+      }
+    }
+  }
+  return out;
+}
+
 
 function pull(store, actor, params) {
   /* قرارداد Sync v1: نامِ رسمی AC «since_seq» است؛ «since» هم نام قدیمی و
@@ -103,9 +238,28 @@ function pull(store, actor, params) {
     }
   }
 
+  /* ردیف ۲۱۳: عضویت فهرست (نه فقط تغییر ردیف) — بلوک scope، فرستادن دوبارهٔ
+     ردیف‌های users/classes درون اسکوپ (و در تغییر اسکوپ، برنامه)، و برداشتن
+     ردیف‌هایی که از اسکوپ بیرون رفتند (همان `deleted` قرارداد). */
+  const info = scopeInfo(scope);
+  const deviceId = actor.device ? actor.device.id : null;
+  if (!scope.all) {
+    const known = params.scope_version == null ? null : String(params.scope_version);
+    const changed = known !== null && known !== info.version;
+    const prev = scopeSnapshotOf(store, deviceId);
+    if (prev && prev.version !== info.version) {
+      for (const row of scopeRemovals(store, actor, scope, info, prev, deleted)) deleted.push(row);
+    }
+    /* دستگاهِ ناشناخته (نسخه نمی‌فرستد) یا نسخهٔ کهنه ⇒ فهرست کامل؛ نسخهٔ برابر ⇒
+       ردیف تکراری نمی‌فرستیم (همان چیزی که دستگاه دارد). */
+    if (known === null || changed) appendScopeRows(store, actor, scope, list, collections, ROSTER_COLLECTIONS);
+    if (changed) appendScopeRows(store, actor, scope, list, collections, SCOPE_CHANGE_COLLECTIONS);
+    if (!prev || prev.version !== info.version) saveScopeSnapshot(store, deviceId, info);
+  }
+
   /* ردیف ۴۲ — ETag: اثر انگشت پایدارِ همین پاسخ. درخواست تکراری با همان
      مکان‌نما و همان If-None-Match ⇒ 304 بدون بدنه (صفر بایت داده). */
-  const etagSeed = JSON.stringify({ s: since, i: sinceId, m: more, ns: nextSince, ni: nextId, c: collections, d: deleted });
+  const etagSeed = JSON.stringify({ s: since, i: sinceId, m: more, ns: nextSince, ni: nextId, c: collections, d: deleted, sv: info.version });
   const etag = 'W/"' + crypto.createHash('sha1').update(etagSeed).digest('base64url').slice(0, 22) + '"';
 
   return {
@@ -119,6 +273,8 @@ function pull(store, actor, params) {
     next_id: more ? nextId : null,
     more,
     limits: { row_limit: ROW_LIMIT, max_ops: MAX_OPS },
+    /* ردیف ۲۱۳: عضویت مؤثر همین کاربر (کلاس‌ها/دانش‌آموزان/پایه+رشته) + نسخه */
+    scope: info,
     collections,
     deleted,
   };
@@ -232,6 +388,9 @@ function push(store, actor, body, ctx = {}) {
   const applied = [];
   const conflicts = [];
   const rejected = [];
+  /* ردیف ۲۱۳: گروه‌های دبیر در همین بسته یک بار حساب می‌شود (نه برای هر ردیف
+     از یک push؛ ۲۰۰ ردیف حضور نباید ۲۰۰ بار کل کاربران را بخواند). */
+  const writeOpts = role === 'teacher' ? { groups: roster.teacherGroups(store, actor.user) } : undefined;
 
   for (const op of ops) {
     const uid = String(op && op.uid || '');
@@ -399,7 +558,7 @@ function push(store, actor, body, ctx = {}) {
 
     /* F‑05: زمینهٔ مستأجر فقط از سرور/نشست — هیچ school_id/tenant_id کلاینتی پذیرفته نمی‌شود */
     incoming = tenantCtx.stamp(incoming, actor);
-    const gate = policy.canWriteRow(store, actor.user, role, collection, incoming, existing);
+    const gate = policy.canWriteRow(store, actor.user, role, collection, incoming, existing, writeOpts);
     if (!gate.ok) { rejected.push({ uid, error: gate.error }); continue; }
 
     let saved;

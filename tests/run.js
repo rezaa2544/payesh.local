@@ -6241,6 +6241,15 @@ async function waitFor(fn, ms = 15000) {
       console.log('    ' + r.stdout.trim().split('\n').pop());
     });
 
+  /* ── ردیف ۲۱۲: یک کاربر/یک دانش‌آموز در همهٔ بخش‌ها هم‌خوان می‌ماند (نقش، فهرست، پیوند ولی) ── */
+  await test('ردیف ۲۱۲: ویرایش/حذف یک دانش‌آموز یا ولی در یک بخش، در همهٔ بخش‌ها همان است (فهرست فعال‌ها، ادغام حساب تکراری، پیوند ولی)',
+    async () => {
+      const { spawnSync } = require('child_process');
+      const r = spawnSync(process.execPath, [path.join(ROOT, 'tests/xfeature-user-student-consistency.js')], { encoding: 'utf8', cwd: ROOT });
+      assert.strictEqual(r.status, 0, 'xfeature-user-student-consistency: ' + (r.stdout || '') + (r.stderr || ''));
+      console.log('    ' + r.stdout.trim().split('\n').pop());
+    });
+
   /* ── ردیف ۱۴۶: شکل نام کاربری در فرم‌های ورود/راه‌اندازی/نجات وب (هم‌قاعده با سرور و اپ بومی) ── */
   await test('ردیف ۱۴۶: فرم ورود وب نام کاربری لاتین را می‌پذیرد؛ شکل نادرست در ورود/راه‌اندازی/نجات هیچ درخواستی نمی‌فرستد', async () => {
     const { JSDOM } = require('jsdom');
@@ -6498,6 +6507,17 @@ async function waitFor(fn, ms = 15000) {
     assert.strictEqual(r.status, 0, 'release-build-stability: ' + (r.stdout || '') + (r.stderr || ''));
     console.log('    ' + r.stdout.trim().split('\n').pop());
   });
+  /* ── ردیف ۲۱۳: یک هویت دانش‌آموز/کاربر در همهٔ امکانات — کلاس و «پایه + رشته» ──
+     اسکوپ دبیر/ولی، نوشتن نمره و حضور با هویت درست، فهرست تازه در pull پس از
+     تغییر عضویت، و همان قاعده در Gateway با RLS و جداسازی مستأجر. */
+  await test('ردیف ۲۱۳: دانش‌آموز/کاربر یک هویت در همهٔ امکانات — اسکوپ «پایه + رشته» در سرور محلی و Gateway، نمره/حضور با هویت درست، فهرست تازه و حذف عضویتی در pull (دبیر و ولی)، جداسازی مستأجر (۱۵ بررسی)',
+    async () => {
+      const { spawnSync } = require('child_process');
+      const r = spawnSync(process.execPath, ['--experimental-sqlite', '--disable-warning=ExperimentalWarning', path.join(ROOT, 'tests/roster-213.js')], { encoding: 'utf8', cwd: ROOT, timeout: 180000 });
+      assert.strictEqual(r.status, 0, 'roster-213: ' + (r.stdout || '').split('\n').filter(l => /^FAIL|^ROSTER-213/.test(l)).join('\n') + (r.stderr || ''));
+      console.log('    ' + r.stdout.trim().split('\n').pop());
+    });
+
   childExited = true;
   child.kill('SIGTERM');
   await new Promise(r => setTimeout(r, 300));

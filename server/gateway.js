@@ -508,6 +508,8 @@ async function handle(req, res, url) {
       const src = await readSource(deviceId, tenantId);
       const out = await tenancy.listFeed(src.pool, tenantId, {
         sinceSeq, collection: url.searchParams.get('collection'), limit, claims,
+        /* ردیف ۲۱۳: نسخهٔ عضویتی که دستگاه دارد (اختیاری) */
+        scopeVersion: url.searchParams.get('scope_version'),
       });
       return json(res, 200, Object.assign({ ok: true, schema_version: 1, instance: INSTANCE, clamped_limit: limit }, out,
         { limits: { max_limit: PULL_MAX, default_limit: 200 }, read_from: src.decision.target, read_reason: src.decision.reason }),

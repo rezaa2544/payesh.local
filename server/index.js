@@ -1138,7 +1138,12 @@ async function api(req, res, url, ip) {
       const keep = (asked.length ? asked : schools.FREE_CORE_READ).filter(x => schools.FREE_CORE_READ.includes(x));
       cols = keep.length ? keep.join(',') : '-';
     }
-    const out = sync.pull(store, actor, { since: q.get('since'), since_seq: q.get('since_seq'), since_id: q.get('since_id'), collections: cols });
+    const out = sync.pull(store, actor, {
+      since: q.get('since'), since_seq: q.get('since_seq'), since_id: q.get('since_id'),
+      collections: cols,
+      /* ردیف ۲۱۳: دستگاه می‌گوید کدام نسخهٔ عضویت را دارد (اختیاری) */
+      scope_version: q.get('scope_version'),
+    });
     /* ردیف ۴۲: درخواست بدون تغییر ⇒ ۳۰۴ با بدنهٔ خالی. مکان‌نمای مرکب
        (since, since_id) بخشی از ETag است، پس ۳۰۴ هرگز دادهٔ جامانده را
        پنهان نمی‌کند. */

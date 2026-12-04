@@ -852,12 +852,10 @@ async function syncNow(silent = true) {
     try {
       const data = await window.PayeshPhone.pullData(S.user);
       if (data && !data.missing) {
-        for (const c of Object.keys(data.collections || {})) {
-          const rows = data.collections[c] || [];
-          if (!S.data[c]) S.data[c] = new Map();
-          for (const r of rows) S.data[c].set(Number(r.id), r);
-        }
-        S.lastSync = data.at || S.lastSync;
+        /* همان مسیرِ مشترکِ pull (applyPulled) — پیش‌تر این‌جا حلقهٔ جداگانه‌ای
+           بود که «فرزندان من» و مدرسه/کاربر را به‌روز نمی‌کرد؛ نتیجه: ولی
+           پس از همگام‌سازیِ دستی پیوند تازه/لغوشده را نمی‌دید. */
+        applyPulled(data);
         saveCache();
         if (!silent) toast('اطلاعات تازه شد', 'ok');
       } else if (!silent) toast('صندوقچهٔ ابری هنوز چیزی ندارد', 'err');
@@ -902,23 +900,39 @@ const liveState = { at: null, changes: 0, error: null };
 
 /* «فرزندان من» برای ولی — دادهٔ گوشی فقط فرزندان همان ولی را می‌آورد
    (data/person/<id>.json → children)، پس همان‌جا پیوند والد ساخته می‌شود
-   تا همهٔ صفحه‌های ولی (خانه، مرخصی، پرونده) درست کار کنند. */
+   تا همهٔ صفحه‌های ولی (خانه، مرخصی، پرونده) درست کار کنند.
+   فهرستِ `children` مرجع است، نه فقط «افزودن»: اگر مدرسه پیوند ولی را لغو
+   کند یا حساب دانش‌آموز پاک شود، همان فهرست کوتاه‌تر (یا خالی) برمی‌گردد و
+   پیوندِ ساختگیِ فرزندِ رفته باید از این دستگاه برود — وگرنه ولی هنوز
+   نام/پرونده/مرخصیِ دانش‌آموزی را می‌دید که دیگر به او وصل نیست.
+   فقط پیوندهای ساختگیِ همین دستگاه (`_local`، شناسهٔ منفی) پاک می‌شوند؛
+   پیوندهای واقعیِ سرور (شناسهٔ مثبت) دست‌نخورده می‌مانند و اگر فیلد
+   `children` اصلاً نیامده باشد (undefined) هیچ داوری‌ای نمی‌کنیم. */
 function applyChildren(children) {
-  if (!Array.isArray(children) || !children.length) return false;
+  if (!Array.isArray(children)) return false;
   const me = S.user && S.user.id != null ? Number(S.user.id) : null;
   if (me == null) return false;
   if (!S.data.users) S.data.users = new Map();
   if (!S.data.parent_links) S.data.parent_links = new Map();
   let changed = false;
+  const keep = new Set();
   for (const child of children) {
     if (!child || child.id == null) continue;
     const id = Number(child.id);
+    keep.add(id);
     if (!S.data.users.has(id)) { S.data.users.set(id, Object.assign({ role: 'student' }, child)); changed = true; }
     const linkId = -(id);   /* شناسهٔ محلی پایدار و منفی: با سرور تعارض ندارد */
     if (!S.data.parent_links.has(linkId)) {
       S.data.parent_links.set(linkId, { id: linkId, parent_id: me, student_id: id, _local: true });
       changed = true;
     }
+  }
+  for (const link of [...S.data.parent_links.values()]) {
+    if (!link || !link._local) continue;
+    if (Number(link.parent_id) !== me) continue;
+    if (keep.has(Number(link.student_id))) continue;
+    S.data.parent_links.delete(Number(link.id));
+    changed = true;
   }
   return changed;
 }
