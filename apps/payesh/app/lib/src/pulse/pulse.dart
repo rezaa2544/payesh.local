@@ -46,7 +46,6 @@ final class PulseNavItem {
 /// Web sidebar order (client/pages.js `navConfig`): pages not listed keep their own order after.
 const List<String> pulseNavOrder = [
   'today',
-  'board',
   'users',
   'students',
   'followup',

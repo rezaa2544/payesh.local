@@ -37,7 +37,6 @@ List<(String, String, String, String)> webNavConfig(String? role) =>
     switch (role == null ? null : permRole(role)) {
       'manager' => const [
         ('home', 'home', 'داشبورد', 'today'),
-        ('board', 'home', 'داشبورد کوییک', 'board'),
         ('users', 'users', 'کاربران', 'users'),
         ('followup', 'alert', 'پیگیری', 'followup'),
         ('classes', 'school', 'کلاس‌ها', 'classes'),

@@ -4,7 +4,6 @@ import 'package:payesh_sync/payesh_sync.dart';
 import 'package:payesh_ui/payesh_ui.dart';
 
 import '../accounts/accounts_screen.dart';
-import '../board/board_screen.dart';
 import '../classes/classes_screen.dart';
 import '../counselor/cqueue_screen.dart';
 import '../counselor/family_counsel_screens.dart';
@@ -82,20 +81,6 @@ final List<SchoolPageSpec> schoolPages = [
         sync: a.sync,
         onRetry: a.onRetry,
       ),
-    ),
-  ),
-  SchoolPageSpec(
-    id: 'board',
-    wave: SchoolWave.reports,
-    label: 'داشبورد کوییک',
-    icon: Icons.dashboard_customize_outlined,
-    roles: const {'manager', 'vice', 'deputy'},
-    build: (a) => BoardScreen(
-      source: a.source,
-      role: a.role,
-      uid: a.uid,
-      sync: a.sync as ValueNotifier<SyncStatus>,
-      onRetry: a.onRetry,
     ),
   ),
   SchoolPageSpec(
@@ -694,7 +679,6 @@ class _PulseHomeState extends State<_PulseHome> {
 /// Row 165: home section of each page (daily work · school management · system & account).
 const Map<String, String> schoolPageGroups = {
   'home': 'daily',
-  'board': 'daily',
   'followup': 'daily',
   'record': 'daily',
   'users': 'school',

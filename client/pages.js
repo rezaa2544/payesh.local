@@ -82,7 +82,7 @@ function isPhoneMode() { return typeof PHONE_MODE !== 'undefined' && PHONE_MODE;
    (هم‌تراز با permRole در اپ نیتیو و با تست roles_187). */
 const NAV_GROUPS = {
   manager: [
-    ['', [['home', '🏠', 'داشبورد'], ['board', '🎨', 'داشبورد کوییک']]],
+    ['', [['home', '🏠', 'داشبورد']]],
     ['کارهای روزانه', [['followup', '⚠️', 'پیگیری'], ['leaves', '📨', 'مرخصی‌ها'], ['pmsgs', '💬', 'پیام اولیا'], ['cqueue', '📨', 'ارجاع مشاور'], ['announcements', '📢', 'اطلاعیه‌ها'], ['fees', '💰', 'هزینه‌ها'], ['sms', '✉️', 'پیامک']]],
     ['پیکربندی', [['users', '👥', 'کاربران'], ['classes', '🏛️', 'کلاس‌ها'], ['schedule', '🗓️', 'برنامهٔ هفتگی']]],
     ['خروجی', [['reports', '📑', 'گزارش‌ها'], ['attendance-report', '✅', 'حضور']]],

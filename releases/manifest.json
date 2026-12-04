@@ -1,18 +1,18 @@
 {
-  "version": "1.3.0",
-  "built_at": "2026-12-04T08:38:19.203Z",
+  "version": "1.3.1",
+  "built_at": "2026-12-04T18:32:30.542Z",
   "notes": [
-    "افزودن «داشبورد کوییک» برای مدیر و معاون با سه صحنهٔ واقعی (مالی، برنامه و تقویم جلالی، مدیریت) و کلید «تغییر حالت»."
+    "حذف داشبورد کوییک از منوی وب و اپلیکیشن بومی (اندروید و ویندوز) و بازگشت به ظاهر پیش‌فرض."
   ],
   "shell": {
-    "android": "1.3.0"
+    "android": "1.3.1"
   },
   "files": [
     {
       "path": "client/app.js",
       "kind": "client",
-      "sha256": "33d1455591fe68938ef36304693e0fed7e07933d533ef72525181eb07cd77d14",
-      "size": 272639
+      "sha256": "23e26a40bba2020b3db0e8c2cc7d10537bd5ec6305a8e070b732b09e3c405896",
+      "size": 272519
     },
     {
       "path": "client/authz.js",
@@ -161,8 +161,8 @@
     {
       "path": "client/pages.js",
       "kind": "client",
-      "sha256": "8883b3cec61bf7e592fabe8b400039071ea3c3d54586397f715a67e5cdb78c0c",
-      "size": 361539
+      "sha256": "eddeeb196b1454de3eeb98106fc44110a3365067bb35b5e5dfecbcdb49192bf0",
+      "size": 361491
     },
     {
       "path": "client/provider-postgrest.js",
@@ -245,7 +245,7 @@
     {
       "path": "package.json",
       "kind": "server",
-      "sha256": "53769c278360da09c2c9f9a10b939a094113e7909488289ffe0191b360251058",
+      "sha256": "facfab5ec51e8c4f502bd454ac6975bab09addb3c87a62693979260c61af8f97",
       "size": 8705
     },
     {
@@ -733,7 +733,7 @@
     "client": 38,
     "server": 82
   },
-  "client_size": 1884073,
+  "client_size": 1883905,
   "server_size": 1343469,
-  "total_size": 3227542
+  "total_size": 3227374
 }
