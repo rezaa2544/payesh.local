@@ -106,10 +106,14 @@ void main() {
       expect(find.text('کار روزانه'), findsNothing);
       expect(find.byKey(const Key('pulse-page-home')), findsOneWidget);
       expect(find.byKey(const Key('dash-topbar')), findsOneWidget);
-      // row 180 design 2: four pages and «بیشتر» on a phone
-      for (final k in ['home', 'users', 'followup', 'classes', 'more']) {
+      // row 180 design 2: four pages and «بیشتر» on a phone (row 197: «داشبورد کوییک»
+      // sits right after «امروز», so «کلاس‌ها» moves into the «بیشتر» sheet)
+      for (final k in ['home', 'board', 'users', 'followup', 'more']) {
         expect(navOf(k), findsOneWidget, reason: k);
       }
+      expect(navOf('classes'), findsNothing);
+      await revealNav(tester, 'classes');
+      expect(navOf('classes'), findsOneWidget);
       expect(find.text('sync-v1'), findsNothing);
       expect(find.text('نسخهٔ بومی پایش'), findsNothing);
       expect(find.byKey(const Key('home-footer')), findsNothing);

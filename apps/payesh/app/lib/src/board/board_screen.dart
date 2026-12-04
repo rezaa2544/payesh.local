@@ -343,7 +343,8 @@ class _FinanceScene extends StatelessWidget {
                           mainAxisSize: MainAxisSize.min,
                           children: [
                             Container(
-                              height: 64 * (m.total / maxMonth).clamp(0.06, 1.0),
+                              height:
+                                  64 * (m.total / maxMonth).clamp(0.06, 1.0),
                               decoration: BoxDecoration(
                                 color: m.total > 0 ? Web.primary : Web.line,
                                 borderRadius: BorderRadius.circular(6),
@@ -677,10 +678,13 @@ class _AdminScene extends StatelessWidget {
                 link: 'پیام اولیا',
                 onLink: () => PulseInline.go(context, 'pmsgs'),
               ),
-              TextField(
-                key: const Key('qlb-admin-filter'),
-                decoration: webInput(hint: 'جست‌وجو در ملاقات‌ها…'),
-                onChanged: controller.setFilter,
+              FieldBox(
+                width: kFieldSearch,
+                child: TextField(
+                  key: const Key('qlb-admin-filter'),
+                  decoration: webInput(hint: 'جست‌وجو در ملاقات‌ها…'),
+                  onChanged: controller.setFilter,
+                ),
               ),
               const SizedBox(height: 10),
               if (appts.isEmpty)
