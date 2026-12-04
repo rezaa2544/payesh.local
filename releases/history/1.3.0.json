@@ -12,8 +12,8 @@
     {
       "path": "client/app.js",
       "kind": "client",
-      "sha256": "ee605c3a5eea81e049c16854de3f623e3d0ab8f53b73ceb95d39017ad778978b",
-      "size": 272862
+      "sha256": "6c5e5fa76e9ca410f79a2bd3f5cac0ea3f86c1a4aed073d608ebc2fd3ae2da8d",
+      "size": 272639
     },
     {
       "path": "client/authz.js",
@@ -246,7 +246,7 @@
     {
       "path": "package.json",
       "kind": "server",
-      "sha256": "fea10c5b90a3f68d7f871949c63085fc6a11f11f1b60ea5d4a6f8deb5e642c52",
+      "sha256": "53769c278360da09c2c9f9a10b939a094113e7909488289ffe0191b360251058",
       "size": 8705
     },
     {
