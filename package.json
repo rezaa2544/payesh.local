@@ -1,6 +1,6 @@
 {
   "name": "payesh-local",
-  "version": "1.3.1",
+  "version": "1.3.2",
   "private": true,
   "description": "پایش-لوکال — سامانهٔ مدیریت مدرسه، درون‌مدرسه‌ای و آفلاین (Node + SQLite)",
   "type": "commonjs",
@@ -75,7 +75,10 @@
     "test:pull57": "node --experimental-sqlite --disable-warning=ExperimentalWarning tests/pull-leak-57.js",
     "test:pentest57": "node --experimental-sqlite --disable-warning=ExperimentalWarning tests/pentest-57-sync-leak.js",
     "test:pitr50": "node tests/pitr-50.js",
-    "test:pitr50:evidence": "bash docs/cloud/reports/evidence/run-50-pitr.sh"
+    "test:pitr50:evidence": "bash docs/cloud/reports/evidence/run-50-pitr.sh",
+    "version:check": "node tools/release/sync-version.mjs --check",
+    "release:check": "node tools/release/agent-release.mjs check-source",
+    "test:agent-release": "node --test tests/agent-release.test.mjs"
   },
   "license": "MIT",
   "devDependencies": {

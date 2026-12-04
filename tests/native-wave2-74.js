@@ -40,7 +40,7 @@ const F = {
   unit: 'apps/payesh/packages/payesh_sync/test/attendance_test.dart',
   widget: 'apps/payesh/app/test/attendance_wave2_test.dart',
   it: 'apps/payesh/packages/payesh_sync/test/attendance_it_test.dart',
-  ci: '.github/workflows/native-client.yml',
+  ci: '.github/agent-workflow-reference/native-client.yml',
   doc: 'docs/cloud/74-native-wave2-attendance.md',
 };
 

@@ -1,18 +1,18 @@
 {
-  "version": "1.3.1",
-  "built_at": "2026-12-04T18:32:30.542Z",
+  "version": "1.3.2",
+  "built_at": "2026-12-04T19:28:59.751Z",
   "notes": [
-    "حذف داشبورد کوییک از منوی وب و اپلیکیشن بومی (اندروید و ویندوز) و بازگشت به ظاهر پیش‌فرض."
+    "اصلاح انتشار به‌روزرسانی همهٔ نسخه‌ها، هم‌ترازکردن نسخهٔ اپ‌ها و انتقال ساخت و انتشار به ایجنت‌ها بدون GitHub Actions."
   ],
   "shell": {
-    "android": "1.3.1"
+    "android": "1.3.2"
   },
   "files": [
     {
       "path": "client/app.js",
       "kind": "client",
-      "sha256": "23e26a40bba2020b3db0e8c2cc7d10537bd5ec6305a8e070b732b09e3c405896",
-      "size": 272519
+      "sha256": "9663f856c98fa77856c000856519a257655136cab97c1ab4074026f1114b2750",
+      "size": 272435
     },
     {
       "path": "client/authz.js",
@@ -245,8 +245,8 @@
     {
       "path": "package.json",
       "kind": "server",
-      "sha256": "facfab5ec51e8c4f502bd454ac6975bab09addb3c87a62693979260c61af8f97",
-      "size": 8705
+      "sha256": "f821952d42c2a6a2a460f18ee336c5e380733f0b5edc67331d8ba0de778d2879",
+      "size": 8917
     },
     {
       "path": "server/academic-year.js",
@@ -733,7 +733,7 @@
     "client": 38,
     "server": 82
   },
-  "client_size": 1883905,
-  "server_size": 1343469,
-  "total_size": 3227374
+  "client_size": 1883821,
+  "server_size": 1343681,
+  "total_size": 3227502
 }

@@ -17,7 +17,7 @@
    کاربردهای مجاز [M] (ارجاع به «هدف واقعی» یا خودِ تعریف برچسب) در ALLOW
    ثبت شده‌اند؛ هر افزودن [M] تازه باید دلیل خودش را این‌جا داشته باشد.
 
-   اجرا: node tests/labels-gate-55.js   (در CI: همان خط در .github/workflows/build.yml)
+   اجرا: node tests/labels-gate-55.js   (در CI: همان خط در .github/agent-workflow-reference/build.yml)
    ═══════════════════════════════════════════════════════════════════ */
 const fs = require('node:fs');
 const path = require('node:path');

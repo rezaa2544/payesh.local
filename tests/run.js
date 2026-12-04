@@ -707,7 +707,7 @@ async function waitFor(fn, ms = 15000) {
       assert.strictEqual(crypto.createHash('sha256').update(bytes).digest('hex'), file.sha256,
         'هش فایل با مانیفست می‌خواند: ' + file.path);
     }
-    const workflow = fs.readFileSync(path.join(ROOT, '.github/workflows/build.yml'), 'utf8');
+    const workflow = fs.readFileSync(path.join(ROOT, '.github/agent-workflow-reference/build.yml'), 'utf8');
     assert.ok(/git add client\/app\.js releases\/manifest\.json releases\/history/.test(workflow),
       'نسخهٔ هم‌تراز شدهٔ کلاینت هم همراه مانیفست در main ثبت می‌شود');
   });
@@ -944,7 +944,7 @@ async function waitFor(fn, ms = 15000) {
     assert.ok(ps.includes('WebView2'), 'SDK وب‌ویو در ساخت');
     assert.ok(ps.includes('Payesh.exe'), 'خروجی exe');
     /* ردیف ۱۲۹: ساخت WebView ویندوز فقط کنترل منفی CI است (school-webview-control.yml) و منتشر نمی‌شود */
-    const ci = fs.readFileSync(path.join(ROOT, '.github/workflows/school-webview-control.yml'), 'utf8');
+    const ci = fs.readFileSync(path.join(ROOT, '.github/agent-workflow-reference/school-webview-control.yml'), 'utf8');
     assert.ok(ci.includes('desktop\\build.ps1'), 'CI برنامه را (فقط به‌عنوان کنترل منفی) می‌سازد');
     assert.ok(/^permissions:\n {2}contents: read$/m.test(ci) && !/gh release|softprops/.test(ci), 'کنترل منفی چیزی منتشر نمی‌کند');
   });
@@ -2370,7 +2370,7 @@ async function waitFor(fn, ms = 15000) {
     assert.ok(act.includes('shouldInterceptRequest'), 'سرو دارایی‌ها از داخل APK');
     const gradle = fs.readFileSync(path.join(ROOT, 'install/android/app/build.gradle'), 'utf8');
     assert.ok(gradle.includes('bundleWebAssets'), 'کپی خودکار client/ داخل assets هنگام ساخت');
-    const wf = fs.readFileSync(path.join(ROOT, '.github/workflows/build.yml'), 'utf8');
+    const wf = fs.readFileSync(path.join(ROOT, '.github/agent-workflow-reference/build.yml'), 'utf8');
     assert.ok(wf.includes('assets/www/app.js'), 'CI وجود فایل‌های برنامه در APK را بررسی می‌کند');
   });
 
@@ -2524,7 +2524,7 @@ async function waitFor(fn, ms = 15000) {
     const gradle = fs.readFileSync(path.join(ROOT, 'install/android/app/build.gradle'), 'utf8');
     assert.ok(/enableV2Signing true/.test(gradle) && /enableV3Signing true/.test(gradle),
       'امضای v2 و v3 (استاندارد گوگل) روشن است');
-    const wf = fs.readFileSync(path.join(ROOT, '.github/workflows/build.yml'), 'utf8');
+    const wf = fs.readFileSync(path.join(ROOT, '.github/agent-workflow-reference/build.yml'), 'utf8');
     assert.ok(/gradle assembleRelease/.test(wf), 'نسخهٔ انتشار (release) ساخته می‌شود، نه debug');
     assert.ok(!/gradle assembleDebug/.test(wf), 'دیگر نسخهٔ debug منتشر نمی‌شود');
     assert.ok(/Verified using v\$v scheme/.test(wf) && /for v in 2 3/.test(wf), 'ساخت بدون امضای v2/v3 متوقف می‌شود');
@@ -5140,12 +5140,12 @@ async function waitFor(fn, ms = 15000) {
     assert.ok(/server.{0,3}start\.js/.test(iss), 'حذف نصب ناظر را هم متوقف می‌کند');
     assert.ok(!/Filename:.*start-hidden\.vbs/.test(iss), 'نصب‌کننده دو مالک جدا برای سرور راه نمی‌اندازد');
     /* ردیف ۱۲۹: بستهٔ WebView ویندوز فقط در کنترل منفی ساخته می‌شود و دروازهٔ بومی باید ردش کند */
-    const wf = read('.github/workflows/school-webview-control.yml');
+    const wf = read('.github/agent-workflow-reference/school-webview-control.yml');
     assert.ok(/desktop\/Payesh\.exe/.test(wf) && /payesh-local-windows\.zip/.test(wf),
       'بستهٔ ویندوز همراه برنامهٔ پنجره‌ای ساخته می‌شود (کنترل منفی)');
     assert.ok(/native-independence-gate\.mjs --expect-fail --windows releases\/payesh-local-windows\.zip/.test(wf),
       'دروازهٔ بومی بستهٔ WebView را رد می‌کند');
-    assert.ok(!/payesh-local-windows\.zip|payesh-setup\.exe/.test(read('.github/workflows/build.yml').split('\n').filter((l) => !/^\s*#/.test(l)).join('\n')),
+    assert.ok(!/payesh-local-windows\.zip|payesh-setup\.exe/.test(read('.github/agent-workflow-reference/build.yml').split('\n').filter((l) => !/^\s*#/.test(l)).join('\n')),
       'build.yml دیگر نسخهٔ WebView ویندوز را منتشر نمی‌کند');
 
     /* ۶) اندروید: صفحهٔ اینترنتی داخل قاب برنامه باز نمی‌شود */

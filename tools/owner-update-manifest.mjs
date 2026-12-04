@@ -101,7 +101,9 @@ for (const p of list) {
   if (!fs.existsSync(b)) fs.writeFileSync(b, gz);
   files.push({ path: p, sha256: h, size: raw.length, gz_size: gz.length });
 }
-const m = { schema: SCHEMA, build, commit, files };
+const version = args.version || JSON.parse(fs.readFileSync(new URL('../package.json', import.meta.url), 'utf8')).version;
+if (!/^\d+\.\d+\.\d+$/.test(version)) fail('--version');
+const m = { schema: SCHEMA, version, build, commit, files };
 if (args.android) {
   const a = fs.readFileSync(args.android);
   m.android = { sha256: sha(a), size: a.length };

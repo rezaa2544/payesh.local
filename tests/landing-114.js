@@ -26,8 +26,8 @@ const { pathToFileURL } = require('url');
 const ROOT = path.resolve(__dirname, '..');
 const SITE = path.join(ROOT, 'site');
 const TOOL = path.join(ROOT, 'tools/landing-114.mjs');
-const WF = path.join(ROOT, '.github/workflows/pages.yml');
-const PUBLISH_WF = path.join(ROOT, '.github/workflows/school-native-publish.yml');
+const WF = path.join(ROOT, '.github/agent-workflow-reference/pages.yml');
+const PUBLISH_WF = path.join(ROOT, '.github/agent-workflow-reference/school-native-publish.yml');
 const DOC = path.join(ROOT, 'docs/cloud/114-landing-pages-dns.md');
 const RELEASE_BASE = 'https://github.com/rezaa2544/payesh.local/releases/download/native-continuous/';
 const WEBVIEW_ASSETS = ['payesh-local.apk', 'payesh-setup.exe', 'payesh-local-windows.zip'];
@@ -184,7 +184,7 @@ function checkDnsDoc(doc) {
   await check('LP-03', 'no Cloudflare in the page, build tool or workflow (LP-03; old D-09 revoked by D-53)', () => {
     const files = ['index.html', '404.html', 'version.js', 'register.js'].map(f => ['site/' + f, read(path.join(SITE, f))]);
     files.push(['tools/landing-114.mjs', read(TOOL)]);
-    files.push(['.github/workflows/pages.yml', wf]);
+    files.push(['.github/agent-workflow-reference/pages.yml', wf]);
     for (const [n, t] of files) checkNoCloudflare(n, t);
     return files.length + ' files';
   });

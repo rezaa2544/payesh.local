@@ -76,8 +76,9 @@ void main() {
       multiLine: true,
     ).firstMatch(pub);
     expect(m?.group(1), appVersionBase);
-    final ci = File('../../../.github/workflows/native-client.yml')
-        .readAsStringSync();
+    final ci = File(
+      '../../../.github/agent-workflow-reference/native-client.yml',
+    ).readAsStringSync();
     // ردیف ۱۹۲: CI نسخهٔ تکی را از ریشه (package.json) می‌خواند؛ هیچ اعدادی زیرمسیرهای جدا باقی نماند
     expect(
       ci,

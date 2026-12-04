@@ -1,4 +1,7 @@
 #!/usr/bin/env node
+// Historical contract checks read archived workflow specifications only; they DO NOT prove
+// that an Actions job ran or that the agent release was published. The executable publication
+// gate is tools/release/agent-release.mjs.
 // Row 125 — registry of every installable Payesh program + the "native only" rule (D-49) as a CI check.
 //
 // Registry: docs/cloud/125-installables.json (the only declaration of what is native and what is WebView).
@@ -76,7 +79,7 @@ export function discover(files, read) {
 
 export function workflowAssets(files, read) {
   const out = [];
-  for (const f of files.filter((x) => /^\.github\/workflows\/.*\.ya?ml$/.test(x))) {
+  for (const f of files.filter((x) => /^\.github\/agent-workflow-reference\/.*\.ya?ml$/.test(x))) {
     const names = new Set((stripComments(read(f)).match(ASSET_RE) || []).map(normAsset));
     for (const n of names) out.push({ workflow: f, asset: n });
   }
@@ -119,7 +122,7 @@ export function nativeViolations(files, read, entry) {
 // row 169 (D-50): 'web32-compat' = the 32-bit Windows edition — the SAME Flutter app compiled to JS in a
 // 32-bit Chromium 109 (CEF) program; the owner's limited exception for 32-bit Windows only.
 const DECLARED = new Set(['native', 'webview', 'server', 'web32-compat']);
-export const WEB32 = { policy: 'D-50', tag: 'win32-continuous', workflow: '.github/workflows/win32-publish.yml', gate: 'tools/web32/web32-gate.mjs' };
+export const WEB32 = { policy: 'D-50', tag: 'win32-continuous', workflow: '.github/agent-workflow-reference/win32-publish.yml', gate: 'tools/web32/web32-gate.mjs' };
 const REQUIRED = ['id', 'title_fa', 'platform', 'audience', 'declared', 'status', 'sources', 'entrypoints', 'ui', 'html_css_js_ui', 'browser_engine_at_runtime', 'node_for_ui', 'runs_without_browser', 'capabilities', 'artifacts', 'published', 'row'];
 
 // exact path only (a version number in a file name is normalised to <ver>)
@@ -194,7 +197,7 @@ export function check(files, read, registry, criterion) {
   }
 
   // I-07 / I-10
-  for (const wf of files.filter((x) => /^\.github\/workflows\/.*\.ya?ml$/.test(x))) {
+  for (const wf of files.filter((x) => /^\.github\/agent-workflow-reference\/.*\.ya?ml$/.test(x))) {
     const raw = read(wf); if (!isPublisher(raw)) continue;
     for (const { asset } of wa.filter((x) => x.workflow === wf)) {
       const os = owners(asset); if (!os.length) continue;

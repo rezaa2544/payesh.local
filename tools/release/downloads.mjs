@@ -2,7 +2,7 @@
 // Row 169 — ONE source for every download link a person sees:
 //   * the README block  <!-- downloads:start … --> … <!-- downloads:end -->
 //   * the body of the GitHub release `downloads` (the «Latest» release, kept on top of the Releases page
-//     by .github/workflows/downloads-page.yml).
+//     by .github/agent-workflow-reference/downloads-page.yml).
 // Categories (owner order, row 169): Windows 64-bit · Windows 32-bit · Android · cloud server · checksums.
 // Row 170 (D-51): ONE school app — the school data service (سرور کمکی) travels inside the school-app
 // setups, so there is no separate «server» download (school-server-continuous is technical only).

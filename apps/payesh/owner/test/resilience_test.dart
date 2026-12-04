@@ -562,8 +562,9 @@ void main() {
     test(
       'CI نسخهٔ تکی را از package.json ریشه می‌خواند (build-name + نصب‌کننده)',
       () {
-        final ci = File('../../../.github/workflows/native-client.yml')
-            .readAsStringSync();
+        final ci = File(
+          '../../../.github/agent-workflow-reference/native-client.yml',
+        ).readAsStringSync();
         // نسخهٔ یکپارچهٔ سه‌بخشی: CI هیچ عددی مستقیماً در خودش ندارد؛ همه از package.json ریشه می‌آید
         expect(
           ci,

@@ -67,12 +67,12 @@ function serverAllowedSet(yml) {
 }
 function publishers(over = {}) {
   return {
-    'native-continuous': allowedSet(over.school || read('.github/workflows/school-native-publish.yml')),
-    'school-server-continuous': serverAllowedSet(over.school || read('.github/workflows/school-native-publish.yml')),
-    'owner-continuous': allowedSet(over.owner || read('.github/workflows/owner-native-publish.yml')),
-    continuous: allowedSet(over.cloud || read('.github/workflows/build.yml')),
+    'native-continuous': allowedSet(over.school || read('.github/agent-workflow-reference/school-native-publish.yml')),
+    'school-server-continuous': serverAllowedSet(over.school || read('.github/agent-workflow-reference/school-native-publish.yml')),
+    'owner-continuous': allowedSet(over.owner || read('.github/agent-workflow-reference/owner-native-publish.yml')),
+    continuous: allowedSet(over.cloud || read('.github/agent-workflow-reference/build.yml')),
     // row 169 (D-50): the 32-bit Windows edition
-    'win32-continuous': allowedSet(over.win32 || read('.github/workflows/win32-publish.yml')),
+    'win32-continuous': allowedSet(over.win32 || read('.github/agent-workflow-reference/win32-publish.yml')),
   };
 }
 // content-addressed blob bases for the in-app delta updater (not a link a person opens)
@@ -160,7 +160,7 @@ async function live(urls) {
   check('DL-03', 'no third-party download page — the installer file itself', () => checkNoLandingPages(files));
   check('DL-04', 'school APK linked directly wherever the school app is offered', () => {
     assert(pubs['native-continuous'].has('payesh-native.apk'), 'school-native-publish.yml does not always publish payesh-native.apk');
-    const yml = read('.github/workflows/school-native-publish.yml');
+    const yml = read('.github/agent-workflow-reference/school-native-publish.yml');
     assert(/School APK not release-signed[^\n]*\n\s+exit 1/.test(yml), 'publisher must fail closed without a release-signed APK');
     return checkApkOffered(T);
   });
@@ -172,7 +172,7 @@ async function live(urls) {
       ['site → /releases/latest', () => checkReleaseLinks(swap('site/index.html', APK, `https://github.com/${REPO}/releases/latest`), pubs)],
       ['client → bare /releases', () => checkReleaseLinks(swap('client/install.html', APK, `https://github.com/${REPO}/releases`), pubs)],
       ['file the publisher never uploads', () => checkReleaseLinks(swap('README.md', 'payesh-owner.apk)', 'payesh-owner-debug.apk)'), pubs)],
-      ['APK dropped from the school publisher', () => checkReleaseLinks(files, publishers({ school: read('.github/workflows/school-native-publish.yml').replace(/ payesh-native\.apk/g, '') }))],
+      ['APK dropped from the school publisher', () => checkReleaseLinks(files, publishers({ school: read('.github/agent-workflow-reference/school-native-publish.yml').replace(/ payesh-native\.apk/g, '') }))],
       ['Tailscale landing page', () => checkNoLandingPages(swap('server/tunnel.js', 'https://pkgs.tailscale.com/stable/tailscale-setup-latest.exe', 'https://tailscale.com/download/windows'))],
       ['Node.js landing page', () => checkNoLandingPages([['x.html', '<a href="https://nodejs.org/en/download/">node</a>']])],
       ['QR card APK → release page', () => checkApkOffered({ ...T, 'client/pages.js': T['client/pages.js'].replace(APK, TAG) })],

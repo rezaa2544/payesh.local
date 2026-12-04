@@ -245,7 +245,7 @@ const cleanup = (dir) => { try { fs.rmSync(dir, { recursive: true, force: true }
     const nTaint = (taint.match(/^\s+- id: /gm) || []).length;
     assert(nRules >= 6, 'قواعد الگویی کم است: ' + nRules);
     assert(nTaint >= 2, 'قواعد taint کم است: ' + nTaint);
-    const wf = fs.readFileSync(path.join(ROOT, '.github/workflows/build.yml'), 'utf8');
+    const wf = fs.readFileSync(path.join(ROOT, '.github/agent-workflow-reference/build.yml'), 'utf8');
     assert(/test:security48/.test(wf), 'گام CI برای این دروازه نیست');
     assert(fs.existsSync(path.join(ROOT, 'docs/cloud/48-security-scan.md')), 'سند ردیف ۴۸ نیست');
     const pkg = JSON.parse(fs.readFileSync(path.join(ROOT, 'package.json'), 'utf8'));

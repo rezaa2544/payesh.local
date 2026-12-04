@@ -154,7 +154,7 @@ check('W-2', 'release manifest declares INTERNET', () => {
   assert(/<uses-permission android:name="android.permission.INTERNET"\s*\/>/.test(m), 'INTERNET missing in src/main');
   return 'ok';
 });
-const wf = read('.github/workflows/native-client.yml');
+const wf = read('.github/agent-workflow-reference/native-client.yml');
 check('W-3', 'native-client.yml android: secrets → temp keystore, fail-closed control, real-APK check, tag ⇒ release only', () => {
   for (const n of ['secrets.PAYESH_KEYSTORE_B64', 'payesh-native-signing.p12', 'keytool -list', 'PAYESH_NATIVE_REQUIRE_RELEASE_SIGNING=true flutter build apk', 'SIGNING-REQUIRED-CONTROL-OK',
     'aapt2" dump badging', 'apksigner" verify --verbose --print-certs', 'jarsigner -verify -certs', 'tools/android-release-check-76.mjs', "refs/tags/native-v*", 'rm -f "$RUNNER_TEMP/payesh-native-signing.p12"', 'node tests/android-release-76.js']) {
@@ -183,7 +183,7 @@ check('W-5', 'windows job: MSVC app-local, ISCC, silent install → gate 63 + du
   return 'ok';
 });
 check('W-6', 'release-gate passes secrets to the native workflow; policy = Google Play 2026', () => {
-  const rg = read('.github/workflows/release-gate.yml');
+  const rg = read('.github/agent-workflow-reference/release-gate.yml');
   assert(/uses: \.\/\.github\/workflows\/native-client\.yml\n(?:\s*#.*\n)*\s*secrets:(?: inherit|\n(?:.*PAYESH_(?:KEYSTORE|OWNER|WIN)_.*\n)+)/.test(rg), 'native job does not pass the signing secrets');
   const pol = JSON.parse(read('docs/cloud/76-android-release.json'));
   assert(pol.min_target_sdk >= 36 && pol.application_id === 'ir.payesh.school.payesh_app' && pol.required_permissions.includes('android.permission.INTERNET'), JSON.stringify(pol));

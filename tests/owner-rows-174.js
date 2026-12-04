@@ -36,9 +36,9 @@ const read = (p) => fs.readFileSync(path.join(ROOT, p), 'utf8');
   });
 
   await t('R61-02 every release-signing step runs the revoked-certificate gate', () => {
-    const want = { '.github/workflows/build.yml': ['PAYESH_KEYSTORE_PASS'],
-      '.github/workflows/native-client.yml': ['PAYESH_KEYSTORE_PASS', 'PAYESH_OWNER_KEYSTORE_PASS'],
-      '.github/workflows/owner-panel.yml': ['PAYESH_OWNER_KEYSTORE_PASS'] };
+    const want = { '.github/agent-workflow-reference/build.yml': ['PAYESH_KEYSTORE_PASS'],
+      '.github/agent-workflow-reference/native-client.yml': ['PAYESH_KEYSTORE_PASS', 'PAYESH_OWNER_KEYSTORE_PASS'],
+      '.github/agent-workflow-reference/owner-panel.yml': ['PAYESH_OWNER_KEYSTORE_PASS'] };
     for (const [f, vars] of Object.entries(want)) {
       const s = read(f);
       const calls = s.split('\n').filter((l) => /bash tools\/signing-revoked-check\.sh /.test(l));

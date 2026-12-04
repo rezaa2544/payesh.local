@@ -1,7 +1,7 @@
 {
   "id": "row-95/release-gate",
   "version": 1,
-  "workflow": ".github/workflows/release-gate.yml",
+  "workflow": ".github/agent-workflow-reference/release-gate.yml",
   "verdict_job": "verdict",
   "tag_prefix": "native-v",
   "owner_checklist": "docs/release/95-owner-checklist.md",

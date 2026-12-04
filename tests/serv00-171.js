@@ -150,13 +150,13 @@ exec "${realCurl}" "\${a[@]}"
 });
 
 check('SV-03', 'workflows: keep-alive, weekly login, secrets skip, stdin keys, mirror branch', async () => {
-  const wf = read('.github/workflows/serv00-central.yml');
+  const wf = read('.github/agent-workflow-reference/serv00-central.yml');
   assert(/cron: '\*\/10 \* \* \* \*'/.test(wf) && /cron: '17 3 \* \* 1'/.test(wf), 'schedules');
   assert(wf.includes('workflows: [build-and-release]') && wf.includes("github.event.workflow_run.conclusion == 'success'"), 'after release');
   assert((wf.match(/skipped/g) || []).length >= 2, 'no skip without secrets');
   assert(wf.includes("'sh -s' < /tmp/remote.sh") && !/ssh [^\n]*PAYESH_S3_SECRET/.test(wf), 'keys on a command line');
   assert(wf.includes('PAYESH-SETUP-OK') && wf.includes('permissions:\n  contents: read'), 'result / permissions');
-  const mir = read('.github/workflows/directory-mirror.yml');
+  const mir = read('.github/agent-workflow-reference/directory-mirror.yml');
   assert(/git push -qf "[^"]+" directory$/m.test(mir), 'mirror target');
   const dart = read('apps/payesh/packages/payesh_sync/lib/src/school_finder.dart');
   const m = /defaultMirrorUrl = Uri\.parse\(\s*'([^']+)'/.exec(dart);
@@ -164,8 +164,8 @@ check('SV-03', 'workflows: keep-alive, weekly login, secrets skip, stdin keys, m
   assert(mir.includes('school-servers.json') && mir.includes('tools/directory-mirror.mjs'), 'list checked');
   assert(read('tools/directory-mirror.mjs').includes("j.kind !== 'payesh-school-servers'"), 'picker checks the list kind');
   /* no other workflow runs on a push to `directory` */
-  for (const f of fs.readdirSync(path.join(ROOT, '.github/workflows'))) {
-    const t = read('.github/workflows/' + f);
+  for (const f of fs.readdirSync(path.join(ROOT, '.github/agent-workflow-reference'))) {
+    const t = read('.github/agent-workflow-reference/' + f);
     const push = /\n  push:\n((?:    .*\n)+)/.exec(t);
     if (!push) continue;
     const br = /branches: \[([^\]]*)\]/.exec(push[1]);

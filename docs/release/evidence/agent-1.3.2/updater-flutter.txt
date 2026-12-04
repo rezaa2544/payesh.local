@@ -1,0 +1,66 @@
+Resolving dependencies in `/home/user/payesh-investigation/apps/payesh`...
+Downloading packages...
+  _fe_analyzer_shared 103.0.0 (111.0.0 available)
+  analyzer 13.3.0 (14.7.0 available)
+  cli_util 0.6.0 (0.6.2 available)
+  coverage 1.16.0 (1.16.2 available)
+  material_color_utilities 0.13.0 (0.13.1 available)
+  package_config 2.2.0 (3.0.0 available)
+  shelf_packages_handler 3.0.2 (3.0.3 available)
+  shelf_static 1.2.0 (1.2.1 available)
+  sqlite3 3.9.1 (3.9.2 available)
+  test 1.31.1 (1.33.0 available)
+  test_api 0.7.12 (0.7.15 available)
+  test_core 0.6.18 (0.6.21 available)
+Got dependencies in `/home/user/payesh-investigation/apps/payesh`!
+12 packages have newer versions incompatible with dependency constraints.
+Try `flutter pub outdated` for more information.
+00:00 +0: loading /home/user/payesh-investigation/apps/payesh/packages/payesh_update/test/whats_new_179_test.dart
+00:00 +0: /home/user/payesh-investigation/apps/payesh/packages/payesh_update/test/whats_new_179_test.dart: WN-01 version compare
+00:00 +1: /home/user/payesh-investigation/apps/payesh/packages/payesh_update/test/whats_new_179_test.dart: WN-02 audience filter drops empty releases
+00:00 +2: /home/user/payesh-investigation/apps/payesh/packages/payesh_update/test/whats_new_179_test.dart: WN-03 pending: missed releases, first run, up to date
+00:00 +3: /home/user/payesh-investigation/apps/payesh/packages/payesh_update/test/whats_new_179_test.dart: WN-04 generated data: newest first, every release has text
+00:00 +4: /home/user/payesh-investigation/apps/payesh/packages/payesh_update/test/whats_new_179_test.dart: WN-05 gate shows once after update, then never again
+00:00 +5: /home/user/payesh-investigation/apps/payesh/packages/payesh_update/test/whats_new_179_test.dart: WN-06 «همهٔ تغییرات نسخه‌ها» opens the history page
+00:01 +6: /home/user/payesh-investigation/apps/payesh/packages/payesh_update/test/whats_new_179_test.dart: WN-07 no store ⇒ no dialog (tests, local builds)
+00:01 +7: /home/user/payesh-investigation/apps/payesh/packages/payesh_update/test/whats_new_179_test.dart: WN-07 row 180: noteParts / noteIcon follow the web wnParts / wnKind
+00:01 +8: loading /home/user/payesh-investigation/apps/payesh/packages/payesh_update/test/relay_197_test.dart
+00:01 +8: /home/user/payesh-investigation/apps/payesh/packages/payesh_update/test/relay_197_test.dart: relayUri: نشانی GitHub ⇒ همان نام روی سرور مدرسه
+00:01 +9: /home/user/payesh-investigation/apps/payesh/packages/payesh_update/test/relay_197_test.dart: کنترل منفی: GitHub فیلتر و بی‌رله ⇒ «به سرور به‌روزرسانی نرسیدیم» (رفتار پیش از Q05)
+00:01 +10: /home/user/payesh-investigation/apps/payesh/packages/payesh_update/test/relay_197_test.dart: اندروید، GitHub فیلتر: مانیفست و APK از راه سرور مدرسه؛ هش بررسی و نصب
+00:02 +11: /home/user/payesh-investigation/apps/payesh/packages/payesh_update/test/relay_197_test.dart: ویندوز، GitHub فیلتر: فایل‌های تغییرکرده از راه سرور مدرسه و آماده برای اعمال
+00:02 +12: /home/user/payesh-investigation/apps/payesh/packages/payesh_update/test/relay_197_test.dart: رلهٔ دست‌کاری‌شده (APK با هش دیگر) ⇒ نصب نمی‌شود
+00:02 +13: /home/user/payesh-investigation/apps/payesh/packages/payesh_update/test/relay_197_test.dart: سرور مدرسهٔ قدیمی (بی‌رله ⇒ 404) و GitHub باز ⇒ همان GitHub مثل قبل
+00:02 +14: /home/user/payesh-investigation/apps/payesh/packages/payesh_update/test/relay_197_test.dart: رله هنگام دریافت فایل‌ها قطع شد ⇒ ادامه از GitHub
+00:02 +15: loading /home/user/payesh-investigation/apps/payesh/packages/payesh_update/test/payesh_update_test.dart
+00:02 +15: /home/user/payesh-investigation/apps/payesh/packages/payesh_update/test/payesh_update_test.dart: پایداری دریافت قطع شبکه ⇒ تلاش دوباره و موفق (مانیفست و هر فایل)
+00:02 +16: /home/user/payesh-investigation/apps/payesh/packages/payesh_update/test/payesh_update_test.dart: پایداری دریافت تلاش‌ها تمام ⇒ همان خطا؛ خطای غیرگذرا ⇒ بی‌درنگ
+00:02 +17: /home/user/payesh-investigation/apps/payesh/packages/payesh_update/test/payesh_update_test.dart: پایداری دریافت ۴۰۴ لحظهٔ انتشار مانیفست ⇒ دوباره و موفق
+00:02 +18: /home/user/payesh-investigation/apps/payesh/packages/payesh_update/test/payesh_update_test.dart: پایداری دریافت ادامه: فایل‌های سالم دریافت قبلی دوباره دانلود نمی‌شوند
+00:02 +19: /home/user/payesh-investigation/apps/payesh/packages/payesh_update/test/payesh_update_test.dart: پایداری دریافت پیشرفت بایت‌به‌بایت، صعودی و تا انتها
+00:02 +20: /home/user/payesh-investigation/apps/payesh/packages/payesh_update/test/payesh_update_test.dart: پایداری دریافت IoUpdateHttp: پاسخ بریده ⇒ network (گذرا)؛ file:// برای آزمون محلی
+00:03 +21: /home/user/payesh-investigation/apps/payesh/packages/payesh_update/test/payesh_update_test.dart: اعمال و باز شدن دوباره (ویندوز) اسکریپت: همهٔ نمونه‌ها بسته، فایل قفل کنار، باز شدن دوباره در هر حالت
+00:03 +22: /home/user/payesh-investigation/apps/payesh/packages/payesh_update/test/payesh_update_test.dart: اعمال و باز شدن دوباره (ویندوز) نتیجه: last-apply.json ماندگار + پاک کردن فایل‌های کنارگذاشته
+00:03 +23: /home/user/payesh-investigation/apps/payesh/packages/payesh_update/test/payesh_update_test.dart: اعمال و باز شدن دوباره (ویندوز) یک لمس: بررسی؛ لمس بعد: دریافت ⇒ نصب ⇒ بسته شدن (اسکریپت باز می‌کند)
+00:03 +24: /home/user/payesh-investigation/apps/payesh/packages/payesh_update/test/payesh_update_test.dart: اعمال و باز شدن دوباره (ویندوز) خطای دریافت ⇒ لمس دوباره همان‌جا ادامه می‌دهد (نه بررسی از نو)
+00:03 +25: /home/user/payesh-investigation/apps/payesh/packages/payesh_update/test/payesh_update_test.dart: اعمال و باز شدن دوباره (ویندوز) ردیف ۱۹۸-U2: autoUpdate ویندوز — بی‌لمس دریافت؛ کاربر مشغول ⇒ فقط آماده؛ بیکار ⇒ اعمال
+00:03 +26: /home/user/payesh-investigation/apps/payesh/packages/payesh_update/test/payesh_update_test.dart: اعمال و باز شدن دوباره (ویندوز) ردیف ۱۹۸-U2: autoUpdate اندروید — دریافت و نصب پنهان بی‌لمس؛ تکرار نمی‌کند؛ تأیید سیستم فقط یک بار؛ به‌روز ⇒ هیچ
+00:03 +27: /home/user/payesh-investigation/apps/payesh/packages/payesh_update/test/payesh_update_test.dart: اعمال و باز شدن دوباره (ویندوز) ردیف ۱۹۸-U2 گوشی واقعی: نشست پنهانی که اندروید رد کرد پس از مهلت آزاد می‌شود و دور خودکار بعدی دوباره می‌کوشد (دیگر برای همیشه «در حال نصب» نمی‌ماند)
+00:03 +28: /home/user/payesh-investigation/apps/payesh/packages/payesh_update/test/payesh_update_test.dart: اعمال و باز شدن دوباره (ویندوز) ردیف ۱۹۸-U2 شیائومی/POCO: confirm ⇒ تأیید سیستم یک بار در هر اجرا؛ تأیید نزد ⇒ پس از مهلت چراغ «آماده» و لمس دوباره نصب می‌کند
+00:03 +29: /home/user/payesh-investigation/apps/payesh/packages/payesh_update/test/payesh_update_test.dart: اعمال و باز شدن دوباره (ویندوز) اسکریپت شروع نشد ⇒ برنامه باز می‌ماند، پیام فارسی
+00:03 +30: /home/user/payesh-investigation/apps/payesh/packages/payesh_update/test/payesh_update_test.dart: اندروید: APK درون برنامه دریافت با پیشرفت و بررسی هش ⇒ نصب‌کنندهٔ سیستم
+00:03 +31: /home/user/payesh-investigation/apps/payesh/packages/payesh_update/test/payesh_update_test.dart: اندروید: APK درون برنامه بررسی آپدیت سقف زمانی دارد ⇒ روی شبکهٔ آویزان «در حال بررسی» نمی‌ماند
+00:03 +32: /home/user/payesh-investigation/apps/payesh/packages/payesh_update/test/payesh_update_test.dart: اندروید: APK درون برنامه حافظهٔ پر ⇒ پیش از دانلود پیام روشنِ «جا نیست»، نه خطای تجزیه
+00:03 +33: /home/user/payesh-investigation/apps/payesh/packages/payesh_update/test/payesh_update_test.dart: اندروید: APK درون برنامه اجازهٔ نصب نیست ⇒ آماده با راهنما؛ هش ناجور ⇒ خطا و نصب نمی‌شود
+00:03 +34: /home/user/payesh-investigation/apps/payesh/packages/payesh_update/test/payesh_update_test.dart: اندروید: APK درون برنامه ردیف ۱۷۵: نصب بی‌صفحه (silent) ⇒ در حال نصب و پرچم silentInstall؛ پاسخ ناشناخته ⇒ خطا
+00:03 +35: /home/user/payesh-investigation/apps/payesh/packages/payesh_update/test/payesh_update_test.dart: اندروید: APK درون برنامه ساخت تازه‌تر نیست ⇒ به‌روز؛ بدون نصب‌کنندهٔ بومی ⇒ صفحهٔ دانلود
+00:03 +36: /home/user/payesh-investigation/apps/payesh/packages/payesh_update/test/payesh_update_test.dart: چراغ زنده آرام ⇒ بدون پویانمایی؛ دریافت ⇒ هاله می‌تپد و حلقه پر می‌شود
+00:04 +37: /home/user/payesh-investigation/apps/payesh/packages/payesh_update/test/payesh_update_test.dart: چراغ زنده «کاهش حرکت» سیستم ⇒ تپش نه، حلقهٔ پیشرفت بله
+00:04 +38: /home/user/payesh-investigation/apps/payesh/packages/payesh_update/test/payesh_update_test.dart: بررسی خودکار + برچسب‌ها + کانال بومی AutoUpdateCheck: نتیجهٔ قبلی، بررسی پس از first و هر every
+00:04 +39: /home/user/payesh-investigation/apps/payesh/packages/payesh_update/test/payesh_update_test.dart: بررسی خودکار + برچسب‌ها + کانال بومی هر حالت رنگ/برچسب خودش را دارد؛ اندروید بدون نصب‌کننده ⇒ مرورگر
+00:04 +40: /home/user/payesh-investigation/apps/payesh/packages/payesh_update/test/payesh_update_test.dart: بررسی خودکار + برچسب‌ها + کانال بومی ردیف ۱۸۱ (طرح ۲): کپسول «✦ نسخه · تازه‌ها» در پنجرهٔ پهن؛ «تازه‌ها» تاریخچه را باز می‌کند
+00:05 +41: /home/user/payesh-investigation/apps/payesh/packages/payesh_update/test/payesh_update_test.dart: بررسی خودکار + برچسب‌ها + کانال بومی اندروید: ساخت تازه ولی APK منتشر نشده ⇒ به‌روز (پیوند خالی نه)
+00:05 +42: /home/user/payesh-investigation/apps/payesh/packages/payesh_update/test/payesh_update_test.dart: بررسی خودکار + برچسب‌ها + کانال بومی runUpdateNow: به‌روز ⇒ کاری نمی‌کند؛ پوشهٔ پیش‌فرض
+00:05 +43: /home/user/payesh-investigation/apps/payesh/packages/payesh_update/test/payesh_update_test.dart: بررسی خودکار + برچسب‌ها + کانال بومی ChannelApkInstaller: پاسخ‌ها و خطاهای کانال بومی
+00:05 +44: /home/user/payesh-investigation/apps/payesh/packages/payesh_update/test/payesh_update_test.dart: آرگومان‌های --update-from / --update-now
+00:05 +45: All tests passed!

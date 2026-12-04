@@ -1,0 +1,16 @@
+{
+  "_doc": "Agent release policy for the owner app; same SDK/signature requirements as the school app.",
+  "application_id": "ir.payesh.owner",
+  "min_target_sdk": 36,
+  "min_sdk": 21,
+  "require_v1_below_sdk": 24,
+  "required_permissions": [
+    "android.permission.INTERNET",
+    "android.permission.REQUEST_INSTALL_PACKAGES"
+  ],
+  "allowed_permissions": [
+    "android.permission.INTERNET",
+    "android.permission.REQUEST_INSTALL_PACKAGES",
+    "android.permission.UPDATE_PACKAGES_WITHOUT_USER_ACTION"
+  ]
+}

@@ -31,7 +31,7 @@ const assert = (c, m) => { if (!c) throw new Error(m); };
   });
   t('DM-04 workflow uses the picker (no first-hit break)', () => {
     const fs = require('fs');
-    const yml = fs.readFileSync(path.join(ROOT, '.github/workflows/directory-mirror.yml'), 'utf8');
+    const yml = fs.readFileSync(path.join(ROOT, '.github/agent-workflow-reference/directory-mirror.yml'), 'utf8');
     assert(yml.includes('tools/directory-mirror.mjs'), 'workflow does not call the picker');
   });
   t('DM-05 CLI exits 1 when nothing reachable', () => {
@@ -41,7 +41,7 @@ const assert = (c, m) => { if (!c) throw new Error(m); };
 
   t('DM-06 mirror is never used as its own authoritative source', () => {
     const fs = require('fs');
-    const yml = fs.readFileSync(path.join(ROOT, '.github/workflows/directory-mirror.yml'), 'utf8');
+    const yml = fs.readFileSync(path.join(ROOT, '.github/agent-workflow-reference/directory-mirror.yml'), 'utf8');
     const line = yml.split('\n').find(s => /^\s*urls="https:/.test(s));
     assert(line && line.includes('s3.ir-central1.arvanstorage.ir'), 'bucket source missing');
     assert(!line.includes('https://payeshschool.ir/payesh/pub/school-servers.json'), 'mirror alias is a source');

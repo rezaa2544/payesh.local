@@ -16,6 +16,6 @@ for (const entry of fs.readdirSync(path.join(root, 'client'), {withFileTypes:tru
   else if (entry.isDirectory() && entry.name === 'icons') for (const name of fs.readdirSync(path.join(root, 'client', entry.name))) ui.push('icons/' + name);
 }
 for (const name of ui) assert(files.includes(name), 'legacy UI file not cleaned: ' + name);
-const workflow = fs.readFileSync(path.join(root, '.github/workflows/native-client.yml'), 'utf8');
+const workflow = fs.readFileSync(path.join(root, '.github/agent-workflow-reference/native-client.yml'), 'utf8');
 assert(workflow.includes('UPGRADE-LEGACY-UI-CLEANUP-OK'), 'native CI must exercise upgrade cleanup');
 console.log('DATA-SERVICE-UPGRADE-SAFETY-OK known UI files=' + ui.length);

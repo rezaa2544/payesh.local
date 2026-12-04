@@ -37,7 +37,7 @@ const F = {
   widget: 'apps/payesh/app/test/login_wave1_test.dart',
   unit: 'apps/payesh/packages/payesh_sync/test/school_access_test.dart',
   it: 'apps/payesh/packages/payesh_sync/test/school_access_it_test.dart',
-  ci: '.github/workflows/native-client.yml',
+  ci: '.github/agent-workflow-reference/native-client.yml',
   doc: 'docs/cloud/74-native-wave1-login.md',
 };
 const ENDPOINTS = [

@@ -46,18 +46,18 @@
       ],
       "published": [
         {
-          "workflow": ".github/workflows/owner-native-publish.yml",
+          "workflow": ".github/agent-workflow-reference/owner-native-publish.yml",
           "tag": "owner-continuous",
           "asset": "payesh-owner.apk"
         }
       ],
       "gate_evidence": [
         {
-          "workflow": ".github/workflows/native-client.yml",
+          "workflow": ".github/agent-workflow-reference/native-client.yml",
           "line_contains": "--android owner-out/payesh-owner.apk"
         },
         {
-          "workflow": ".github/workflows/owner-native-publish.yml",
+          "workflow": ".github/agent-workflow-reference/owner-native-publish.yml",
           "line_contains": "--android \"$A/payesh-owner.apk\""
         }
       ],
@@ -95,27 +95,27 @@
       ],
       "published": [
         {
-          "workflow": ".github/workflows/owner-native-publish.yml",
+          "workflow": ".github/agent-workflow-reference/owner-native-publish.yml",
           "tag": "owner-continuous",
           "asset": "payesh-owner-windows.zip"
         },
         {
-          "workflow": ".github/workflows/owner-native-publish.yml",
+          "workflow": ".github/agent-workflow-reference/owner-native-publish.yml",
           "tag": "owner-continuous",
           "asset": "payesh-owner-setup.exe"
         }
       ],
       "gate_evidence": [
         {
-          "workflow": ".github/workflows/native-client.yml",
+          "workflow": ".github/agent-workflow-reference/native-client.yml",
           "line_contains": "--windows owner-out/payesh-owner-windows.zip"
         },
         {
-          "workflow": ".github/workflows/native-client.yml",
+          "workflow": ".github/agent-workflow-reference/native-client.yml",
           "line_contains": "--windows \"$dir\" | Tee-Object -FilePath $log -Append"
         },
         {
-          "workflow": ".github/workflows/owner-native-publish.yml",
+          "workflow": ".github/agent-workflow-reference/owner-native-publish.yml",
           "line_contains": "--windows \"$W/payesh-o"
         }
       ],
@@ -150,28 +150,28 @@
       ],
       "published": [
         {
-          "workflow": ".github/workflows/school-native-publish.yml",
+          "workflow": ".github/agent-workflow-reference/school-native-publish.yml",
           "tag": "native-continuous",
           "asset": "payesh-native.apk"
         },
         {
-          "workflow": ".github/workflows/release-gate.yml",
+          "workflow": ".github/agent-workflow-reference/release-gate.yml",
           "tag": "native-v*",
           "asset": "payesh-native.apk"
         },
         {
-          "workflow": ".github/workflows/release-gate.yml",
+          "workflow": ".github/agent-workflow-reference/release-gate.yml",
           "tag": "native-v*",
           "asset": "payesh-native.aab"
         }
       ],
       "gate_evidence": [
         {
-          "workflow": ".github/workflows/native-client.yml",
+          "workflow": ".github/agent-workflow-reference/native-client.yml",
           "line_contains": "--android native-out/payesh-native.apk"
         },
         {
-          "workflow": ".github/workflows/school-native-publish.yml",
+          "workflow": ".github/agent-workflow-reference/school-native-publish.yml",
           "line_contains": "--android pub/payesh-native.apk"
         }
       ],
@@ -208,32 +208,32 @@
       ],
       "published": [
         {
-          "workflow": ".github/workflows/school-native-publish.yml",
+          "workflow": ".github/agent-workflow-reference/school-native-publish.yml",
           "tag": "native-continuous",
           "asset": "payesh-native-setup.exe"
         },
         {
-          "workflow": ".github/workflows/school-native-publish.yml",
+          "workflow": ".github/agent-workflow-reference/school-native-publish.yml",
           "tag": "native-continuous",
           "asset": "payesh-native-windows.zip"
         },
         {
-          "workflow": ".github/workflows/release-gate.yml",
+          "workflow": ".github/agent-workflow-reference/release-gate.yml",
           "tag": "native-v*",
           "asset": "payesh-native-windows.zip"
         }
       ],
       "gate_evidence": [
         {
-          "workflow": ".github/workflows/native-client.yml",
+          "workflow": ".github/agent-workflow-reference/native-client.yml",
           "line_contains": "--windows native-out/payesh-native-windows.zip"
         },
         {
-          "workflow": ".github/workflows/native-client.yml",
+          "workflow": ".github/agent-workflow-reference/native-client.yml",
           "line_contains": "--windows \"$dir\" | Tee-Object -FilePath native-out\\installer"
         },
         {
-          "workflow": ".github/workflows/school-native-publish.yml",
+          "workflow": ".github/agent-workflow-reference/school-native-publish.yml",
           "line_contains": "--windows pub/payesh-native-windows.zip"
         }
       ],
@@ -265,7 +265,7 @@
       ],
       "published": [
         {
-          "workflow": ".github/workflows/school-native-publish.yml",
+          "workflow": ".github/agent-workflow-reference/school-native-publish.yml",
           "tag": "school-server-continuous",
           "asset": "payesh-data-service-setup.exe"
         }
@@ -522,7 +522,7 @@
       ],
       "published": [
         {
-          "workflow": ".github/workflows/build.yml",
+          "workflow": ".github/agent-workflow-reference/build.yml",
           "tag": "continuous",
           "asset": "payesh-cloud.zip"
         }
@@ -563,12 +563,12 @@
       ],
       "published": [
         {
-          "workflow": ".github/workflows/win32-publish.yml",
+          "workflow": ".github/agent-workflow-reference/win32-publish.yml",
           "tag": "win32-continuous",
           "asset": "payesh-native32-setup.exe"
         },
         {
-          "workflow": ".github/workflows/win32-publish.yml",
+          "workflow": ".github/agent-workflow-reference/win32-publish.yml",
           "tag": "win32-continuous",
           "asset": "payesh-native32-windows.zip"
         }
@@ -609,12 +609,12 @@
       ],
       "published": [
         {
-          "workflow": ".github/workflows/win32-publish.yml",
+          "workflow": ".github/agent-workflow-reference/win32-publish.yml",
           "tag": "win32-continuous",
           "asset": "payesh-owner32-setup.exe"
         },
         {
-          "workflow": ".github/workflows/win32-publish.yml",
+          "workflow": ".github/agent-workflow-reference/win32-publish.yml",
           "tag": "win32-continuous",
           "asset": "payesh-owner32-windows.zip"
         }

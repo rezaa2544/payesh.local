@@ -76,7 +76,7 @@ t('A175-03 manifests declare the permission and a private result receiver', () =
   // the CI permission allowlists accept exactly this one new permission (school policy file + owner check)
   const pol = JSON.parse(read('docs/cloud/76-android-release.json'));
   assert.deepStrictEqual(pol.allowed_permissions, ['android.permission.INTERNET', 'android.permission.REQUEST_INSTALL_PACKAGES', 'android.permission.UPDATE_PACKAGES_WITHOUT_USER_ACTION']);
-  assert.ok(read('.github/workflows/native-client.yml').includes('grep -vE "android.permission.INTERNET|android.permission.REQUEST_INSTALL_PACKAGES|android.permission.UPDATE_PACKAGES_WITHOUT_USER_ACTION|DYNAMIC_RECEIVER_NOT_EXPORTED_PERMISSION"'), 'owner APK permission allowlist');
+  assert.ok(read('.github/agent-workflow-reference/native-client.yml').includes('grep -vE "android.permission.INTERNET|android.permission.REQUEST_INSTALL_PACKAGES|android.permission.UPDATE_PACKAGES_WITHOUT_USER_ACTION|DYNAMIC_RECEIVER_NOT_EXPORTED_PERMISSION"'), 'owner APK permission allowlist');
   // Android 16 requires target SDK >= 34 for installs without user action: both apps follow Flutter's default (36)
   assert.ok(read('apps/payesh/app/android/app/build.gradle.kts').includes('targetSdk = flutter.targetSdkVersion'));
   assert.ok(read('apps/payesh/owner/android/app/build.gradle.kts').includes('targetSdk = flutter.targetSdkVersion'));
@@ -103,8 +103,8 @@ t('W175-01 get-payesh.ps1: ASCII, SHA256SUMS fail-closed, silent per-user instal
   assert.ok(s.indexOf('if ($got -ne $want)') < s.indexOf('Start-Process -FilePath $setup'), 'hash checked before running');
   assert.ok(s.includes("'/VERYSILENT', '/SUPPRESSMSGBOXES', '/NORESTART'"));
   assert.ok(!/RunAs|-Verb/.test(s), 'never elevates');
-  const pairs = [['native-continuous', 'payesh-native-setup.exe', '.github/workflows/school-native-publish.yml', 'apps/payesh/app/windows/installer/payesh-native.iss', 'PayeshNative', 'payesh_app.exe'],
-    ['owner-continuous', 'payesh-owner-setup.exe', '.github/workflows/owner-native-publish.yml', 'apps/payesh/owner/windows/installer/payesh-owner-native.iss', 'PayeshOwner', 'payesh_owner.exe']];
+  const pairs = [['native-continuous', 'payesh-native-setup.exe', '.github/agent-workflow-reference/school-native-publish.yml', 'apps/payesh/app/windows/installer/payesh-native.iss', 'PayeshNative', 'payesh_app.exe'],
+    ['owner-continuous', 'payesh-owner-setup.exe', '.github/agent-workflow-reference/owner-native-publish.yml', 'apps/payesh/owner/windows/installer/payesh-owner-native.iss', 'PayeshOwner', 'payesh_owner.exe']];
   for (const [tag, file, wf, iss, dir, exe] of pairs) {
     const url = `https://github.com/rezaa2544/payesh.local/releases/download/${tag}/`;
     assert.ok(s.includes(`File = '${file}'; Dir = '${dir}'; Exe = '${exe}'`), file + ' mapping');
@@ -121,8 +121,8 @@ t('W175-02 README, download page and release notes show the warning-free install
   assert.ok(read('README.md').includes(cmd));
   assert.ok(read('tools/release/downloads.mjs').includes(cmd));
   assert.ok(read('site/index.html').includes(cmd));
-  assert.ok(read('.github/workflows/school-native-publish.yml').includes(cmd));
-  assert.ok(read('.github/workflows/owner-native-publish.yml').includes('get-payesh.ps1))) -App owner'));
+  assert.ok(read('.github/agent-workflow-reference/school-native-publish.yml').includes(cmd));
+  assert.ok(read('.github/agent-workflow-reference/owner-native-publish.yml').includes('get-payesh.ps1))) -App owner'));
 });
 
 console.log(`INSTALL-175 ${fails.length ? 'FAIL' : 'OK'} pass=${pass} fail=${fails.length}`);

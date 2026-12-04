@@ -225,9 +225,9 @@ async function osvReachable() {
   });
 
   await check('VS-15', 'wiring: CI runs SBOM + OSV + negative control; policy sane; doc present', async () => {
-    const wf = fs.readFileSync(path.join(ROOT, '.github/workflows/release-gate.yml'), 'utf8');
+    const wf = fs.readFileSync(path.join(ROOT, '.github/agent-workflow-reference/release-gate.yml'), 'utf8');
     assert(wf.includes('tools/osv-scan-84.mjs --sbom') && wf.includes('--expect-fail') && wf.includes('tests/vuln-scan-84.js'), 'release-gate.yml lacks the row-84 steps');
-    const bw = fs.readFileSync(path.join(ROOT, '.github/workflows/build.yml'), 'utf8');
+    const bw = fs.readFileSync(path.join(ROOT, '.github/agent-workflow-reference/build.yml'), 'utf8');
     assert(bw.includes('tools/sbom-95.mjs') && bw.includes('tools/osv-scan-84.mjs'), 'build.yml does not produce an SBOM + scan per build');
     const p = basePolicy();
     assert(p.fail_at.shipped === 'high' && ['high', 'critical'].includes(p.fail_at.dev) && p.unknown_severity === 'high', 'policy thresholds weakened');
