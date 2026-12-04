@@ -12,14 +12,14 @@
     {
       "path": "client/app.js",
       "kind": "client",
-      "sha256": "8f3c29df731b7949fe03a5bb92f183e95f18e99be0598b1bfad0042e6298d3ec",
-      "size": 271731
+      "sha256": "ee605c3a5eea81e049c16854de3f623e3d0ab8f53b73ceb95d39017ad778978b",
+      "size": 272862
     },
     {
       "path": "client/authz.js",
       "kind": "client",
-      "sha256": "587da003d558b691779971644945df86458551d280dc41a26471dfc5af5e68cc",
-      "size": 9936
+      "sha256": "242300455a3e6515cb21cb5a323fd23bbe6030c33bf251583c42a09754c6056c",
+      "size": 9972
     },
     {
       "path": "client/cloud-baked.js",
@@ -162,8 +162,8 @@
     {
       "path": "client/pages.js",
       "kind": "client",
-      "sha256": "4e202b3ad38f2589503be55fd826fd5f56b3a63f1403a70ccc1477e3129cad5d",
-      "size": 329310
+      "sha256": "8883b3cec61bf7e592fabe8b400039071ea3c3d54586397f715a67e5cdb78c0c",
+      "size": 361539
     },
     {
       "path": "client/provider-postgrest.js",
@@ -186,8 +186,8 @@
     {
       "path": "client/quicklook.css",
       "kind": "client",
-      "sha256": "8349d2df2f9c7318dae11691275110c791a1ae76a8805948ef3063650cac7511",
-      "size": 11303
+      "sha256": "0a6c64447b009912b8785636e5f561c5654ef6a380acf2a8ce63ff6b7e7cb545",
+      "size": 35591
     },
     {
       "path": "client/scan.js",

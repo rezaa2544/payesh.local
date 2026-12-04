@@ -4542,27 +4542,18 @@
     },
     {
       "id": "page:board",
-      "kind": "page",
-      "name": "board",
-      "wave": "reports",
-      "status": "native",
-      "native": "apps/payesh/app/lib/src/board/board_screen.dart"
+      "wave": "W11",
+      "status": "planned"
     },
     {
       "id": "act:board-mode",
-      "kind": "act",
-      "name": "board-mode",
-      "wave": "reports",
-      "status": "native",
-      "native": "apps/payesh/app/lib/src/board/board_screen.dart"
+      "wave": "W11",
+      "status": "planned"
     },
     {
       "id": "act:board-month",
-      "kind": "act",
-      "name": "board-month",
-      "wave": "reports",
-      "status": "native",
-      "native": "apps/payesh/app/lib/src/board/board_screen.dart"
+      "wave": "W11",
+      "status": "planned"
     }
   ]
 }
