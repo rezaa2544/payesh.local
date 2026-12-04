@@ -1,18 +1,21 @@
 {
-  "version": "1.3.2",
-  "built_at": "2026-12-04T19:28:59.751Z",
+  "version": "1.3.3",
+  "built_at": "2026-12-05T00:14:41.336Z",
   "notes": [
-    "اصلاح انتشار به‌روزرسانی همهٔ نسخه‌ها، هم‌ترازکردن نسخهٔ اپ‌ها و انتقال ساخت و انتشار به ایجنت‌ها بدون GitHub Actions."
+    "همگام‌شدن اطلاعات در همهٔ بخش‌ها: ویرایش یا حذف یک کاربر/دانش‌آموز در یک صفحه، همان لحظه در بقیهٔ صفحه‌ها هم دیده می‌شود (حضور، نمره، کارنامه، کاربران).",
+    "هنرستان (رشته‌محور): دانش‌آموز بی‌کلاس با «پایه + رشته» در حضور و غیاب، برگهٔ نمره، کارنامهٔ کلاس و فهرست دانش‌آموزان دبیر همه‌جا یکی است.",
+    "ویرایش مشخصات ولی، پروندهٔ فرزندش را هم هم‌زمان به‌روز می‌کند؛ حذف دانش‌آموز ردیف‌های وابسته (نمره، حضور، انضباط، مرخصی) را یتیم نمی‌گذارد.",
+    "سرور فقط نمره/حضور دانش‌آموزِ همان کلاس یا گروه را می‌پذیرد و با تغییر عضویت، فهرست تازه و حذف عضویت‌های گذشته به دستگاه‌ها می‌رسد."
   ],
   "shell": {
-    "android": "1.3.2"
+    "android": "1.3.3"
   },
   "files": [
     {
       "path": "client/app.js",
       "kind": "client",
-      "sha256": "9663f856c98fa77856c000856519a257655136cab97c1ab4074026f1114b2750",
-      "size": 272435
+      "sha256": "ebc8c399980373de1e261eb1ded973ee19b075af4ea0a21148f3d746e9436f98",
+      "size": 274200
     },
     {
       "path": "client/authz.js",
@@ -29,8 +32,8 @@
     {
       "path": "client/diag.js",
       "kind": "client",
-      "sha256": "dd6bc267e7cc81a2514e5b58b647fdfa399fa9c41a55f64605b1ad2d41c25c58",
-      "size": 35256
+      "sha256": "69568be2f4a1a0ac62a52901e7cd0924ceff68d80f1b5087b879e436969bec5a",
+      "size": 38418
     },
     {
       "path": "client/discipline-rules.js",
@@ -161,8 +164,8 @@
     {
       "path": "client/pages.js",
       "kind": "client",
-      "sha256": "eddeeb196b1454de3eeb98106fc44110a3365067bb35b5e5dfecbcdb49192bf0",
-      "size": 361491
+      "sha256": "d112ea6f7937bc3acc3590cadd4988b38007403b1ca8d5f02cafd1f07e26897d",
+      "size": 365259
     },
     {
       "path": "client/provider-postgrest.js",
@@ -245,8 +248,8 @@
     {
       "path": "package.json",
       "kind": "server",
-      "sha256": "f821952d42c2a6a2a460f18ee336c5e380733f0b5edc67331d8ba0de778d2879",
-      "size": 8917
+      "sha256": "add8773f7d62506851407955d4180e10deb1e2b74928c8c9d9e3ef05e76187c4",
+      "size": 9093
     },
     {
       "path": "server/academic-year.js",
@@ -371,8 +374,8 @@
     {
       "path": "server/gateway.js",
       "kind": "server",
-      "sha256": "72a345591bac568af696c178569f653c6f34539ce093d94e92c725a7cf756e73",
-      "size": 36255
+      "sha256": "dcb1515b3ba09ba465678b9fabb382e74fb7dd59f767d9e96fae3e1818d511c2",
+      "size": 36415
     },
     {
       "path": "server/grade-scheme.js",
@@ -419,8 +422,8 @@
     {
       "path": "server/index.js",
       "kind": "server",
-      "sha256": "040f79b59a0e47a84420c6189b8ba931d27a2454744a3ddd62eca3f04646e0ec",
-      "size": 178510
+      "sha256": "c4c0cd31c6b9b9b46acbd325f9d5b99064f1d6dd8ca91b0a483ae5e8687341f8",
+      "size": 178692
     },
     {
       "path": "server/kill-switch.js",
@@ -491,8 +494,8 @@
     {
       "path": "server/policy.js",
       "kind": "server",
-      "sha256": "f11be9759f88375f8a85c1b475580f1074f2aa2a7181fca02bc7b9dd9a94ccdc",
-      "size": 46264
+      "sha256": "8067f76e1b1b6f69ba7272e3a23ce9481285843926dbdf0c980bfdc5af5d2e84",
+      "size": 48534
     },
     {
       "path": "server/privacy.js",
@@ -549,6 +552,12 @@
       "size": 12402
     },
     {
+      "path": "server/roster.js",
+      "kind": "server",
+      "sha256": "d210af70031e9b6c008913ae7b5738c6cbd004c7afc5e957e1021f17902a0f7f",
+      "size": 12413
+    },
+    {
       "path": "server/s3-https.js",
       "kind": "server",
       "sha256": "3c6c5a9cf377cc90b953b27b542f65e7eb9289e7ce83b5818c8558bebcd291c7",
@@ -599,8 +608,8 @@
     {
       "path": "server/scope.js",
       "kind": "server",
-      "sha256": "95fc79e44dd26d940f3ab18869da64d4fe51f254fa2c4b12dc269d393a4e6e6e",
-      "size": 29478
+      "sha256": "b791ca6128c50de538239fd86c32eb914c40d5a16a77638d589526e37da54440",
+      "size": 38605
     },
     {
       "path": "server/seed.js",
@@ -641,14 +650,14 @@
     {
       "path": "server/sync.js",
       "kind": "server",
-      "sha256": "a54000556589fb80078622b4eccabf354f3a1d71c13459a7516ffa5c7edf456f",
-      "size": 24897
+      "sha256": "c9d4cec30803e4c7b56ebd2e7db8df26a710c65505f7033ae3319fc2b57d3bc9",
+      "size": 34431
     },
     {
       "path": "server/tenancy.js",
       "kind": "server",
-      "sha256": "d707abdf8eef9feff3f7b66818bf191b2edd74173d5d8f5df1be9f82857dda2e",
-      "size": 81219
+      "sha256": "91bb5d765a1976d2df4d16148c5abbafe4675fae052170d7a1e96836334d6501",
+      "size": 84964
     },
     {
       "path": "server/tenant-context.js",
@@ -731,9 +740,9 @@
   ],
   "counts": {
     "client": 38,
-    "server": 82
+    "server": 83
   },
-  "client_size": 1883821,
-  "server_size": 1343681,
-  "total_size": 3227502
+  "client_size": 1892516,
+  "server_size": 1381288,
+  "total_size": 3273804
 }
