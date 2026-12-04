@@ -1,0 +1,20 @@
+{
+ "v": 1,
+ "kind": "payesh-school-servers",
+ "at": "2026-12-04T16:03:33.146Z",
+ "servers": [
+  {
+   "instance": "dd9286ad1f5d3ccb",
+   "school": "کاردانش آینده سازان",
+   "lan": [
+    "http://192.168.56.1:8080",
+    "http://192.168.1.120:8080"
+   ],
+   "public_url": "https://rolls-roses-governmental-considered.trycloudflare.com",
+   "public_urls": [
+    "https://rolls-roses-governmental-considered.trycloudflare.com"
+   ],
+   "at": "2026-12-04T16:03:33.083Z"
+  }
+ ]
+}
