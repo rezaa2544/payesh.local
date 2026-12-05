@@ -330,8 +330,11 @@ function buildScope(store, user) {
     return scope;
   }
   if (user.role === 'parent') {
-    store.all('parent_links').forEach(l => {
-      if (Number(l.parent_id) === Number(user.id)) scope.studentIds.add(Number(l.student_id));
+    /* ردیف ۲۲۷: فقط پیوندهای همین ولی، از ایندکس ix_records_ref1 (ref1 = parent_id)
+       — پیش‌تر کل جدول parent_links خوانده و سپس فیلتر می‌شد. ترتیب برای
+       «مجموعهٔ اسکوپ» بی‌معناست ⇒ ordered=false تا بهینه‌ساز ایندکس را بگیرد. */
+    store.byRef('parent_links', 'ref1', user.id, { ordered: false }).forEach(l => {
+      scope.studentIds.add(Number(l.student_id));
     });
     scope.studentIds.forEach(sid => {
       const st = store.get('users', sid);

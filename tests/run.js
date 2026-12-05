@@ -5867,6 +5867,15 @@ async function waitFor(fn, ms = 15000) {
       console.log('    ' + r.stdout.trim().split('\n').pop());
     });
 
+  /* ── ردیف ۲۲۷: دروازه‌های پذیرش عملکرد — تراکنش کران‌دار push، تجمیع last_seen، پیوند ولی با ایندکس، scope_version کلاینت ── */
+  await test('ردیف ۲۲۷: عملکرد — تراکنش کران‌دار push (اتمیِ رکورد/audit/UID، اعلان فقط پس از commit، rollback کامل)، تجمیع ۶۰ثانیه‌ای last_seen، پیوند ولی با ایندکس ref1، scope_version کلاینت با مالکیت وضعیت (۱۸ بررسی)',
+    async () => {
+      const { spawnSync } = require('child_process');
+      const r = spawnSync(process.execPath, ['--experimental-sqlite', '--disable-warning=ExperimentalWarning', path.join(ROOT, 'tests/push-tx-227.js')], { encoding: 'utf8', cwd: ROOT, timeout: 180000 });
+      assert.strictEqual(r.status, 0, 'push-tx-227: ' + (r.stdout || '').split('\n').filter(l => /^FAIL|PUSH-TX-227/.test(l)).join(' | ') + (r.stderr || ''));
+      console.log('    ' + r.stdout.trim().split('\n').pop());
+    });
+
   /* ── ردیف ۱۵۲: پشتیبانی — پیام و گزارش مشکل کاربران به مالک (سرور مدرسه ← صندوقچه ← پنل مالک) ── */
   await test('ردیف ۱۵۲: پشتیبانی — تیکت مهرشده در صندوقچه، صف ارسال بی‌گم‌شدن، ادغام پاسخ مالک، پیش از دروازهٔ اشتراک (۶ بررسی)',
     async () => {

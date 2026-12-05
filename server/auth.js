@@ -170,15 +170,45 @@ function createSession(store, userId, deviceId) {
   return { token, expires_at: exp };
 }
 
+/* ── ردیف ۲۲۷: تلمتری «آخرین دیده‌شدن دستگاه» — جدا از اعتبارسنجی ────────
+   verifySession در «هر» درخواستِ دارای نشست اجرا می‌شود؛ نوشتنِ
+   last_seen_at در همان مسیر، هر GET خواندنی را به یک نوشتن (fsync) تبدیل
+   می‌کرد — و وقتی صدها دستگاه پس از یک رویداد هم‌زمان pull می‌زنند، خودش
+   به فشار commit اضافه می‌شد. اکنون نوشتنِ تلمتری حداکثر هر ۶۰ ثانیه یک‌بار
+   برای هر دستگاه انجام می‌شود (تجمیع کران‌دار در حافظه؛ پس از restart هم
+   اولین درخواست می‌نویسد تا متریک‌ها از دست نروند).
+   چرا ۶۰ ثانیه: متریک payesh_sync_lag_seconds (index.js) دقتِ ثانیه‌ای
+   گزارش می‌دهد و بازنشستگیِ دستگاهِ کهنه (identity.checkCap) در مقیاس «روز»
+   تصمیم می‌گیرد؛ پنجرهٔ ۶۰ ثانیه‌ای نه مانیتورینگ را کور می‌کند و نه بار
+   نوشتن می‌سازد.
+   تصمیم‌های امنیتی (انقضا/ابطال نشست، ابطال دستگاه، غیرفعال‌بودن کاربر)
+   همان‌جا و بی‌درنگ سنجیده می‌شوند — اینجا هیچ مجوزی کش نمی‌شود. */
+const LAST_SEEN_WRITE_MS = 60_000;
+const _lastSeenMaps = new WeakMap(); /* store → Map(device_id → آخرین نوشتن واقعی، ms) */
+function noteDeviceSeen(store, deviceId, nowMs) {
+  let m = _lastSeenMaps.get(store);
+  if (!m) { m = new Map(); _lastSeenMaps.set(store, m); }
+  const prev = m.get(deviceId) || 0;
+  if (nowMs - prev < LAST_SEEN_WRITE_MS) return;
+  m.set(deviceId, nowMs);
+  if (m.size > 4096) {
+    for (const [k, t] of m) { if (nowMs - t > 2 * LAST_SEEN_WRITE_MS) m.delete(k); }
+  }
+  try { store.db.prepare('UPDATE devices SET last_seen_at=? WHERE id=?').run(nowISO(), deviceId); } catch (e) { /* ثبت آخرین دیده‌شدن حیاتی نیست */ }
+}
+/* فقط برای آزمون‌ها: پاک‌کردن وضعیت تجمیع یک store */
+function _lastSeenReset(store) { _lastSeenMaps.delete(store); }
+
 function verifySession(store, token) {
   if (!token) return null;
   const h = sha256(token);
   const s = store.db.prepare('SELECT * FROM sessions WHERE token_hash=?').get(h);
   if (!s || s.revoked_at || Date.parse(s.expires_at) < Date.now()) return null;
   /* ردیف ۶۵: بدون تمدید لغزان — access token کوتاه‌عمر می‌ماند؛ تمدید فقط با refresh */
-  try {
-    if (s.device_id) store.db.prepare('UPDATE devices SET last_seen_at=? WHERE id=?').run(nowISO(), s.device_id);
-  } catch (e) { /* ثبت آخرین دیده‌شدن حیاتی نیست */ }
+  /* ردیف ۲۲۷: تلمتری فعالیت با تجمیع کران‌دار — نه نوشتنِ هر درخواست */
+  if (s.device_id) {
+    try { noteDeviceSeen(store, s.device_id, Date.now()); } catch (e) { /* ثبت آخرین دیده‌شدن حیاتی نیست */ }
+  }
   const user = store.get('users', s.user_id);
   if (!user || user.active === false) return null;
   const device = s.device_id ? store.db.prepare('SELECT * FROM devices WHERE id=?').get(s.device_id) : null;
@@ -635,6 +665,7 @@ module.exports = {
   createTransfer, redeemTransfer,
   verifySession, listDevices, revokeDevice, logout, publicUser, prune, findUserByPhone,
   SESSION_HOURS, accessTtlMs, deviceFromToken,
+  LAST_SEEN_WRITE_MS, _lastSeenReset,
   sessionDeviceRevoked: identity.sessionDeviceRevoked,
   sealSecret, openSecret, migrateSecrets, revokeAll,
 };

@@ -387,13 +387,23 @@ function push(store, actor, body, ctx = {}) {
   }
 
   const role = actor.role;
-  const applied = [];
-  const conflicts = [];
-  const rejected = [];
   /* ردیف ۲۱۳: گروه‌های دبیر در همین بسته یک بار حساب می‌شود (نه برای هر ردیف
      از یک push؛ ۲۰۰ ردیف حضور نباید ۲۰۰ بار کل کاربران را بخواند). */
   const writeOpts = role === 'teacher' ? { groups: roster.teacherGroups(store, actor.user) } : undefined;
 
+  /* ردیف ۲۲۷: همهٔ نوشتن‌های این بسته در «یک» تراکنش کران‌دار (سقف MAX_OPS):
+     رکورد، audit، نشان UID و شناسهٔ تازه هماهنگ commit می‌شوند (پنجرهٔ
+     crash میان رکورد و نشان بسته می‌شود)، هزینهٔ fsync یک‌بار در بسته است
+     و خبرِ تغییر (SSE) فقط پس از COMMIT موفق پخش می‌شود. خطای فرار ⇒
+     ROLLBACK کامل و پرتاب (پاسخ ۵۰۰؛ هیچ ثبت جزئی روی دیسک نمی‌ماند و
+     کلاینت با همان uid دوباره می‌فرستد). رد جزئیِ عملیات‌ها (rejected/
+     conflicts) همان قرارداد قبل است: داخل تراکنش ثبت و با بسته commit
+     می‌شود. کلید idempotency هم درون همان تراکنش ثبت می‌شود تا پاسخ و
+     داده با هم پایدار شوند. */
+  return store.withWriteTx(() => {
+  const applied = [];
+  const conflicts = [];
+  const rejected = [];
   for (const op of ops) {
     const uid = String(op && op.uid || '');
     if (!uid || uid.length > 80) { rejected.push({ uid, error: 'bad_uid' }); continue; }
@@ -585,6 +595,7 @@ function push(store, actor, body, ctx = {}) {
   const out = { ok: true, schema_version: SCHEMA_VERSION, server_time: nowISO(), applied, conflicts, rejected };
   if (idemKey) { out.idempotency_key = idemKey; try { idemRemember(store, idemKey, out); } catch (e) { /* حافظهٔ کلید نباید نوشتن را بشکند */ } }
   return out;
+  }); /* ردیف ۲۲۷: پایان تراکنش کران‌دار بسته — withWriteTx */
 }
 
 module.exports = { pull, push, resolveConflict, ROW_LIMIT, MAX_OPS, SCHEMA_VERSION, convergence };

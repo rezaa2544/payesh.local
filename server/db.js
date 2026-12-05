@@ -57,6 +57,11 @@ class Store {
     this.closed = false;
     /* ردیف ۱۷۷: شنوندگانِ «نوشتن» (هاب رویداد server/events.js) */
     this._writeHooks = new Set();
+    /* ردیف ۲۲۷: تراکنش نوشتن کران‌دار — خبرهای نوشتنِ درون تراکنش به‌تعویق
+       می‌افتند و فقط پس از COMMIT موفق منتشر می‌شوند (تغییرِ rollback‌شده
+       هرگز اعلان نمی‌شود). */
+    this._txDeferWrites = false;
+    this._txPendingWrites = null;
     this.db.exec(`
       PRAGMA journal_mode = WAL;
       PRAGMA synchronous = FULL;
@@ -210,6 +215,52 @@ class Store {
     return out;
   }
 
+  /* ردیف ۲۲۷: تراکنش نوشتن کران‌دار برای بسته‌های عملیات (push).
+     چرا: بیرون از تراکنش، هر نوشتن (seq، records، audit، sync_log) commit
+     جدا و با WAL/synchronous=FULL یک fsync جدا است — بستهٔ ۳۰ عملیاتی یعنی
+     ~۱۲۰ fsync. با یک تراکنش، پایدارسازی یک‌بار در بسته می‌شود و رکورد،
+     audit و نشان UID اتمی ثبت می‌شوند: پنجرهٔ crash میان «ثبت رکورد» و
+     «ثبت نشانِ همان عملیات» بسته می‌شود و retry پس از crash هرگز اثر
+     دوباره نمی‌سازد.
+     قاعده‌ها:
+       · سقف بسته همان MAX_OPS سرور است ⇒ تراکنش کران‌دار است.
+       · خطای فرار داخل fn ⇒ ROLLBACK کامل بسته و پرتاب خطا (پاسخ ۵۰۰؛
+         هیچ نوشتن جزئی روی دیسک نمی‌ماند؛ کلاینت با همان uid دوباره می‌فرستد).
+       · خبرِ نوشتن فقط پس از COMMIT منتشر می‌شود؛ با ROLLBACK دور می‌ریزد.
+       · BEGIN IMMEDIATE: قفل نوشتن از همان ابتدا گرفته می‌شود؛ طول نهایی
+         تراکنش کوتاه است (فقط کار CPU بسته + یک fsync) و با
+         busy_timeout=۵۰۰۰ منتظر مانده‌ها منصفانه جا می‌دهیم.
+       · تو در تو: فراخوانی درونِ تراکنش فعال، فقط fn را اجرا می‌کند. */
+  withWriteTx(fn) {
+    if (typeof fn !== 'function') throw new Error('bad_fn');
+    if (this._txDeferWrites) return fn(); /* همان تراکنش بیرونی */
+    if (this.closed) return fn(); /* fail-soft همان رفتار قبل: گزاره‌ها خطا می‌دهند */
+    let out, err = null;
+    this._txDeferWrites = true;
+    this._txPendingWrites = new Set();
+    try {
+      /* BEGIN هم داخل try است: اگر پرتاب کند (busy بعد از timeout، دیسک پر،
+         قفل گذرای سینک فایل)، پرچم‌ها در پایان همین catch ریست می‌شوند و
+         نه push بی‌تراکنش می‌ماند و نه هاب رویداد خاموش می‌شود. */
+      this.db.exec('BEGIN IMMEDIATE');
+      out = fn();
+      /* ردیف ۲۲۷ (بازبینی مستقل): fn باید همگام باشد؛ اگر Promise برگرداند،
+         COMMIT بلافاصله اجرا می‌شود و اتمی‌بودن بی‌صدا می‌شکند. اینجا بلند
+         می‌شویم — ROLLBACK اثرهای همگامِ fn را هم پس می‌گیرد. */
+      if (out && typeof out.then === 'function') throw new Error('withWriteTx: async fn is not supported');
+      this.db.exec('COMMIT');
+    } catch (e) {
+      err = e;
+      try { this.db.exec('ROLLBACK'); } catch (e2) { /* بدون تراکنش فعال */ }
+    }
+    this._txDeferWrites = false;
+    const pending = this._txPendingWrites;
+    this._txPendingWrites = null;
+    if (err) throw err; /* هیچ خبری برای تغییر برنگشته */
+    for (const c of pending) this._wrote(c);
+    return out;
+  }
+
   /* آخرین زمان تغییر در همهٔ داده‌ها — برای «همگام‌سازی زندهٔ» هر ثانیه */
   maxUpdatedAt() {
     try {
@@ -284,10 +335,16 @@ class Store {
     return this.db.prepare('SELECT * FROM records WHERE collection=? AND deleted_at IS NULL ORDER BY id').all(collection)
       .map(r => Object.assign(this._open(collection, r), { _version: r.version }));
   }
-  byRef(collection, column, value) {
+  byRef(collection, column, value, opts = {}) {
     if (column !== 'ref1' && column !== 'ref2') throw new Error('bad column');
-    return this.db.prepare(`SELECT * FROM records WHERE collection=? AND ${column}=? AND deleted_at IS NULL ORDER BY id`)
-      .all(collection, Number(value))
+    /* ردیف ۲۲۷: با ordered=false بدون ORDER BY — بهینه‌ساز ایندکس دوقیدی
+       (collection, ref) را برمی‌گزیند؛ با ORDER BY، به‌خاطر پرهیز از sort،
+       اسکنِ کل مجموعه روی ایندکس PK می‌شود. برای مصرف‌های «مجموعه/شمارش»
+       که ترتیب بی‌معناست همین کافی است. پیش‌فرض همان رفتار قبل. */
+    const sql = opts.ordered === false
+      ? `SELECT * FROM records WHERE collection=? AND ${column}=? AND deleted_at IS NULL`
+      : `SELECT * FROM records WHERE collection=? AND ${column}=? AND deleted_at IS NULL ORDER BY id`;
+    return this.db.prepare(sql).all(collection, Number(value))
       .map(r => Object.assign(this._open(collection, r), { _version: r.version }));
   }
   count(collection, where = '', params = []) {
@@ -304,6 +361,11 @@ class Store {
     return () => this._writeHooks.delete(fn);
   }
   _wrote(collection) {
+    /* ردیف ۲۲۷: درون تراکنش، خبر جمع می‌شود و پس از COMMIT منتشر می‌شود */
+    if (this._txDeferWrites) {
+      if (this._txPendingWrites) this._txPendingWrites.add(String(collection));
+      return;
+    }
     for (const fn of this._writeHooks) {
       try { fn(String(collection)); } catch (e) { /* شنونده نباید نوشتن را بشکند */ }
     }
