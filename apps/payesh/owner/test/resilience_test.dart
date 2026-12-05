@@ -576,8 +576,10 @@ void main() {
         expect(ci, isNot(contains('--build-name=1.1.')));
         expect(ci, isNot(contains('--build-name=0.9.')));
         expect(ci, isNot(contains('--build-name=0.2.')));
-        // عدد ساخت فقط در --build-number و PAYESH_OWNER_BUILD می‌ماند
-        expect(ci, contains('PAYESH_OWNER_BUILD=\${{ github.run_number }}'));
+        // عدد ساخت فقط در --build-number و PAYESH_OWNER_BUILD می‌ماند (۱۰۰۰۰ + شمارهٔ اجرا؛
+        // قانون شمارهٔ ساخت مشترک — بالاتر از هر مانیفست زنده تا ارتقای درجا و آپدیت کاذب نشکند)
+        expect(ci, contains('PAYESH_OWNER_BUILD=\$OB'));
+        expect(ci, contains(r'OB=$((10000 + ${{ github.run_number }}))'));
         expect(ci, contains('payesh-owner-native.iss'));
         expect(ci, contains('OWNER-VERSION'));
       },
