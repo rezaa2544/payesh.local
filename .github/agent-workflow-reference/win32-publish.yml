@@ -79,7 +79,7 @@ jobs:
             const fs = require("fs");
             for (const [f, exe] of [["pub/app32-update.json", "payesh_app.exe"], ["pub/owner32-update.json", "payesh_owner.exe"]]) {
               const m = JSON.parse(fs.readFileSync(f, "utf8"));
-              if (m.build !== Number(process.env.RUN_NUMBER)) throw new Error(f + " build " + m.build);
+              if (m.build !== 10000 + Number(process.env.RUN_NUMBER)) throw new Error(f + " build " + m.build);
               if (m.commit !== process.env.SRC_SHA) throw new Error(f + " commit");
               for (const p of [exe, "libcef.dll", "web/main.dart.js"]) if (!m.files.some(x => x.path === p)) throw new Error(f + " lacks " + p);
             }

@@ -96,7 +96,7 @@ jobs:
           RUN_NUMBER="$RUN_NUMBER" SRC_SHA="$SRC_SHA" node -e '
             const fs = require("fs"), crypto = require("crypto"), path = require("path");
             const m = JSON.parse(fs.readFileSync(process.argv[1], "utf8"));
-            if (m.build !== Number(process.env.RUN_NUMBER)) throw new Error("manifest build " + m.build + " != run " + process.env.RUN_NUMBER);
+            if (m.build !== 10000 + Number(process.env.RUN_NUMBER)) throw new Error("manifest build " + m.build + " != run " + process.env.RUN_NUMBER);
             if (m.commit !== process.env.SRC_SHA) throw new Error("manifest commit != head_sha");
             const zipFiles = [];
             (function walk(d, rel) { for (const e of fs.readdirSync(d, { withFileTypes: true })) { const r = rel ? rel + "/" + e.name : e.name; if (e.isDirectory()) walk(path.join(d, e.name), r); else zipFiles.push(r); } })("zipcheck", "");

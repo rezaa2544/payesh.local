@@ -114,7 +114,7 @@ jobs:
             const fs = require("fs"), crypto = require("crypto");
             const m = JSON.parse(fs.readFileSync(process.argv[1], "utf8"));
             if (m.schema !== "payesh-app-update/1") throw new Error("schema " + m.schema);
-            if (m.build !== Number(process.env.RUN_NUMBER)) throw new Error("manifest build " + m.build + " != run " + process.env.RUN_NUMBER);
+            if (m.build !== 10000 + Number(process.env.RUN_NUMBER)) throw new Error("manifest build " + m.build + " != run " + process.env.RUN_NUMBER);
             if (m.commit !== process.env.SRC_SHA) throw new Error("manifest commit != head_sha");
             if (!m.files.some(f => f.path === "payesh_app.exe") || !m.files.some(f => f.path === "data/app.so")) throw new Error("app files missing");
             if (process.env.APK) { const a = fs.readFileSync(process.env.APK); m.android = { sha256: crypto.createHash("sha256").update(a).digest("hex"), size: a.length }; }
