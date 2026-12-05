@@ -441,7 +441,6 @@ class _DashboardScreenState extends State<DashboardScreen> {
   /// «حضور امروز» (ring) beside «هفتهٔ جاری», «غایبان و تأخیرها» beside «اطلاعیه‌ها»; the
   /// coverage tables follow.
   List<Widget> _manager(Dashboard d) {
-    final wide = MediaQuery.sizeOf(context).width > 1200;
     final phone = MediaQuery.sizeOf(context).width < 600;
     final hour = WebClock.of(context).hour;
     final greet = hour < 12
@@ -705,24 +704,20 @@ class _DashboardScreenState extends State<DashboardScreen> {
             ),
           ),
         ),
-      D2Grid(rows: [(hero, week), (away, notes)]),
-      const SizedBox(height: 16),
-      // .dashboard-coverage-grid (two columns above 1200px, one below)
       Padding(
         padding: const EdgeInsets.only(bottom: 12),
-        child: wide
-            ? WebEqualRow(
-                gap: 16,
-                children: [_coverageCard(d, true), _roomsCard(d, true)],
-              )
-            : Column(
-                crossAxisAlignment: CrossAxisAlignment.stretch,
-                children: [
-                  _coverageCard(d, false),
-                  const SizedBox(height: 16),
-                  _roomsCard(d, false),
-                ],
-              ),
+        child: LayoutBuilder(
+          builder: (context, constraints) {
+            final twoCol = constraints.maxWidth >= D2Grid.breakpoint;
+            return D2Grid(
+              rows: [
+                (hero, week),
+                (away, notes),
+                (_coverageCard(d, twoCol), _roomsCard(d, twoCol)),
+              ],
+            );
+          },
+        ),
       ),
     ];
   }

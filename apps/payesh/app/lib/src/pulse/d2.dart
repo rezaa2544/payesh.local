@@ -447,9 +447,11 @@ class D2IconButton extends StatelessWidget {
   );
 }
 
-/// Two columns `1.25fr 1fr` with a 14px gap above 900px; stacked below.
+/// Shared dashboard geometry: equal columns, 14px gaps, stacked below 760px.
 class D2Grid extends StatelessWidget {
   const D2Grid({super.key, required this.rows});
+
+  static const breakpoint = 760.0;
 
   /// Pairs of (start, end) cells, top to bottom.
   final List<(Widget, Widget)> rows;
@@ -457,7 +459,7 @@ class D2Grid extends StatelessWidget {
   @override
   Widget build(BuildContext context) => LayoutBuilder(
     builder: (context, c) {
-      if (c.maxWidth < 760) {
+      if (c.maxWidth < breakpoint) {
         return Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
@@ -475,16 +477,7 @@ class D2Grid extends StatelessWidget {
         children: [
           for (final (i, (a, b)) in rows.indexed) ...[
             if (i > 0) const SizedBox(height: 14),
-            IntrinsicHeight(
-              child: Row(
-                crossAxisAlignment: CrossAxisAlignment.stretch,
-                children: [
-                  Expanded(flex: 125, child: a),
-                  const SizedBox(width: 14),
-                  Expanded(flex: 100, child: b),
-                ],
-              ),
-            ),
+            WebEqualRow(gap: 14, children: [a, b]),
           ],
         ],
       );
