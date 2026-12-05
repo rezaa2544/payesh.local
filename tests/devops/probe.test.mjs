@@ -5,3 +5,6 @@ test('two consecutive failures alert',async()=>{const r=await probe(config(),{fe
 test('transient failure recovers within bounded retry',async()=>{let n=0;const r=await probe(config(),{fetcher:async()=>({status:++n===1?503:200}),sleep:async()=>{}});assert.equal(r.ok,true);assert.equal(n,2);});
 test('invalid version is unhealthy without printing response',async()=>{const c=config();c.targets[0].kind='version';const r=await probe(c,{fetcher:async()=>({status:200,text:async()=>'{"secret":"not logged"}'}),sleep:async()=>{}});assert.equal(r.ok,false);assert(!JSON.stringify(r).includes('not logged'));});
 for(const url of ['http://app.payeshschool.ir/','https://169.254.169.254/','https://app.payeshschool.ir/?token=secret','https://user:pass@app.payeshschool.ir/'])test('reject unapproved target '+new URL(url).hostname,async()=>{const c=config();c.targets[0].url=url;await assert.rejects(probe(c));});
+
+test('HTTP 200 with ok=false is not healthy',async()=>{const c=config();c.targets[0].kind='health';const r=await probe(c,{fetcher:async()=>({status:200,text:async()=>'{"ok":false}'}),sleep:async()=>{}});assert.equal(r.ok,false);});
+test('valid health JSON succeeds',async()=>{const c=config();c.targets[0].kind='health';const r=await probe(c,{fetcher:async()=>({status:200,text:async()=>'{"ok":true}'}),sleep:async()=>{}});assert.equal(r.ok,true);});

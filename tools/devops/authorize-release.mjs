@@ -4,14 +4,15 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 const required=['devops-assurance.yml','native-client.yml','win32-edition.yml'];
 export function verdict(runs,{sha,repository}) {
- const errors=[];
+ const errors=[],evidence=[];
  if(!/^[a-f0-9]{40}$/.test(sha||'')||!/^[-\w.]+\/[-\w.]+$/.test(repository||''))return {ok:false,errors:['invalid_identity']};
  for(const workflow of required){
   const all=runs.filter(r=>r.path===`.github/workflows/${workflow}`&&r.head_sha===sha&&r.head_branch==='main'&&r.event==='push'&&r.repository?.full_name===repository);
   const latest=all.sort((a,b)=>b.run_number-a.run_number||b.run_attempt-a.run_attempt)[0];
+  if(latest)evidence.push({workflow,runId:latest.id,runAttempt:latest.run_attempt,url:latest.html_url,sha:latest.head_sha,conclusion:latest.conclusion});
   if(!latest||latest.status!=='completed'||latest.conclusion!=='success')errors.push(`blocked:${workflow}`);
  }
- return {ok:errors.length===0,sha,repository,errors};
+ return {ok:errors.length===0,sha,repository,errors,evidence};
 }
 if(process.argv[1]&&path.resolve(process.argv[1])===fileURLToPath(import.meta.url)){
  try{

@@ -48,7 +48,7 @@ if(process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.met
         console.log('DEVOPS-RUN',group,argv.slice(1).join(' '));
         const r=spawnSync(argv[0],argv.slice(1),{cwd:root,env,stdio:['ignore',log,log],timeout:12*60000,killSignal:'SIGKILL'});
         const code=r.status ?? 1;receipt.commands.push({argv:[path.basename(argv[0]),...argv.slice(1)],exitCode:code});
-        if(code!==0)break;
+        // Continue collecting diagnostics; aggregate still fails on any nonzero exit.
       }
       receipt.exitCode=receipt.commands.length===suites[group].length&&receipt.commands.every(c=>c.exitCode===0)?0:1;
       receipt.status=receipt.exitCode===0?'success':'failure';

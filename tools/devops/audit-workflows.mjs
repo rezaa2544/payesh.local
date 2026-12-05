@@ -11,4 +11,11 @@ for(const m of s.matchAll(/uses: actions\/checkout@[\s\S]*?with:\s*\n\s+persist-
 assert(s.includes('node tools/devops/gate.mjs .devops-receipts "$GITHUB_SHA"'),'verify actual commit');
 const policy=JSON.parse(fs.readFileSync('config/devops/policy.json'));
 assert.equal(policy.versionChangesAllowed,false);
+const ops=fs.readFileSync('.github/workflows/devops-operations.yml','utf8');
+assert(!/pull_request_target|contents: write|secrets: inherit/.test(ops),'operations must not be a privileged PR executor');
+for(const m of ops.matchAll(/uses:\s*([^\s]+)@([^\s]+)/g))assert(/^[a-f0-9]{40}$/.test(m[2]),'pin operations actions');
+const notify=ops.split('  notify:')[1]?.split('  weekly-recovery:')[0];
+assert(notify&&!notify.includes('actions/checkout'),'secret-bearing alert job must not checkout code');
+assert(notify.includes("github.ref == 'refs/heads/main'"),'alert job restricted to main');
+assert(ops.includes('if: github.ref == \'refs/heads/main\''),'schedule is main-only');
 console.log('DEVOPS-WORKFLOW-AUDIT-OK');
