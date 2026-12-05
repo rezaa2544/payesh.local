@@ -106,10 +106,14 @@ export function run(root = ROOT) {
           nums.some(v => new RegExp('(ردیف|row)\\s*' + esc(v)).test(text));
         const bare = HYPHENS.some(h => numVariants(n).some(v =>
           new RegExp('D' + esc(h) + esc(v) + '(?![0-9])').test(text)));
+        /* ردیف ۲۲۹: مسیرهای ارجاع همیشه با «/» ثبت شوند — روی ویندوز
+           path.relative جداکنندهٔ «\» می‌دهد و آزمون AD-09 را (به‌ناحق) قرمز می‌کند.
+           روی لینوکس/CI نرمال‌سازی بی‌اثر است. */
+        const relNorm = (p) => path.relative(root, p).split(path.sep).join('/');
         if (mentionsDoc && bare) {
-          problems.push({ rule: 'R3', file: path.relative(root, f), why: 'ارجاع با D‑' + n + ' به‌جای ADR‑' + n });
+          problems.push({ rule: 'R3', file: relNorm(f), why: 'ارجاع با D‑' + n + ' به‌جای ADR‑' + n });
         }
-        if (hasAdrId(text, n)) refs.push({ file: path.relative(root, f), id: 'ADR-' + n });
+        if (hasAdrId(text, n)) refs.push({ file: relNorm(f), id: 'ADR-' + n });
       }
     }
   }
