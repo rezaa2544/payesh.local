@@ -107,9 +107,7 @@ final class CounselorQueue {
         .where((u) => rosterStudent(u.data))
         .where((u) => mine == null || mine.contains(_cid(u.data['class_id'])))
         .toList();
-    s.sort(
-      (a, b) => fullName(a.data).compareTo(fullName(b.data)),
-    );
+    s.sort((a, b) => fullName(a.data).compareTo(fullName(b.data)));
     return s;
   }
 

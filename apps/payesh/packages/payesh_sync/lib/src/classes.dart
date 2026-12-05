@@ -90,7 +90,11 @@ bool rosterStudent(Map<String, Object?> u) =>
 /// `class_id`, so a student of a field school — placed by پایه/رشته, no «کلاس» — showed up in
 /// attendance but was missing from the marks and the report card of the very same group).
 /// [cls] is the class row data, [classId] its id.
-bool classMember(Map<String, Object?> cls, int classId, Map<String, Object?> u) {
+bool classMember(
+  Map<String, Object?> cls,
+  int classId,
+  Map<String, Object?> u,
+) {
   if (!rosterStudent(u)) return false;
   if (u['deleted'] == true) return false;
   final own = SchoolRecords.asInt(u['class_id']) ?? 0;

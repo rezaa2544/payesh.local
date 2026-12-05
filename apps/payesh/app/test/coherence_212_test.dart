@@ -21,10 +21,8 @@ final class Wiring implements SchoolSource, AttendanceSource {
   final MemorySchool school;
 
   @override
-  Future<SchoolRecords?> recordsFor({
-    required String role,
-    required int uid,
-  }) => school.recordsFor(role: role, uid: uid);
+  Future<SchoolRecords?> recordsFor({required String role, required int uid}) =>
+      school.recordsFor(role: role, uid: uid);
 
   @override
   Future<AttendanceBook?> bookFor({
@@ -99,49 +97,52 @@ void main() {
     expect(attendance.roster.single.studentId, users.users.single.id);
   });
 
-  test('C212-07 moving a student to another class shows up in both sheets', () async {
-    final src = Wiring(MemorySchool());
-    final school = src.school;
-    await school.put('classes', 5, {'name': 'دهم الف', 'grade': 'دهم'});
-    await school.put('classes', 6, {'name': 'دهم ب', 'grade': 'دهم'});
-    await school.put('users', 21, {
-      'name': 'آرتین',
-      'role': 'student',
-      'class_id': 5,
-      'grade': 'دهم',
-    });
+  test(
+    'C212-07 moving a student to another class shows up in both sheets',
+    () async {
+      final src = Wiring(MemorySchool());
+      final school = src.school;
+      await school.put('classes', 5, {'name': 'دهم الف', 'grade': 'دهم'});
+      await school.put('classes', 6, {'name': 'دهم ب', 'grade': 'دهم'});
+      await school.put('users', 21, {
+        'name': 'آرتین',
+        'role': 'student',
+        'class_id': 5,
+        'grade': 'دهم',
+      });
 
-    final users = UsersController(source: src, role: 'manager', uid: 1);
-    final attendance = AttendanceController(
-      source: src,
-      role: 'manager',
-      uid: 1,
-      now: () => today,
-    );
-    addTearDown(users.dispose);
-    addTearDown(attendance.dispose);
+      final users = UsersController(source: src, role: 'manager', uid: 1);
+      final attendance = AttendanceController(
+        source: src,
+        role: 'manager',
+        uid: 1,
+        now: () => today,
+      );
+      addTearDown(users.dispose);
+      addTearDown(attendance.dispose);
 
-    await users.load();
-    await attendance.load();
-    final first = attendance.classes.firstWhere((c) => c.id == 5);
-    await attendance.openClass(first);
-    expect(attendance.roster.map((r) => r.studentId), [21]);
+      await users.load();
+      await attendance.load();
+      final first = attendance.classes.firstWhere((c) => c.id == 5);
+      await attendance.openClass(first);
+      expect(attendance.roster.map((r) => r.studentId), [21]);
 
-    await users.update(
-      users.users.single.id,
-      const UserDraft(name: 'آرتین', role: 'student', classId: 6),
-    );
-    await settleControllers();
+      await users.update(
+        users.users.single.id,
+        const UserDraft(name: 'آرتین', role: 'student', classId: 6),
+      );
+      await settleControllers();
 
-    expect(
-      attendance.classes.firstWhere((c) => c.id == 5).students,
-      0,
-      reason: 'the class list counts the same roster as the sheet',
-    );
-    expect(
-      attendance.classes.firstWhere((c) => c.id == 6).students,
-      1,
-      reason: 'the new class counts the student at once',
-    );
-  });
+      expect(
+        attendance.classes.firstWhere((c) => c.id == 5).students,
+        0,
+        reason: 'the class list counts the same roster as the sheet',
+      );
+      expect(
+        attendance.classes.firstWhere((c) => c.id == 6).students,
+        1,
+        reason: 'the new class counts the student at once',
+      );
+    },
+  );
 }

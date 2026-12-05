@@ -94,36 +94,39 @@ SchoolRecords db(SqliteEngine e, SqliteOutbox ob, {String role = 'manager'}) =>
     );
 
 void main() {
-  test('C212-01 the marks sheet and the report card list the field group its attendance '
-      'records — same students, before and after a class-less school', () async {
-    final (e, ob) = await seeded();
-    final records = db(e, ob);
+  test(
+    'C212-01 the marks sheet and the report card list the field group its attendance '
+    'records — same students, before and after a class-less school',
+    () async {
+      final (e, ob) = await seeded();
+      final records = db(e, ob);
 
-    final attendance = await AttendanceBook(
-      engine: e,
-      outbox: ob,
-      role: 'manager',
-      uid: 1,
-    ).roster(70, day);
-    expect(attendance.map((r) => r.studentId), [50, 51]);
+      final attendance = await AttendanceBook(
+        engine: e,
+        outbox: ob,
+        role: 'manager',
+        uid: 1,
+      ).roster(70, day);
+      expect(attendance.map((r) => r.studentId), [50, 51]);
 
-    final sheet = await GradeBook(
-      engine: e,
-      outbox: ob,
-      role: 'manager',
-      uid: 1,
-    ).sheet(classId: 70, subjectId: 41, term: GradeTerm.first);
-    expect(
-      sheet.map((r) => r.studentId),
-      [50, 51],
-      reason: 'the field group students take marks in the group they attend',
-    );
-    expect(sheet.firstWhere((r) => r.studentId == 50).score, 17);
+      final sheet = await GradeBook(
+        engine: e,
+        outbox: ob,
+        role: 'manager',
+        uid: 1,
+      ).sheet(classId: 70, subjectId: 41, term: GradeTerm.first);
+      expect(
+        sheet.map((r) => r.studentId),
+        [50, 51],
+        reason: 'the field group students take marks in the group they attend',
+      );
+      expect(sheet.firstWhere((r) => r.studentId == 50).score, 17);
 
-    final card = await SchoolReports(records).card(70);
-    expect(card.rows.map((r) => r.studentId), [50, 51]);
-    expect(card.rows.first.name, 'آرتین رحمانی');
-  });
+      final card = await SchoolReports(records).card(70);
+      expect(card.rows.map((r) => r.studentId), [50, 51]);
+      expect(card.rows.first.name, 'آرتین رحمانی');
+    },
+  );
 
   test('C212-02 the teacher sees the field group in «دانش‌آموزان» too (it was in the '
       'attendance sheet only)', () async {
@@ -173,14 +176,11 @@ void main() {
         role: 'manager',
         uid: 1,
       ).roster(70, day)).firstWhere((r) => r.studentId == 50).name,
-      (await GradeBook(
-        engine: e,
-        outbox: ob,
-        role: 'manager',
-        uid: 1,
-      ).sheet(classId: 70, subjectId: 41, term: GradeTerm.first))
-          .firstWhere((r) => r.studentId == 50)
-          .name,
+      (await GradeBook(engine: e, outbox: ob, role: 'manager', uid: 1).sheet(
+        classId: 70,
+        subjectId: 41,
+        term: GradeTerm.first,
+      )).firstWhere((r) => r.studentId == 50).name,
       (await SchoolReports(records).card(70)).rows
           .firstWhere((r) => r.studentId == 50)
           .name,
