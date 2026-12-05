@@ -156,9 +156,14 @@ export function readmeBlock() {
 }
 
 export function releaseBody(info = {}) {
+  // ردیف ۱۹۲: نسخهٔ یکپارچهٔ همهٔ نصب‌کننده‌ها = package.json ریشه (فرمت‌های قدیمی «0.2.<build>»
+  // و «1.1.<build>» از نسخه‌های جداگانهٔ وب/مالک مانده بودند — حالا نسخهٔ واقعی + شمارهٔ ساخت)
+  const ver = JSON.parse(
+    fs.readFileSync(new URL('../../package.json', import.meta.url), 'utf8'),
+  ).version;
   const v = [];
-  if (info.school_build) v.push(`اپ مدرسه **0.2.${info.school_build}**`);
-  if (info.owner_build) v.push(`پنل مالک **1.1.${info.owner_build}**`);
+  if (info.school_build) v.push(`اپ مدرسه **${ver}** (ساخت ${info.school_build})`);
+  if (info.owner_build) v.push(`پنل مالک **${ver}** (ساخت ${info.owner_build})`);
   return [
     'این صفحه **فهرست دسته‌بندی‌شدهٔ همهٔ دانلودهای پایش** است. هر لینک مستقیم آخرین نسخهٔ همان فایل را دانلود می‌کند.',
     v.length ? `\nنسخه‌های فعلی: ${v.join(' · ')}` : '',
