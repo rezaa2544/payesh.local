@@ -110,10 +110,11 @@ jobs:
           # نسخهٔ تکی از package.json ریشه (cwd همین‌جا ریشه است)؛ داخل subshell دیگر قابل resolve نیست
           PKG=$(node -p "require('./package.json').version")
           # شمارهٔ ساخت = ۱۰۰۰۰ + شمارهٔ اجرا (قانون شمارهٔ ساخت مشترک — بالاتر از هر مانیفست زنده)
+          WB=$((10000 + ${{ github.run_number }}))
           (cd apps/payesh/app && flutter build web $FLAGS --build-name=$PKG \
-            --dart-define=PAYESH_APP_BUILD=${{ 10000 + github.run_number }} --dart-define=PAYESH_SERVERS_URL=$SERVERS_URL)
+            --dart-define=PAYESH_APP_BUILD=$WB --dart-define=PAYESH_SERVERS_URL=$SERVERS_URL)
           (cd apps/payesh/owner && flutter build web $FLAGS --build-name=$PKG \
-            --dart-define=PAYESH_OWNER_BUILD=${{ 10000 + github.run_number }})
+            --dart-define=PAYESH_OWNER_BUILD=$WB)
           # نسخهٔ هر دو وب در web/version.json (دروازه آن را با package.json ریشه می‌سنجد)
           node -e "const v=require('./package.json').version; for (const d of ['apps/payesh/app/build/web','apps/payesh/owner/build/web']) require('fs').writeFileSync(d+'/version.json', JSON.stringify({version:v})+'\n'); console.log('web/version.json =', v)" 
           cp "$RUNNER_TEMP/sqlite3mc.wasm" apps/payesh/app/build/web/
@@ -141,7 +142,7 @@ jobs:
     runs-on: windows-latest
     timeout-minutes: 60
     env:
-      RUN: ${{ 10000 + github.run_number }}
+      RUN: ${{ github.run_number }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -207,8 +208,9 @@ jobs:
         shell: pwsh
         run: |
           $ErrorActionPreference = 'Stop'
+          $bn = 10000 + ${{ github.run_number }}
           foreach ($a in 'app','owner') {
-            node tools/owner-update-manifest.mjs --name "${a}32" --dir "web32-out\$a" --out web32-out --build $env:RUN --commit $env:GITHUB_SHA | Tee-Object -FilePath "web32-out\$a-manifest.txt"
+            node tools/owner-update-manifest.mjs --name "${a}32" --dir "web32-out\$a" --out web32-out --build $bn --commit $env:GITHUB_SHA | Tee-Object -FilePath "web32-out\$a-manifest.txt"
             if (-not (Select-String -Quiet '^OWNER-UPDATE-MANIFEST-OK' "web32-out\$a-manifest.txt")) { throw "manifest $a" }
           }
           # 7z (forward-slash entry names, like native-client.yml) — Compress-Archive is not used
