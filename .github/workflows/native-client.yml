@@ -2,6 +2,7 @@ name: native-client
 
 # ═══════════════════════════════════════════════════════════════════
 #  Native Payesh client — ADR-43 / D-43 · rows 63 + 69 + 70 + 71 + 72 + 73 + 75
+#  فعال‌سازی دوباره با دستور مالک ۲۰۲۶-۱۲-۰۵ (لغو ممنوعیت ۲۰۲۶-۱۲-۰۴) — AGENTS.md
 #  One Flutter/Dart codebase → standalone Android APK/AAB + Windows EXE.
 #  No WebView, no browser wrapper, no Node.js in the client bundle.
 #

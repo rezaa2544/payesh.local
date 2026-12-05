@@ -2,6 +2,7 @@ name: win32-edition
 
 # ═══════════════════════════════════════════════════════════════════
 #  Row 169 · D-50 — the 32-bit Windows edition (web32) of the school app and the owner panel.
+#  فعال‌سازی دوباره با دستور مالک ۲۰۲۶-۱۲-۰۵ (لغو ممنوعیت ۲۰۲۶-۱۲-۰۴) — AGENTS.md
 #  Owner order (1405/08/26): «همه فایل های نصبی ویندوز باید ورژن 32 بیتی رو هم داشته باشن».
 #  Flutter has no 32-bit Windows engine, so the edition is the SAME Flutter code (same look,
 #  same database format, same server protocol) compiled with `flutter build web` and shown by
