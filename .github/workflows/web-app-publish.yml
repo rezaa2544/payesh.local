@@ -96,18 +96,27 @@ jobs:
           set -euo pipefail
           W=in/apps/payesh/app/build/web; [ -d "$W" ] || W=in/app/build/web
           echo "w=$W" >> "$GITHUB_OUTPUT"
+          node -e 'const v=require(process.argv[1]);console.log("want_version="+v.version)' "$PWD/$W/version.json" >> "$GITHUB_OUTPUT"
           PAYESH_WEB_DRY=1 node tools/web-app/publish.mjs "$W"
       - name: Never overwrite a newer run
         id: newercheck
         env:
           NUM: ${{ steps.src.outputs.num }}
+          WANT_VERSION: ${{ steps.webdir.outputs.want_version }}
         run: |
           set -euo pipefail
           # status از خود دامنهٔ عمومی خوانده می‌شود (نه سطل آروان)؛ اگر فایل نباشد
           # SPA fallback صفحه می‌دهد ⇒ JSON پارس نمی‌شود ⇒ ۰ ⇒ انتشار انجام می‌شود.
-          cur=$(curl -fsS -m 60 "$PAYESH_WEB_PUBLIC/download/web-app-status.json" 2>/dev/null | node -e 'let s="";process.stdin.on("data",d=>s+=d).on("end",()=>{try{console.log(JSON.parse(s).run_number||0)}catch(e){console.log(0)}})' || echo 0)
-          echo "published run: $cur · this run: $NUM"
-          if [ "$cur" -gt "$NUM" ]; then echo "::notice::a newer build (#$cur) is already live — skipping"; echo "skip=1" >> "$GITHUB_OUTPUT"; fi
+          # گارد نسخه‌آگاه (همان الگوی school-native-publish): شمارهٔ ساخت ایجنتیِ
+          # ۱۰۰۰۰ (انتشار محلیِ دورهٔ ممنوعیت Actions) نباید ساخت Actions را کور کند —
+          # پرش فقط وقتی است که نسخهٔ زنده دقیقاً همین نسخه باشد و شمارهٔ اجرایش
+          # بزرگ‌تر یا مساوی باشد؛ نسخهٔ تازه همیشه منتشر می‌شود.
+          read cur ver <<< "$(curl -fsS -m 60 "$PAYESH_WEB_PUBLIC/download/web-app-status.json" 2>/dev/null | node -e 'let s="";process.stdin.on("data",d=>s+=d).on("end",()=>{try{const j=JSON.parse(s);console.log((j.run_number||0),(j.version||""))}catch(e){console.log(0,"")}})' || echo '0 ""')"
+          echo "published: version=$ver run=$cur · this run: $NUM · new version: $WANT_VERSION"
+          if [ -n "$ver" ] && [ -n "$WANT_VERSION" ] && [ "$ver" = "$WANT_VERSION" ] && [ "$cur" -ge "$NUM" ]; then
+            echo "::notice::version $ver (run #$cur) is already live — same version, newer-or-equal run — skipping"
+            echo "skip=1" >> "$GITHUB_OUTPUT"
+          fi
       - name: Publish to Cloudflare Pages (${{ env.PAYESH_WEB_PAGES_PROJECT }} → app.payeshschool.ir)
         if: steps.newercheck.outputs.skip != '1'
         env:
