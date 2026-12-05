@@ -1,0 +1,232 @@
+{
+  "version": "1.3.5",
+  "source_commit": "0300dcc34c50ce708b9a0f72ee103576fb545e59",
+  "checked_at": "2026-12-05T19:44:05.267492+00:00",
+  "channels": {
+    "native-continuous": {
+      "version": "1.3.5",
+      "commit": "0300dcc34c50ce708b9a0f72ee103576fb545e59",
+      "run_number": 396,
+      "files": {
+        "app-update.json": {
+          "sha256": "19bfdcfcc0d8457245428c2ddb6e7f1c6a5fd1c02998f88d4c3f5a57cc8a4949",
+          "bytes": 12298,
+          "url": "https://github.com/rezaa2544/payesh.local/releases/download/native-continuous/app-update.json"
+        },
+        "payesh-native-setup.exe": {
+          "sha256": "d84332849212e9ab2e94a1a00f0f7dcfe88078b480bb8bd222c6b44b1a7e4e47",
+          "bytes": 55080793,
+          "url": "https://github.com/rezaa2544/payesh.local/releases/download/native-continuous/payesh-native-setup.exe"
+        },
+        "payesh-native-windows.zip": {
+          "sha256": "7c21e5188f6f716712dfaf10531cc279ca1b27fe5e8fe0f95eb98b2b4c7720b0",
+          "bytes": 16639224,
+          "url": "https://github.com/rezaa2544/payesh.local/releases/download/native-continuous/payesh-native-windows.zip"
+        },
+        "payesh-native.apk": {
+          "sha256": "cc8abfb8f0075b00f8a6bb97488dc50a02afe910a47234377dbc27c75f2cd8ff",
+          "bytes": 33501653,
+          "url": "https://github.com/rezaa2544/payesh.local/releases/download/native-continuous/payesh-native.apk"
+        }
+      }
+    },
+    "owner-continuous": {
+      "version": "1.3.5",
+      "commit": "0300dcc34c50ce708b9a0f72ee103576fb545e59",
+      "run_number": 396,
+      "files": {
+        "owner-update.json": {
+          "sha256": "92497ffdcdd866d30febb483ba43a79698915316c295e8a57b36fb3a2072627e",
+          "bytes": 11959,
+          "url": "https://github.com/rezaa2544/payesh.local/releases/download/owner-continuous/owner-update.json"
+        },
+        "payesh-owner-setup.exe": {
+          "sha256": "506811397a41af6416caadf4a8331dc2fdd26ed72a08618d2b5ad8e17626db89",
+          "bytes": 12863814,
+          "url": "https://github.com/rezaa2544/payesh.local/releases/download/owner-continuous/payesh-owner-setup.exe"
+        },
+        "payesh-owner.apk": {
+          "sha256": "efcbad6a5598fecf2dcbd1ed76b90ae7683aae13ad962a56663cce6f95d78e3a",
+          "bytes": 28401667,
+          "url": "https://github.com/rezaa2544/payesh.local/releases/download/owner-continuous/payesh-owner.apk"
+        },
+        "payesh-owner-windows.zip": {
+          "sha256": "b7523cb7dfd8c72e03ab269fa6711525a1cedb4a367a4252f45bf0458fd68ac5",
+          "bytes": 14905920,
+          "url": "https://github.com/rezaa2544/payesh.local/releases/download/owner-continuous/payesh-owner-windows.zip"
+        }
+      }
+    },
+    "win32-continuous": {
+      "version": "1.3.5",
+      "commit": "0300dcc34c50ce708b9a0f72ee103576fb545e59",
+      "run_number": 214,
+      "files": {
+        "app32-update.json": {
+          "sha256": "23c0e065c8e90429d4756a40bee2d55df709e5501b25f0629da1fabfc5fd944d",
+          "bytes": 7604,
+          "url": "https://github.com/rezaa2544/payesh.local/releases/download/win32-continuous/app32-update.json"
+        },
+        "owner32-update.json": {
+          "sha256": "32f292163c0146ff8c47790f4d1c57fbd88de1cc874afbdf9236ac8b9ba5820d",
+          "bytes": 7115,
+          "url": "https://github.com/rezaa2544/payesh.local/releases/download/win32-continuous/owner32-update.json"
+        },
+        "payesh-native32-setup.exe": {
+          "sha256": "2681b5252c4a35a1b792bf73868a629ba70b483b5b1495e7c2804ebb2c9a69f8",
+          "bytes": 121183317,
+          "url": "https://github.com/rezaa2544/payesh.local/releases/download/win32-continuous/payesh-native32-setup.exe"
+        },
+        "payesh-native32-windows.zip": {
+          "sha256": "5c889886e57fbe0ba42e6882ee3fee44511fa4021a7a07d718d197851c80c17b",
+          "bytes": 108027078,
+          "url": "https://github.com/rezaa2544/payesh.local/releases/download/win32-continuous/payesh-native32-windows.zip"
+        },
+        "payesh-owner32-setup.exe": {
+          "sha256": "1364cd66fda7996539cb299ab858bcf893247bfeed875e5ed2bd7d9331797228",
+          "bytes": 79629754,
+          "url": "https://github.com/rezaa2544/payesh.local/releases/download/win32-continuous/payesh-owner32-setup.exe"
+        },
+        "payesh-owner32-windows.zip": {
+          "sha256": "3a2e1f991c840068b15f37ddcfe9b836b1f441ace04f05c131a71298fbfea535",
+          "bytes": 107427710,
+          "url": "https://github.com/rezaa2544/payesh.local/releases/download/win32-continuous/payesh-owner32-windows.zip"
+        }
+      }
+    },
+    "school-server-continuous": {
+      "source_commit": "0300dcc34c50ce708b9a0f72ee103576fb545e59",
+      "files": {
+        "payesh-data-service-setup.exe": "e282edd5fad0b6b44ef4cd6f1410b8a2cb8b5f4ee48d46024b129d23a1294624"
+      }
+    },
+    "continuous": {
+      "version": "1.3.5",
+      "source_commit": "0300dcc34c50ce708b9a0f72ee103576fb545e59",
+      "files": {
+        "manifest.json": "2040446107cccf7d9bb1d510484c86aa91d7e6eb735d591ce02ce91d16bbbb30",
+        "payesh-cloud.zip": "0ef6b73c9ef48cfdb06f4cf13cb59ac736cbcc3ce82c226ad36f84dd1e7e441d",
+        "SHA256SUMS": "b5f7144e7b273074a11bedef909cb23526acf32cd85e61fe90e287be2ca69145"
+      }
+    }
+  },
+  "web": {
+    "version": {
+      "version": "1.3.5"
+    },
+    "status": {
+      "run_number": 214,
+      "run_id": 47559032273,
+      "version": "1.3.5",
+      "at": "2026-12-05T19:36:57.648Z"
+    },
+    "source_run": 47559032273,
+    "source_commit": "0300dcc34c50ce708b9a0f72ee103576fb545e59",
+    "hashes": {
+      "index.html": "e5808bdefa101ce8891c633415450bdc7e93922b49cb7fb1ffa8acbc553a9367",
+      "main.dart.js": "21de2dd1c0b51062a090a23dbef16dcefc469d96657c9be48dbf1ae35afb330b",
+      "flutter_bootstrap.js": "850852d45675df2cc1dabd086e0bf92cae5f06b3579a7de09a8bb42df91259ec",
+      "payesh_idb.js": "1e55646e48f395a6ac8715f2bd15c13b3bdba33205569da1717a67e838d66952",
+      "sqlite3mc.wasm": "408a1d9bf8071bfb6e91aba005e6c8e2072c240784e1d199bbd7eb441dd5ea94"
+    }
+  },
+  "result": "PASS",
+  "downloads_page": "https://github.com/rezaa2544/payesh.local/releases/tag/downloads",
+  "workflows": [
+    {
+      "id": 47561268148,
+      "name": "downloads-page",
+      "status": "completed",
+      "conclusion": "success",
+      "html_url": "https://github.com/rezaa2544/payesh.local/actions/runs/47561268148",
+      "run_number": 1019,
+      "head_sha": "0300dcc34c50ce708b9a0f72ee103576fb545e59"
+    },
+    {
+      "id": 47561240069,
+      "name": "downloads-page",
+      "status": "completed",
+      "conclusion": "success",
+      "html_url": "https://github.com/rezaa2544/payesh.local/actions/runs/47561240069",
+      "run_number": 1018,
+      "head_sha": "0300dcc34c50ce708b9a0f72ee103576fb545e59"
+    },
+    {
+      "id": 47561182850,
+      "name": "owner-native-publish",
+      "status": "completed",
+      "conclusion": "success",
+      "html_url": "https://github.com/rezaa2544/payesh.local/actions/runs/47561182850",
+      "run_number": 293,
+      "head_sha": "0300dcc34c50ce708b9a0f72ee103576fb545e59"
+    },
+    {
+      "id": 47561182913,
+      "name": "school-native-publish",
+      "status": "completed",
+      "conclusion": "success",
+      "html_url": "https://github.com/rezaa2544/payesh.local/actions/runs/47561182913",
+      "run_number": 283,
+      "head_sha": "0300dcc34c50ce708b9a0f72ee103576fb545e59"
+    },
+    {
+      "id": 47560730266,
+      "name": "downloads-page",
+      "status": "completed",
+      "conclusion": "success",
+      "html_url": "https://github.com/rezaa2544/payesh.local/actions/runs/47560730266",
+      "run_number": 1017,
+      "head_sha": "0300dcc34c50ce708b9a0f72ee103576fb545e59"
+    },
+    {
+      "id": 47560593817,
+      "name": "web-app-publish",
+      "status": "completed",
+      "conclusion": "success",
+      "html_url": "https://github.com/rezaa2544/payesh.local/actions/runs/47560593817",
+      "run_number": 161,
+      "head_sha": "0300dcc34c50ce708b9a0f72ee103576fb545e59"
+    },
+    {
+      "id": 47560592749,
+      "name": "win32-publish",
+      "status": "completed",
+      "conclusion": "success",
+      "html_url": "https://github.com/rezaa2544/payesh.local/actions/runs/47560592749",
+      "run_number": 227,
+      "head_sha": "0300dcc34c50ce708b9a0f72ee103576fb545e59"
+    },
+    {
+      "id": 47559032273,
+      "name": "win32-edition",
+      "status": "completed",
+      "conclusion": "success",
+      "html_url": "https://github.com/rezaa2544/payesh.local/actions/runs/47559032273",
+      "run_number": 214,
+      "head_sha": "0300dcc34c50ce708b9a0f72ee103576fb545e59"
+    },
+    {
+      "id": 47559032227,
+      "name": "native-client",
+      "status": "completed",
+      "conclusion": "success",
+      "html_url": "https://github.com/rezaa2544/payesh.local/actions/runs/47559032227",
+      "run_number": 396,
+      "head_sha": "0300dcc34c50ce708b9a0f72ee103576fb545e59"
+    }
+  ],
+  "local_tests": {
+    "node": {
+      "passed": 211,
+      "failed": 0
+    },
+    "layout_and_related_flutter": 19,
+    "goldens": 6,
+    "web_state_checks": 30,
+    "css_checks": 8,
+    "cloud_package_it": {
+      "passed": 7,
+      "negative_controls": 12
+    }
+  }
+}
