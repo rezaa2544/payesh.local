@@ -25,3 +25,9 @@ tests with coverage, release builds, and the independent native gate (`tools/nat
 on the real APK/AAB/EXE output plus negative controls.
 
 Local: `flutter pub get && flutter analyze --fatal-infos && flutter test` (inside `app/`) and `dart test` (inside each package).
+
+Row 229 note (§3 coalescing parity): the web client's SSE change events are now coalesced in a
+250 ms window (`client/app.js`). The native clients already coalesce by their row-177 design:
+`AutoSync.notifyRemoteChange` schedules with `Duration.zero` but `_schedule` keeps the earlier
+timer and never runs two cycles closer than `minGap` (2 s) — so a burst of server change events
+folds into at most one cycle on every platform, with no lost change (the pull is cursor-based).
