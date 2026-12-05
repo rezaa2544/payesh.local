@@ -135,10 +135,14 @@ jobs:
           TAG=native-continuous
           R="$GITHUB_REPOSITORY"
           prev=0
+          livever=""
           if gh release download "$TAG" -R "$R" -p school-native-status.json -D prev 2>/dev/null; then
             prev=$(node -p "Number(require('./prev/school-native-status.json').run_number)||0")
+            livever=$(node -p "JSON.parse(require('fs').readFileSync('./prev/school-native-status.json','utf8')).version||''")
           fi
-          if [ "$prev" -ge "$RUN_NUMBER" ]; then echo "native-client run #$prev is already published (>= #$RUN_NUMBER) — nothing to do"; exit 0; fi
+          newver=$(node -p "JSON.parse(require('fs').readFileSync('pub/app-update.json','utf8')).version||''")
+          # گارد «قبلاً منتشر شده» فقط برای همان نسخه است؛ نسخهٔ تازه همیشه منتشر می‌شود (شمارهٔ ساخت ایجنتی ۱۰۰۰۰ نباید ساخت Actions را کور کند)
+          if [ -n "$livever" ] && [ "$livever" = "$newver" ] && [ "$prev" -ge "$RUN_NUMBER" ]; then echo "native-client run #$prev (same version $livever) is already published (>= #$RUN_NUMBER) — nothing to do"; exit 0; fi
           node -e '
             const fs = require("fs");
             const files = {};
@@ -146,6 +150,7 @@ jobs:
             const release = process.env.ANDROID === "release";
             fs.writeFileSync("pub/school-native-status.json", JSON.stringify({
               kind: "native-flutter", webview: false, row: 129,
+              version: JSON.parse(fs.readFileSync("pub/app-update.json", "utf8")).version,
               run_number: Number(process.env.RUN_NUMBER), run_url: process.env.RUN_URL, commit: process.env.SRC_SHA,
               gate: "NATIVE-GATE-OK (tools/native-independence-gate.mjs, docs/cloud/43-native-independence.json) on the published files",
               windows: "payesh_app.exe + Inno Setup; CI: silent install → gate on the installed app → uninstall; Authenticode: BLOCKED unless PAYESH_WIN_PFX_* secrets exist",

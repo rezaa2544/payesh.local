@@ -96,16 +96,21 @@ jobs:
           TAG=win32-continuous
           R="$GITHUB_REPOSITORY"
           prev=0
+          livever=""
           if gh release download "$TAG" -R "$R" -p win32-status.json -D prev 2>/dev/null; then
             prev=$(node -p "Number(require('./prev/win32-status.json').run_number)||0")
+            livever=$(node -p "JSON.parse(require('fs').readFileSync('./prev/win32-status.json','utf8')).version||''")
           fi
-          if [ "$prev" -ge "$RUN_NUMBER" ]; then echo "win32-edition run #$prev is already published (>= #$RUN_NUMBER) — nothing to do"; exit 0; fi
+          newver=$(node -p "JSON.parse(require('fs').readFileSync('pub/app32-update.json','utf8')).version||''")
+          # گارد «قبلاً منتشر شده» فقط برای همان نسخه است؛ نسخهٔ تازه همیشه منتشر می‌شود (شمارهٔ ساخت ایجنتی ۱۰۰۰۰ نباید ساخت Actions را کور کند)
+          if [ -n "$livever" ] && [ "$livever" = "$newver" ] && [ "$prev" -ge "$RUN_NUMBER" ]; then echo "win32-edition run #$prev (same version $livever) is already published (>= #$RUN_NUMBER) — nothing to do"; exit 0; fi
           node -e '
             const fs = require("fs");
             const files = {};
             for (const l of fs.readFileSync("pub/SHA256SUMS", "utf8").trim().split("\n")) { const [h, n] = l.split(/\s+/); files[n] = h; }
             fs.writeFileSync("pub/win32-status.json", JSON.stringify({
               kind: "web32-compat", policy: "D-50", row: 169,
+              version: JSON.parse(fs.readFileSync("pub/app32-update.json", "utf8")).version,
               what: "32-bit Windows edition: the same Flutter app compiled to JavaScript, in a 32-bit Chromium 109 (CEF) program",
               run_number: Number(process.env.RUN_NUMBER), run_url: process.env.RUN_URL, commit: process.env.SRC_SHA,
               gate: "WEB32-GATE-OK (tools/web32/web32-gate.mjs) on the published zips; CI: silent install → e2e on the installed programs → uninstall",
