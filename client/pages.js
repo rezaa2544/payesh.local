@@ -504,10 +504,15 @@ function renderTransfer(code) {
 function renderLock() {
   const pw = (S.unlockMode || localStorage.getItem('payesh.authmode')) === 'password';
   const user = (localStorage.getItem('payesh.lastname') || '');
+  /* مالکِ وضعیت پایدار (ردیف ۷۴ وب): ثبت‌های ارسال‌نشدهٔ کاربر دیگری روی
+     دستگاه مانده — تا وقتی آن کاربر یک‌بار وارد و همگام نشود، ورودِ
+     کاربر تازه داده‌ای برای نمایش ندارد و هیچ نوشته‌ای به سرور تازه نمی‌رود. */
+  const blocked = localStorage.getItem('payesh.state.blocked') === '1';
   setApp(`
   <div class="auth">
     <img class="logo-img" src="/icons/logo.png" alt="پایش — سامانهٔ مدیریت مدرسه">
     <h1>پایش</h1>
+    ${blocked ? '<div class="card" style="border-color:#b45309;margin-bottom:10px"><div class="small" style="color:#b45309">🕒 روی این دستگاه ثبت‌های ارسال‌نشدهٔ کاربر دیگری هست — آن کاربر باید یک بار وارد شود تا ارسال شوند؛ پس از آن این کاربر می‌تواند وارد شود.</div></div>' : ''}
     <div class="sub">${user ? esc(user) + ' — ' : ''}رمز عبور خود را وارد کنید</div>
     <form data-form="unlock" class="card">
       <label class="field"><input class="input ltr" type="password" name="password" autocomplete="current-password" placeholder="رمز عبور" autofocus></label>

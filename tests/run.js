@@ -5858,6 +5858,15 @@ async function waitFor(fn, ms = 15000) {
       console.log('    ' + [r1, r2, r3, r4, r5, r6].map(r => r.stdout.trim().split('\n').pop()).join(' · '));
     });
 
+  /* ── ردیف ۲۲۶: مالکِ وضعیت پایدار وب — قاطی‌شدن اطلاعات چند‌مدرسه‌ای روی یک مبدأ ── */
+  await test('ردیف ۲۲۶: مالکِ وضعیت وب (قرینهٔ DeviceOwner بومی) — صف مدرسهٔ قبلی هرگز به سرور مدرسهٔ تازه نمی‌رود؛ بلاک/تعویض/همان‌مالک؛ مکان‌نماها پاک؛ صندوقچهٔ ماندگار شمرده می‌شود؛ گارد syncNow و flushQueue (۳۰ بررسی)',
+    async () => {
+      const { spawnSync } = require('child_process');
+      const r = spawnSync(process.execPath, [path.join(ROOT, 'tests/web-multi-tenant-226.js')], { encoding: 'utf8', cwd: ROOT, timeout: 120000 });
+      assert.strictEqual(r.status, 0, 'web-multi-tenant-226: ' + (r.stdout || '').split('\n').filter(l => /^FAIL|WEB-MULTI-TENANT/.test(l)).join(' | ') + (r.stderr || ''));
+      console.log('    ' + r.stdout.trim().split('\n').pop());
+    });
+
   /* ── ردیف ۱۵۲: پشتیبانی — پیام و گزارش مشکل کاربران به مالک (سرور مدرسه ← صندوقچه ← پنل مالک) ── */
   await test('ردیف ۱۵۲: پشتیبانی — تیکت مهرشده در صندوقچه، صف ارسال بی‌گم‌شدن، ادغام پاسخ مالک، پیش از دروازهٔ اشتراک (۶ بررسی)',
     async () => {
