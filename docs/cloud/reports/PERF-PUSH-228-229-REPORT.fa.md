@@ -181,13 +181,45 @@ node tools\perf-push-bench.mjs --batches=40 --ops=30 --schools=1 --cpu-only=1
 نسخهٔ میانی (میان‌بُر بعد از حلقه): no-change pull: 6.39 ms · changedSince calls = 31
 نسخهٔ نهایی (میان‌بُر پیش از حلقه): pull بی‌تغییر p50 = 0.4–0.5ms · changedSince calls = 0
 ```
-### و) شاهد تلاش شبکه (پژوهش)
+### ز) شاهد تلاش شبکه (پژوهش)
 ```
 web_search → HTTP 401 از نقطهٔ پایانی جست‌وجو (پیکربندی نقطهٔ پایانی جست‌وجو جدا از گفت‌وگو است)
 web_fetch https://www.sqlite.org/... → خطا: URL hostname resolves to a non-public IP address
 web_fetch https://nodejs.org/api/sqlite.html → خطا: همان
 ```
+### ح) گواهی زنجیرهٔ انتشار (خروجی gh run list — ۲۰۲۶-۱۲-۰۵)
+```
+completed success  native-client        main push     47580021981  (~25m)
+completed success  win32-edition        main push     47580021675  (~15m)
+completed success  school-native-publish main workflow_run 47582087085  38s
+completed success  owner-native-publish  main workflow_run 47582087195  32s
+completed success  win32-publish         main workflow_run 47581310987  57s
+completed success  web-app-publish       main workflow_run 47581311025  36s
+completed success  downloads-page        main workflow_run 47582153854  49s
+```
+### ط) راستی‌آزمایی زندهٔ انتشار (اسکریپت verify-137.ps1 — خلاصهٔ خام)
+```
+== 1) WEB   version.json: {"version":"1.3.7"}
+== 2) legacy manifest.version: 1.3.7
+== 4) native-continuous app-update.json: {"schema":"payesh-app-update/1","version":"1.3.7","build":10400,"commit":"a8458629c5d7cda345f67c42b6bdb4861d3c17a4",...}
+== 5) owner-continuous owner-update.json: {"schema":"payesh-owner-update/1","version":"1.3.7","build":10400,"commit":"a8458629c5d7cda345f67c42b6bdb4861d3c17a4",...}
+== 6) win32 app32-update.json: {"version":"1.3.7","build":10218,"commit":"a8458629c5d7cda345f67c42b6bdb4861d3c17a4",...}
+     win32 owner32-update.json: {"version":"1.3.7","build":10218,"commit":"a8458629c5d7cda345f67c42b6bdb4861d3c17a4",...}
+== 7) downloads: نسخه‌های فعلی: اپ مدرسه 1.3.7 (ساخت 400) · پنل مالک 1.3.7 (ساخت 400)
+== expected HEAD = a8458629   (همهٔ کانال‌ها = HEAD)
+```
 
-## ۱۰) انتشار
+## ۱۰) گواهی انتشار زنده — ۱.۳.۷ روی همهٔ سطوح (قانون انتشار، کامل)
 
-همهٔ سطوح طبق قانون انتشار، در نسخهٔ **۱.۳.۷** به‌روز می‌شوند: ویندوز ۶۴بیت (مدرسه و مالک)، ویندوز ۳۲بیت، اندروید، وب. جدول گواهی انتشار زنده پس از پوش کامل CI به §۹ افزوده می‌شود (همان الگوی ۱.۳.۶).
+| سطح | کانال | نسخهٔ زنده | ساخت | commit زنده | وضعیت |
+|---|---|---|---|---|---|
+| وب (PWA — app.payeshschool.ir) | Cloudflare Pages | **۱.۳.۷** (version.json) | — | — | ✅ |
+| مانیفست میراث (releases/manifest.json) | raw main | **۱.۳.۷** | ۱۲۱ فایل | — | ✅ |
+| ویندوز ۶۴بیت مدرسه (APK+EXE) | native-continuous | **۱.۳.۷** | ۱۰۴۰۰ | `a8458629` = HEAD | ✅ |
+| ویندوز ۶۴بیت مالک (APK+EXE) | owner-continuous | **۱.۳.۷** | ۱۰۴۰۰ | `a8458629` = HEAD | ✅ |
+| ویندوز ۳۲بیت مدرسه (CEF) | win32-continuous / app32 | **۱.۳.۷** | ۱۰۲۱۸ | `a8458629` = HEAD | ✅ |
+| ویندوز ۳۲بیت مالک (CEF) | win32-continuous / owner32 | **۱.۳.۷** | ۱۰۲۱۸ | `a8458629` = HEAD | ✅ |
+| سرویس دادهٔ مدرسه (data-service) | school-server-continuous | بازانتشار ۲۳:۲۳ | — | — | ✅ |
+| صفحهٔ دانلود | downloads | اپ مدرسه **۱.۳.۷** (ساخت ۴۰۰) · پنل مالک **۱.۳.۷** (ساخت ۴۰۰) | — | — | ✅ |
+
+زنجیره: `native-client` و `win32-edition` (هر دو از HEAD با event=push، سبز) → ناشران مدرسه/مالک/win32/وب (سبز) → `downloads-page` (سبز، ساخت ۴۰۰). تاریخِ دارایی‌ها: native/owner ۲۳:۲۲، win32 ۲۳:۱۴، data-service ۲۳:۲۳ (۲۰۲۶-۱۲-۰۵). تاریخچهٔ نسخه: `releases/history/1.3.7.json` (۱۲۱ فایل) روی main. **همهٔ کانال‌های زنده با HEAD (`a8458629`) برابرند — بند «مانیفست زنده = HEAD» قانون انتشار برقرار است.**
