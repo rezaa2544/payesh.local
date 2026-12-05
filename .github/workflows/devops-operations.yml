@@ -1,0 +1,73 @@
+name: devops-operations
+
+# New read-only operations schedule; does not re-enable any archived deployment workflow.
+on:
+  schedule:
+    - cron: '*/30 * * * *'
+    - cron: '0 2 * * 6'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: devops-operations-${{ github.event.schedule || github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  public-health:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version: '22'
+          package-manager-cache: false
+      - name: Read-only external health checks
+        run: node tools/devops/probe.mjs devops-public-health.json
+      - if: always()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
+        with:
+          name: devops-public-health-${{ github.run_id }}
+          path: devops-public-health.json
+          if-no-files-found: error
+          retention-days: 14
+
+  notify:
+    if: >-
+      always() && needs.public-health.result == 'failure' &&
+      github.ref == 'refs/heads/main' && github.repository == 'rezaa2544/payesh.local'
+    needs: [public-health]
+    runs-on: ubuntu-24.04
+    timeout-minutes: 3
+    steps:
+      - name: Notify configured owner channel; never send endpoint bodies or school data
+        env:
+          BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
+          CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
+          RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+        shell: bash
+        run: |
+          node --input-type=module <<'JS'
+          const {BOT_TOKEN,CHAT_ID,RUN_URL}=process.env;
+          if(!BOT_TOKEN||!CHAT_ID){console.error('ALERT-DELIVERY-NOT-CONFIGURED; inspect the failed Actions run');process.exit(1);}
+          try{
+            const r=await fetch('https://api.telegram.org/bot'+BOT_TOKEN+'/sendMessage',{
+              method:'POST',headers:{'content-type':'application/json'},
+              body:JSON.stringify({chat_id:CHAT_ID,text:'هشدار DevOps پایش: بررسی سلامت بیرونی ناموفق بود. جزئیات: '+RUN_URL}),
+              signal:AbortSignal.timeout(15000)
+            });
+            if(!r.ok)throw new Error('delivery');
+            console.log('ALERT-DELIVERED');
+          }catch{console.error('ALERT-DELIVERY-FAILED');process.exit(1);}
+          JS
+
+  weekly-recovery:
+    if: github.ref == 'refs/heads/main' && github.event.schedule == '0 2 * * 6'
+    uses: ./.github/workflows/devops-assurance.yml
+    permissions:
+      contents: read

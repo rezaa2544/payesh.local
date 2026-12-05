@@ -1,0 +1,118 @@
+name: devops-assurance
+
+# Always runs: no paths filters; the final job rejects missing/skipped dependencies.
+on:
+  push:
+    branches: [main, 'ops/devops-guardrails']
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+  workflow_call:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: devops-assurance-${{ github.workflow }}-${{ github.event_name }}-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  suites:
+    name: DevOps / ${{ matrix.group }}
+    runs-on: ubuntu-24.04
+    timeout-minutes: 25
+    strategy:
+      fail-fast: false
+      matrix:
+        group: [guardrails, node, security, offline, recovery]
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version: '22'
+          package-manager-cache: false
+      - run: npm ci --ignore-scripts --no-audit --no-fund
+      - name: Run isolated synthetic suite
+        env:
+          SUITE: ${{ matrix.group }}
+        run: node tools/devops/run-suite.mjs "$SUITE" "$RUNNER_TEMP/devops-evidence"
+      - name: Keep receipt and synthetic logs even on failure
+        if: always()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
+        with:
+          name: devops-${{ matrix.group }}-${{ github.run_id }}
+          path: ${{ runner.temp }}/devops-evidence/
+          if-no-files-found: error
+          retention-days: 14
+
+  postgres:
+    name: DevOps / postgres
+    runs-on: ubuntu-24.04
+    timeout-minutes: 25
+    services:
+      postgres:
+        image: postgres:16.15
+        env:
+          POSTGRES_HOST_AUTH_METHOD: trust
+          POSTGRES_DB: payesh_devops
+        ports: ['5432:5432']
+        options: >-
+          --health-cmd "pg_isready -U postgres" --health-interval 2s
+          --health-timeout 5s --health-retries 30
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version: '22'
+          package-manager-cache: false
+      - run: npm ci --ignore-scripts --no-audit --no-fund
+      - name: Isolated recovery, real offline faults and atomic migrations
+        env:
+          PAYESH_DEVOPS_DISPOSABLE_PG: '1'
+          PAYESH_PG_ADMIN: postgres://postgres@127.0.0.1:5432/payesh_devops
+          PAYESH_PG_RUNTIME: postgres://payesh_runtime@127.0.0.1:5432/payesh_devops
+          PAYESH_PG_BIN: /usr/lib/postgresql/16/bin
+          PAYESH_PG_CLIENT_BIN: /usr/lib/postgresql/16/bin
+        run: |
+          test -x "$PAYESH_PG_BIN/initdb"
+          test -x "$PAYESH_PG_CLIENT_BIN/pg_dump"
+          node tools/devops/run-suite.mjs postgres "$RUNNER_TEMP/devops-evidence"
+      - if: always()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
+        with:
+          name: devops-postgres-${{ github.run_id }}
+          path: ${{ runner.temp }}/devops-evidence/
+          if-no-files-found: error
+          retention-days: 14
+
+  required:
+    name: DevOps / required
+    if: always()
+    needs: [suites, postgres]
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - name: Reject failed, skipped or cancelled dependencies
+        env:
+          SUITES_RESULT: ${{ needs.suites.result }}
+          PG_RESULT: ${{ needs.postgres.result }}
+        run: |
+          test "$SUITES_RESULT" = success
+          test "$PG_RESULT" = success
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version: '22'
+          package-manager-cache: false
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          pattern: devops-*-${{ github.run_id }}
+          path: .devops-receipts
+      - name: Require complete fresh receipts for the exact tested SHA
+        run: node tools/devops/gate.mjs .devops-receipts "$GITHUB_SHA"

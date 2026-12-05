@@ -1,0 +1,14 @@
+import fs from 'node:fs';
+import assert from 'node:assert/strict';
+const p='.github/workflows/devops-assurance.yml',s=fs.readFileSync(p,'utf8');
+assert(!/^\s+paths(?:-ignore)?:/m.test(s),'central gate must not have path filters');
+assert(/name: DevOps \/ required/.test(s),'stable required check name');
+assert(/if: always\(\)\s+needs: \[suites, postgres\]/.test(s),'final job must always evaluate dependencies');
+assert(s.includes('test "$SUITES_RESULT" = success')&&s.includes('test "$PG_RESULT" = success'),'reject non-success dependencies');
+assert(!/\bsecrets\.|secrets: inherit|pull_request_target|contents: write|runs-on: self-hosted/.test(s),'untrusted test code must not receive secrets/write access/personal runner');
+for(const m of s.matchAll(/uses:\s*([^\s]+)@([^\s]+)/g))assert(/^[a-f0-9]{40}$/.test(m[2]),'pin every action by full SHA');
+for(const m of s.matchAll(/uses: actions\/checkout@[\s\S]*?with:\s*\n\s+persist-credentials: (\w+)/g))assert.equal(m[1],'false');
+assert(s.includes('node tools/devops/gate.mjs .devops-receipts "$GITHUB_SHA"'),'verify actual commit');
+const policy=JSON.parse(fs.readFileSync('config/devops/policy.json'));
+assert.equal(policy.versionChangesAllowed,false);
+console.log('DEVOPS-WORKFLOW-AUDIT-OK');

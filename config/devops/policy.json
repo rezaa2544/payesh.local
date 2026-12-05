@@ -1,0 +1,11 @@
+{
+  "schema": 1,
+  "workflow": "devops-assurance",
+  "requiredCheck": "DevOps / required",
+  "maxEvidenceAgeHours": 24,
+  "groups": ["guardrails", "node", "security", "offline", "recovery", "postgres"],
+  "productionActivation": "deferred-until-1.3.7-owner-coordination",
+  "releaseOwner": "DeepSeek Harness",
+  "reservedRelease": "1.3.7",
+  "versionChangesAllowed": false
+}
