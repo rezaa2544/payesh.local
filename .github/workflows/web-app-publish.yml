@@ -113,7 +113,7 @@ jobs:
           set -euo pipefail
           W=in/apps/payesh/app/build/web; [ -d "$W" ] || W=in/app/build/web
           echo "w=$W" >> "$GITHUB_OUTPUT"
-          node -e 'const v=require(process.argv[1]);if(!Number.isSafeInteger(v.build_number)||v.build_number<=0||!/^[a-f0-9]{40}$/.test(v.commit||""))throw Error("missing tested web build identity");console.log("want_version="+v.version)' "$PWD/$W/version.json" >> "$GITHUB_OUTPUT
+          node -e 'const v=require(process.argv[1]);if(!Number.isSafeInteger(v.build_number)||v.build_number<=0||!/^[a-f0-9]{40}$/.test(v.commit||""))throw Error("missing tested web build identity");console.log("want_version="+v.version)' "$PWD/$W/version.json" >> "$GITHUB_OUTPUT"
           PAYESH_WEB_DRY=1 node tools/web-app/publish.mjs "$W"
       - name: Never overwrite a newer run
         id: newercheck
