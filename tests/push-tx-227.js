@@ -179,7 +179,7 @@ function commitCounter(store) {
       conflictRecs.length === 1 && conflictRecs[0].status === 'needs_review' &&
       conflictRecs[0].local && conflictRecs[0].server,
       JSON.stringify({ conflicts: out.conflicts && out.conflicts.length, applied: out.applied, recs: conflictRecs.length }));
-    const out2 = sync.push(fx.store, TAG_M, { ops: [ops[1]], idempotency_key: 'ptx7-key' }, fx.ctx);
+    const out2 = sync.push(fx.store, TAG_M, { ops, idempotency_key: 'ptx7-key' }, fx.ctx);
     const out3 = sync.push(fx.store, TAG_M, { ops: [ops[1]] }, fx.ctx);
     check('PT-08', out2.replayed === true && out3.applied.length === 1 && out3.applied[0].duplicate === true,
       'replay=' + out2.replayed + ' duplicate=' + (out3.applied[0] || {}).duplicate);

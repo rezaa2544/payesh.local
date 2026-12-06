@@ -1,18 +1,19 @@
 {
-  "version": "1.3.8",
-  "built_at": "2026-12-06T06:55:34.215Z",
+  "version": "1.3.9",
+  "built_at": "2026-12-06T12:01:20.657Z",
   "notes": [
-    "بهبود اطمینان انتشار و بازیابی: هم‌ترازی هش فایل‌ها با کد نهایی، آزمون خودکار امنیت و کار آفلاین، و کنترل بازیابی پشتیبان؛ اطلاعات و صف‌های ذخیره‌شدهٔ کاربران حفظ می‌شوند."
+    "افزایش اطمینان همگام‌سازی: رسید پایدار عملیات تکراری، جداسازی کلید درخواست، حل تعارض یکپارچه، بازیابی ارسال جانبی و جلوگیری از حذف تغییرات فاقد تأیید سرور.",
+    "بهبود محاسبهٔ محدودهٔ دسترسی با ابطال فوری پس از تغییر عضویت؛ هشدار روشن در خطای ذخیرهٔ محلی و حفظ نسخهٔ عملیات نیازمند بررسی."
   ],
   "shell": {
-    "android": "1.3.8"
+    "android": "1.3.9"
   },
   "files": [
     {
       "path": "client/app.js",
       "kind": "client",
-      "sha256": "be3ead88b15de0b1453f6d795828295b71b4dc75edf08b7b4d8cae62c9a87ce8",
-      "size": 289790
+      "sha256": "736f419651fb1f8321be483fea0af33e14c2af81f82b35b723e5b4c710e3ef97",
+      "size": 290811
     },
     {
       "path": "client/authz.js",
@@ -161,8 +162,8 @@
     {
       "path": "client/pages.js",
       "kind": "client",
-      "sha256": "b37d12daf34181eef4649400447fb95b1b59eeb73621ea5b59845d8c67ac4225",
-      "size": 366123
+      "sha256": "4529005edfc5d793d0176a3933d24a4f0df826e9322d431bfda1c0c8db2aa462",
+      "size": 366487
     },
     {
       "path": "client/provider-postgrest.js",
@@ -245,7 +246,7 @@
     {
       "path": "package.json",
       "kind": "server",
-      "sha256": "8a226297ec7c639a4c5b47a9f2b00bd4fdb3bb791e2f46c3fa942cdfd798f8a7",
+      "sha256": "e1a9839c14eb7212b4341d92d51bd0e117fa18b7d9009f76994af73ff07a778a",
       "size": 9212
     },
     {
@@ -275,8 +276,8 @@
     {
       "path": "server/auth.js",
       "kind": "server",
-      "sha256": "5dbd9687c00fa11311d219dfaaea1231b4aeda984dcf35926bb74b9604ff89a3",
-      "size": 41309
+      "sha256": "7bb9554133e0e221abb27eeb87e5ec91a6d3b823f60bfb877de55d6a66501ac6",
+      "size": 41368
     },
     {
       "path": "server/cf-relay.js",
@@ -317,8 +318,8 @@
     {
       "path": "server/db.js",
       "kind": "server",
-      "sha256": "7d1909cf331c2893e33dff76fead8f7e797eef51fe6c78d1eb2ace1a8d6b0d1f",
-      "size": 29518
+      "sha256": "1f374233d0e254e16860c8572de87496f948758c062d9ba6f1d9e41463ab1fd6",
+      "size": 31084
     },
     {
       "path": "server/directory-api.js",
@@ -341,8 +342,8 @@
     {
       "path": "server/events.js",
       "kind": "server",
-      "sha256": "da1949a5789ca494ca8150499070069dbbe92d6c5d0a5b7cddb064da3eed3971",
-      "size": 6230
+      "sha256": "d8a6895bb7f5edda3980c10caac79260ba8fc0690f82d91dad02d480fc1ab640",
+      "size": 6550
     },
     {
       "path": "server/exam-rules.js",
@@ -419,8 +420,8 @@
     {
       "path": "server/index.js",
       "kind": "server",
-      "sha256": "c4c0cd31c6b9b9b46acbd325f9d5b99064f1d6dd8ca91b0a483ae5e8687341f8",
-      "size": 178692
+      "sha256": "93b3b69c667fa15888a5d407879c65b0910158a23b36ab01c906e6b31a47ea2d",
+      "size": 177964
     },
     {
       "path": "server/kill-switch.js",
@@ -465,6 +466,12 @@
       "size": 21862
     },
     {
+      "path": "server/mirror-delivery.js",
+      "kind": "server",
+      "sha256": "972f897599d7046f17a20c6dd201a2bd82b077d815f8f2991ef7acdc99835ac8",
+      "size": 3054
+    },
+    {
       "path": "server/mirror.js",
       "kind": "server",
       "sha256": "3cde2ac02c7fbe8be6cb411179d809974c630c1608a25474d68dd4fe87c9d5c9",
@@ -491,8 +498,8 @@
     {
       "path": "server/policy.js",
       "kind": "server",
-      "sha256": "3e6dc5778da4cc2182b65e614b34aa28019516119a611e726fe7a3519bb0e287",
-      "size": 48899
+      "sha256": "498232fd1dc22ea925c635fe7e99966a87da9cdb0e5deed59199e68adb0ec370",
+      "size": 50076
     },
     {
       "path": "server/privacy.js",
@@ -647,8 +654,8 @@
     {
       "path": "server/sync.js",
       "kind": "server",
-      "sha256": "14f64667b1085caa4b27e755860286b4a7d45b578902d2f96a489b26effc63e1",
-      "size": 38527
+      "sha256": "dab9163189619eea46d0cc0c6013e444eedbec01c9237845ffdfa41361637c59",
+      "size": 39807
     },
     {
       "path": "server/tenancy.js",
@@ -737,9 +744,9 @@
   ],
   "counts": {
     "client": 38,
-    "server": 83
+    "server": 84
   },
-  "client_size": 1909000,
-  "server_size": 1395593,
-  "total_size": 3304593
+  "client_size": 1910385,
+  "server_size": 1402321,
+  "total_size": 3312706
 }

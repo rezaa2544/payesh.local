@@ -304,7 +304,26 @@ function classOf(store, cid) {
   if (!cid) return null;
   try { return (store && store.get && store.get('classes', cid)) || null; } catch (e) { return null; }
 }
+// Store-owned, hard-bounded cache. SQLite triggers also cover raw import/restore SQL.
+// Never read/populate it inside a transaction: a rollback may reuse its revision.
+const scopeCaches = new WeakMap();
+function cloneScope(s) {
+  const out = Object.assign({}, s);
+  for (const k of ['classIds','studentIds','cohorts','grantRead']) if (s[k]) out[k] = new Set(s[k]);
+  return out;
+}
 function buildScope(store, user) {
+  if (!store.permissionRevision || store.closed || store._txDeferWrites || typeof store.db?.isTransaction !== 'boolean' || store.db.isTransaction || permRole(user?.role) === 'manager') return computeScope(store,user);
+  const revision = store.permissionRevision(), key = JSON.stringify(user), now=Date.now();
+  let cache = scopeCaches.get(store);
+  if (!cache || cache.revision !== revision) { cache={revision,entries:new Map()};scopeCaches.set(store,cache); }
+  const hit=cache.entries.get(key);
+  if(hit && now-hit.at<30000) return cloneScope(hit.scope);
+  const scope=computeScope(store,user);
+  if(cache.entries.size>=256)cache.entries.delete(cache.entries.keys().next().value);
+  cache.entries.set(key,{scope:cloneScope(scope),at:now});return scope;
+}
+function computeScope(store, user) {
   user = Object.assign({}, user, { role: permRole(user && user.role) });
   const scope = {
     role: user.role,

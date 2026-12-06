@@ -161,6 +161,25 @@ class Store {
       );
       CREATE INDEX IF NOT EXISTS ix_audit_at ON audit(at);
 
+      CREATE TABLE IF NOT EXISTS permission_revision (id INTEGER PRIMARY KEY CHECK(id=1), version INTEGER NOT NULL);
+      INSERT OR IGNORE INTO permission_revision VALUES(1,0);
+      CREATE TRIGGER IF NOT EXISTS permission_insert AFTER INSERT ON records
+        WHEN NEW.collection IN ('users','classes','schedule','parent_links','counselor_refs')
+        BEGIN UPDATE permission_revision SET version=version+1 WHERE id=1; END;
+      CREATE TRIGGER IF NOT EXISTS permission_update AFTER UPDATE ON records
+        WHEN OLD.collection IN ('users','classes','schedule','parent_links','counselor_refs')
+          OR NEW.collection IN ('users','classes','schedule','parent_links','counselor_refs')
+        BEGIN UPDATE permission_revision SET version=version+1 WHERE id=1; END;
+      CREATE TRIGGER IF NOT EXISTS permission_delete AFTER DELETE ON records
+        WHEN OLD.collection IN ('users','classes','schedule','parent_links','counselor_refs')
+        BEGIN UPDATE permission_revision SET version=version+1 WHERE id=1; END;
+
+      CREATE TABLE IF NOT EXISTS mirror_delivery (
+        name TEXT PRIMARY KEY,
+        destination TEXT NOT NULL,
+        payload TEXT NOT NULL
+      );
+
       CREATE TABLE IF NOT EXISTS sync_log (
         uid TEXT PRIMARY KEY,
         at TEXT NOT NULL,
@@ -307,6 +326,10 @@ class Store {
        AND (updated_at > ? OR (updated_at = ? AND id > ?)) LIMIT 1`
     ).get(...collections, since, since, sinceId == null ? 0 : Number(sinceId));
     return !!row;
+  }
+
+  permissionRevision() {
+    return Number(this._p('SELECT version FROM permission_revision WHERE id=1').get().version);
   }
 
   /* ── meta ── */
@@ -524,6 +547,11 @@ class Store {
 
   /* ── idempotency ── */
   syncSeen(uid) { return !!this._p('SELECT uid FROM sync_log WHERE uid=?').get(uid); }
+  syncReceipt(uid) {
+    const row = this._p('SELECT user_id,result FROM sync_log WHERE uid=?').get(uid);
+    if (!row) return null;
+    return { user_id: row.user_id, result: JSON.parse(row.result || 'null') };
+  }
   syncMark(uid, userId, result) {
     this._p('INSERT OR IGNORE INTO sync_log(uid,at,user_id,result) VALUES(?,?,?,?)')
       .run(uid, nowISO(), userId || null, JSON.stringify(result).slice(0, 500));
@@ -551,7 +579,7 @@ class Store {
     };
   }
 
-  close() { this.closed = true; try { this._stmtCache && this._stmtCache.clear(); } catch (e) { /* noop */ } try { this.db.close(); } catch (e) { /* noop */ } }
+  close() { require('./mirror-delivery').stop(this); this.closed = true; try { this._stmtCache && this._stmtCache.clear(); } catch (e) { /* noop */ } try { this.db.close(); } catch (e) { /* noop */ } }
 }
 
 function openStore(file) { return new Store(file); }
