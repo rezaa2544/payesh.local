@@ -302,3 +302,18 @@ jobs:
             web32-out/installer-web32.txt
             web32-out/gate.txt
           if-no-files-found: error
+
+  web32-gate:
+    name: web32-gate (all must pass)
+    needs: [web, windows]
+    if: always()
+    runs-on: ubuntu-24.04
+    timeout-minutes: 3
+    steps:
+      - name: Reject any failed, skipped, cancelled or missing build
+        env:
+          WEB: ${{ needs.web.result }}
+          WINDOWS: ${{ needs.windows.result }}
+        run: |
+          test "$WEB" = success
+          test "$WINDOWS" = success

@@ -32,8 +32,11 @@ foreach($dir in $backupRoots){
 }
 $ageHours=$null
 if($newest){$ageHours=[math]::Round(((Get-Date).ToUniversalTime()-$newest).TotalHours,2);if($ageHours -gt 26){$alerts.Add('backup_metadata_stale')}}else{$alerts.Add('backup_not_observed')}
+$recoveryVerified=$false;$recoveryAt=$null
+try{$drill=Get-Content (Join-Path $StateDirectory 'offsite-restore-current.json') -Raw|ConvertFrom-Json;$recoveryAt=$drill.at;$age=((Get-Date).ToUniversalTime()-[datetime]$drill.at).TotalDays;$recoveryVerified=($drill.ok -eq $true -and $drill.restoredRecords -gt 0 -and $drill.plaintextRemoved -eq $true -and $age -ge 0 -and $age -le 8)}catch{}
+if(-not $recoveryVerified){$alerts.Add('offsite_restore_unverified_or_stale')}
 # File age is not proof that a backup decrypts or restores. State it explicitly.
-$report=[ordered]@{schema=1;at=(Get-Date).ToUniversalTime().ToString('o');mode='read-only';ok=($alerts.Count -eq 0);alerts=@($alerts);diskFreePercent=$freePercent;dataServiceRunning=$taskRunning;loopbackHealth=$healthy;portsChecked=$checked;backupFilesObserved=$backupCount;newestBackupAgeHours=$ageHours;backupContentsVerified=$false;offsiteRecoveryVerified=$false}
+$report=[ordered]@{schema=1;at=(Get-Date).ToUniversalTime().ToString('o');mode='read-only';ok=($alerts.Count -eq 0);alerts=@($alerts);diskFreePercent=$freePercent;dataServiceRunning=$taskRunning;loopbackHealth=$healthy;portsChecked=$checked;backupFilesObserved=$backupCount;newestBackupAgeHours=$ageHours;backupContentsVerified=$recoveryVerified;offsiteRecoveryVerified=$recoveryVerified;lastRecoveryAt=$recoveryAt}
 $old=$null;$current=Join-Path $StateDirectory 'health-current.json'
 if(Test-Path $current){try{$old=Get-Content $current -Raw|ConvertFrom-Json}catch{}}
 $tmp=Join-Path $StateDirectory 'health-current.partial';$report|ConvertTo-Json -Depth 4|Set-Content $tmp -Encoding UTF8;Move-Item $tmp $current -Force

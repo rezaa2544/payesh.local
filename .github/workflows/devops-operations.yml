@@ -6,6 +6,15 @@ on:
     - cron: '*/30 * * * *'
     - cron: '0 2 * * 6'
   workflow_dispatch:
+    inputs:
+      notify_test:
+        type: boolean
+        description: 'ارسال اعلان آزمایشی مشخص به مالک'
+        default: false
+      recovery_drill:
+        type: boolean
+        description: 'اجرای دستی همان تمرین دوره‌ای'
+        default: false
 
 permissions:
   contents: read
@@ -38,8 +47,9 @@ jobs:
           retention-days: 14
 
   notify:
+    environment: devops-operations
     if: >-
-      always() && needs.public-health.result == 'failure' &&
+      always() && (needs.public-health.result == 'failure' || inputs.notify_test == true) &&
       github.ref == 'refs/heads/main' && github.repository == 'rezaa2544/payesh.local'
     needs: [public-health]
     runs-on: ubuntu-24.04
@@ -47,27 +57,28 @@ jobs:
     steps:
       - name: Notify configured owner channel; never send endpoint bodies or school data
         env:
+          NOTIFY_TEST: ${{ inputs.notify_test }}
           BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
           CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
           RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
         shell: bash
         run: |
           node --input-type=module <<'JS'
-          const {BOT_TOKEN,CHAT_ID,RUN_URL}=process.env;
+          const {BOT_TOKEN,CHAT_ID,RUN_URL,NOTIFY_TEST}=process.env;
           if(!BOT_TOKEN||!CHAT_ID){console.error('ALERT-DELIVERY-NOT-CONFIGURED; inspect the failed Actions run');process.exit(1);}
           try{
             const r=await fetch('https://api.telegram.org/bot'+BOT_TOKEN+'/sendMessage',{
               method:'POST',headers:{'content-type':'application/json'},
-              body:JSON.stringify({chat_id:CHAT_ID,text:'هشدار DevOps پایش: بررسی سلامت بیرونی ناموفق بود. جزئیات: '+RUN_URL}),
+              body:JSON.stringify({chat_id:CHAT_ID,text:(NOTIFY_TEST==='true'?'آزمون اعلان DevOps پایش؛ این پیام اعلام خرابی نیست. شاهد: ':'هشدار DevOps پایش: بررسی سلامت بیرونی ناموفق بود. جزئیات: ')+RUN_URL}),
               signal:AbortSignal.timeout(15000)
             });
             if(!r.ok)throw new Error('delivery');
-            console.log('ALERT-DELIVERED');
+            const j=await r.json();if(j.ok!==true)throw new Error('delivery');console.log('ALERT-DELIVERED test='+NOTIFY_TEST+' message='+j.result.message_id);
           }catch{console.error('ALERT-DELIVERY-FAILED');process.exit(1);}
           JS
 
   weekly-recovery:
-    if: github.ref == 'refs/heads/main' && github.event.schedule == '0 2 * * 6'
+    if: github.ref == 'refs/heads/main' && (github.event.schedule == '0 2 * * 6' || inputs.recovery_drill == true)
     uses: ./.github/workflows/devops-assurance.yml
     permissions:
       contents: read
