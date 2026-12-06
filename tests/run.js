@@ -4912,9 +4912,15 @@ async function waitFor(fn, ms = 15000) {
     let l = await leaveRow();
     assert.strictEqual(l.status, 'pending', 'ولی نمی‌تواند خودش تأیید کند');
     assert.strictEqual(l.date_to, '2026-11-23'); assert.strictEqual(l.type, 'sick'); assert.strictEqual(l.attachment, png);
-    /* ۶) NEG: دبیر تأیید نمی‌کند */
+    /* ۶) NEG: دانش‌آموزِ این نمونه خارج از محدودهٔ دبیر است؛ مجوز پیش از
+       بررسی تأیید سنجیده می‌شود تا وجود/محتوای رکورد خصوصی افشا نشود.
+       حالت درون محدوده و approval_denied جداگانه در بردار scope زیر سنجیده می‌شود. */
+    const teacherLeaves = await req('/api/v1/pull?collections=leaves', { token: teacherTok });
+    assert.strictEqual(teacherLeaves.status, 200);
+    assert.ok(!((teacherLeaves.data.collections || {}).leaves || []).some(x => Number(x.id) === Number(lid)), 'نمونه خارج از محدودهٔ دبیر باشد');
     const t1 = await sync(teacherTok, [{ uid: 'lv197-t', collection: 'leaves', type: 'put', id: lid, base_version: l._version, data: Object.assign({}, l, { status: 'approved' }) }]);
-    assert.strictEqual(t1.data.applied.length, 0); assert.strictEqual(t1.data.rejected[0].error, 'approval_denied');
+    assert.strictEqual(t1.data.applied.length, 0); assert.strictEqual(t1.data.rejected[0].error, 'out_of_scope');
+    assert.strictEqual(t1.data.conflicts.length, 0); assert.strictEqual((await leaveRow()).status, 'pending');
     /* ۷) مدیر تأیید می‌کند */
     const m1 = await sync(managerToken, [{ uid: 'lv197-m', collection: 'leaves', type: 'put', id: lid, base_version: l._version, data: Object.assign({}, l, { status: 'approved', decided_by: 1 }) }]);
     assert.strictEqual(m1.data.applied.length, 1, JSON.stringify(m1.data).slice(0, 300));

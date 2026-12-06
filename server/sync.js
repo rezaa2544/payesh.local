@@ -409,7 +409,7 @@ function idemIndex(store) {
   return Array.isArray(l) ? l : [];
 }
 function idemRemember(store, key, response, fingerprint) {
-  store.setMeta('idem:' + key, { at: nowISO(), fingerprint, response });
+  store.setMeta('idem:' + key, { at: nowISO(), fingerprint, permission_revision: store.permissionRevision(), response });
   const list = idemIndex(store).filter(e => e && e.k !== key);
   list.push({ k: key, at: nowISO() });
   while (list.length > IDEM_KEEP) {
@@ -442,7 +442,12 @@ function push(store, actor, body, ctx = {}) {
     const hit = store.getMeta('idem:' + boundKey, null);
     if (hit && hit.response && hit.response.ok) {
       if (hit.fingerprint !== requestHash) return { ok: false, schema_version: SCHEMA_VERSION, error: 'idempotency_payload_mismatch' };
-      return Object.assign({}, hit.response, { replayed: true, idempotency_key: idemKey });
+      // A receipt containing private conflict data cannot outlive permission or row changes.
+      const current = hit.permission_revision === store.permissionRevision() && (hit.response.conflicts || []).every(c => {
+        const row = c.id == null ? null : store.get(c.collection, c.id);
+        return c.server ? row && row._version === c.server._version : !row;
+      });
+      if (current) return Object.assign({}, hit.response, { replayed: true, idempotency_key: idemKey });
     }
   }
 
@@ -450,6 +455,15 @@ function push(store, actor, body, ctx = {}) {
   /* ردیف ۲۱۳: گروه‌های دبیر در همین بسته یک بار حساب می‌شود (نه برای هر ردیف
      از یک push؛ ۲۰۰ ردیف حضور نباید ۲۰۰ بار کل کاربران را بخواند). */
   const writeOpts = role === 'teacher' ? { groups: roster.teacherGroups(store, actor.user) } : undefined;
+  const authUser = Object.assign({}, actor.user, { role });
+  let operationScope = null, operationScopeRevision = null;
+  const scopeForWrite = () => {
+    const revision = store.permissionRevision();
+    if (!operationScope || operationScopeRevision !== revision) {
+      operationScope = policy.buildScope(store, authUser); operationScopeRevision = revision;
+    }
+    return operationScope;
+  };
 
   /* ردیف ۲۲۷: همهٔ نوشتن‌های این بسته در «یک» تراکنش کران‌دار (سقف MAX_OPS):
      رکورد، audit، نشان UID و شناسهٔ تازه هماهنگ commit می‌شوند (پنجرهٔ
@@ -529,6 +543,14 @@ function push(store, actor, body, ctx = {}) {
       }
     }
 
+    // Authorization must precede OCC: even an error/merge must not expose or change
+    // an existing row outside the actor's current scope. Validation ordering for
+    // authorized stale edits is otherwise unchanged (the native contract).
+    if (!policy.canWriteFor(authUser, collection)) { rejected.push({ uid, error: 'role_denied' }); continue; }
+    if (existing && (!policy.canReadFor(authUser, collection) || !policy.rowInScope(scopeForWrite(), collection, existing))) {
+      rejected.push({ uid, error: 'out_of_scope' }); continue;
+    }
+
     if (existing) {
       const base = op.base_version != null ? Number(op.base_version) : null;
       /* base=0 تنها برای به‌روزرسانی «اثر انگشت رمز» مجاز است؛ هر دادهٔ دیگر
@@ -543,6 +565,8 @@ function push(store, actor, body, ctx = {}) {
         });
         if (d.action === 'merge') {
           const merged = convergence.mergedDoc(existing, incoming, d.fields);
+          const mergeGate = policy.canWriteRow(store, actor.user, role, collection, merged, existing, writeOpts);
+          if (!mergeGate.ok) { rejected.push({ uid, error: mergeGate.error }); continue; }
           const saved = store.update(collection, existing.id, merged);
           store.audit({
             user_id: actor.user.id, role, device_id: ctx.device_id, collection,
