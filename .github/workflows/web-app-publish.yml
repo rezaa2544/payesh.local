@@ -92,6 +92,7 @@ jobs:
         run: |
           set -euo pipefail
           sha=$(gh api "repos/$GITHUB_REPOSITORY/actions/runs/$SOURCE_RUN" --jq .head_sha)
+          test "$(git rev-parse HEAD)" = "$sha" || { echo "::error::source checkout differs from artifact source"; exit 1; }
           node tools/devops/wait-release.mjs "$sha"
       - name: Preserve same-SHA release admission evidence
         uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02

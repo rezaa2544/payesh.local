@@ -26,3 +26,9 @@ for(const name of ['owner-native-publish','school-native-publish','win32-publish
  assert(body.indexOf('node tools/devops/wait-release.mjs')<body.indexOf('uses: actions/download-artifact@'),'admission before artifact use or any write');
 }
 for(const name of ['native-client','win32-edition'])assert(!/^\s+paths(?:-ignore)?:/m.test(fs.readFileSync(`.github/workflows/${name}.yml`,'utf8')),'required build must not disappear due to path filters');
+
+const downloads=fs.readFileSync('.github/workflows/downloads-page.yml','utf8');
+assert(downloads.includes('node tools/devops/wait-release.mjs'),'downloads metadata writer also requires release admission');
+assert(downloads.indexOf('node tools/devops/wait-release.mjs')<downloads.indexOf('gh release'),'admission before metadata mutation');
+const web=fs.readFileSync('.github/workflows/web-app-publish.yml','utf8');
+assert(web.includes('test "$(git rev-parse HEAD)" = "$sha"'),'browser publisher refuses source/artifact race');
