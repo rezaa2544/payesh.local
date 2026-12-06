@@ -5,7 +5,7 @@ import os from 'node:os';
 import path from 'node:path';
 import zlib from 'node:zlib';
 import { spawnSync } from 'node:child_process';
-import { CHANNELS, REQUIRED_LOG_MARKERS, sha, validateManifest, validateStage, publish, compareVersions, safeFile, GitHub } from '../tools/release/agent-release.mjs';
+import { CHANNELS, REQUIRED_LOG_MARKERS, sha, validateManifest, validateStage, publish, compareVersions, safeFile, GitHub, activeWorkflows, assertAgentOnlyPublisher } from '../tools/release/agent-release.mjs';
 import { commandSpec, agentSpawn } from '../tools/release/process.mjs';
 import { allLinks } from '../tools/release/downloads.mjs';
 import { synchronize, ROOT } from '../tools/release/sync-version.mjs';
@@ -81,7 +81,26 @@ test('missing web publisher causes ZERO writes', async t => { const f = fixture(
 test('failed web publish never advances native manifest pointers', async t => { const f = fixture(t), api = mockApi(); await assert.rejects(publish(f.dir, api, { validated: validateStage(f.dir, { gates: false }), webPublish: async () => { throw Error('offline'); } }), /offline/); assert.ok(!api.events.some(e => /put:.*-update.json/.test(e))); });
 test('GitHub client refuses Actions endpoint and untrusted credential destination', async () => { const api = new GitHub('synthetic-token', async () => { throw Error('must not call'); }); await assert.rejects(api.request('https://evil.invalid'), /Unexpected/); await assert.rejects(api.request('https://api.github.com/repos/rezaa2544/payesh.local/actions/runs'), /Unexpected/); });
 test('public read-back mismatch is fatal', async () => { const api = new GitHub('synthetic-token', async () => ({ ok: true, arrayBuffer: async () => Buffer.from('wrong') })); await assert.rejects(api.verify({ browser_download_url: 'https://github.com/synthetic' }, { name: 'synthetic', hash: sha(Buffer.from('expected')) }), /hash mismatch/); });
-test('version synchronization is clean and no Actions workflow is active', () => { assert.deepEqual(synchronize(ROOT).changes, []); const dir = path.join(ROOT, '.github/workflows'); assert.ok(!fs.existsSync(dir) || !fs.readdirSync(dir).some(p => /\.ya?ml$/i.test(p))); });
+test('source check reports version consistency separately from publication admission', () => {
+  assert.deepEqual(synchronize(ROOT).changes, []);
+  const r = spawnSync(process.execPath, [path.join(ROOT, 'tools/release/agent-release.mjs'), 'check-source'], { encoding: 'utf8', env: { ...process.env, GITHUB_ACTIONS: '' } });
+  assert.equal(r.status, 0); assert.match(r.stdout, /version consistency only; not publication authorization/);
+  if (activeWorkflows(ROOT).length) assert.match(r.stdout, /AGENT-DIRECT-PUBLISH-BLOCKED/);
+});
+test('direct agent publisher stays fail-closed whenever any workflow is active', t => {
+  const root = fs.mkdtempSync(path.join(os.tmpdir(), 'payesh-agent-wf-')); t.after(() => fs.rmSync(root, { recursive: true, force: true }));
+  const dir = path.join(root, '.github/workflows'); fs.mkdirSync(dir, { recursive: true });
+  fs.writeFileSync(path.join(dir, 'README.md'), 'not active'); assert.deepEqual(activeWorkflows(root), []); assert.doesNotThrow(() => assertAgentOnlyPublisher(root));
+  for (const name of ['one.yml', 'two.YAML']) {
+    fs.writeFileSync(path.join(dir, name), 'test'); assert.throws(() => assertAgentOnlyPublisher(root), /Active Actions workflow/); fs.unlinkSync(path.join(dir, name));
+  }
+  if (activeWorkflows(ROOT).length) {
+    for (const command of ['verify-stage', 'publish']) {
+      const r = spawnSync(process.execPath, [path.join(ROOT, 'tools/release/agent-release.mjs'), command, '/not-a-real-stage'], { encoding: 'utf8', env: { ...process.env, GITHUB_ACTIONS: '' } });
+      assert.equal(r.status, 1); assert.match(r.stderr, /Active Actions workflow/);
+    }
+  }
+});
 
 test('agent publisher covers every current public installer/portable/checksum link', t => { const f = fixture(t), v = validateStage(f.dir, { gates: false }); const have = new Set(v.uploads.map(a => `${a.tag}/${a.name}`)); for (const [tag, name] of allLinks()) assert.ok(have.has(`${tag}/${name}`), `Public download not covered: ${tag}/${name}`); });
 
