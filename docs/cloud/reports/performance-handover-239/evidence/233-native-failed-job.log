@@ -1,0 +1,552 @@
+﻿2026-12-06T15:56:50.9830160Z Current runner version: '2.338.2'
+2026-12-06T15:56:50.9849787Z ##[group]Runner Image Provisioner
+2026-12-06T15:56:50.9850509Z Hosted Compute Agent
+2026-12-06T15:56:50.9850943Z Version: 20261111.635
+2026-12-06T15:56:50.9851380Z Commit: b8a594ea514ff44cadb5342986c68b1eac6e22ed
+2026-12-06T15:56:50.9851924Z Build Date: 2026-11-11T01:49:01Z
+2026-12-06T15:56:50.9852720Z Worker ID: {f2c91484-26d2-4898-a86d-4a3df35dd2d9}
+2026-12-06T15:56:50.9853247Z Region: us-west-2
+2026-12-06T15:56:50.9853661Z Cloud: AWS
+2026-12-06T15:56:50.9854039Z ##[endgroup]
+2026-12-06T15:56:50.9855059Z ##[group]Operating System
+2026-12-06T15:56:50.9855499Z Ubuntu
+2026-12-06T15:56:50.9855871Z 26.04.1
+2026-12-06T15:56:50.9856254Z LTS
+2026-12-06T15:56:50.9856625Z ##[endgroup]
+2026-12-06T15:56:50.9857023Z ##[group]Runner Image
+2026-12-06T15:56:50.9857485Z Image: ubuntu-26.04
+2026-12-06T15:56:50.9857883Z Version: 20261129.15.1
+2026-12-06T15:56:50.9858839Z Included Software: https://github.com/actions/runner-images/blob/ubuntu26/20261129.15/images/ubuntu/Ubuntu2604-Readme.md
+2026-12-06T15:56:50.9859938Z Image Release: https://github.com/actions/runner-images/releases/tag/ubuntu26%2F20261129.15
+2026-12-06T15:56:50.9860669Z ##[endgroup]
+2026-12-06T15:56:50.9861448Z ##[group]GITHUB_TOKEN Permissions
+2026-12-06T15:56:50.9863403Z Contents: read
+2026-12-06T15:56:50.9863840Z Metadata: read
+2026-12-06T15:56:50.9864240Z ##[endgroup]
+2026-12-06T15:56:50.9865737Z Secret source: Actions
+2026-12-06T15:56:50.9866442Z Cache mode: write
+2026-12-06T15:56:50.9867032Z Prepare workflow directory
+2026-12-06T15:56:51.0135306Z Prepare all required actions
+2026-12-06T15:56:51.0173255Z Getting action download info
+2026-12-06T15:56:51.3694614Z Download action repository 'actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1' (SHA:3d3c42e5aac5ba805825da76410c181273ba90b1)
+2026-12-06T15:56:52.7451563Z Download action repository 'actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880' (SHA:d1374f8ac74474200d16ef8ecee22c7ae7a51880)
+2026-12-06T15:56:53.3013240Z Download action repository 'actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1' (SHA:949feb2413d6458794dcd2491c4babbbce0c15c1)
+2026-12-06T15:56:53.4183150Z Download action repository 'actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9' (SHA:cf430e030ddbb5b0abf93d22962f4752f3646cd9)
+2026-12-06T15:56:53.7195736Z Complete job name: Native owner panel — Android APK (ir.payesh.owner) + native gate
+2026-12-06T15:56:53.8010670Z ##[group]Run actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+2026-12-06T15:56:53.8012293Z with:
+2026-12-06T15:56:53.8013085Z   persist-credentials: false
+2026-12-06T15:56:53.8014303Z   repository: rezaa2544/payesh.local
+2026-12-06T15:56:53.8021023Z   token: [redacted]
+2026-12-06T15:56:53.8021778Z   ssh-strict: true
+2026-12-06T15:56:53.8022773Z   ssh-user: git
+2026-12-06T15:56:53.8023604Z   clean: true
+2026-12-06T15:56:53.8024433Z   sparse-checkout-cone-mode: true
+2026-12-06T15:56:53.8025341Z   fetch-depth: 1
+2026-12-06T15:56:53.8026097Z   fetch-tags: false
+2026-12-06T15:56:53.8026949Z   show-progress: true
+2026-12-06T15:56:53.8027747Z   lfs: false
+2026-12-06T15:56:53.8028482Z   submodules: false
+2026-12-06T15:56:53.8029307Z   set-safe-directory: true
+2026-12-06T15:56:53.8030178Z   allow-unsafe-pr-checkout: false
+2026-12-06T15:56:53.8031318Z env:
+2026-12-06T15:56:53.8032131Z   FLUTTER_VERSION: 3.47.9
+2026-12-06T15:56:53.8033287Z   FLUTTER_REVISION: c197ca5199e9ee5661e865596c9c07294dfab51c
+2026-12-06T15:56:53.8034786Z   FLUTTER_LINUX_SHA256: 25ed8c3c29d51a7353f2a944310b478af8214920639524b19c50a19e6c044c5a
+2026-12-06T15:56:53.8036565Z   FLUTTER_WINDOWS_SHA256: d8e2b5977e09082c6440f89dc1aa887b94c8fbcc3b39222797046295a3f68a9e
+2026-12-06T15:56:53.8037978Z   FLUTTER_SUPPRESS_ANALYTICS: true
+2026-12-06T15:56:53.8038970Z   COVERAGE_MIN: 80
+2026-12-06T15:56:53.8039771Z ##[endgroup]
+2026-12-06T15:56:56.9385945Z Syncing repository: rezaa2544/payesh.local
+2026-12-06T15:56:56.9387372Z ##[group]Getting Git version info
+2026-12-06T15:56:56.9387753Z Working directory is '/home/runner/work/payesh.local/payesh.local'
+2026-12-06T15:56:56.9388587Z [command]/usr/bin/git version
+2026-12-06T15:56:56.9388814Z git version 2.56.1
+2026-12-06T15:56:56.9389562Z ##[endgroup]
+2026-12-06T15:56:56.9393421Z Temporarily overriding HOME='/home/runner/work/_temp/7c219e26-e21e-4cab-89a5-53bd53b2af62' before making global git config changes
+2026-12-06T15:56:56.9394260Z Adding repository directory to the temporary git global config as a safe directory
+2026-12-06T15:56:56.9394913Z [command]/usr/bin/git config --global --add safe.directory /home/runner/work/payesh.local/payesh.local
+2026-12-06T15:56:56.9706924Z Deleting the contents of '/home/runner/work/payesh.local/payesh.local'
+2026-12-06T15:56:56.9709680Z ##[group]Determining repository object format
+2026-12-06T15:56:56.9713565Z ##[endgroup]
+2026-12-06T15:56:56.9714524Z ##[group]Initializing the repository
+2026-12-06T15:56:56.9716154Z [command]/usr/bin/git init /home/runner/work/payesh.local/payesh.local
+2026-12-06T15:56:57.0470414Z hint: Using 'master' as the name for the initial branch. This default branch name
+2026-12-06T15:56:57.0470993Z hint: will change to "main" in Git 3.0. To configure the initial branch name
+2026-12-06T15:56:57.0471388Z hint: to use in all of your new repositories, which will suppress this warning,
+2026-12-06T15:56:57.0471673Z hint: call:
+2026-12-06T15:56:57.0471875Z hint:
+2026-12-06T15:56:57.0472376Z hint: 	git config --global init.defaultBranch <name>
+2026-12-06T15:56:57.0472726Z hint:
+2026-12-06T15:56:57.0473048Z hint: Names commonly chosen instead of 'master' are 'main', 'trunk' and
+2026-12-06T15:56:57.0473430Z hint: 'development'. The just-created branch can be renamed via this command:
+2026-12-06T15:56:57.0473706Z hint:
+2026-12-06T15:56:57.0473890Z hint: 	git branch -m <name>
+2026-12-06T15:56:57.0474106Z hint:
+2026-12-06T15:56:57.0474408Z hint: Disable this message with "git config set advice.defaultBranchName false"
+2026-12-06T15:56:57.0496393Z Initialized empty Git repository in /home/runner/work/payesh.local/payesh.local/.git/
+2026-12-06T15:56:57.0504697Z [command]/usr/bin/git remote add origin https://github.com/rezaa2544/payesh.local
+2026-12-06T15:56:57.0569762Z ##[endgroup]
+2026-12-06T15:56:57.0570162Z ##[group]Disabling automatic garbage collection
+2026-12-06T15:56:57.0571922Z [command]/usr/bin/git config --local gc.auto 0
+2026-12-06T15:56:57.0596051Z ##[endgroup]
+2026-12-06T15:56:57.0596496Z ##[group]Setting up auth
+2026-12-06T15:56:57.0597021Z Removing SSH command configuration
+2026-12-06T15:56:57.0600622Z [command]/usr/bin/git config --local --name-only --get-regexp core\.sshCommand
+2026-12-06T15:56:57.0624483Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'core\.sshCommand' && git config --local --unset-all 'core.sshCommand' || :"
+2026-12-06T15:56:57.3704911Z Removing HTTP extra header
+2026-12-06T15:56:57.3706855Z [command]/usr/bin/git config --local --name-only --get-regexp http\.https\:\/\/github\.com\/\.extraheader
+2026-12-06T15:56:57.3749750Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'http\.https\:\/\/github\.com\/\.extraheader' && git config --local --unset-all 'http.https://github.com/.extraheader' || :"
+2026-12-06T15:56:57.4007875Z Removing includeIf entries pointing to credentials config files
+2026-12-06T15:56:57.4029312Z [command]/usr/bin/git config --local --name-only --get-regexp ^includeIf\.gitdir:
+2026-12-06T15:56:57.4056279Z [command]/usr/bin/git submodule foreach --recursive git config --local --show-origin --name-only --get-regexp remote.origin.url
+2026-12-06T15:56:57.4264426Z [command]/usr/bin/git config --file /home/runner/work/_temp/git-credentials-84e0464b-e554-4429-83d4-ba8ed445e03e.config http.https://github.com/.extraheader AUTHORIZATION: [redacted] ***
+2026-12-06T15:56:57.4283510Z [command]/usr/bin/git config --local includeIf.gitdir:/home/runner/work/payesh.local/payesh.local/.git.path /home/runner/work/_temp/git-credentials-84e0464b-e554-4429-83d4-ba8ed445e03e.config
+2026-12-06T15:56:57.4304581Z [command]/usr/bin/git config --local includeIf.gitdir:/home/runner/work/payesh.local/payesh.local/.git/worktrees/*.path /home/runner/work/_temp/git-credentials-84e0464b-e554-4429-83d4-ba8ed445e03e.config
+2026-12-06T15:56:57.4331373Z [command]/usr/bin/git config --local includeIf.gitdir:/github/workspace/.git.path /github/runner_temp/git-credentials-84e0464b-e554-4429-83d4-ba8ed445e03e.config
+2026-12-06T15:56:57.4353067Z [command]/usr/bin/git config --local includeIf.gitdir:/github/workspace/.git/worktrees/*.path /github/runner_temp/git-credentials-84e0464b-e554-4429-83d4-ba8ed445e03e.config
+2026-12-06T15:56:57.4373891Z ##[endgroup]
+2026-12-06T15:56:57.4374250Z ##[group]Fetching the repository
+2026-12-06T15:56:57.4379000Z [command]/usr/bin/git -c protocol.version=2 fetch --no-tags --prune --no-recurse-submodules --depth=1 origin +2f0d027fbc619a4f99cf41890b55e05c19a11798:refs/remotes/pull/239/merge
+2026-12-06T15:56:59.5154006Z From https://github.com/rezaa2544/payesh.local
+2026-12-06T15:56:59.5154458Z  * [new ref]         2f0d027fbc619a4f99cf41890b55e05c19a11798 -> pull/239/merge
+2026-12-06T15:56:59.5158691Z ##[endgroup]
+2026-12-06T15:56:59.5159287Z ##[group]Determining the checkout info
+2026-12-06T15:56:59.5159716Z ##[endgroup]
+2026-12-06T15:56:59.5163752Z [command]/usr/bin/git sparse-checkout disable
+2026-12-06T15:56:59.5222873Z [command]/usr/bin/git config --local --unset-all extensions.worktreeConfig
+2026-12-06T15:56:59.5253347Z ##[group]Checking out the ref
+2026-12-06T15:56:59.5253807Z [command]/usr/bin/git checkout --progress --force refs/remotes/pull/239/merge
+2026-12-06T15:56:59.8521980Z Note: switching to 'refs/remotes/pull/239/merge'.
+2026-12-06T15:56:59.8522442Z 
+2026-12-06T15:56:59.8522672Z You are in 'detached HEAD' state. You can look around, make experimental
+2026-12-06T15:56:59.8523112Z changes and commit them, and you can discard any commits you make in this
+2026-12-06T15:56:59.8523518Z state without impacting any branches by switching back to a branch.
+2026-12-06T15:56:59.8523763Z 
+2026-12-06T15:56:59.8524017Z If you want to create a new branch to retain commits you create, you may
+2026-12-06T15:56:59.8524428Z do so (now or later) by using -c with the switch command. Example:
+2026-12-06T15:56:59.8524689Z 
+2026-12-06T15:56:59.8524818Z   git switch -c <new-branch-name>
+2026-12-06T15:56:59.8525085Z 
+2026-12-06T15:56:59.8525217Z Or undo this operation with:
+2026-12-06T15:56:59.8525450Z 
+2026-12-06T15:56:59.8525810Z   git switch -
+2026-12-06T15:56:59.8525995Z 
+2026-12-06T15:56:59.8526257Z Turn off this advice by setting config variable advice.detachedHead to false
+2026-12-06T15:56:59.8526587Z 
+2026-12-06T15:56:59.8526944Z HEAD is now at 2f0d027 Merge 56bc8f33dea646f0f64872c3e7b8c4aa526d0969 into e286f2e3e4fd0003c31f8485deaeebf90aaeb12f
+2026-12-06T15:56:59.8546440Z ##[endgroup]
+2026-12-06T15:56:59.8606718Z [command]/usr/bin/git log -1 --format=%H
+2026-12-06T15:56:59.8628784Z 2f0d027fbc619a4f99cf41890b55e05c19a11798
+2026-12-06T15:56:59.8635601Z ##[group]Removing auth
+2026-12-06T15:56:59.8635934Z Removing SSH command configuration
+2026-12-06T15:56:59.8638795Z [command]/usr/bin/git config --local --name-only --get-regexp core\.sshCommand
+2026-12-06T15:56:59.8663329Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'core\.sshCommand' && git config --local --unset-all 'core.sshCommand' || :"
+2026-12-06T15:56:59.8864172Z Removing HTTP extra header
+2026-12-06T15:56:59.8867398Z [command]/usr/bin/git config --local --name-only --get-regexp http\.https\:\/\/github\.com\/\.extraheader
+2026-12-06T15:56:59.8891776Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'http\.https\:\/\/github\.com\/\.extraheader' && git config --local --unset-all 'http.https://github.com/.extraheader' || :"
+2026-12-06T15:56:59.9076275Z Removing includeIf entries pointing to credentials config files
+2026-12-06T15:56:59.9079390Z [command]/usr/bin/git config --local --name-only --get-regexp ^includeIf\.gitdir:
+2026-12-06T15:56:59.9100151Z includeif.gitdir:/home/runner/work/payesh.local/payesh.local/.git.path
+2026-12-06T15:56:59.9101316Z includeif.gitdir:/home/runner/work/payesh.local/payesh.local/.git/worktrees/*.path
+2026-12-06T15:56:59.9101766Z includeif.gitdir:/github/workspace/.git.path
+2026-12-06T15:56:59.9102323Z includeif.gitdir:/github/workspace/.git/worktrees/*.path
+2026-12-06T15:56:59.9107264Z [command]/usr/bin/git config --local --get-all includeif.gitdir:/home/runner/work/payesh.local/payesh.local/.git.path
+2026-12-06T15:56:59.9123148Z /home/runner/work/_temp/git-credentials-84e0464b-e554-4429-83d4-ba8ed445e03e.config
+2026-12-06T15:56:59.9130609Z [command]/usr/bin/git config --local --unset includeif.gitdir:/home/runner/work/payesh.local/payesh.local/.git.path \/home\/runner\/work\/_temp\/git\-credentials\-84e0464b\-e554\-4429\-83d4\-ba8ed445e03e\.config
+2026-12-06T15:56:59.9156545Z [command]/usr/bin/git config --local --get-all includeif.gitdir:/home/runner/work/payesh.local/payesh.local/.git/worktrees/*.path
+2026-12-06T15:56:59.9172261Z /home/runner/work/_temp/git-credentials-84e0464b-e554-4429-83d4-ba8ed445e03e.config
+2026-12-06T15:56:59.9177937Z [command]/usr/bin/git config --local --unset includeif.gitdir:/home/runner/work/payesh.local/payesh.local/.git/worktrees/*.path \/home\/runner\/work\/_temp\/git\-credentials\-84e0464b\-e554\-4429\-83d4\-ba8ed445e03e\.config
+2026-12-06T15:56:59.9200070Z [command]/usr/bin/git config --local --get-all includeif.gitdir:/github/workspace/.git.path
+2026-12-06T15:56:59.9216279Z /github/runner_temp/git-credentials-84e0464b-e554-4429-83d4-ba8ed445e03e.config
+2026-12-06T15:56:59.9220765Z [command]/usr/bin/git config --local --unset includeif.gitdir:/github/workspace/.git.path \/github\/runner_temp\/git\-credentials\-84e0464b\-e554\-4429\-83d4\-ba8ed445e03e\.config
+2026-12-06T15:56:59.9247156Z [command]/usr/bin/git config --local --get-all includeif.gitdir:/github/workspace/.git/worktrees/*.path
+2026-12-06T15:56:59.9262776Z /github/runner_temp/git-credentials-84e0464b-e554-4429-83d4-ba8ed445e03e.config
+2026-12-06T15:56:59.9267383Z [command]/usr/bin/git config --local --unset includeif.gitdir:/github/workspace/.git/worktrees/*.path \/github\/runner_temp\/git\-credentials\-84e0464b\-e554\-4429\-83d4\-ba8ed445e03e\.config
+2026-12-06T15:56:59.9288749Z [command]/usr/bin/git submodule foreach --recursive git config --local --show-origin --name-only --get-regexp remote.origin.url
+2026-12-06T15:56:59.9471925Z Removing credentials config '/home/runner/work/_temp/git-credentials-84e0464b-e554-4429-83d4-ba8ed445e03e.config'
+2026-12-06T15:56:59.9478480Z ##[endgroup]
+2026-12-06T15:56:59.9717091Z ##[group]Run actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880
+2026-12-06T15:56:59.9717411Z with:
+2026-12-06T15:56:59.9717591Z   distribution: temurin
+2026-12-06T15:56:59.9717789Z   java-version: 17
+2026-12-06T15:56:59.9717983Z   java-package: jdk
+2026-12-06T15:56:59.9718212Z   check-latest: false
+2026-12-06T15:56:59.9718423Z   force-download: false
+2026-12-06T15:56:59.9718601Z   set-default: true
+2026-12-06T15:56:59.9718782Z   server-id: github
+2026-12-06T15:56:59.9718994Z   mvn-repositories-include-central: true
+2026-12-06T15:56:59.9719237Z   mvn-repositories-prioritize-central: true
+2026-12-06T15:56:59.9719467Z   overwrite-settings: true
+2026-12-06T15:56:59.9719659Z   cache-read-only: false
+2026-12-06T15:56:59.9719850Z   job-status: success
+2026-12-06T15:56:59.9721727Z   token: [redacted]
+2026-12-06T15:56:59.9721905Z   show-download-progress: false
+2026-12-06T15:56:59.9722287Z   problem-matcher: false
+2026-12-06T15:56:59.9722468Z env:
+2026-12-06T15:56:59.9722670Z   FLUTTER_VERSION: 3.47.9
+2026-12-06T15:56:59.9722903Z   FLUTTER_REVISION: c197ca5199e9ee5661e865596c9c07294dfab51c
+2026-12-06T15:56:59.9723256Z   FLUTTER_LINUX_SHA256: 25ed8c3c29d51a7353f2a944310b478af8214920639524b19c50a19e6c044c5a
+2026-12-06T15:56:59.9723676Z   FLUTTER_WINDOWS_SHA256: d8e2b5977e09082c6440f89dc1aa887b94c8fbcc3b39222797046295a3f68a9e
+2026-12-06T15:56:59.9724001Z   FLUTTER_SUPPRESS_ANALYTICS: true
+2026-12-06T15:56:59.9724209Z   COVERAGE_MIN: 80
+2026-12-06T15:56:59.9724495Z ##[endgroup]
+2026-12-06T15:57:00.0322939Z ##[group]Installed distributions
+2026-12-06T15:57:00.0400980Z Resolved Java 17.0.21+2 from tool-cache
+2026-12-06T15:57:00.0401386Z Setting Java 17.0.21+2 as the default
+2026-12-06T15:57:00.0406532Z 
+2026-12-06T15:57:00.0406794Z Java configuration:
+2026-12-06T15:57:00.0407084Z   Distribution: temurin
+2026-12-06T15:57:00.0407373Z   Version: 17.0.21+2
+2026-12-06T15:57:00.0407791Z   Path: /opt/hostedtoolcache/Java_Temurin-Hotspot_jdk/17.0.21-2/x64
+2026-12-06T15:57:00.0408101Z 
+2026-12-06T15:57:00.0408596Z ##[endgroup]
+2026-12-06T15:57:00.0425927Z Creating settings.xml with server-id: github
+2026-12-06T15:57:00.0429438Z Creating toolchains.xml for JDK version 17 from temurin
+2026-12-06T15:57:00.0431901Z Writing to /home/runner/.m2/settings.xml
+2026-12-06T15:57:00.0442329Z Writing to /home/runner/.m2/toolchains.xml
+2026-12-06T15:57:00.0448534Z Configured MAVEN_ARGS to include -ntp to suppress Maven transfer progress logs. Set 'show-download-progress: true' to keep the download progress output.
+2026-12-06T15:57:00.0580818Z ##[group]Run actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1
+2026-12-06T15:57:00.0581270Z with:
+2026-12-06T15:57:00.0581488Z   node-version: 22
+2026-12-06T15:57:00.0581724Z   check-latest: false
+2026-12-06T15:57:00.0585431Z   token: [redacted]
+2026-12-06T15:57:00.0585712Z   package-manager-cache: true
+2026-12-06T15:57:00.0585987Z env:
+2026-12-06T15:57:00.0586214Z   FLUTTER_VERSION: 3.47.9
+2026-12-06T15:57:00.0586541Z   FLUTTER_REVISION: c197ca5199e9ee5661e865596c9c07294dfab51c
+2026-12-06T15:57:00.0587080Z   FLUTTER_LINUX_SHA256: 25ed8c3c29d51a7353f2a944310b478af8214920639524b19c50a19e6c044c5a
+2026-12-06T15:57:00.0587750Z   FLUTTER_WINDOWS_SHA256: d8e2b5977e09082c6440f89dc1aa887b94c8fbcc3b39222797046295a3f68a9e
+2026-12-06T15:57:00.0588256Z   FLUTTER_SUPPRESS_ANALYTICS: true
+2026-12-06T15:57:00.0588540Z   COVERAGE_MIN: 80
+2026-12-06T15:57:00.0588891Z   JAVA_HOME: /opt/hostedtoolcache/Java_Temurin-Hotspot_jdk/17.0.21-2/x64
+2026-12-06T15:57:00.0589533Z   JAVA_HOME_17_X64: /opt/hostedtoolcache/Java_Temurin-Hotspot_jdk/17.0.21-2/x64
+2026-12-06T15:57:00.0589975Z   MAVEN_ARGS: -ntp
+2026-12-06T15:57:00.0590195Z ##[endgroup]
+2026-12-06T15:57:00.2332918Z Found in cache @ /opt/hostedtoolcache/node/22.23.5/x64
+2026-12-06T15:57:01.4365272Z ##[group]Environment details
+2026-12-06T15:57:03.2320247Z node: v22.23.5
+2026-12-06T15:57:03.2320678Z npm: 10.9.9
+2026-12-06T15:57:03.2320920Z yarn: 1.22.22
+2026-12-06T15:57:03.2321426Z ##[endgroup]
+2026-12-06T15:57:03.2443833Z ##[group]Run set -euo pipefail
+2026-12-06T15:57:03.2444144Z [36;1mset -euo pipefail[0m
+2026-12-06T15:57:03.2444509Z [36;1mF="flutter_linux_${FLUTTER_VERSION}-stable.tar.xz"[0m
+2026-12-06T15:57:03.2444976Z [36;1mcurl -fsSL --retry 3 -o "$RUNNER_TEMP/$F" "https://storage.googleapis.com/flutter_infra_release/releases/stable/linux/$F"[0m
+2026-12-06T15:57:03.2445429Z [36;1mecho "${FLUTTER_LINUX_SHA256}  $RUNNER_TEMP/$F" | sha256sum -c -[0m
+2026-12-06T15:57:03.2445723Z [36;1mtar -xJf "$RUNNER_TEMP/$F" -C "$RUNNER_TEMP"[0m
+2026-12-06T15:57:03.2446028Z [36;1mgit config --global --add safe.directory "$RUNNER_TEMP/flutter"[0m
+2026-12-06T15:57:03.2446325Z [36;1mecho "$RUNNER_TEMP/flutter/bin" >> "$GITHUB_PATH"[0m
+2026-12-06T15:57:03.2484628Z shell: /usr/bin/bash -e {0}
+2026-12-06T15:57:03.2484843Z env:
+2026-12-06T15:57:03.2485001Z   FLUTTER_VERSION: 3.47.9
+2026-12-06T15:57:03.2485233Z   FLUTTER_REVISION: c197ca5199e9ee5661e865596c9c07294dfab51c
+2026-12-06T15:57:03.2485658Z   FLUTTER_LINUX_SHA256: 25ed8c3c29d51a7353f2a944310b478af8214920639524b19c50a19e6c044c5a
+2026-12-06T15:57:03.2486066Z   FLUTTER_WINDOWS_SHA256: d8e2b5977e09082c6440f89dc1aa887b94c8fbcc3b39222797046295a3f68a9e
+2026-12-06T15:57:03.2486389Z   FLUTTER_SUPPRESS_ANALYTICS: true
+2026-12-06T15:57:03.2486581Z   COVERAGE_MIN: 80
+2026-12-06T15:57:03.2486818Z   JAVA_HOME: /opt/hostedtoolcache/Java_Temurin-Hotspot_jdk/17.0.21-2/x64
+2026-12-06T15:57:03.2487163Z   JAVA_HOME_17_X64: /opt/hostedtoolcache/Java_Temurin-Hotspot_jdk/17.0.21-2/x64
+2026-12-06T15:57:03.2487600Z   MAVEN_ARGS: -ntp
+2026-12-06T15:57:03.2487763Z ##[endgroup]
+2026-12-06T15:57:14.0608149Z /home/runner/work/_temp/flutter_linux_3.47.9-stable.tar.xz: OK
+2026-12-06T15:57:39.0945161Z ##[group]Run set -euo pipefail
+2026-12-06T15:57:39.0945441Z [36;1mset -euo pipefail[0m
+2026-12-06T15:57:39.0945712Z [36;1mSDK="${ANDROID_HOME:-${ANDROID_SDK_ROOT:-/usr/local/lib/android/sdk}}"[0m
+2026-12-06T15:57:39.0946060Z [36;1mSM=$(ls "$SDK"/cmdline-tools/*/bin/sdkmanager | sort -V | tail -1)[0m
+2026-12-06T15:57:39.0946375Z [36;1myes | "$SM" --sdk_root="$SDK" --licenses >/dev/null || true[0m
+2026-12-06T15:57:39.0946899Z [36;1m"$SM" --sdk_root="$SDK" --install "platforms;android-36" "ndk;28.2.13676358" > "$RUNNER_TEMP/sdkmanager.log" 2>&1 || { tail -20 "$RUNNER_TEMP/sdkmanager.log"; exit 1; }[0m
+2026-12-06T15:57:39.0947393Z [36;1mtest -f "$SDK/platforms/android-36/android.jar"[0m
+2026-12-06T15:57:39.0947657Z [36;1mtest -d "$SDK/ndk/28.2.13676358/toolchains/llvm"[0m
+2026-12-06T15:57:39.0948035Z [36;1mpython3 --version; javac -version[0m
+2026-12-06T15:57:39.0966795Z shell: /usr/bin/bash -e {0}
+2026-12-06T15:57:39.0967007Z env:
+2026-12-06T15:57:39.0967219Z   FLUTTER_VERSION: 3.47.9
+2026-12-06T15:57:39.0967447Z   FLUTTER_REVISION: c197ca5199e9ee5661e865596c9c07294dfab51c
+2026-12-06T15:57:39.0967794Z   FLUTTER_LINUX_SHA256: 25ed8c3c29d51a7353f2a944310b478af8214920639524b19c50a19e6c044c5a
+2026-12-06T15:57:39.0968204Z   FLUTTER_WINDOWS_SHA256: d8e2b5977e09082c6440f89dc1aa887b94c8fbcc3b39222797046295a3f68a9e
+2026-12-06T15:57:39.0968521Z   FLUTTER_SUPPRESS_ANALYTICS: true
+2026-12-06T15:57:39.0968707Z   COVERAGE_MIN: 80
+2026-12-06T15:57:39.0968941Z   JAVA_HOME: /opt/hostedtoolcache/Java_Temurin-Hotspot_jdk/17.0.21-2/x64
+2026-12-06T15:57:39.0969294Z   JAVA_HOME_17_X64: /opt/hostedtoolcache/Java_Temurin-Hotspot_jdk/17.0.21-2/x64
+2026-12-06T15:57:39.0969701Z   MAVEN_ARGS: -ntp
+2026-12-06T15:57:39.0969862Z ##[endgroup]
+2026-12-06T15:57:45.4623834Z yes: standard output: Broken pipe
+2026-12-06T15:58:00.3436767Z Python 3.14.4
+2026-12-06T15:58:00.5696739Z javac 17.0.21.1
+2026-12-06T15:58:00.5827205Z ##[group]Run set -euo pipefail
+2026-12-06T15:58:00.5827482Z [36;1mset -euo pipefail[0m
+2026-12-06T15:58:00.5827686Z [36;1mecho "ready=false" >> "$GITHUB_OUTPUT"[0m
+2026-12-06T15:58:00.5828096Z [36;1mif [ -z "${KS_B64:-}" ] || [ -z "${PAYESH_OWNER_KEYSTORE_PASS:-}" ] || [ -z "${PAYESH_OWNER_KEY_ALIAS:-}" ] || [ -z "${PAYESH_OWNER_KEY_PASS:-}" ]; then[0m
+2026-12-06T15:58:00.5828713Z [36;1m  echo "::warning title=Owner APK not release-signed::PAYESH_OWNER_* secrets missing — debug-signed rehearsal, NOT FOR DISTRIBUTION"[0m
+2026-12-06T15:58:00.5829109Z [36;1m  exit 0[0m
+2026-12-06T15:58:00.5829260Z [36;1mfi[0m
+2026-12-06T15:58:00.5829451Z [36;1mKS="$RUNNER_TEMP/payesh-owner-native.p12"[0m
+2026-12-06T15:58:00.5829712Z [36;1mprintf '%s' "$KS_B64" | base64 --decode > "$KS"[0m
+2026-12-06T15:58:00.5829937Z [36;1mchmod 600 "$KS"[0m
+2026-12-06T15:58:00.5830395Z [36;1mif ! keytool -list -keystore "$KS" -storetype PKCS12 -storepass:env PAYESH_OWNER_KEYSTORE_PASS -alias "$PAYESH_OWNER_KEY_ALIAS" >/dev/null 2>&1; then[0m
+2026-12-06T15:58:00.5830969Z [36;1m  echo "::error::owner keystore/alias from Secrets cannot be validated — fail-closed"; exit 1[0m
+2026-12-06T15:58:00.5831283Z [36;1mfi[0m
+2026-12-06T15:58:00.5831502Z [36;1m# row 61: a revoked (leaked) certificate may never sign a release[0m
+2026-12-06T15:58:00.5831852Z [36;1mbash tools/signing-revoked-check.sh "$KS" PAYESH_OWNER_KEYSTORE_PASS[0m
+2026-12-06T15:58:00.5832370Z [36;1mprintf 'PAYESH_OWNER_KEYSTORE=%s\n' "$KS" >> "$GITHUB_ENV"[0m
+2026-12-06T15:58:00.5832646Z [36;1mecho "ready=true" >> "$GITHUB_OUTPUT"[0m
+2026-12-06T15:58:00.5850954Z shell: /usr/bin/bash -e {0}
+2026-12-06T15:58:00.5851148Z env:
+2026-12-06T15:58:00.5851309Z   FLUTTER_VERSION: 3.47.9
+2026-12-06T15:58:00.5851537Z   FLUTTER_REVISION: c197ca5199e9ee5661e865596c9c07294dfab51c
+2026-12-06T15:58:00.5851902Z   FLUTTER_LINUX_SHA256: 25ed8c3c29d51a7353f2a944310b478af8214920639524b19c50a19e6c044c5a
+2026-12-06T15:58:00.5852852Z   FLUTTER_WINDOWS_SHA256: d8e2b5977e09082c6440f89dc1aa887b94c8fbcc3b39222797046295a3f68a9e
+2026-12-06T15:58:00.5853187Z   FLUTTER_SUPPRESS_ANALYTICS: true
+2026-12-06T15:58:00.5853440Z   COVERAGE_MIN: 80
+2026-12-06T15:58:00.5853752Z   JAVA_HOME: /opt/hostedtoolcache/Java_Temurin-Hotspot_jdk/17.0.21-2/x64
+2026-12-06T15:58:00.5854116Z   JAVA_HOME_17_X64: /opt/hostedtoolcache/Java_Temurin-Hotspot_jdk/17.0.21-2/x64
+2026-12-06T15:58:00.5854406Z   MAVEN_ARGS: -ntp
+2026-12-06T15:58:00.5854572Z   KS_B64: 
+2026-12-06T15:58:00.5854743Z   PAYESH_OWNER_KEYSTORE_PASS: 
+2026-12-06T15:58:00.5854931Z   PAYESH_OWNER_KEY_ALIAS: 
+2026-12-06T15:58:00.5855105Z   PAYESH_OWNER_KEY_PASS: 
+2026-12-06T15:58:00.5855271Z ##[endgroup]
+2026-12-06T15:58:00.5906575Z ##[warning]PAYESH_OWNER_* secrets missing — debug-signed rehearsal, NOT FOR DISTRIBUTION
+2026-12-06T15:58:00.5955036Z ##[group]Run set -uo pipefail
+2026-12-06T15:58:00.5955287Z [36;1mset -uo pipefail[0m
+2026-12-06T15:58:00.5955499Z [36;1mflutter config --no-analytics >/dev/null[0m
+2026-12-06T15:58:00.5955771Z [36;1mflutter pub get --enforce-lockfile[0m
+2026-12-06T15:58:00.5956003Z [36;1mcode=0[0m
+2026-12-06T15:58:00.5956343Z [36;1menv -u PAYESH_OWNER_KEYSTORE -u PAYESH_OWNER_KEYSTORE_PASS -u PAYESH_OWNER_KEY_ALIAS -u PAYESH_OWNER_KEY_PASS \[0m
+2026-12-06T15:58:00.5956958Z [36;1m  PAYESH_OWNER_REQUIRE_RELEASE_SIGNING=true flutter build apk --release > "$RUNNER_TEMP/owner-require.log" 2>&1 || code=$?[0m
+2026-12-06T15:58:00.5957498Z [36;1mif [ $code -eq 0 ] || ! grep -q 'PAYESH-OWNER-SIGNING-REQUIRED' "$RUNNER_TEMP/owner-require.log"; then[0m
+2026-12-06T15:58:00.5957993Z [36;1m  tail -30 "$RUNNER_TEMP/owner-require.log"; echo "::error::owner APK built without the required key"; exit 1[0m
+2026-12-06T15:58:00.5958333Z [36;1mfi[0m
+2026-12-06T15:58:00.5958576Z [36;1mecho "OWNER-SIGNING-REQUIRED-CONTROL-OK (exit $code)"[0m
+2026-12-06T15:58:00.5974639Z shell: /usr/bin/bash -e {0}
+2026-12-06T15:58:00.5974833Z env:
+2026-12-06T15:58:00.5974993Z   FLUTTER_VERSION: 3.47.9
+2026-12-06T15:58:00.5975212Z   FLUTTER_REVISION: c197ca5199e9ee5661e865596c9c07294dfab51c
+2026-12-06T15:58:00.5975566Z   FLUTTER_LINUX_SHA256: 25ed8c3c29d51a7353f2a944310b478af8214920639524b19c50a19e6c044c5a
+2026-12-06T15:58:00.5975974Z   FLUTTER_WINDOWS_SHA256: d8e2b5977e09082c6440f89dc1aa887b94c8fbcc3b39222797046295a3f68a9e
+2026-12-06T15:58:00.5976289Z   FLUTTER_SUPPRESS_ANALYTICS: true
+2026-12-06T15:58:00.5976476Z   COVERAGE_MIN: 80
+2026-12-06T15:58:00.5976707Z   JAVA_HOME: /opt/hostedtoolcache/Java_Temurin-Hotspot_jdk/17.0.21-2/x64
+2026-12-06T15:58:00.5977054Z   JAVA_HOME_17_X64: /opt/hostedtoolcache/Java_Temurin-Hotspot_jdk/17.0.21-2/x64
+2026-12-06T15:58:00.5977326Z   MAVEN_ARGS: -ntp
+2026-12-06T15:58:00.5977481Z ##[endgroup]
+2026-12-06T15:58:07.9299177Z Resolving dependencies in `/home/runner/work/payesh.local/payesh.local/apps/payesh`...
+2026-12-06T15:58:08.2356935Z Downloading packages...
+2026-12-06T15:58:08.8015177Z   _fe_analyzer_shared 103.0.0 (111.0.0 available)
+2026-12-06T15:58:08.8015555Z   analyzer 13.3.0 (14.7.0 available)
+2026-12-06T15:58:08.8015885Z   cli_util 0.6.0 (0.6.2 available)
+2026-12-06T15:58:08.8016346Z   coverage 1.16.0 (1.16.2 available)
+2026-12-06T15:58:08.8016676Z   material_color_utilities 0.13.0 (0.13.1 available)
+2026-12-06T15:58:08.8016935Z   package_config 2.2.0 (3.0.0 available)
+2026-12-06T15:58:08.8017185Z   shelf_packages_handler 3.0.2 (3.0.3 available)
+2026-12-06T15:58:08.8017480Z   shelf_static 1.2.0 (1.2.1 available)
+2026-12-06T15:58:08.8017699Z   sqlite3 3.9.1 (3.9.3 available)
+2026-12-06T15:58:08.8017907Z   test 1.31.1 (1.33.0 available)
+2026-12-06T15:58:08.8018113Z   test_api 0.7.12 (0.7.15 available)
+2026-12-06T15:58:08.8018334Z   test_core 0.6.18 (0.6.21 available)
+2026-12-06T15:58:08.8018687Z Got dependencies in `/home/runner/work/payesh.local/payesh.local/apps/payesh`!
+2026-12-06T15:58:08.8019142Z 12 packages have newer versions incompatible with dependency constraints.
+2026-12-06T15:58:08.8019537Z Try `flutter pub outdated` for more information.
+2026-12-06T15:59:18.1945719Z OWNER-SIGNING-REQUIRED-CONTROL-OK (exit 1)
+2026-12-06T15:59:18.1983167Z ##[group]Run set -euo pipefail
+2026-12-06T15:59:18.1983518Z [36;1mset -euo pipefail[0m
+2026-12-06T15:59:18.1983910Z [36;1m# versionCode مالک = ۱۱۰۰۰۰ + اجرا: همیشه بالاتر از WebViewهای قدیمی (run_number) و از[0m
+2026-12-06T15:59:18.1984366Z [36;1m# ساخت ایجنتی ۱.۳.۲ (۱۰۰۰۰۰+۱۰۰۰۰=۱۱۰۰۰۰) — وگرنه ارتقای درجا روی دستگاه‌های موجود می‌شکند[0m
+2026-12-06T15:59:18.1984731Z [36;1mBN=$((110000 + 415))[0m
+2026-12-06T15:59:18.1985051Z [36;1m# PAYESH_OWNER_BUILD: شمارهٔ ساخت برای «به‌روزرسانی برنامه» (ADR 126 §۱۲)[0m
+2026-12-06T15:59:18.1985504Z [36;1m# ردیف ۱۹۲: نسخهٔ یکپارچهٔ سه‌بخشی pubspec = package.json ریشه؛ همان و تنها «--build-name»[0m
+2026-12-06T15:59:18.1985953Z [36;1mPKG=$(node -p "require('../../../package.json').version")[0m
+2026-12-06T15:59:18.1986337Z [36;1mtest -n "$PKG" || { echo '::error::node -p package.json failed'; exit 1; }[0m
+2026-12-06T15:59:18.1986799Z [36;1mOV="$(sed -nE 's/^version:[[:space:]]*([0-9]+\.[0-9]+\.[0-9]+)\+.*/\1/p' pubspec.yaml)"[0m
+2026-12-06T15:59:18.1987287Z [36;1mecho "OWNER-VERSION $PKG (pubspec: $OV)"[0m
+2026-12-06T15:59:18.1987601Z [36;1mOB=$((10000 + 415))[0m
+2026-12-06T15:59:18.1988001Z [36;1mflutter build apk --release --build-number=$BN --build-name=$PKG --dart-define=PAYESH_OWNER_BUILD=$OB[0m
+2026-12-06T15:59:18.1988586Z [36;1mflutter build appbundle --release --build-number=$BN --build-name=$PKG --dart-define=PAYESH_OWNER_BUILD=$OB[0m
+2026-12-06T15:59:18.1989148Z [36;1m[ "$OV" = "$PKG" ] || { echo "::error::pubspec version ($OV) and package.json ($PKG) differ"; exit 1; }[0m
+2026-12-06T15:59:18.2008398Z shell: /usr/bin/bash -e {0}
+2026-12-06T15:59:18.2008656Z env:
+2026-12-06T15:59:18.2008960Z   FLUTTER_VERSION: 3.47.9
+2026-12-06T15:59:18.2009254Z   FLUTTER_REVISION: c197ca5199e9ee5661e865596c9c07294dfab51c
+2026-12-06T15:59:18.2009667Z   FLUTTER_LINUX_SHA256: 25ed8c3c29d51a7353f2a944310b478af8214920639524b19c50a19e6c044c5a
+2026-12-06T15:59:18.2010173Z   FLUTTER_WINDOWS_SHA256: d8e2b5977e09082c6440f89dc1aa887b94c8fbcc3b39222797046295a3f68a9e
+2026-12-06T15:59:18.2010571Z   FLUTTER_SUPPRESS_ANALYTICS: true
+2026-12-06T15:59:18.2010857Z   COVERAGE_MIN: 80
+2026-12-06T15:59:18.2011158Z   JAVA_HOME: /opt/hostedtoolcache/Java_Temurin-Hotspot_jdk/17.0.21-2/x64
+2026-12-06T15:59:18.2011569Z   JAVA_HOME_17_X64: /opt/hostedtoolcache/Java_Temurin-Hotspot_jdk/17.0.21-2/x64
+2026-12-06T15:59:18.2011921Z   MAVEN_ARGS: -ntp
+2026-12-06T15:59:18.2012305Z   PAYESH_OWNER_KEYSTORE_PASS: 
+2026-12-06T15:59:18.2012590Z   PAYESH_OWNER_KEY_ALIAS: 
+2026-12-06T15:59:18.2012825Z   PAYESH_OWNER_KEY_PASS: 
+2026-12-06T15:59:18.2013109Z   PAYESH_OWNER_REQUIRE_RELEASE_SIGNING: false
+2026-12-06T15:59:18.2013387Z ##[endgroup]
+2026-12-06T15:59:18.2316675Z OWNER-VERSION 1.3.9 (pubspec: 1.3.9)
+2026-12-06T15:59:18.3920721Z Resolving dependencies in `/home/runner/work/payesh.local/payesh.local/apps/payesh`...
+2026-12-06T15:59:18.4416053Z Downloading packages...
+2026-12-06T15:59:18.4440974Z   _fe_analyzer_shared 103.0.0 (111.0.0 available)
+2026-12-06T15:59:18.4441761Z   analyzer 13.3.0 (14.7.0 available)
+2026-12-06T15:59:18.4442323Z   cli_util 0.6.0 (0.6.2 available)
+2026-12-06T15:59:18.4442725Z   coverage 1.16.0 (1.16.2 available)
+2026-12-06T15:59:18.4443119Z   material_color_utilities 0.13.0 (0.13.1 available)
+2026-12-06T15:59:18.4443601Z   package_config 2.2.0 (3.0.0 available)
+2026-12-06T15:59:18.4444008Z   shelf_packages_handler 3.0.2 (3.0.3 available)
+2026-12-06T15:59:18.4444442Z   shelf_static 1.2.0 (1.2.1 available)
+2026-12-06T15:59:18.4444817Z   sqlite3 3.9.1 (3.9.3 available)
+2026-12-06T15:59:18.4445197Z   test 1.31.1 (1.33.0 available)
+2026-12-06T15:59:18.4445503Z   test_api 0.7.12 (0.7.15 available)
+2026-12-06T15:59:18.4445796Z   test_core 0.6.18 (0.6.21 available)
+2026-12-06T15:59:18.4446195Z Got dependencies in `/home/runner/work/payesh.local/payesh.local/apps/payesh`!
+2026-12-06T15:59:18.4446744Z 12 packages have newer versions incompatible with dependency constraints.
+2026-12-06T15:59:18.4447528Z Try `flutter pub outdated` for more information.
+2026-12-06T15:59:45.4504519Z Running Gradle task 'assembleRelease'...                        
+2026-12-06T15:59:45.4534174Z Font asset "MaterialIcons-Regular.otf" was tree-shaken, reducing it from 1645184 to 12656 bytes (99.2% reduction). Tree-shaking can be disabled by providing the --no-tree-shake-icons flag when building your app.
+2026-12-06T16:01:01.3343623Z Running Gradle task 'assembleRelease'...                          102.7s
+2026-12-06T16:01:01.5500389Z ✓ Built build/app/outputs/flutter-apk/app-release.apk (28.4MB)
+2026-12-06T16:01:01.7946927Z Resolving dependencies in `/home/runner/work/payesh.local/payesh.local/apps/payesh`...
+2026-12-06T16:01:01.8694393Z Downloading packages...
+2026-12-06T16:01:01.8733752Z   _fe_analyzer_shared 103.0.0 (111.0.0 available)
+2026-12-06T16:01:01.8765356Z   analyzer 13.3.0 (14.7.0 available)
+2026-12-06T16:01:01.8793478Z   cli_util 0.6.0 (0.6.2 available)
+2026-12-06T16:01:01.8794384Z   coverage 1.16.0 (1.16.2 available)
+2026-12-06T16:01:01.8795128Z   material_color_utilities 0.13.0 (0.13.1 available)
+2026-12-06T16:01:01.8795773Z   package_config 2.2.0 (3.0.0 available)
+2026-12-06T16:01:01.8796447Z   shelf_packages_handler 3.0.2 (3.0.3 available)
+2026-12-06T16:01:01.8797027Z   shelf_static 1.2.0 (1.2.1 available)
+2026-12-06T16:01:01.8797519Z   sqlite3 3.9.1 (3.9.3 available)
+2026-12-06T16:01:01.8798015Z   test 1.31.1 (1.33.0 available)
+2026-12-06T16:01:01.8798480Z   test_api 0.7.12 (0.7.15 available)
+2026-12-06T16:01:01.8798954Z   test_core 0.6.18 (0.6.21 available)
+2026-12-06T16:01:01.8799778Z Got dependencies in `/home/runner/work/payesh.local/payesh.local/apps/payesh`!
+2026-12-06T16:01:01.8800607Z 12 packages have newer versions incompatible with dependency constraints.
+2026-12-06T16:01:01.8801422Z Try `flutter pub outdated` for more information.
+2026-12-06T16:01:09.1768538Z Running Gradle task 'bundleRelease'...                              7.0s
+2026-12-06T16:01:10.3718125Z ✓ Built build/app/outputs/bundle/release/app-release.aab (58.3MB)
+2026-12-06T16:01:10.3851555Z ##[group]Run set -euo pipefail
+2026-12-06T16:01:10.3852186Z [36;1mset -euo pipefail[0m
+2026-12-06T16:01:10.3852483Z [36;1mOUT=apps/payesh/owner/build/app/outputs[0m
+2026-12-06T16:01:10.3852774Z [36;1mmkdir -p owner-out[0m
+2026-12-06T16:01:10.3853129Z [36;1mcp "$OUT/flutter-apk/app-release.apk" owner-out/payesh-owner.apk[0m
+2026-12-06T16:01:10.3853538Z [36;1mcp "$OUT/bundle/release/app-release.aab" owner-out/payesh-owner.aab[0m
+2026-12-06T16:01:10.3854145Z [36;1mnode tools/native-independence-gate.mjs --android owner-out/payesh-owner.apk owner-out/payesh-owner.aab | tee owner-out/native-gate-owner-android.txt[0m
+2026-12-06T16:01:10.3854798Z [36;1mgrep -q '^NATIVE-GATE-OK' owner-out/native-gate-owner-android.txt[0m
+2026-12-06T16:01:10.3855214Z [36;1mSDK="${ANDROID_HOME:-${ANDROID_SDK_ROOT:-/usr/local/lib/android/sdk}}"[0m
+2026-12-06T16:01:10.3855625Z [36;1mBT=$(ls -d "$SDK"/build-tools/* | sort -V | tail -1)[0m
+2026-12-06T16:01:10.3856128Z [36;1m"$BT/aapt2" dump badging owner-out/payesh-owner.apk > owner-out/aapt2-badging.txt[0m
+2026-12-06T16:01:10.3857102Z [36;1mgrep -q "^package: name='ir.payesh.owner'" owner-out/aapt2-badging.txt[0m
+2026-12-06T16:01:10.3857631Z [36;1mif grep -q 'application-debuggable' owner-out/aapt2-badging.txt; then echo '::error::debuggable owner APK'; exit 1; fi[0m
+2026-12-06T16:01:10.3858248Z [36;1mgrep -E "^(package|sdkVersion|targetSdkVersion|uses-permission|application-label)" owner-out/aapt2-badging.txt[0m
+2026-12-06T16:01:10.3858875Z [36;1m# ردیف ۱۴۸: پنل مالک (توزیع مستقیم، نه Google Play) بستهٔ تازهٔ خودش را با نصب‌کنندهٔ سیستم نصب می‌کند[0m
+2026-12-06T16:01:10.3859335Z [36;1m# ردیف ۱۷۵: اندروید ۱۲+ همان به‌روزرسانی خودِ برنامه بدون صفحهٔ نصب (UPDATE_PACKAGES_WITHOUT_USER_ACTION)[0m
+2026-12-06T16:01:10.3859870Z [36;1mgrep -q "uses-permission: name='android.permission.REQUEST_INSTALL_PACKAGES'" owner-out/aapt2-badging.txt[0m
+2026-12-06T16:01:10.3860863Z [36;1mif grep -E "uses-permission: name='" owner-out/aapt2-badging.txt | grep -vE "android.permission.INTERNET|android.permission.REQUEST_INSTALL_PACKAGES|android.permission.UPDATE_PACKAGES_WITHOUT_USER_ACTION|DYNAMIC_RECEIVER_NOT_EXPORTED_PERMISSION"; then[0m
+2026-12-06T16:01:10.3861843Z [36;1m  echo '::error::unexpected permission in the owner APK'; exit 1[0m
+2026-12-06T16:01:10.3862298Z [36;1mfi[0m
+2026-12-06T16:01:10.3862837Z [36;1m"$BT/apksigner" verify --verbose --print-certs owner-out/payesh-owner.apk > owner-out/apksigner.txt 2>&1[0m
+2026-12-06T16:01:10.3863382Z [36;1mgrep -E "^(Verif|Number of signers|.*certificate (DN|SHA-256))" owner-out/apksigner.txt[0m
+2026-12-06T16:01:10.3863973Z [36;1mif [ "$READY" = true ] && grep -q 'CN=Android Debug' owner-out/apksigner.txt; then echo '::error::owner key ready but APK debug-signed'; exit 1; fi[0m
+2026-12-06T16:01:10.3864652Z [36;1mif [ "$READY" != true ]; then echo 'REHEARSAL (debug-signed) — NOT FOR DISTRIBUTION' | tee owner-out/NOT-FOR-DISTRIBUTION.txt; fi[0m
+2026-12-06T16:01:10.3865283Z [36;1m# Row 168: Android 5.0+ — minSdk 21, v1 (JAR) signature for 5.0-6.0, every .so loads on API 21[0m
+2026-12-06T16:01:10.3865867Z [36;1mgrep -qE "^(minSdkVersion|sdkVersion):'21'" owner-out/aapt2-badging.txt || { echo '::error::owner APK minSdk is not 21 (row 168)'; exit 1; }[0m
+2026-12-06T16:01:10.3866660Z [36;1mgrep -q 'Verified using v1 scheme (JAR signing): true' owner-out/apksigner.txt || { echo '::error::owner APK has no v1 signature — Android 5.0-6.0 cannot install it (row 168)'; exit 1; }[0m
+2026-12-06T16:01:10.3867372Z [36;1mpython3 tools/android21/check-so-api.py --api 21 owner-out/payesh-owner.apk | tee owner-out/so-api21.txt[0m
+2026-12-06T16:01:10.3867822Z [36;1mgrep -q '^SO-API-OK' owner-out/so-api21.txt[0m
+2026-12-06T16:01:10.3868293Z [36;1m(cd owner-out && sha256sum payesh-owner.apk payesh-owner.aab | tee SHA256SUMS-owner-android)[0m
+2026-12-06T16:01:10.3981956Z shell: /usr/bin/bash -e {0}
+2026-12-06T16:01:10.3982412Z env:
+2026-12-06T16:01:10.3982670Z   FLUTTER_VERSION: 3.47.9
+2026-12-06T16:01:10.3983209Z   FLUTTER_REVISION: c197ca5199e9ee5661e865596c9c07294dfab51c
+2026-12-06T16:01:10.3983643Z   FLUTTER_LINUX_SHA256: 25ed8c3c29d51a7353f2a944310b478af8214920639524b19c50a19e6c044c5a
+2026-12-06T16:01:10.3984227Z   FLUTTER_WINDOWS_SHA256: d8e2b5977e09082c6440f89dc1aa887b94c8fbcc3b39222797046295a3f68a9e
+2026-12-06T16:01:10.3984658Z   FLUTTER_SUPPRESS_ANALYTICS: true
+2026-12-06T16:01:10.3984937Z   COVERAGE_MIN: 80
+2026-12-06T16:01:10.3985241Z   JAVA_HOME: /opt/hostedtoolcache/Java_Temurin-Hotspot_jdk/17.0.21-2/x64
+2026-12-06T16:01:10.3985645Z   JAVA_HOME_17_X64: /opt/hostedtoolcache/Java_Temurin-Hotspot_jdk/17.0.21-2/x64
+2026-12-06T16:01:10.3985998Z   MAVEN_ARGS: -ntp
+2026-12-06T16:01:10.3986259Z   READY: false
+2026-12-06T16:01:10.3986476Z ##[endgroup]
+2026-12-06T16:01:10.5736282Z # native-independence-gate criterion=ADR-43/native-independence@v1 mode=enforce
+2026-12-06T16:01:10.5737717Z PASS android owner-out/payesh-owner.apk sha256=7aaa2622bda7e01b66a26d52ec69e32630797a2cb99631968f441115bc6e4741
+2026-12-06T16:01:10.5738648Z   stats {"dex":2,"methods":7895,"classes":1007}
+2026-12-06T16:01:10.5739591Z PASS android owner-out/payesh-owner.aab sha256=52f04da70e3a8e04b34915c17d21ae7f7eeeeeb4887ff14e860c5839456bc9b0
+2026-12-06T16:01:10.5740407Z   stats {"dex":2,"methods":7895,"classes":1007}
+2026-12-06T16:01:10.5740948Z NATIVE-GATE-OK
+2026-12-06T16:01:10.7633570Z package: name='ir.payesh.owner' versionCode='110415' versionName='1.3.9' platformBuildVersionName='16' platformBuildVersionCode='36' compileSdkVersion='36' compileSdkVersionCodename='16'
+2026-12-06T16:01:10.7634732Z targetSdkVersion:'36'
+2026-12-06T16:01:10.7635231Z uses-permission: name='android.permission.INTERNET'
+2026-12-06T16:01:10.7635795Z uses-permission: name='android.permission.REQUEST_INSTALL_PACKAGES'
+2026-12-06T16:01:10.7636404Z uses-permission: name='android.permission.UPDATE_PACKAGES_WITHOUT_USER_ACTION'
+2026-12-06T16:01:10.7637032Z uses-permission: name='ir.payesh.owner.DYNAMIC_RECEIVER_NOT_EXPORTED_PERMISSION'
+2026-12-06T16:01:10.7639380Z application-label:'پنل مالک پایش'
+2026-12-06T16:01:11.3879497Z Verifies
+2026-12-06T16:01:11.3880084Z Verified using v1 scheme (JAR signing): true
+2026-12-06T16:01:11.3880735Z Verified using v2 scheme (APK Signature Scheme v2): true
+2026-12-06T16:01:11.3881197Z Verified using v3 scheme (APK Signature Scheme v3): false
+2026-12-06T16:01:11.3881663Z Verified using v3.1 scheme (APK Signature Scheme v3.1): false
+2026-12-06T16:01:11.3882429Z Verified using v3.2 scheme (APK Signature Scheme v3.2): false
+2026-12-06T16:01:11.3882915Z Verified using v4 scheme (APK Signature Scheme v4): false
+2026-12-06T16:01:11.3883328Z Verified for SourceStamp: false
+2026-12-06T16:01:11.3883634Z Number of signers: 1
+2026-12-06T16:01:11.3884011Z V2 Signer: certificate DN: C=US, O=Android, CN=Android Debug
+2026-12-06T16:01:11.3884685Z V2 Signer: certificate SHA-256 digest: 8f27c80c45241f189bf3589fcbdf43cb069a0ddf8bdd3829a8f8b3d815d13a90
+2026-12-06T16:01:11.3903163Z REHEARSAL (debug-signed) — NOT FOR DISTRIBUTION
+2026-12-06T16:01:22.5885810Z Traceback (most recent call last):
+2026-12-06T16:01:22.5888586Z   File "/home/runner/work/payesh.local/payesh.local/tools/android21/check-so-api.py", line 247, in <module>
+2026-12-06T16:01:22.5889059Z     main()
+2026-12-06T16:01:22.5889266Z     ~~~~^^
+2026-12-06T16:01:22.5889693Z   File "/home/runner/work/payesh.local/payesh.local/tools/android21/check-so-api.py", line 190, in main
+2026-12-06T16:01:22.5890115Z     table = load_maps(a.maps)
+2026-12-06T16:01:22.5890591Z   File "/home/runner/work/payesh.local/payesh.local/tools/android21/check-so-api.py", line 44, in load_maps
+2026-12-06T16:01:22.5891108Z     with urllib.request.urlopen(BIONIC.format(path), timeout=60) as r:
+2026-12-06T16:01:22.5891493Z          ~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+2026-12-06T16:01:22.5891886Z   File "/usr/lib/python3.14/urllib/request.py", line 187, in urlopen
+2026-12-06T16:01:22.5892497Z     return opener.open(url, data, timeout)
+2026-12-06T16:01:22.5892841Z            ~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^
+2026-12-06T16:01:22.5893513Z   File "/usr/lib/python3.14/urllib/request.py", line 493, in open
+2026-12-06T16:01:22.5893844Z     response = meth(req, response)
+2026-12-06T16:01:22.5894225Z   File "/usr/lib/python3.14/urllib/request.py", line 602, in http_response
+2026-12-06T16:01:22.5894661Z     response = self.parent.error(
+2026-12-06T16:01:22.5894991Z         'http', request, response, code, msg, hdrs)
+2026-12-06T16:01:22.5895349Z   File "/usr/lib/python3.14/urllib/request.py", line 531, in error
+2026-12-06T16:01:22.5895664Z     return self._call_chain(*args)
+2026-12-06T16:01:22.5895953Z            ~~~~~~~~~~~~~~~~^^^^^^^
+2026-12-06T16:01:22.5896309Z   File "/usr/lib/python3.14/urllib/request.py", line 464, in _call_chain
+2026-12-06T16:01:22.5896659Z     result = func(*args)
+2026-12-06T16:01:22.5897001Z   File "/usr/lib/python3.14/urllib/request.py", line 611, in http_error_default
+2026-12-06T16:01:22.5897375Z     raise HTTPError(req.full_url, code, msg, hdrs, fp)
+2026-12-06T16:01:22.5897794Z urllib.error.HTTPError: HTTP Error 503: Service Unavailable
+2026-12-06T16:01:22.6093072Z ##[error]Process completed with exit code 1.
+2026-12-06T16:01:22.6129805Z ##[group]Run rm -f "$RUNNER_TEMP/payesh-owner-native.p12"
+2026-12-06T16:01:22.6130209Z [36;1mrm -f "$RUNNER_TEMP/payesh-owner-native.p12"[0m
+2026-12-06T16:01:22.6148080Z shell: /usr/bin/bash -e {0}
+2026-12-06T16:01:22.6148427Z env:
+2026-12-06T16:01:22.6148659Z   FLUTTER_VERSION: 3.47.9
+2026-12-06T16:01:22.6148958Z   FLUTTER_REVISION: c197ca5199e9ee5661e865596c9c07294dfab51c
+2026-12-06T16:01:22.6149405Z   FLUTTER_LINUX_SHA256: 25ed8c3c29d51a7353f2a944310b478af8214920639524b19c50a19e6c044c5a
+2026-12-06T16:01:22.6149887Z   FLUTTER_WINDOWS_SHA256: d8e2b5977e09082c6440f89dc1aa887b94c8fbcc3b39222797046295a3f68a9e
+2026-12-06T16:01:22.6150258Z   FLUTTER_SUPPRESS_ANALYTICS: true
+2026-12-06T16:01:22.6150548Z   COVERAGE_MIN: 80
+2026-12-06T16:01:22.6150880Z   JAVA_HOME: /opt/hostedtoolcache/Java_Temurin-Hotspot_jdk/17.0.21-2/x64
+2026-12-06T16:01:22.6151450Z   JAVA_HOME_17_X64: /opt/hostedtoolcache/Java_Temurin-Hotspot_jdk/17.0.21-2/x64
+2026-12-06T16:01:22.6151788Z   MAVEN_ARGS: -ntp
+2026-12-06T16:01:22.6152245Z ##[endgroup]
+2026-12-06T16:01:22.6365691Z Post job cleanup.
+2026-12-06T16:01:22.7226788Z Post job cleanup.
+2026-12-06T16:01:22.7910370Z [command]/usr/bin/git version
+2026-12-06T16:01:22.7974809Z git version 2.56.1
+2026-12-06T16:01:22.7994069Z Copying '/home/runner/.gitconfig' to '/home/runner/work/_temp/bddf0b53-167c-461f-b3bc-187b5e015946/.gitconfig'
+2026-12-06T16:01:22.8001082Z Temporarily overriding HOME='/home/runner/work/_temp/bddf0b53-167c-461f-b3bc-187b5e015946' before making global git config changes
+2026-12-06T16:01:22.8002186Z Adding repository directory to the temporary git global config as a safe directory
+2026-12-06T16:01:22.8003759Z [command]/usr/bin/git config --global --add safe.directory /home/runner/work/payesh.local/payesh.local
+2026-12-06T16:01:22.8030642Z Removing SSH command configuration
+2026-12-06T16:01:22.8035750Z [command]/usr/bin/git config --local --name-only --get-regexp core\.sshCommand
+2026-12-06T16:01:22.8063124Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'core\.sshCommand' && git config --local --unset-all 'core.sshCommand' || :"
+2026-12-06T16:01:22.8283659Z Removing HTTP extra header
+2026-12-06T16:01:22.8289924Z [command]/usr/bin/git config --local --name-only --get-regexp http\.https\:\/\/github\.com\/\.extraheader
+2026-12-06T16:01:22.8323025Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'http\.https\:\/\/github\.com\/\.extraheader' && git config --local --unset-all 'http.https://github.com/.extraheader' || :"
+2026-12-06T16:01:22.8509643Z Removing includeIf entries pointing to credentials config files
+2026-12-06T16:01:22.8515173Z [command]/usr/bin/git config --local --name-only --get-regexp ^includeIf\.gitdir:
+2026-12-06T16:01:22.8539296Z [command]/usr/bin/git submodule foreach --recursive git config --local --show-origin --name-only --get-regexp remote.origin.url
+2026-12-06T16:01:22.8839970Z Cleaning up orphan processes
+2026-12-06T16:01:22.9117806Z Terminate orphan process: pid (3005) (java)
+2026-12-06T16:01:22.9138881Z Terminate orphan process: pid (3115) (java)
+2026-12-06T16:01:22.9176648Z Terminate orphan process: pid (3510) (java)
