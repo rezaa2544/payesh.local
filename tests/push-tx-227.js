@@ -303,6 +303,100 @@ function commitCounter(store) {
       'claim=' + claim + ' sv=' + win.localStorage.getItem('payesh.scope_version'));
   }
 
+  {
+    /* PT-19 (ردیف ۲۲۸، §۶) — میان‌بُر ایمنِ ۳۰۴: پاسخ بی‌تغییر همان پاسخِ
+       قطعیِ خالی است (همان ETag) و پس از تغییر/tombstone/تغییر اسکوپ مسیر
+       کامل کار می‌کند. */
+    const fx = freshSchool();
+    const actor = () => ({ user: TAG_M.user, role: 'manager', device: null });
+    /* همان الگوی کلاینت: مکان‌نمای بعدی = server_time پاسخ قبلی، id=0 */
+    const r1 = sync.pull(fx.store, actor(), { since: '1970-01-01T00:00:00.000Z' });
+    const r2 = sync.pull(fx.store, actor(), { since: r1.server_time, since_id: 0 });
+    check('PT-19a', Object.keys(r2.collections).length === 0 && r2.deleted.length === 0 && r2.more === false,
+      'c=' + Object.keys(r2.collections).length + ' d=' + r2.deleted.length);
+    /* ETag مسیر سریع == ETag مسیر کامل برای همان ورودی (seed یکسان) */
+    const crypto = require('node:crypto');
+    const seed = JSON.stringify({ s: r2.since, i: r2.since_id, m: false, ns: null, ni: null, c: {}, d: [], sv: r2.scope.version });
+    const expected = 'W/"' + crypto.createHash('sha1').update(seed).digest('base64url').slice(0, 22) + '"';
+    check('PT-19b', r2.etag === expected, 'etag=' + r2.etag + ' expected=' + expected);
+    /* تغییر تازه ⇒ مسیر کامل: ردیف می‌آید و ETag دیگر همان خالی نیست */
+    sync.push(fx.store, TAG_M, { ops: [{ uid: 'ptx19-a', collection: 'attendance', type: 'put', data: { class_id: fx.cls, student_id: fx.students[0], date: '2026-12-05', status: 'present' } }] }, fx.ctx);
+    const r3 = sync.pull(fx.store, actor(), { since: r2.server_time, since_id: 0 });
+    check('PT-19c', (r3.collections.attendance || []).length === 1 && r3.etag !== r2.etag,
+      'rows=' + (r3.collections.attendance || []).length + ' etag_changed=' + (r3.etag !== r2.etag));
+    /* tombstone پس از مکان‌نما ⇒ مسیر سریع نمی‌گیرد؛ حذف در deleted می‌آید */
+    const rowId = (r3.collections.attendance || [])[0].id;
+    fx.store.remove('attendance', rowId);
+    const r4 = sync.pull(fx.store, actor(), { since: r3.server_time, since_id: 0 });
+    check('PT-19d', r4.deleted.length === 1 && r4.deleted[0].collection === 'attendance' && r4.deleted[0].id === rowId,
+      'deleted=' + JSON.stringify(r4.deleted));
+    /* PT-19e — مسیر نقشِ محدود (scope.all=false): دبیرِ همان کلاس؛ رفتار
+       میان‌بُر و شکستنش با تغییر نسخهٔ اسکوپ (افزودن دانش‌آموز به کلاس). */
+    const fx5 = freshSchool();
+    const teacher = fx5.store.insert('users', { name: 'دبیر', role: 'teacher', active: true, school_id: 1, class_id: fx5.cls }, { id: 300 }).id;
+    const actT = () => ({ user: fx5.store.get('users', teacher), role: 'teacher', device: { id: 'dev-t19' } });
+    const t1 = sync.pull(fx5.store, actT(), { since: '1970-01-01T00:00:00.000Z' });
+    const t2 = sync.pull(fx5.store, actT(), { since: t1.server_time, since_id: 0, scope_version: t1.scope.version });
+    check('PT-19e', Object.keys(t2.collections).length === 0 &&
+      (function () { const crypto2 = require('node:crypto'); const seed2 = JSON.stringify({ s: t2.since, i: t2.since_id, m: false, ns: null, ni: null, c: {}, d: [], sv: t2.scope.version }); return t2.etag === 'W/"' + crypto2.createHash('sha1').update(seed2).digest('base64url').slice(0, 22) + '"'; })(),
+      'c=' + Object.keys(t2.collections).length + ' etag=' + t2.etag);
+    /* دستگاهِ ناشناس بدون scope_version ⇒ میان‌بُر نمی‌گیرد: roster کامل می‌آید
+       (خواستهٔ هر دو بازبین مستقل: شکاف scopeStable باید مسیر کند برود). */
+    const u1 = sync.pull(fx5.store, { user: fx5.store.get('users', teacher), role: 'teacher', device: { id: 'dev-t20' } }, { since: t1.server_time, since_id: 0 });
+    const rosterRows = Object.values(u1.collections).reduce((a, b) => a + b.length, 0);
+    /* و همین دستگاه «با عکسِ هم‌نسخه ولی بی‌پارامتر» هم باید رُستر را دوباره بگیرد */
+    const u2 = sync.pull(fx5.store, actT(), { since: t1.server_time, since_id: 0 });
+    const rosterRows2 = Object.values(u2.collections).reduce((a, b) => a + b.length, 0);
+    check('PT-19f', rosterRows > 0 && rosterRows2 > 0, 'roster=' + rosterRows + ' roster2=' + rosterRows2);
+    /* PT-19g (پیشنهاد بازبین دوم): برابری «میان‌مسیریِ واقعی» ETag — مسیر کندِ
+       اجباریِ خالی (تغییرِ بیرون‌اسکوپ برای دبیر: EXISTS می‌خورد ولی ردیف
+       فیلتر می‌شود) باید عین ETag مسیر سریع با همان مکان‌نما باشد. */
+    const gFast = sync.pull(fx5.store, actT(), { since: t2.server_time, since_id: 0, scope_version: t2.scope.version });
+    const cls2g = fx5.store.insert('classes', { name: 'دهم ۲', grade: 'دهم', kind: 'class', capacity: 30 }, { id: 20 }).id;
+    const stu2g = fx5.store.insert('users', { name: 'دانش‌آموز کلاس ۲', role: 'student', active: true, school_id: 1, class_id: cls2g }, { id: 200 }).id;
+    sync.push(fx5.store, TAG_M, { ops: [{ uid: 'ptx19-g', collection: 'attendance', type: 'put', data: { class_id: cls2g, student_id: stu2g, date: '2026-12-05', status: 'present' } }] }, fx5.ctx);
+    const gSlow = sync.pull(fx5.store, actT(), { since: t2.server_time, since_id: 0, scope_version: t2.scope.version });
+    check('PT-19g', Object.keys(gSlow.collections).length === 0 && gSlow.etag === gFast.etag,
+      'fast=' + gFast.etag + ' slow=' + gSlow.etag + ' c=' + Object.keys(gSlow.collections).length);
+  }
+  {
+    /* PT-20 (ردیف ۲۲۹، §۳) — تجمیع خبرهای تغییر SSE در کلاینت: دو خبر در
+       پنجرهٔ ۲۵۰ms ⇒ یک liveKick (یک pull)؛ و تایمر با stopLive خاموش می‌شود. */
+    const { JSDOM } = require('jsdom');
+    const read = (f) => fs.readFileSync(path.join(ROOT, f), 'utf8');
+    const strip = (f) => read(f).replace(/^'use strict';?\s*/m, '');
+    const dom = new JSDOM('<!doctype html><html><body><div id="toasts"></div></body></html>', {
+      url: 'https://school.example/', runScripts: 'outside-only', pretendToBeVisual: true,
+    });
+    const win = dom.window;
+    win.localStorage.setItem('payesh.state.owner', 'id:100/u1');
+    win.eval(strip('client/formkit.js') + '\n;\n' + strip('client/pages.js') + '\n;\n' + strip('client/app.js'));
+    let kicks = 0;
+    const origKick = win.liveKick;
+    win.liveKick = () => { kicks++; };
+    win.eval(`onLiveEvent({ ctrl: { abort() {} }, ok: true, seq: 7 }, 'change', { seq: 8 })`);
+    win.eval(`onLiveEvent({ ctrl: { abort() {} }, ok: true, seq: 7 }, 'change', { seq: 9 })`);
+    const duringWindow = kicks; /* هنوز در پنجرهٔ تجمیع — هیچ کیکی نزده */
+    await new Promise(r => setTimeout(r, 350));
+    const afterWindow = kicks;
+    win.liveKick = origKick;
+    check('PT-20', duringWindow === 0 && afterWindow === 1,
+      'during=' + duringWindow + ' after=' + afterWindow);
+  }
+  {
+    /* PT-21 (ردیف ۲۲۸، §۷) — کش گزاره + ایندکس updated_at برای MAX سراسری */
+    const fx = freshSchool();
+    sync.push(fx.store, TAG_M, { ops: [
+      { uid: 'ptx21-a', collection: 'attendance', type: 'put', data: { class_id: fx.cls, student_id: fx.students[0], date: '2026-12-05', status: 'present' } },
+      { uid: 'ptx21-b', collection: 'attendance', type: 'put', data: { class_id: fx.cls, student_id: fx.students[1], date: '2026-12-05', status: 'present' } },
+    ] }, fx.ctx);
+    const after = fx.store.stmtCacheStats();
+    const planMax = fx.store.db.prepare('EXPLAIN QUERY PLAN SELECT MAX(updated_at) AS m FROM records').all();
+    const maxPlanOk = JSON.stringify(planMax).includes('ix_records_updated');
+    check('PT-21', after.hit > 0 && maxPlanOk && fx.store.maxUpdatedAt() !== '',
+      'hit=' + after.hit + ' miss=' + after.miss + ' maxPlan=' + JSON.stringify(planMax).slice(0, 120));
+  }
+
   console.log('──────────────────────────────');
   console.log('PUSH-TX-227 ' + (failed === 0 ? 'OK' : 'FAILED') + ' passed=' + passed + ' failed=' + failed);
   process.exit(failed === 0 ? 0 : 1);

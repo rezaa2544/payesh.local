@@ -5867,8 +5867,8 @@ async function waitFor(fn, ms = 15000) {
       console.log('    ' + r.stdout.trim().split('\n').pop());
     });
 
-  /* ── ردیف ۲۲۷: دروازه‌های پذیرش عملکرد — تراکنش کران‌دار push، تجمیع last_seen، پیوند ولی با ایندکس، scope_version کلاینت ── */
-  await test('ردیف ۲۲۷: عملکرد — تراکنش کران‌دار push (اتمیِ رکورد/audit/UID، اعلان فقط پس از commit، rollback کامل)، تجمیع ۶۰ثانیه‌ای last_seen، پیوند ولی با ایندکس ref1، scope_version کلاینت با مالکیت وضعیت (۱۸ بررسی)',
+  /* ── ردیف ۲۲۷/۲۲۸/۲۲۹: دروازه‌های پذیرش عملکرد — تراکنش کران‌دار push، تجمیع last_seen، پیوند ولی با ایندکس، scope_version کلاینت، میان‌بُر ۳۰۴، تجمیع خبر SSE، کش گزاره ── */
+  await test('ردیف ۲۲۷–۲۲۹: عملکرد — تراکنش کران‌دار push (اتمیِ رکورد/audit/UID، اعلان فقط پس از commit، rollback کامل)، تجمیع ۶۰ثانیه‌ای last_seen، پیوند ولی با ایندکس ref1، scope_version کلاینت با مالکیت وضعیت، میان‌بُر ایمن ۳۰۴ با ETag برابر (مدیر و نقش محدود)، تجمیع ۲۵۰ms خبرهای SSE، کش گزاره و ایندکس MAX (۲۸ بررسی)',
     async () => {
       const { spawnSync } = require('child_process');
       const r = spawnSync(process.execPath, ['--experimental-sqlite', '--disable-warning=ExperimentalWarning', path.join(ROOT, 'tests/push-tx-227.js')], { encoding: 'utf8', cwd: ROOT, timeout: 180000 });

@@ -1,6 +1,6 @@
 {
   "name": "payesh-local",
-  "version": "1.3.6",
+  "version": "1.3.7",
   "private": true,
   "description": "ظ¾ط§غŒط´-ظ„ظˆع©ط§ظ„ â€” ط³ط§ظ…ط§ظ†ظ‡ظ” ظ…ط¯غŒط±غŒطھ ظ…ط¯ط±ط³ظ‡طŒ ط¯ط±ظˆظ†â€Œظ…ط¯ط±ط³ظ‡â€Œط§غŒ ظˆ ط¢ظپظ„ط§غŒظ† (Node + SQLite)",
   "type": "commonjs",

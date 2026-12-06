@@ -200,6 +200,52 @@ function pull(store, actor, params) {
   let more = false;
   let nextSince = null;
   let nextId = null;
+  const info = scopeInfo(scope);
+  const deviceId = actor.device ? actor.device.id : null;
+  const prev = scope.all ? null : scopeSnapshotOf(store, deviceId);
+
+  /* ردیف ۲۲۸ (بازبینی عملکرد §۶): میان‌بُر ایمنِ پاسخِ بی‌تغییر — پیش از
+     حلقهٔ مجموعه‌ها. وقتی
+     (۱) در هیچ‌یک از مجموعه‌های مجازِ این درخواست، ردیف زنده یا tombstone
+     پس از مکان‌نما نیست (یک کوئری EXISTS به‌جای N خواندن changedSince)،
+     (۲) اسکوپ پایدار است — برای غیرمدیر یعنی دستگاه «نسخهٔ اسکوپ» فرستاده و
+     با نسخهٔ جاری برابر است و (برای عکسِ موجود) عکس هم همان نسخه است —
+     پاسخ دقیقاً همان پاسخِ خالیِ قطعیِ مسیر کامل است: همان seed ETag، همان
+     ساختار. پس همان پاسخ بدون کار ردیف‌به‌ردیف ساخته می‌شود — ETag برابر
+     می‌ماند و ۳۰۴ سمت کلاینت دست‌نخورده است.
+     (اصلاح بازبینی مستقل: پایداریِ بدون پارامتر حذف شد — دستگاهی که عکسِ
+     هم‌نسخه دارد ولی scope_version نمی‌فرستد باید مسیر کامل برود تا
+     ارسال دوبارهٔ رُسترِ خود-ترمیمِ مسیر کند از دست نرود؛ درخواست‌های با
+     نام تکراری هم با Set یکسان‌سازی شدند تا کش گزاره آلوده نشود.) */
+  const permitted = [];
+  const seenReq = new Set();
+  for (const name of list) {
+    if (seenReq.has(name)) continue;
+    seenReq.add(name);
+    if (policy.collectionAllowed(name) && policy.canReadFor(Object.assign({}, actor.user, { role: actor.role }), name)) permitted.push(name);
+  }
+  const scopeStable = scope.all || (params.scope_version != null && String(params.scope_version) === info.version && (!prev || prev.version === info.version));
+  if (!permitted.length || (scopeStable && !store.hasChangesBeyond(permitted, since, sinceId))) {
+    /* عکسِ قبلیِ نبودِ اسکوپ فقط برای ذخیره لازم است؛ در مسیر سریع هم ذخیره می‌شود */
+    if (!scope.all && !prev) saveScopeSnapshot(store, deviceId, info);
+    const etagSeedEmpty = JSON.stringify({ s: since, i: sinceId, m: false, ns: null, ni: null, c: {}, d: [], sv: info.version });
+    const etagEmpty = 'W/"' + crypto.createHash('sha1').update(etagSeedEmpty).digest('base64url').slice(0, 22) + '"';
+    return {
+      ok: true,
+      schema_version: SCHEMA_VERSION,
+      server_time: nowISO(),
+      etag: etagEmpty,
+      since,
+      since_id: sinceId,
+      next_since: null,
+      next_id: null,
+      more: false,
+      limits: { row_limit: ROW_LIMIT, max_ops: MAX_OPS },
+      scope: info,
+      collections: {},
+      deleted: [],
+    };
+  }
 
   for (const name of list) {
     /* ردیف ۱۹۴: نقش + تیک‌های دسترسیِ خودِ کاربر */
@@ -242,13 +288,11 @@ function pull(store, actor, params) {
 
   /* ردیف ۲۱۳: عضویت فهرست (نه فقط تغییر ردیف) — بلوک scope، فرستادن دوبارهٔ
      ردیف‌های users/classes درون اسکوپ (و در تغییر اسکوپ، برنامه)، و برداشتن
-     ردیف‌هایی که از اسکوپ بیرون رفتند (همان `deleted` قرارداد). */
-  const info = scopeInfo(scope);
-  const deviceId = actor.device ? actor.device.id : null;
+     ردیف‌هایی که از اسکوپ بیرون رفتند (همان `deleted` قرارداد).
+     (info/deviceId/prev پیش از میان‌بُر ردیف ۲۲۸ محاسبه شده‌اند.) */
   if (!scope.all) {
     const known = params.scope_version == null ? null : String(params.scope_version);
     const changed = known !== null && known !== info.version;
-    const prev = scopeSnapshotOf(store, deviceId);
     if (prev && prev.version !== info.version) {
       for (const row of scopeRemovals(store, actor, scope, info, prev, deleted)) deleted.push(row);
     }
