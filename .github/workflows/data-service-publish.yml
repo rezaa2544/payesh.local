@@ -1,0 +1,109 @@
+name: data-service-publish
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: data-service-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  package:
+    name: data-service / package test
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1
+        with:
+          node-version: '22'
+          package-manager-cache: false
+      - name: Package the committed manifest without regenerating history
+        run: |
+          set -euo pipefail
+          node scripts/build-cloud-bundle.mjs
+          mkdir -p "$RUNNER_TEMP/cloud-unpacked" "$RUNNER_TEMP/cloud-out"
+          unzip -q releases/payesh-cloud.zip -d "$RUNNER_TEMP/cloud-unpacked"
+          node tools/devops/test-cloud-package.mjs "$RUNNER_TEMP/cloud-unpacked" "$RUNNER_TEMP/cloud-out/package-test.json"
+          cp releases/payesh-cloud.zip releases/manifest.json "$RUNNER_TEMP/cloud-out/"
+          git archive --format=tar.gz -o "$RUNNER_TEMP/cloud-out/payesh-source.tar.gz" HEAD server client deploy scripts tools config package.json package-lock.json README.md install.bat start.bat start.sh uninstall.bat releases/manifest.json
+          node -e 'require("fs").writeFileSync(process.argv[1],JSON.stringify({schema:1,sha:process.env.GITHUB_SHA,version:require("./package.json").version,run:process.env.GITHUB_RUN_ID},null,2))' "$RUNNER_TEMP/cloud-out/source.json"
+          cd "$RUNNER_TEMP/cloud-out"
+          sha256sum payesh-cloud.zip manifest.json payesh-source.tar.gz package-test.json source.json > SHA256SUMS
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: tested-data-service-${{ github.sha }}
+          path: ${{ runner.temp }}/cloud-out/
+          if-no-files-found: error
+          retention-days: 90
+
+  publish:
+    name: Publish the tested cloud bundle and immutable version archive
+    needs: [package]
+    if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
+    environment: devops-production
+    runs-on: ubuntu-24.04
+    timeout-minutes: 120
+    permissions:
+      contents: write
+      actions: read
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1
+        with:
+          node-version: '22'
+          package-manager-cache: false
+      - name: Admit current-main same-SHA tests and both platform builds
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: node tools/devops/wait-release.mjs "$GITHUB_SHA"
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: release-admission-data-service-${{ github.run_id }}
+          path: devops-release-admission.json
+          if-no-files-found: error
+          retention-days: 90
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333
+        with:
+          name: tested-data-service-${{ github.sha }}
+          path: out
+      - name: Verify, publish without rebuilding, and hash read-back
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          cd out
+          sha256sum -c SHA256SUMS
+          node -e 'const j=require("./source.json");if(j.sha!==process.env.GITHUB_SHA)process.exit(1);if(require("./package-test.json").ok!==true)process.exit(1)'
+          version=$(node -p 'require("./source.json").version')
+          tag="v$version"
+          # Immutable version history: never clobber an existing version archive.
+          if gh release view "$tag" >/dev/null 2>&1; then
+            mkdir ../existing
+            gh release download "$tag" --pattern SHA256SUMS --dir ../existing
+            cmp SHA256SUMS ../existing/SHA256SUMS
+          else
+            gh release create "$tag" --target "$GITHUB_SHA" --prerelease --title "پایش $version — بایگانی سرور و سورس" --notes 'بستهٔ سرور و سورس آزموده‌شده؛ برنامه‌های نصبی از صفحهٔ دانلودها دریافت می‌شوند.' payesh-cloud.zip manifest.json payesh-source.tar.gz package-test.json source.json SHA256SUMS
+          fi
+          if ! gh release view continuous >/dev/null 2>&1; then
+            gh release create continuous --target "$GITHUB_SHA" --prerelease --title '⚙️ فنی — سرور ابری و مانیفست' --notes 'بستهٔ آزموده‌شدهٔ سرور؛ برنامه‌های نصبی در صفحهٔ دانلودها هستند.'
+          fi
+          # Upload bundle before the mutable update pointer. No live database is deployed.
+          gh release upload continuous payesh-cloud.zip --clobber
+          gh release upload continuous manifest.json --clobber
+          mkdir ../readback
+          gh release download continuous --pattern payesh-cloud.zip --pattern manifest.json --dir ../readback
+          cmp payesh-cloud.zip ../readback/payesh-cloud.zip
+          cmp manifest.json ../readback/manifest.json
+          echo DATA-SERVICE-PUBLISHED-VERIFIED

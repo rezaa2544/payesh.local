@@ -76,10 +76,15 @@ async function waitFor(fn, ms = 15000) {
     assert.strictEqual(policy.rowInScope(studentScope, 'schedule', { grade: 'دهم', branch: 'الکترونیک' }), true);
     assert.strictEqual(policy.rowInScope(studentScope, 'schedule', { grade: 'دهم', branch: 'گرافیک' }), false);
     const parent = { id: 50, role: 'parent' };
-    const parentStore = Object.assign({}, store, { all: name => name === 'parent_links' ? [{ parent_id: 50, student_id: 40 }] : store.all() });
+    const parentStore = Object.assign({}, store, { byRef: (collection, ref, id, options) => {
+      assert.strictEqual(collection, 'parent_links'); assert.strictEqual(ref, 'ref1');
+      assert.strictEqual(options.ordered, false);
+      return Number(id) === 50 ? [{ parent_id: 50, student_id: 40 }] : [];
+    } });
     const parentScope = policy.buildScope(parentStore, parent);
     assert.strictEqual(policy.rowInScope(parentScope, 'schedule', { grade: 'دهم', branch: 'الکترونیک' }), true);
     assert.strictEqual(policy.rowInScope(parentScope, 'schedule', { grade: 'یازدهم', branch: 'الکترونیک' }), false);
+    assert.strictEqual(policy.rowInScope(policy.buildScope(parentStore, { id: 51, role: 'parent' }), 'schedule', { grade: 'دهم', branch: 'الکترونیک' }), false, 'ولی بدون پیوند دسترسی ندارد');
     const syncScope = require('../server/scope');
     const predicate = syncScope.sqlPredicate({ role: 'student', uid: 40, classIds: [], studentIds: [40], cohorts: [{ grade: 'دهم', branch: 'الکترونیک' }] });
     assert.ok(predicate.sql.includes('jsonb_array_elements'), 'اسکوپ SQL هم برنامهٔ همین پایه و رشته را می‌خواند');

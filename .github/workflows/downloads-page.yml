@@ -9,7 +9,7 @@ name: downloads-page
 
 on:
   workflow_run: # zizmor: ignore[dangerous-triggers] -- publish chain only runs on successful main-branch runs (guarded by conclusion/event/head_branch checks in the job if:); see docs/security/CI-HARDENING.md
-    workflows: [school-native-publish, owner-native-publish, build-and-release, win32-publish]
+    workflows: [school-native-publish, owner-native-publish, build-and-release, win32-publish, data-service-publish]
     types: [completed]
   push:
     branches: [main]
@@ -20,6 +20,7 @@ on:
 
 permissions:
   contents: write
+  actions: read
 
 concurrency:
   group: downloads-page
@@ -27,10 +28,14 @@ concurrency:
 
 jobs:
   page:
+    environment: devops-production
     name: «دانلودها» release — categorized direct links (row 169)
-    if: github.event_name != 'workflow_run' || github.event.workflow_run.conclusion == 'success'
+    if: >-
+      (github.event_name != 'workflow_run' && github.ref == 'refs/heads/main') || (
+      github.event.workflow_run.conclusion == 'success' &&
+      github.event.workflow_run.head_branch == 'main')
     runs-on: ubuntu-latest
-    timeout-minutes: 5
+    timeout-minutes: 120
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -39,6 +44,17 @@ jobs:
       - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
         with:
           node-version: '22'
+      - name: Admit only current main after all same-SHA builds
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: node tools/devops/wait-release.mjs "$(git rev-parse HEAD)"
+      - name: Preserve same-SHA release admission evidence
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: release-admission-${{ github.workflow }}-${{ github.run_id }}
+          path: devops-release-admission.json
+          if-no-files-found: error
+          retention-days: 90
       - name: README block is current
         run: node tools/release/downloads.mjs --check
       - name: Versions of the published builds

@@ -1,0 +1,11 @@
+{
+  "schema": 1,
+  "timeoutMs": 10000,
+  "attempts": 2,
+  "targets": [
+    {"name":"school-web", "url":"https://app.payeshschool.ir/", "kind":"http"},
+    {"name":"school-web-version", "url":"https://app.payeshschool.ir/version.json", "kind":"version"},
+    {"name":"relay-health", "url":"https://relay.payeshschool.ir/health", "kind":"health"},
+    {"name":"monitor-health", "url":"https://monitor.payeshschool.ir/health", "kind":"health"}
+  ]
+}
