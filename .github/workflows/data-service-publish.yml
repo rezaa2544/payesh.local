@@ -88,7 +88,15 @@ jobs:
           node -e 'const j=require("./source.json");if(j.sha!==process.env.GITHUB_SHA)process.exit(1);if(require("./package-test.json").ok!==true)process.exit(1)'
           version=$(node -p 'require("./source.json").version')
           tag="v$version"
-          # Immutable version history: never clobber an existing version archive.
+          # The first version archive is immutable. Ops-only revisions may have a new SHA,
+          # but must prove the product manifest identical before creating a separate build archive.
+          if gh release view "$tag" >/dev/null 2>&1; then
+            mkdir ../version-existing
+            gh release download "$tag" --pattern manifest.json --pattern source.json --dir ../version-existing
+            cmp manifest.json ../version-existing/manifest.json
+            original=$(node -p 'require("../version-existing/source.json").sha')
+            if [ "$original" != "$GITHUB_SHA" ]; then tag="v$version-build.${GITHUB_SHA:0:12}"; fi
+          fi
           if gh release view "$tag" >/dev/null 2>&1; then
             mkdir ../existing
             gh release download "$tag" --pattern SHA256SUMS --dir ../existing

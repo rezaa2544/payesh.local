@@ -11,3 +11,10 @@ test('allow dedicated loopback throwaway database only',()=>{const url='postgres
 
 for(const url of ['postgres://u@localhost/payesh_devops?host=example.com','https://u@localhost/payesh_devops'])test('reject PG protocol/query override '+new URL(url).protocol,()=>assert.throws(()=>isolatedEnv({PAYESH_DEVOPS_DISPOSABLE_PG:'1',PAYESH_PG_ADMIN:url,PAYESH_PG_RUNTIME:url},'postgres')));
 test('reject absent disposable-cluster acknowledgment',()=>assert.throws(()=>isolatedEnv({PAYESH_PG_ADMIN:'postgres://u@localhost/payesh_devops'},'postgres')));
+
+// Provider credential checks never accept expired/temporary/unknown tokens as permanent.
+const {validateTokenResponse}=await import('../../tools/devops/verify-pages-credential.mjs');
+test('Pages token introspection requires active non-expiring API identity',()=>{
+ assert.equal(validateTokenResponse({success:true,result:{status:'active',expires_on:null}}).active,true);
+ for(const j of [null,{}, {success:false}, {success:true,result:{status:'expired'}}, {success:true,result:{status:'active',expires_on:'2099-01-01'}}])assert.throws(()=>validateTokenResponse(j));
+});

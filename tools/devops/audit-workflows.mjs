@@ -38,3 +38,8 @@ assert(cloud.includes('needs: [package]')&&cloud.includes('environment: devops-p
 assert(cloud.includes('node tools/devops/test-cloud-package.mjs'),'cloud deliverable must be tested after extraction');
 assert(cloud.indexOf('node tools/devops/wait-release.mjs')<cloud.indexOf('uses: actions/download-artifact@'));
 assert(!cloud.includes('secrets: inherit'),'cloud tests do not inherit credentials');
+
+assert(web.includes('Number.isSafeInteger(v.build_number)'),'publisher refuses absent web build identity');
+assert(web.includes('node tools/devops/verify-pages-credential.mjs'),'persistent provider credential must be verified before deploy');
+assert(cloud.includes('cmp manifest.json ../version-existing/manifest.json'),'ops-only archives must retain identical product manifest');
+assert(cloud.includes('v$version-build.${GITHUB_SHA:0:12}'),'separate immutable archive for same-version ops revision');

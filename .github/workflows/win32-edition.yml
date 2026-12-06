@@ -104,7 +104,7 @@ jobs:
           (cd apps/payesh/owner && flutter build web $FLAGS --build-name=$PKG \
             --dart-define=PAYESH_OWNER_BUILD=$WB)
           # نسخهٔ هر دو وب در web/version.json (دروازه آن را با package.json ریشه می‌سنجد)
-          node -e "const v=require('./package.json').version; for (const d of ['apps/payesh/app/build/web','apps/payesh/owner/build/web']) require('fs').writeFileSync(d+'/version.json', JSON.stringify({version:v})+'\n'); console.log('web/version.json =', v)" 
+          node -e "const v=require('./package.json').version; for (const d of ['apps/payesh/app/build/web','apps/payesh/owner/build/web']) require('fs').writeFileSync(d+'/version.json', JSON.stringify({version:v,build_number:10000+Number(process.env.GITHUB_RUN_NUMBER),commit:process.env.GITHUB_SHA})+'\n'); console.log('web/version.json =', v)"
           cp "$RUNNER_TEMP/sqlite3mc.wasm" apps/payesh/app/build/web/
           for d in apps/payesh/app/build/web apps/payesh/owner/build/web; do
             # only the dart2js + CanvasKit renderer is used (Chromium 109): drop the other renderers
