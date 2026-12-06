@@ -1,0 +1,1053 @@
+{
+  "method": "read-only-post-run; durable unique UID count is not identical to harness HTTP applied count",
+  "schools": [
+    {
+      "school": "school-0",
+      "integrity": {
+        "quick_check": "ok"
+      },
+      "records": {
+        "n": 78137
+      },
+      "unique_durable_uids": {
+        "n": 205
+      },
+      "audit": {
+        "n": 1302
+      },
+      "uid_prefixes": [
+        {
+          "prefix": "cap-all-live-8-30001001",
+          "n": 1
+        },
+        {
+          "prefix": "cap-all-live-8-30001000",
+          "n": 1
+        },
+        {
+          "prefix": "cap-all-live-8-30000999",
+          "n": 1
+        },
+        {
+          "prefix": "cap-all-live-8-30000998",
+          "n": 1
+        },
+        {
+          "prefix": "cap-all-live-8-30000997",
+          "n": 1
+        },
+        {
+          "prefix": "cap-all-live-8-30000996",
+          "n": 1
+        },
+        {
+          "prefix": "cap-all-live-8-30000995",
+          "n": 1
+        },
+        {
+          "prefix": "cap-all-live-8-30000994",
+          "n": 1
+        },
+        {
+          "prefix": "cap-all-live-8-30000993",
+          "n": 1
+        },
+        {
+          "prefix": "cap-all-live-8-30000992",
+          "n": 1
+        },
+        {
+          "prefix": "cap-all-live-8-30000991",
+          "n": 1
+        },
+        {
+          "prefix": "cap-all-live-8-30000990",
+          "n": 1
+        },
+        {
+          "prefix": "cap-all-live-8-30000989",
+          "n": 1
+        },
+        {
+          "prefix": "cap-all-live-8-30000988",
+          "n": 1
+        },
+        {
+          "prefix": "cap-all-live-8-30000987",
+          "n": 1
+        },
+        {
+          "prefix": "cap-all-live-8-30000986",
+          "n": 1
+        },
+        {
+          "prefix": "cap-all-live-8-30000985",
+          "n": 1
+        },
+        {
+          "prefix": "cap-all-live-8-30000984",
+          "n": 1
+        },
+        {
+          "prefix": "cap-all-live-8-30000983",
+          "n": 1
+        },
+        {
+          "prefix": "cap-all-live-8-30000982",
+          "n": 1
+        },
+        {
+          "prefix": "cap-all-live-8-30000981",
+          "n": 1
+        },
+        {
+          "prefix": "cap-all-live-8-30000980",
+          "n": 1
+        },
+        {
+          "prefix": "cap-all-live-8-30000979",
+          "n": 1
+        },
+        {
+          "prefix": "cap-all-live-8-30000978",
+          "n": 1
+        },
+        {
+          "prefix": "cap-all-live-8-30000977",
+          "n": 1
+        }
+      ],
+      "files": [
+        {
+          "name": "payesh.sqlite",
+          "bytes": 41234432
+        },
+        {
+          "name": "payesh.sqlite-shm",
+          "bytes": 32768
+        },
+        {
+          "name": "payesh.sqlite-wal",
+          "bytes": 0
+        }
+      ]
+    },
+    {
+      "school": "school-1",
+      "integrity": {
+        "quick_check": "ok"
+      },
+      "records": {
+        "n": 78137
+      },
+      "unique_durable_uids": {
+        "n": 205
+      },
+      "audit": {
+        "n": 1302
+      },
+      "uid_prefixes": [
+        {
+          "prefix": "cap-all-live-8-30001031",
+          "n": 1
+        },
+        {
+          "prefix": "cap-all-live-8-30001030",
+          "n": 1
+        },
+        {
+          "prefix": "cap-all-live-8-30001029",
+          "n": 1
+        },
+        {
+          "prefix": "cap-all-live-8-30001028",
+          "n": 1
+        },
+        {
+          "prefix": "cap-all-live-8-30001027",
+          "n": 1
+        },
+        {
+          "prefix": "cap-all-live-8-30001026",
+          "n": 1
+        },
+        {
+          "prefix": "cap-all-live-8-30001025",
+          "n": 1
+        },
+        {
+          "prefix": "cap-all-live-8-30001024",
+          "n": 1
+        },
+        {
+          "prefix": "cap-all-live-8-30001023",
+          "n": 1
+        },
+        {
+          "prefix": "cap-all-live-8-30001022",
+          "n": 1
+        },
+        {
+          "prefix": "cap-all-live-8-30001021",
+          "n": 1
+        },
+        {
+          "prefix": "cap-all-live-8-30001020",
+          "n": 1
+        },
+        {
+          "prefix": "cap-all-live-8-30001019",
+          "n": 1
+        },
+        {
+          "prefix": "cap-all-live-8-30001018",
+          "n": 1
+        },
+        {
+          "prefix": "cap-all-live-8-30001017",
+          "n": 1
+        },
+        {
+          "prefix": "cap-all-live-8-30001016",
+          "n": 1
+        },
+        {
+          "prefix": "cap-all-live-8-30001015",
+          "n": 1
+        },
+        {
+          "prefix": "cap-all-live-8-30001014",
+          "n": 1
+        },
+        {
+          "prefix": "cap-all-live-8-30001013",
+          "n": 1
+        },
+        {
+          "prefix": "cap-all-live-8-30001012",
+          "n": 1
+        },
+        {
+          "prefix": "cap-all-live-8-30001011",
+          "n": 1
+        },
+        {
+          "prefix": "cap-all-live-8-30001010",
+          "n": 1
+        },
+        {
+          "prefix": "cap-all-live-8-30001009",
+          "n": 1
+        },
+        {
+          "prefix": "cap-all-live-8-30001008",
+          "n": 1
+        },
+        {
+          "prefix": "cap-all-live-8-30001007",
+          "n": 1
+        }
+      ],
+      "files": [
+        {
+          "name": "payesh.sqlite",
+          "bytes": 41238528
+        },
+        {
+          "name": "payesh.sqlite-shm",
+          "bytes": 32768
+        },
+        {
+          "name": "payesh.sqlite-wal",
+          "bytes": 0
+        }
+      ]
+    },
+    {
+      "school": "school-2",
+      "integrity": {
+        "quick_check": "ok"
+      },
+      "records": {
+        "n": 78137
+      },
+      "unique_durable_uids": {
+        "n": 205
+      },
+      "audit": {
+        "n": 1302
+      },
+      "uid_prefixes": [
+        {
+          "prefix": "cap-all-live-8-30001061",
+          "n": 1
+        },
+        {
+          "prefix": "cap-all-live-8-30001060",
+          "n": 1
+        },
+        {
+          "prefix": "cap-all-live-8-30001059",
+          "n": 1
+        },
+        {
+          "prefix": "cap-all-live-8-30001058",
+          "n": 1
+        },
+        {
+          "prefix": "cap-all-live-8-30001057",
+          "n": 1
+        },
+        {
+          "prefix": "cap-all-live-8-30001056",
+          "n": 1
+        },
+        {
+          "prefix": "cap-all-live-8-30001055",
+          "n": 1
+        },
+        {
+          "prefix": "cap-all-live-8-30001054",
+          "n": 1
+        },
+        {
+          "prefix": "cap-all-live-8-30001053",
+          "n": 1
+        },
+        {
+          "prefix": "cap-all-live-8-30001052",
+          "n": 1
+        },
+        {
+          "prefix": "cap-all-live-8-30001051",
+          "n": 1
+        },
+        {
+          "prefix": "cap-all-live-8-30001050",
+          "n": 1
+        },
+        {
+          "prefix": "cap-all-live-8-30001049",
+          "n": 1
+        },
+        {
+          "prefix": "cap-all-live-8-30001048",
+          "n": 1
+        },
+        {
+          "prefix": "cap-all-live-8-30001047",
+          "n": 1
+        },
+        {
+          "prefix": "cap-all-live-8-30001046",
+          "n": 1
+        },
+        {
+          "prefix": "cap-all-live-8-30001045",
+          "n": 1
+        },
+        {
+          "prefix": "cap-all-live-8-30001044",
+          "n": 1
+        },
+        {
+          "prefix": "cap-all-live-8-30001043",
+          "n": 1
+        },
+        {
+          "prefix": "cap-all-live-8-30001042",
+          "n": 1
+        },
+        {
+          "prefix": "cap-all-live-8-30001041",
+          "n": 1
+        },
+        {
+          "prefix": "cap-all-live-8-30001040",
+          "n": 1
+        },
+        {
+          "prefix": "cap-all-live-8-30001039",
+          "n": 1
+        },
+        {
+          "prefix": "cap-all-live-8-30001038",
+          "n": 1
+        },
+        {
+          "prefix": "cap-all-live-8-30001037",
+          "n": 1
+        }
+      ],
+      "files": [
+        {
+          "name": "payesh.sqlite",
+          "bytes": 41234432
+        },
+        {
+          "name": "payesh.sqlite-shm",
+          "bytes": 32768
+        },
+        {
+          "name": "payesh.sqlite-wal",
+          "bytes": 0
+        }
+      ]
+    },
+    {
+      "school": "school-3",
+      "integrity": {
+        "quick_check": "ok"
+      },
+      "records": {
+        "n": 78137
+      },
+      "unique_durable_uids": {
+        "n": 205
+      },
+      "audit": {
+        "n": 1302
+      },
+      "uid_prefixes": [
+        {
+          "prefix": "cap-all-live-8-30001091",
+          "n": 1
+        },
+        {
+          "prefix": "cap-all-live-8-30001090",
+          "n": 1
+        },
+        {
+          "prefix": "cap-all-live-8-30001089",
+          "n": 1
+        },
+        {
+          "prefix": "cap-all-live-8-30001088",
+          "n": 1
+        },
+        {
+          "prefix": "cap-all-live-8-30001087",
+          "n": 1
+        },
+        {
+          "prefix": "cap-all-live-8-30001086",
+          "n": 1
+        },
+        {
+          "prefix": "cap-all-live-8-30001085",
+          "n": 1
+        },
+        {
+          "prefix": "cap-all-live-8-30001084",
+          "n": 1
+        },
+        {
+          "prefix": "cap-all-live-8-30001083",
+          "n": 1
+        },
+        {
+          "prefix": "cap-all-live-8-30001082",
+          "n": 1
+        },
+        {
+          "prefix": "cap-all-live-8-30001081",
+          "n": 1
+        },
+        {
+          "prefix": "cap-all-live-8-30001080",
+          "n": 1
+        },
+        {
+          "prefix": "cap-all-live-8-30001079",
+          "n": 1
+        },
+        {
+          "prefix": "cap-all-live-8-30001078",
+          "n": 1
+        },
+        {
+          "prefix": "cap-all-live-8-30001077",
+          "n": 1
+        },
+        {
+          "prefix": "cap-all-live-8-30001076",
+          "n": 1
+        },
+        {
+          "prefix": "cap-all-live-8-30001075",
+          "n": 1
+        },
+        {
+          "prefix": "cap-all-live-8-30001074",
+          "n": 1
+        },
+        {
+          "prefix": "cap-all-live-8-30001073",
+          "n": 1
+        },
+        {
+          "prefix": "cap-all-live-8-30001072",
+          "n": 1
+        },
+        {
+          "prefix": "cap-all-live-8-30001071",
+          "n": 1
+        },
+        {
+          "prefix": "cap-all-live-8-30001070",
+          "n": 1
+        },
+        {
+          "prefix": "cap-all-live-8-30001069",
+          "n": 1
+        },
+        {
+          "prefix": "cap-all-live-8-30001068",
+          "n": 1
+        },
+        {
+          "prefix": "cap-all-live-8-30001067",
+          "n": 1
+        }
+      ],
+      "files": [
+        {
+          "name": "payesh.sqlite",
+          "bytes": 41238528
+        },
+        {
+          "name": "payesh.sqlite-shm",
+          "bytes": 32768
+        },
+        {
+          "name": "payesh.sqlite-wal",
+          "bytes": 0
+        }
+      ]
+    },
+    {
+      "school": "school-4",
+      "integrity": {
+        "quick_check": "ok"
+      },
+      "records": {
+        "n": 78020
+      },
+      "unique_durable_uids": {
+        "n": 88
+      },
+      "audit": {
+        "n": 1185
+      },
+      "uid_prefixes": [
+        {
+          "prefix": "cap-all-live-8-30001121",
+          "n": 1
+        },
+        {
+          "prefix": "cap-all-live-8-30001120",
+          "n": 1
+        },
+        {
+          "prefix": "cap-all-live-8-30001119",
+          "n": 1
+        },
+        {
+          "prefix": "cap-all-live-8-30001118",
+          "n": 1
+        },
+        {
+          "prefix": "cap-all-live-8-30001117",
+          "n": 1
+        },
+        {
+          "prefix": "cap-all-live-8-30001116",
+          "n": 1
+        },
+        {
+          "prefix": "cap-all-live-8-30001115",
+          "n": 1
+        },
+        {
+          "prefix": "cap-all-live-8-30001114",
+          "n": 1
+        },
+        {
+          "prefix": "cap-all-live-8-30001113",
+          "n": 1
+        },
+        {
+          "prefix": "cap-all-live-8-30001112",
+          "n": 1
+        },
+        {
+          "prefix": "cap-all-live-8-30001111",
+          "n": 1
+        },
+        {
+          "prefix": "cap-all-live-8-30001110",
+          "n": 1
+        },
+        {
+          "prefix": "cap-all-live-8-30001109",
+          "n": 1
+        },
+        {
+          "prefix": "cap-all-live-8-30001108",
+          "n": 1
+        },
+        {
+          "prefix": "cap-all-live-8-30001107",
+          "n": 1
+        },
+        {
+          "prefix": "cap-all-live-8-30001106",
+          "n": 1
+        },
+        {
+          "prefix": "cap-all-live-8-30001105",
+          "n": 1
+        },
+        {
+          "prefix": "cap-all-live-8-30001104",
+          "n": 1
+        },
+        {
+          "prefix": "cap-all-live-8-30001103",
+          "n": 1
+        },
+        {
+          "prefix": "cap-all-live-8-30001102",
+          "n": 1
+        },
+        {
+          "prefix": "cap-all-live-8-30001101",
+          "n": 1
+        },
+        {
+          "prefix": "cap-all-live-8-30001100",
+          "n": 1
+        },
+        {
+          "prefix": "cap-all-live-8-30001099",
+          "n": 1
+        },
+        {
+          "prefix": "cap-all-live-8-30001098",
+          "n": 1
+        },
+        {
+          "prefix": "cap-all-live-8-30001097",
+          "n": 1
+        }
+      ],
+      "files": [
+        {
+          "name": "payesh.sqlite",
+          "bytes": 41103360
+        },
+        {
+          "name": "payesh.sqlite-shm",
+          "bytes": 32768
+        },
+        {
+          "name": "payesh.sqlite-wal",
+          "bytes": 0
+        }
+      ]
+    },
+    {
+      "school": "school-5",
+      "integrity": {
+        "quick_check": "ok"
+      },
+      "records": {
+        "n": 78020
+      },
+      "unique_durable_uids": {
+        "n": 88
+      },
+      "audit": {
+        "n": 1185
+      },
+      "uid_prefixes": [
+        {
+          "prefix": "cap-all-live-8-30001151",
+          "n": 1
+        },
+        {
+          "prefix": "cap-all-live-8-30001150",
+          "n": 1
+        },
+        {
+          "prefix": "cap-all-live-8-30001149",
+          "n": 1
+        },
+        {
+          "prefix": "cap-all-live-8-30001148",
+          "n": 1
+        },
+        {
+          "prefix": "cap-all-live-8-30001147",
+          "n": 1
+        },
+        {
+          "prefix": "cap-all-live-8-30001146",
+          "n": 1
+        },
+        {
+          "prefix": "cap-all-live-8-30001145",
+          "n": 1
+        },
+        {
+          "prefix": "cap-all-live-8-30001144",
+          "n": 1
+        },
+        {
+          "prefix": "cap-all-live-8-30001143",
+          "n": 1
+        },
+        {
+          "prefix": "cap-all-live-8-30001142",
+          "n": 1
+        },
+        {
+          "prefix": "cap-all-live-8-30001141",
+          "n": 1
+        },
+        {
+          "prefix": "cap-all-live-8-30001140",
+          "n": 1
+        },
+        {
+          "prefix": "cap-all-live-8-30001139",
+          "n": 1
+        },
+        {
+          "prefix": "cap-all-live-8-30001138",
+          "n": 1
+        },
+        {
+          "prefix": "cap-all-live-8-30001137",
+          "n": 1
+        },
+        {
+          "prefix": "cap-all-live-8-30001136",
+          "n": 1
+        },
+        {
+          "prefix": "cap-all-live-8-30001135",
+          "n": 1
+        },
+        {
+          "prefix": "cap-all-live-8-30001134",
+          "n": 1
+        },
+        {
+          "prefix": "cap-all-live-8-30001133",
+          "n": 1
+        },
+        {
+          "prefix": "cap-all-live-8-30001132",
+          "n": 1
+        },
+        {
+          "prefix": "cap-all-live-8-30001131",
+          "n": 1
+        },
+        {
+          "prefix": "cap-all-live-8-30001130",
+          "n": 1
+        },
+        {
+          "prefix": "cap-all-live-8-30001129",
+          "n": 1
+        },
+        {
+          "prefix": "cap-all-live-8-30001128",
+          "n": 1
+        },
+        {
+          "prefix": "cap-all-live-8-30001127",
+          "n": 1
+        }
+      ],
+      "files": [
+        {
+          "name": "payesh.sqlite",
+          "bytes": 41107456
+        },
+        {
+          "name": "payesh.sqlite-shm",
+          "bytes": 32768
+        },
+        {
+          "name": "payesh.sqlite-wal",
+          "bytes": 0
+        }
+      ]
+    },
+    {
+      "school": "school-6",
+      "integrity": {
+        "quick_check": "ok"
+      },
+      "records": {
+        "n": 78020
+      },
+      "unique_durable_uids": {
+        "n": 88
+      },
+      "audit": {
+        "n": 1185
+      },
+      "uid_prefixes": [
+        {
+          "prefix": "cap-all-live-8-30001181",
+          "n": 1
+        },
+        {
+          "prefix": "cap-all-live-8-30001180",
+          "n": 1
+        },
+        {
+          "prefix": "cap-all-live-8-30001179",
+          "n": 1
+        },
+        {
+          "prefix": "cap-all-live-8-30001178",
+          "n": 1
+        },
+        {
+          "prefix": "cap-all-live-8-30001177",
+          "n": 1
+        },
+        {
+          "prefix": "cap-all-live-8-30001176",
+          "n": 1
+        },
+        {
+          "prefix": "cap-all-live-8-30001175",
+          "n": 1
+        },
+        {
+          "prefix": "cap-all-live-8-30001174",
+          "n": 1
+        },
+        {
+          "prefix": "cap-all-live-8-30001173",
+          "n": 1
+        },
+        {
+          "prefix": "cap-all-live-8-30001172",
+          "n": 1
+        },
+        {
+          "prefix": "cap-all-live-8-30001171",
+          "n": 1
+        },
+        {
+          "prefix": "cap-all-live-8-30001170",
+          "n": 1
+        },
+        {
+          "prefix": "cap-all-live-8-30001169",
+          "n": 1
+        },
+        {
+          "prefix": "cap-all-live-8-30001168",
+          "n": 1
+        },
+        {
+          "prefix": "cap-all-live-8-30001167",
+          "n": 1
+        },
+        {
+          "prefix": "cap-all-live-8-30001166",
+          "n": 1
+        },
+        {
+          "prefix": "cap-all-live-8-30001165",
+          "n": 1
+        },
+        {
+          "prefix": "cap-all-live-8-30001164",
+          "n": 1
+        },
+        {
+          "prefix": "cap-all-live-8-30001163",
+          "n": 1
+        },
+        {
+          "prefix": "cap-all-live-8-30001162",
+          "n": 1
+        },
+        {
+          "prefix": "cap-all-live-8-30001161",
+          "n": 1
+        },
+        {
+          "prefix": "cap-all-live-8-30001160",
+          "n": 1
+        },
+        {
+          "prefix": "cap-all-live-8-30001159",
+          "n": 1
+        },
+        {
+          "prefix": "cap-all-live-8-30001158",
+          "n": 1
+        },
+        {
+          "prefix": "cap-all-live-8-30001157",
+          "n": 1
+        }
+      ],
+      "files": [
+        {
+          "name": "payesh.sqlite",
+          "bytes": 41107456
+        },
+        {
+          "name": "payesh.sqlite-shm",
+          "bytes": 32768
+        },
+        {
+          "name": "payesh.sqlite-wal",
+          "bytes": 0
+        }
+      ]
+    },
+    {
+      "school": "school-7",
+      "integrity": {
+        "quick_check": "ok"
+      },
+      "records": {
+        "n": 77991
+      },
+      "unique_durable_uids": {
+        "n": 59
+      },
+      "audit": {
+        "n": 1156
+      },
+      "uid_prefixes": [
+        {
+          "prefix": "cap-all-live-8-30000971",
+          "n": 1
+        },
+        {
+          "prefix": "cap-all-live-8-30000970",
+          "n": 1
+        },
+        {
+          "prefix": "cap-all-live-8-30000969",
+          "n": 1
+        },
+        {
+          "prefix": "cap-all-live-8-30000968",
+          "n": 1
+        },
+        {
+          "prefix": "cap-all-live-8-30000967",
+          "n": 1
+        },
+        {
+          "prefix": "cap-all-live-8-30000966",
+          "n": 1
+        },
+        {
+          "prefix": "cap-all-live-8-30000965",
+          "n": 1
+        },
+        {
+          "prefix": "cap-all-live-8-30000964",
+          "n": 1
+        },
+        {
+          "prefix": "cap-all-live-8-30000963",
+          "n": 1
+        },
+        {
+          "prefix": "cap-all-live-8-30000962",
+          "n": 1
+        },
+        {
+          "prefix": "cap-all-live-8-30000961",
+          "n": 1
+        },
+        {
+          "prefix": "cap-all-live-8-30000960",
+          "n": 1
+        },
+        {
+          "prefix": "cap-all-live-8-30000959",
+          "n": 1
+        },
+        {
+          "prefix": "cap-all-live-8-30000958",
+          "n": 1
+        },
+        {
+          "prefix": "cap-all-live-8-30000957",
+          "n": 1
+        },
+        {
+          "prefix": "cap-all-live-8-30000956",
+          "n": 1
+        },
+        {
+          "prefix": "cap-all-live-8-30000955",
+          "n": 1
+        },
+        {
+          "prefix": "cap-all-live-8-30000954",
+          "n": 1
+        },
+        {
+          "prefix": "cap-all-live-8-30000953",
+          "n": 1
+        },
+        {
+          "prefix": "cap-all-live-8-30000952",
+          "n": 1
+        },
+        {
+          "prefix": "cap-all-live-8-30000951",
+          "n": 1
+        },
+        {
+          "prefix": "cap-all-live-8-30000950",
+          "n": 1
+        },
+        {
+          "prefix": "cap-all-live-8-30000949",
+          "n": 1
+        },
+        {
+          "prefix": "cap-all-live-8-30000948",
+          "n": 1
+        },
+        {
+          "prefix": "cap-all-live-8-30000947",
+          "n": 1
+        }
+      ],
+      "files": [
+        {
+          "name": "payesh.sqlite",
+          "bytes": 41066496
+        },
+        {
+          "name": "payesh.sqlite-shm",
+          "bytes": 32768
+        },
+        {
+          "name": "payesh.sqlite-wal",
+          "bytes": 0
+        }
+      ]
+    }
+  ]
+}

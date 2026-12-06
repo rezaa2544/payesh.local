@@ -1,0 +1,26 @@
+[
+  {
+    "name": "legacy create receipt has no record id and cannot remap",
+    "reproduced": true
+  },
+  {
+    "name": "manager existing counselor note update rejected although write allowed",
+    "reproduced": true
+  },
+  {
+    "name": "valid 40k attachment rolls back when mirror enabled",
+    "reproduced": true
+  },
+  {
+    "name": "old destination blocks current destination",
+    "reproduced": true
+  },
+  {
+    "name": "same UID rejected delete mirrored with accepted create ID",
+    "reproduced": true
+  },
+  {
+    "name": "manager delete stale counselor note discloses unreadable private row",
+    "reproduced": true
+  }
+]
