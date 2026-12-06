@@ -193,6 +193,7 @@ function noteDeviceSeen(store, deviceId, nowMs) {
   m.set(deviceId, nowMs);
   if (m.size > 4096) {
     for (const [k, t] of m) { if (nowMs - t > 2 * LAST_SEEN_WRITE_MS) m.delete(k); }
+    while (m.size > 4096) m.delete(m.keys().next().value);
   }
   try { store.db.prepare('UPDATE devices SET last_seen_at=? WHERE id=?').run(nowISO(), deviceId); } catch (e) { /* ثبت آخرین دیده‌شدن حیاتی نیست */ }
 }

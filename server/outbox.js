@@ -303,13 +303,13 @@ function newUid(prefix) {
 const MAX_ENVELOPE_BYTES = 1024 * 1024;
 const safeName = (x) => String(x || '').replace(/[^A-Za-z0-9_-]/g, '').slice(0, 40) || 'server';
 
-function chunkItems(items) {
+function chunkItems(items, { maxItemBytes = MAX_ITEM_BYTES, maxEnvelopeBytes = MAX_ENVELOPE_BYTES } = {}) {
   const chunks = [];
   let cur = [], bytes = 0;
   for (const it of items) {
     const b = Buffer.byteLength(JSON.stringify(it));
-    if (b > MAX_ITEM_BYTES) continue;
-    if (cur.length && (cur.length >= MAX_DEVICE_ITEMS || bytes + b > MAX_ENVELOPE_BYTES)) { chunks.push(cur); cur = []; bytes = 0; }
+    if (b > maxItemBytes || b > maxEnvelopeBytes) continue;
+    if (cur.length && (cur.length >= MAX_DEVICE_ITEMS || bytes + b > maxEnvelopeBytes)) { chunks.push(cur); cur = []; bytes = 0; }
     cur.push(it); bytes += b;
   }
   if (cur.length) chunks.push(cur);

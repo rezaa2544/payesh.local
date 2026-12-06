@@ -222,7 +222,7 @@ function assertSchema(validate, payload, what) {
     assert.strictEqual(first.data.applied[0].duplicate || false, false);
     const second = await req('/api/sync', { method: 'POST', token, body: { ops: [op] } });
     assert.strictEqual(second.data.applied[0].duplicate, true);
-    assert.ok(!second.data.applied[0].id, 'بازفرست نباید شناسهٔ تازه بسازد');
+    assert.strictEqual(second.data.applied[0].id, first.data.applied[0].id, 'بازفرست همان نگاشت شناسهٔ ثبت‌شده را برمی‌گرداند، نه شناسهٔ تازه');
   });
 
   await test('push: uid خالی و کالکشن ناشناس با کد مشخص رد می‌شوند', async () => {

@@ -1,0 +1,1721 @@
+{
+  "total_count": 13,
+  "jobs": [
+    {
+      "id": 146163523140,
+      "run_id": 47673046864,
+      "workflow_name": "native-client",
+      "head_branch": "ops/performance-verification",
+      "run_url": "https://api.github.com/repos/rezaa2544/payesh.local/actions/runs/47673046864",
+      "run_attempt": 2,
+      "node_id": "CR_kwDOVddp_88AAAAiCAZeRA",
+      "head_sha": "f3a35c277075d0dc45bdb6e2e0182ec22a0e6887",
+      "url": "https://api.github.com/repos/rezaa2544/payesh.local/actions/jobs/146163523140",
+      "html_url": "https://github.com/rezaa2544/payesh.local/actions/runs/47673046864/job/146163523140",
+      "status": "completed",
+      "conclusion": "success",
+      "created_at": "2026-12-06T16:48:35Z",
+      "started_at": "2026-12-06T16:26:32Z",
+      "completed_at": "2026-12-06T16:27:26Z",
+      "name": "Native owner client against the REAL owner stack (row 126)",
+      "steps": [
+        {
+          "name": "Set up job",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 1,
+          "started_at": "2026-12-06T16:26:33Z",
+          "completed_at": "2026-12-06T16:26:33Z"
+        },
+        {
+          "name": "Run actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 2,
+          "started_at": "2026-12-06T16:26:33Z",
+          "completed_at": "2026-12-06T16:26:37Z"
+        },
+        {
+          "name": "Run actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 3,
+          "started_at": "2026-12-06T16:26:37Z",
+          "completed_at": "2026-12-06T16:26:37Z"
+        },
+        {
+          "name": "npm ci",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 4,
+          "started_at": "2026-12-06T16:26:37Z",
+          "completed_at": "2026-12-06T16:26:39Z"
+        },
+        {
+          "name": "Flutter 3.47.9 (pinned, sha256-verified)",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 5,
+          "started_at": "2026-12-06T16:26:39Z",
+          "completed_at": "2026-12-06T16:27:07Z"
+        },
+        {
+          "name": "pub get (lockfile enforced)",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 6,
+          "started_at": "2026-12-06T16:27:07Z",
+          "completed_at": "2026-12-06T16:27:15Z"
+        },
+        {
+          "name": "payesh_owner_api \u21c4 real Gateway + platform API (PGlite) + parity with web/app.js",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 7,
+          "started_at": "2026-12-06T16:27:15Z",
+          "completed_at": "2026-12-06T16:27:21Z"
+        },
+        {
+          "name": "Run actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 8,
+          "started_at": "2026-12-06T16:27:21Z",
+          "completed_at": "2026-12-06T16:27:22Z"
+        },
+        {
+          "name": "Post Run actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 15,
+          "started_at": "2026-12-06T16:27:22Z",
+          "completed_at": "2026-12-06T16:27:22Z"
+        },
+        {
+          "name": "Post Run actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 16,
+          "started_at": "2026-12-06T16:27:22Z",
+          "completed_at": "2026-12-06T16:27:22Z"
+        },
+        {
+          "name": "Complete job",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 17,
+          "started_at": "2026-12-06T16:27:22Z",
+          "completed_at": "2026-12-06T16:27:22Z"
+        }
+      ],
+      "check_run_url": "https://api.github.com/repos/rezaa2544/payesh.local/check-runs/146163523140",
+      "labels": [
+        "ubuntu-latest"
+      ],
+      "runner_id": 1000047115,
+      "runner_name": "GitHub Actions 1000047115",
+      "runner_group_id": null,
+      "runner_group_name": "GitHub Actions"
+    },
+    {
+      "id": 146163523502,
+      "run_id": 47673046864,
+      "workflow_name": "native-client",
+      "head_branch": "ops/performance-verification",
+      "run_url": "https://api.github.com/repos/rezaa2544/payesh.local/actions/runs/47673046864",
+      "run_attempt": 2,
+      "node_id": "CR_kwDOVddp_88AAAAiCAZfrg",
+      "head_sha": "f3a35c277075d0dc45bdb6e2e0182ec22a0e6887",
+      "url": "https://api.github.com/repos/rezaa2544/payesh.local/actions/jobs/146163523502",
+      "html_url": "https://github.com/rezaa2544/payesh.local/actions/runs/47673046864/job/146163523502",
+      "status": "completed",
+      "conclusion": "success",
+      "created_at": "2026-12-06T16:48:35Z",
+      "started_at": "2026-12-06T16:48:36Z",
+      "completed_at": "2026-12-06T16:51:10Z",
+      "name": "Android 5.0 (API 21) emulator \u2014 school app + owner app start (row 168)",
+      "steps": [
+        {
+          "name": "Set up job",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 1,
+          "started_at": "2026-12-06T16:48:37Z",
+          "completed_at": "2026-12-06T16:48:38Z"
+        },
+        {
+          "name": "Run actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 2,
+          "started_at": "2026-12-06T16:48:38Z",
+          "completed_at": "2026-12-06T16:48:41Z"
+        },
+        {
+          "name": "Run actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 3,
+          "started_at": "2026-12-06T16:48:41Z",
+          "completed_at": "2026-12-06T16:48:42Z"
+        },
+        {
+          "name": "Run actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 4,
+          "started_at": "2026-12-06T16:48:42Z",
+          "completed_at": "2026-12-06T16:48:44Z"
+        },
+        {
+          "name": "Enable KVM",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 5,
+          "started_at": "2026-12-06T16:48:44Z",
+          "completed_at": "2026-12-06T16:48:44Z"
+        },
+        {
+          "name": "Start both apps on the emulator",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 6,
+          "started_at": "2026-12-06T16:48:44Z",
+          "completed_at": "2026-12-06T16:51:08Z"
+        },
+        {
+          "name": "Run actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 7,
+          "started_at": "2026-12-06T16:51:08Z",
+          "completed_at": "2026-12-06T16:51:09Z"
+        },
+        {
+          "name": "Post Run actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 14,
+          "started_at": "2026-12-06T16:51:09Z",
+          "completed_at": "2026-12-06T16:51:09Z"
+        },
+        {
+          "name": "Complete job",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 15,
+          "started_at": "2026-12-06T16:51:09Z",
+          "completed_at": "2026-12-06T16:51:09Z"
+        }
+      ],
+      "check_run_url": "https://api.github.com/repos/rezaa2544/payesh.local/check-runs/146163523502",
+      "labels": [
+        "ubuntu-latest"
+      ],
+      "runner_id": 1000047131,
+      "runner_name": "GitHub Actions 1000047131",
+      "runner_group_id": 0,
+      "runner_group_name": "GitHub Actions"
+    },
+    {
+      "id": 146163523581,
+      "run_id": 47673046864,
+      "workflow_name": "native-client",
+      "head_branch": "ops/performance-verification",
+      "run_url": "https://api.github.com/repos/rezaa2544/payesh.local/actions/runs/47673046864",
+      "run_attempt": 2,
+      "node_id": "CR_kwDOVddp_88AAAAiCAZf_Q",
+      "head_sha": "f3a35c277075d0dc45bdb6e2e0182ec22a0e6887",
+      "url": "https://api.github.com/repos/rezaa2544/payesh.local/actions/jobs/146163523581",
+      "html_url": "https://github.com/rezaa2544/payesh.local/actions/runs/47673046864/job/146163523581",
+      "status": "completed",
+      "conclusion": "success",
+      "created_at": "2026-12-06T16:48:35Z",
+      "started_at": "2026-12-06T16:26:32Z",
+      "completed_at": "2026-12-06T16:26:46Z",
+      "name": "Web parity \u2014 shared engine + outbox + Jalali vectors on the web client (rows 70/71/73)",
+      "steps": [
+        {
+          "name": "Set up job",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 1,
+          "started_at": "2026-12-06T16:26:33Z",
+          "completed_at": "2026-12-06T16:26:34Z"
+        },
+        {
+          "name": "Run actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 2,
+          "started_at": "2026-12-06T16:26:34Z",
+          "completed_at": "2026-12-06T16:26:38Z"
+        },
+        {
+          "name": "Run actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 3,
+          "started_at": "2026-12-06T16:26:38Z",
+          "completed_at": "2026-12-06T16:26:40Z"
+        },
+        {
+          "name": "Run npm ci",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 4,
+          "started_at": "2026-12-06T16:26:40Z",
+          "completed_at": "2026-12-06T16:26:42Z"
+        },
+        {
+          "name": "engine-v1 vectors on client/engine-web.js (IndexedDB)",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 5,
+          "started_at": "2026-12-06T16:26:42Z",
+          "completed_at": "2026-12-06T16:26:42Z"
+        },
+        {
+          "name": "outbox-v1 vectors on client/outbox-web.js (IndexedDB)",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 6,
+          "started_at": "2026-12-06T16:26:42Z",
+          "completed_at": "2026-12-06T16:26:42Z"
+        },
+        {
+          "name": "jalali-v1 vectors regenerated from client/app.js + client/import.js must equal the committed file",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 7,
+          "started_at": "2026-12-06T16:26:42Z",
+          "completed_at": "2026-12-06T16:26:42Z"
+        },
+        {
+          "name": "native-update-78 \u2014 signed manifest, bad hash, downgrade, kill-switch vectors + mutants",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 8,
+          "started_at": "2026-12-06T16:26:42Z",
+          "completed_at": "2026-12-06T16:26:43Z"
+        },
+        {
+          "name": "Post Run actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 15,
+          "started_at": "2026-12-06T16:26:43Z",
+          "completed_at": "2026-12-06T16:26:43Z"
+        },
+        {
+          "name": "Post Run actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 16,
+          "started_at": "2026-12-06T16:26:43Z",
+          "completed_at": "2026-12-06T16:26:44Z"
+        },
+        {
+          "name": "Complete job",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 17,
+          "started_at": "2026-12-06T16:26:44Z",
+          "completed_at": "2026-12-06T16:26:44Z"
+        }
+      ],
+      "check_run_url": "https://api.github.com/repos/rezaa2544/payesh.local/check-runs/146163523581",
+      "labels": [
+        "ubuntu-latest"
+      ],
+      "runner_id": 1000047112,
+      "runner_name": "GitHub Actions 1000047112",
+      "runner_group_id": null,
+      "runner_group_name": "GitHub Actions"
+    },
+    {
+      "id": 146163524058,
+      "run_id": 47673046864,
+      "workflow_name": "native-client",
+      "head_branch": "ops/performance-verification",
+      "run_url": "https://api.github.com/repos/rezaa2544/payesh.local/actions/runs/47673046864",
+      "run_attempt": 2,
+      "node_id": "CR_kwDOVddp_88AAAAiCAZh2g",
+      "head_sha": "f3a35c277075d0dc45bdb6e2e0182ec22a0e6887",
+      "url": "https://api.github.com/repos/rezaa2544/payesh.local/actions/jobs/146163524058",
+      "html_url": "https://github.com/rezaa2544/payesh.local/actions/runs/47673046864/job/146163524058",
+      "status": "completed",
+      "conclusion": "success",
+      "created_at": "2026-12-06T16:48:35Z",
+      "started_at": "2026-12-06T16:35:31Z",
+      "completed_at": "2026-12-06T16:48:23Z",
+      "name": "Windows release build + native gate on EXE bundle",
+      "steps": [
+        {
+          "name": "Set up job",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 1,
+          "started_at": "2026-12-06T16:35:32Z",
+          "completed_at": "2026-12-06T16:35:33Z"
+        },
+        {
+          "name": "Run actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 2,
+          "started_at": "2026-12-06T16:35:33Z",
+          "completed_at": "2026-12-06T16:35:42Z"
+        },
+        {
+          "name": "Run actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 3,
+          "started_at": "2026-12-06T16:35:42Z",
+          "completed_at": "2026-12-06T16:35:47Z"
+        },
+        {
+          "name": "Flutter 3.47.9 (pinned, sha256-verified)",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 4,
+          "started_at": "2026-12-06T16:35:47Z",
+          "completed_at": "2026-12-06T16:36:15Z"
+        },
+        {
+          "name": "Build Windows (release)",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 5,
+          "started_at": "2026-12-06T16:36:15Z",
+          "completed_at": "2026-12-06T16:39:12Z"
+        },
+        {
+          "name": "App-local MSVC runtime (row 77)",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 6,
+          "started_at": "2026-12-06T16:39:12Z",
+          "completed_at": "2026-12-06T16:39:13Z"
+        },
+        {
+          "name": "Windows 7/8 compatibility \u2014 pw7 shim + app-local UCRT (row 168)",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 7,
+          "started_at": "2026-12-06T16:39:13Z",
+          "completed_at": "2026-12-06T16:39:51Z"
+        },
+        {
+          "name": "payesh_secure (REAL DPAPI) + payesh_data (SQLite3MC) tests on Windows",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 8,
+          "started_at": "2026-12-06T16:39:51Z",
+          "completed_at": "2026-12-06T16:40:04Z"
+        },
+        {
+          "name": "Encrypted SQLite is bundled in the Windows build (row 72)",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 9,
+          "started_at": "2026-12-06T16:40:04Z",
+          "completed_at": "2026-12-06T16:40:04Z"
+        },
+        {
+          "name": "Native gate on the REAL Windows bundle",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 10,
+          "started_at": "2026-12-06T16:40:04Z",
+          "completed_at": "2026-12-06T16:40:07Z"
+        },
+        {
+          "name": "Authenticode material (optional, only with Secrets)",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 11,
+          "started_at": "2026-12-06T16:40:07Z",
+          "completed_at": "2026-12-06T16:40:07Z"
+        },
+        {
+          "name": "Sign payesh_app.exe (only with Secrets)",
+          "status": "completed",
+          "conclusion": "skipped",
+          "number": 12,
+          "started_at": "2026-12-06T16:40:07Z",
+          "completed_at": "2026-12-06T16:40:07Z"
+        },
+        {
+          "name": "Delta-update manifest (app-update.json + app-files/<sha>.gz) (row 148)",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 13,
+          "started_at": "2026-12-06T16:40:07Z",
+          "completed_at": "2026-12-06T16:40:11Z"
+        },
+        {
+          "name": "Build payesh-data-service-setup.exe (API-only school server, no web UI) (row 127)",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 14,
+          "started_at": "2026-12-06T16:40:11Z",
+          "completed_at": "2026-12-06T16:45:10Z"
+        },
+        {
+          "name": "Build payesh-native-setup.exe (Inno Setup)",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 15,
+          "started_at": "2026-12-06T16:45:10Z",
+          "completed_at": "2026-12-06T16:46:35Z"
+        },
+        {
+          "name": "Sign the installer (only with Secrets)",
+          "status": "completed",
+          "conclusion": "skipped",
+          "number": 16,
+          "started_at": "2026-12-06T16:46:35Z",
+          "completed_at": "2026-12-06T16:46:35Z"
+        },
+        {
+          "name": "Silent install \u2192 native gate + MSVC imports on the INSTALLED app \u2192 silent uninstall (row 77)",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 17,
+          "started_at": "2026-12-06T16:46:35Z",
+          "completed_at": "2026-12-06T16:47:20Z"
+        },
+        {
+          "name": "Silent install of the data service \u2192 app LAN IT against the INSTALLED service \u2192 uninstall (row 127)",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 18,
+          "started_at": "2026-12-06T16:47:20Z",
+          "completed_at": "2026-12-06T16:48:12Z"
+        },
+        {
+          "name": "Authenticode state + SHA-256 (row 77)",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 19,
+          "started_at": "2026-12-06T16:48:12Z",
+          "completed_at": "2026-12-06T16:48:13Z"
+        },
+        {
+          "name": "Remove signing material",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 20,
+          "started_at": "2026-12-06T16:48:13Z",
+          "completed_at": "2026-12-06T16:48:13Z"
+        },
+        {
+          "name": "Run actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 21,
+          "started_at": "2026-12-06T16:48:13Z",
+          "completed_at": "2026-12-06T16:48:18Z"
+        },
+        {
+          "name": "Post Run actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 41,
+          "started_at": "2026-12-06T16:48:18Z",
+          "completed_at": "2026-12-06T16:48:19Z"
+        },
+        {
+          "name": "Post Run actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 42,
+          "started_at": "2026-12-06T16:48:19Z",
+          "completed_at": "2026-12-06T16:48:21Z"
+        },
+        {
+          "name": "Complete job",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 43,
+          "started_at": "2026-12-06T16:48:21Z",
+          "completed_at": "2026-12-06T16:48:21Z"
+        }
+      ],
+      "check_run_url": "https://api.github.com/repos/rezaa2544/payesh.local/check-runs/146163524058",
+      "labels": [
+        "windows-latest"
+      ],
+      "runner_id": 1000047126,
+      "runner_name": "GitHub Actions 1000047126",
+      "runner_group_id": null,
+      "runner_group_name": "GitHub Actions"
+    },
+    {
+      "id": 146163524113,
+      "run_id": 47673046864,
+      "workflow_name": "native-client",
+      "head_branch": "ops/performance-verification",
+      "run_url": "https://api.github.com/repos/rezaa2544/payesh.local/actions/runs/47673046864",
+      "run_attempt": 2,
+      "node_id": "CR_kwDOVddp_88AAAAiCAZiEQ",
+      "head_sha": "f3a35c277075d0dc45bdb6e2e0182ec22a0e6887",
+      "url": "https://api.github.com/repos/rezaa2544/payesh.local/actions/jobs/146163524113",
+      "html_url": "https://github.com/rezaa2544/payesh.local/actions/runs/47673046864/job/146163524113",
+      "status": "completed",
+      "conclusion": "success",
+      "created_at": "2026-12-06T16:48:35Z",
+      "started_at": "2026-12-06T16:26:32Z",
+      "completed_at": "2026-12-06T16:27:46Z",
+      "name": "Dart sync client against the REAL Node server (row 71)",
+      "steps": [
+        {
+          "name": "Set up job",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 1,
+          "started_at": "2026-12-06T16:26:32Z",
+          "completed_at": "2026-12-06T16:26:33Z"
+        },
+        {
+          "name": "Run actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 2,
+          "started_at": "2026-12-06T16:26:33Z",
+          "completed_at": "2026-12-06T16:26:36Z"
+        },
+        {
+          "name": "Run actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 3,
+          "started_at": "2026-12-06T16:26:36Z",
+          "completed_at": "2026-12-06T16:26:37Z"
+        },
+        {
+          "name": "Run npm ci",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 4,
+          "started_at": "2026-12-06T16:26:37Z",
+          "completed_at": "2026-12-06T16:26:39Z"
+        },
+        {
+          "name": "Flutter 3.47.9 (pinned, sha256-verified)",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 5,
+          "started_at": "2026-12-06T16:26:39Z",
+          "completed_at": "2026-12-06T16:27:04Z"
+        },
+        {
+          "name": "pub get (lockfile enforced)",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 6,
+          "started_at": "2026-12-06T16:27:04Z",
+          "completed_at": "2026-12-06T16:27:13Z"
+        },
+        {
+          "name": "payesh_sync \u21c4 server/index.js",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 7,
+          "started_at": "2026-12-06T16:27:13Z",
+          "completed_at": "2026-12-06T16:27:20Z"
+        },
+        {
+          "name": "payesh_sync LAN mode \u21c4 server/index.js headless (row 127)",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 8,
+          "started_at": "2026-12-06T16:27:20Z",
+          "completed_at": "2026-12-06T16:27:25Z"
+        },
+        {
+          "name": "payesh_sync school admin \u21c4 server/index.js headless (row 128)",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 9,
+          "started_at": "2026-12-06T16:27:25Z",
+          "completed_at": "2026-12-06T16:27:42Z"
+        },
+        {
+          "name": "Run actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 10,
+          "started_at": "2026-12-06T16:27:42Z",
+          "completed_at": "2026-12-06T16:27:43Z"
+        },
+        {
+          "name": "Post Run actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 19,
+          "started_at": "2026-12-06T16:27:43Z",
+          "completed_at": "2026-12-06T16:27:43Z"
+        },
+        {
+          "name": "Post Run actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 20,
+          "started_at": "2026-12-06T16:27:43Z",
+          "completed_at": "2026-12-06T16:27:43Z"
+        },
+        {
+          "name": "Complete job",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 21,
+          "started_at": "2026-12-06T16:27:43Z",
+          "completed_at": "2026-12-06T16:27:43Z"
+        }
+      ],
+      "check_run_url": "https://api.github.com/repos/rezaa2544/payesh.local/check-runs/146163524113",
+      "labels": [
+        "ubuntu-latest"
+      ],
+      "runner_id": 1000047111,
+      "runner_name": "GitHub Actions 1000047111",
+      "runner_group_id": null,
+      "runner_group_name": "GitHub Actions"
+    },
+    {
+      "id": 146163524223,
+      "run_id": 47673046864,
+      "workflow_name": "native-client",
+      "head_branch": "ops/performance-verification",
+      "run_url": "https://api.github.com/repos/rezaa2544/payesh.local/actions/runs/47673046864",
+      "run_attempt": 2,
+      "node_id": "CR_kwDOVddp_88AAAAiCAZifw",
+      "head_sha": "f3a35c277075d0dc45bdb6e2e0182ec22a0e6887",
+      "url": "https://api.github.com/repos/rezaa2544/payesh.local/actions/jobs/146163524223",
+      "html_url": "https://github.com/rezaa2544/payesh.local/actions/runs/47673046864/job/146163524223",
+      "status": "completed",
+      "conclusion": "success",
+      "created_at": "2026-12-06T16:48:35Z",
+      "started_at": "2026-12-06T16:35:31Z",
+      "completed_at": "2026-12-06T16:41:34Z",
+      "name": "Android release build + native gate on APK/AAB",
+      "steps": [
+        {
+          "name": "Set up job",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 1,
+          "started_at": "2026-12-06T16:35:32Z",
+          "completed_at": "2026-12-06T16:35:33Z"
+        },
+        {
+          "name": "Run actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 2,
+          "started_at": "2026-12-06T16:35:33Z",
+          "completed_at": "2026-12-06T16:35:36Z"
+        },
+        {
+          "name": "Run actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 3,
+          "started_at": "2026-12-06T16:35:36Z",
+          "completed_at": "2026-12-06T16:35:36Z"
+        },
+        {
+          "name": "Run actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 4,
+          "started_at": "2026-12-06T16:35:36Z",
+          "completed_at": "2026-12-06T16:35:37Z"
+        },
+        {
+          "name": "Flutter 3.47.9 (pinned, sha256-verified)",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 5,
+          "started_at": "2026-12-06T16:35:37Z",
+          "completed_at": "2026-12-06T16:36:19Z"
+        },
+        {
+          "name": "Android SDK platform 36 + NDK for the API 21 build (row 168)",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 6,
+          "started_at": "2026-12-06T16:36:19Z",
+          "completed_at": "2026-12-06T16:36:48Z"
+        },
+        {
+          "name": "Release signing material from Secrets (row 76, no repo fallback)",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 7,
+          "started_at": "2026-12-06T16:36:48Z",
+          "completed_at": "2026-12-06T16:36:48Z"
+        },
+        {
+          "name": "Fail-closed control \u2014 required release signing without a key must stop Gradle (row 76)",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 8,
+          "started_at": "2026-12-06T16:36:48Z",
+          "completed_at": "2026-12-06T16:38:16Z"
+        },
+        {
+          "name": "Build APK + AAB (release)",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 9,
+          "started_at": "2026-12-06T16:38:16Z",
+          "completed_at": "2026-12-06T16:41:21Z"
+        },
+        {
+          "name": "Native gate on the REAL APK/AAB",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 10,
+          "started_at": "2026-12-06T16:41:21Z",
+          "completed_at": "2026-12-06T16:41:22Z"
+        },
+        {
+          "name": "Android 5.0 (API 21) \u2014 every .so in the APK loads (row 168)",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 11,
+          "started_at": "2026-12-06T16:41:22Z",
+          "completed_at": "2026-12-06T16:41:23Z"
+        },
+        {
+          "name": "Release check on the REAL APK/AAB (row 76)",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 12,
+          "started_at": "2026-12-06T16:41:23Z",
+          "completed_at": "2026-12-06T16:41:26Z"
+        },
+        {
+          "name": "Remove signing material",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 13,
+          "started_at": "2026-12-06T16:41:26Z",
+          "completed_at": "2026-12-06T16:41:26Z"
+        },
+        {
+          "name": "Encrypted SQLite is bundled in the APK (row 72)",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 14,
+          "started_at": "2026-12-06T16:41:26Z",
+          "completed_at": "2026-12-06T16:41:27Z"
+        },
+        {
+          "name": "Run actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 15,
+          "started_at": "2026-12-06T16:41:27Z",
+          "completed_at": "2026-12-06T16:41:30Z"
+        },
+        {
+          "name": "Post Run actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 28,
+          "started_at": "2026-12-06T16:41:30Z",
+          "completed_at": "2026-12-06T16:41:31Z"
+        },
+        {
+          "name": "Post Run actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 29,
+          "started_at": "2026-12-06T16:41:31Z",
+          "completed_at": "2026-12-06T16:41:31Z"
+        },
+        {
+          "name": "Post Run actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 30,
+          "started_at": "2026-12-06T16:41:31Z",
+          "completed_at": "2026-12-06T16:41:31Z"
+        },
+        {
+          "name": "Complete job",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 31,
+          "started_at": "2026-12-06T16:41:31Z",
+          "completed_at": "2026-12-06T16:41:31Z"
+        }
+      ],
+      "check_run_url": "https://api.github.com/repos/rezaa2544/payesh.local/check-runs/146163524223",
+      "labels": [
+        "ubuntu-latest"
+      ],
+      "runner_id": 1000047125,
+      "runner_name": "GitHub Actions 1000047125",
+      "runner_group_id": null,
+      "runner_group_name": "GitHub Actions"
+    },
+    {
+      "id": 146163524585,
+      "run_id": 47673046864,
+      "workflow_name": "native-client",
+      "head_branch": "ops/performance-verification",
+      "run_url": "https://api.github.com/repos/rezaa2544/payesh.local/actions/runs/47673046864",
+      "run_attempt": 2,
+      "node_id": "CR_kwDOVddp_88AAAAiCAZj6Q",
+      "head_sha": "f3a35c277075d0dc45bdb6e2e0182ec22a0e6887",
+      "url": "https://api.github.com/repos/rezaa2544/payesh.local/actions/jobs/146163524585",
+      "html_url": "https://github.com/rezaa2544/payesh.local/actions/runs/47673046864/job/146163524585",
+      "status": "completed",
+      "conclusion": "success",
+      "created_at": "2026-12-06T16:48:35Z",
+      "started_at": "2026-12-06T16:35:31Z",
+      "completed_at": "2026-12-06T16:41:07Z",
+      "name": "Native owner panel \u2014 Android APK (ir.payesh.owner) + native gate",
+      "steps": [
+        {
+          "name": "Set up job",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 1,
+          "started_at": "2026-12-06T16:35:32Z",
+          "completed_at": "2026-12-06T16:35:33Z"
+        },
+        {
+          "name": "Run actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 2,
+          "started_at": "2026-12-06T16:35:33Z",
+          "completed_at": "2026-12-06T16:35:36Z"
+        },
+        {
+          "name": "Run actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 3,
+          "started_at": "2026-12-06T16:35:36Z",
+          "completed_at": "2026-12-06T16:35:36Z"
+        },
+        {
+          "name": "Run actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 4,
+          "started_at": "2026-12-06T16:35:36Z",
+          "completed_at": "2026-12-06T16:35:37Z"
+        },
+        {
+          "name": "Flutter 3.47.9 (pinned, sha256-verified)",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 5,
+          "started_at": "2026-12-06T16:35:37Z",
+          "completed_at": "2026-12-06T16:36:17Z"
+        },
+        {
+          "name": "Android SDK platform 36 + NDK for the API 21 build (row 168)",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 6,
+          "started_at": "2026-12-06T16:36:17Z",
+          "completed_at": "2026-12-06T16:36:38Z"
+        },
+        {
+          "name": "Owner signing material from Secrets",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 7,
+          "started_at": "2026-12-06T16:36:38Z",
+          "completed_at": "2026-12-06T16:36:38Z"
+        },
+        {
+          "name": "Fail-closed control \u2014 required owner signing without a key must stop Gradle",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 8,
+          "started_at": "2026-12-06T16:36:38Z",
+          "completed_at": "2026-12-06T16:38:23Z"
+        },
+        {
+          "name": "Build owner APK + AAB (release)",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 9,
+          "started_at": "2026-12-06T16:38:23Z",
+          "completed_at": "2026-12-06T16:40:58Z"
+        },
+        {
+          "name": "Native gate + identity + signature on the REAL owner APK/AAB",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 10,
+          "started_at": "2026-12-06T16:40:58Z",
+          "completed_at": "2026-12-06T16:41:00Z"
+        },
+        {
+          "name": "In-place upgrade over the retired WebView APK \u2014 same signer, higher versionCode",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 11,
+          "started_at": "2026-12-06T16:41:00Z",
+          "completed_at": "2026-12-06T16:41:00Z"
+        },
+        {
+          "name": "Remove signing material",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 12,
+          "started_at": "2026-12-06T16:41:00Z",
+          "completed_at": "2026-12-06T16:41:00Z"
+        },
+        {
+          "name": "Run actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 13,
+          "started_at": "2026-12-06T16:41:00Z",
+          "completed_at": "2026-12-06T16:41:04Z"
+        },
+        {
+          "name": "Post Run actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 24,
+          "started_at": "2026-12-06T16:41:04Z",
+          "completed_at": "2026-12-06T16:41:04Z"
+        },
+        {
+          "name": "Post Run actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 25,
+          "started_at": "2026-12-06T16:41:04Z",
+          "completed_at": "2026-12-06T16:41:04Z"
+        },
+        {
+          "name": "Post Run actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 26,
+          "started_at": "2026-12-06T16:41:04Z",
+          "completed_at": "2026-12-06T16:41:04Z"
+        },
+        {
+          "name": "Complete job",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 27,
+          "started_at": "2026-12-06T16:41:04Z",
+          "completed_at": "2026-12-06T16:41:04Z"
+        }
+      ],
+      "check_run_url": "https://api.github.com/repos/rezaa2544/payesh.local/check-runs/146163524585",
+      "labels": [
+        "ubuntu-latest"
+      ],
+      "runner_id": 1000047124,
+      "runner_name": "GitHub Actions 1000047124",
+      "runner_group_id": null,
+      "runner_group_name": "GitHub Actions"
+    },
+    {
+      "id": 146163525133,
+      "run_id": 47673046864,
+      "workflow_name": "native-client",
+      "head_branch": "ops/performance-verification",
+      "run_url": "https://api.github.com/repos/rezaa2544/payesh.local/actions/runs/47673046864",
+      "run_attempt": 2,
+      "node_id": "CR_kwDOVddp_88AAAAiCAZmDQ",
+      "head_sha": "f3a35c277075d0dc45bdb6e2e0182ec22a0e6887",
+      "url": "https://api.github.com/repos/rezaa2544/payesh.local/actions/jobs/146163525133",
+      "html_url": "https://github.com/rezaa2544/payesh.local/actions/runs/47673046864/job/146163525133",
+      "status": "completed",
+      "conclusion": "success",
+      "created_at": "2026-12-06T16:48:35Z",
+      "started_at": "2026-12-06T16:41:35Z",
+      "completed_at": "2026-12-06T16:44:11Z",
+      "name": "Android 6.0 (API 23) emulator \u2014 school app + owner app start (row 168)",
+      "steps": [
+        {
+          "name": "Set up job",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 1,
+          "started_at": "2026-12-06T16:41:36Z",
+          "completed_at": "2026-12-06T16:41:37Z"
+        },
+        {
+          "name": "Run actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 2,
+          "started_at": "2026-12-06T16:41:37Z",
+          "completed_at": "2026-12-06T16:41:40Z"
+        },
+        {
+          "name": "Run actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 3,
+          "started_at": "2026-12-06T16:41:40Z",
+          "completed_at": "2026-12-06T16:41:42Z"
+        },
+        {
+          "name": "Run actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 4,
+          "started_at": "2026-12-06T16:41:42Z",
+          "completed_at": "2026-12-06T16:41:43Z"
+        },
+        {
+          "name": "Enable KVM",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 5,
+          "started_at": "2026-12-06T16:41:43Z",
+          "completed_at": "2026-12-06T16:41:43Z"
+        },
+        {
+          "name": "Start both apps on the emulator",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 6,
+          "started_at": "2026-12-06T16:41:43Z",
+          "completed_at": "2026-12-06T16:44:09Z"
+        },
+        {
+          "name": "Run actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 7,
+          "started_at": "2026-12-06T16:44:09Z",
+          "completed_at": "2026-12-06T16:44:10Z"
+        },
+        {
+          "name": "Post Run actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 14,
+          "started_at": "2026-12-06T16:44:10Z",
+          "completed_at": "2026-12-06T16:44:10Z"
+        },
+        {
+          "name": "Complete job",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 15,
+          "started_at": "2026-12-06T16:44:10Z",
+          "completed_at": "2026-12-06T16:44:10Z"
+        }
+      ],
+      "check_run_url": "https://api.github.com/repos/rezaa2544/payesh.local/check-runs/146163525133",
+      "labels": [
+        "ubuntu-latest"
+      ],
+      "runner_id": 1000047128,
+      "runner_name": "GitHub Actions 1000047128",
+      "runner_group_id": null,
+      "runner_group_name": "GitHub Actions"
+    },
+    {
+      "id": 146163551701,
+      "run_id": 47673046864,
+      "workflow_name": "native-client",
+      "head_branch": "ops/performance-verification",
+      "run_url": "https://api.github.com/repos/rezaa2544/payesh.local/actions/runs/47673046864",
+      "run_attempt": 2,
+      "node_id": "CR_kwDOVddp_88AAAAiCAbN1Q",
+      "head_sha": "f3a35c277075d0dc45bdb6e2e0182ec22a0e6887",
+      "url": "https://api.github.com/repos/rezaa2544/payesh.local/actions/jobs/146163551701",
+      "html_url": "https://github.com/rezaa2544/payesh.local/actions/runs/47673046864/job/146163551701",
+      "status": "completed",
+      "conclusion": "success",
+      "created_at": "2026-12-06T16:48:40Z",
+      "started_at": "2026-12-06T16:26:32Z",
+      "completed_at": "2026-12-06T16:26:41Z",
+      "name": "Native gate \u2014 self-test + negative controls (row 63)",
+      "steps": [
+        {
+          "name": "Set up job",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 1,
+          "started_at": "2026-12-06T16:26:32Z",
+          "completed_at": "2026-12-06T16:26:33Z"
+        },
+        {
+          "name": "Run actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 2,
+          "started_at": "2026-12-06T16:26:33Z",
+          "completed_at": "2026-12-06T16:26:36Z"
+        },
+        {
+          "name": "Run actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 3,
+          "started_at": "2026-12-06T16:26:36Z",
+          "completed_at": "2026-12-06T16:26:37Z"
+        },
+        {
+          "name": "Gate unit tests (synthetic clean/dirty APK, AAB, Windows bundles)",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 4,
+          "started_at": "2026-12-06T16:26:37Z",
+          "completed_at": "2026-12-06T16:26:37Z"
+        },
+        {
+          "name": "Android release check + installer wiring unit tests (rows 76/77)",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 5,
+          "started_at": "2026-12-06T16:26:37Z",
+          "completed_at": "2026-12-06T16:26:38Z"
+        },
+        {
+          "name": "Frozen WebView/Node bundles (negative controls, sha256-pinned)",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 6,
+          "started_at": "2026-12-06T16:26:38Z",
+          "completed_at": "2026-12-06T16:26:38Z"
+        },
+        {
+          "name": "Gate must REJECT every control (expect-fail)",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 7,
+          "started_at": "2026-12-06T16:26:38Z",
+          "completed_at": "2026-12-06T16:26:38Z"
+        },
+        {
+          "name": "Run actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 8,
+          "started_at": "2026-12-06T16:26:38Z",
+          "completed_at": "2026-12-06T16:26:39Z"
+        },
+        {
+          "name": "Post Run actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 15,
+          "started_at": "2026-12-06T16:26:39Z",
+          "completed_at": "2026-12-06T16:26:39Z"
+        },
+        {
+          "name": "Post Run actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 16,
+          "started_at": "2026-12-06T16:26:39Z",
+          "completed_at": "2026-12-06T16:26:39Z"
+        },
+        {
+          "name": "Complete job",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 17,
+          "started_at": "2026-12-06T16:26:39Z",
+          "completed_at": "2026-12-06T16:26:40Z"
+        }
+      ],
+      "check_run_url": "https://api.github.com/repos/rezaa2544/payesh.local/check-runs/146163551701",
+      "labels": [
+        "ubuntu-latest"
+      ],
+      "runner_id": 1000047109,
+      "runner_name": "GitHub Actions 1000047109",
+      "runner_group_id": null,
+      "runner_group_name": "GitHub Actions"
+    },
+    {
+      "id": 146163573155,
+      "run_id": 47673046864,
+      "workflow_name": "native-client",
+      "head_branch": "ops/performance-verification",
+      "run_url": "https://api.github.com/repos/rezaa2544/payesh.local/actions/runs/47673046864",
+      "run_attempt": 2,
+      "node_id": "CR_kwDOVddp_88AAAAiCAchow",
+      "head_sha": "f3a35c277075d0dc45bdb6e2e0182ec22a0e6887",
+      "url": "https://api.github.com/repos/rezaa2544/payesh.local/actions/jobs/146163573155",
+      "html_url": "https://github.com/rezaa2544/payesh.local/actions/runs/47673046864/job/146163573155",
+      "status": "completed",
+      "conclusion": "success",
+      "created_at": "2026-12-06T16:48:44Z",
+      "started_at": "2026-12-06T16:26:32Z",
+      "completed_at": "2026-12-06T16:28:11Z",
+      "name": "Dart Gateway client \u2014 pinned TLS against the REAL Gateway + PostgreSQL (row 75)",
+      "steps": [
+        {
+          "name": "Set up job",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 1,
+          "started_at": "2026-12-06T16:26:32Z",
+          "completed_at": "2026-12-06T16:26:33Z"
+        },
+        {
+          "name": "Initialize containers",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 2,
+          "started_at": "2026-12-06T16:26:33Z",
+          "completed_at": "2026-12-06T16:26:41Z"
+        },
+        {
+          "name": "Run actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 3,
+          "started_at": "2026-12-06T16:26:41Z",
+          "completed_at": "2026-12-06T16:26:43Z"
+        },
+        {
+          "name": "Run actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 4,
+          "started_at": "2026-12-06T16:26:43Z",
+          "completed_at": "2026-12-06T16:26:44Z"
+        },
+        {
+          "name": "Run npm ci",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 5,
+          "started_at": "2026-12-06T16:26:44Z",
+          "completed_at": "2026-12-06T16:26:46Z"
+        },
+        {
+          "name": "Flutter 3.47.9 (pinned, sha256-verified)",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 6,
+          "started_at": "2026-12-06T16:26:46Z",
+          "completed_at": "2026-12-06T16:27:20Z"
+        },
+        {
+          "name": "pub get (lockfile enforced)",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 7,
+          "started_at": "2026-12-06T16:27:20Z",
+          "completed_at": "2026-12-06T16:27:33Z"
+        },
+        {
+          "name": "payesh_sync \u21c4 server/gateway.js (pinned TLS)",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 8,
+          "started_at": "2026-12-06T16:27:33Z",
+          "completed_at": "2026-12-06T16:27:48Z"
+        },
+        {
+          "name": "payesh_sync offline scenarios (row 119, real gateway + postgres)",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 9,
+          "started_at": "2026-12-06T16:27:48Z",
+          "completed_at": "2026-12-06T16:28:07Z"
+        },
+        {
+          "name": "Run actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 10,
+          "started_at": "2026-12-06T16:28:07Z",
+          "completed_at": "2026-12-06T16:28:07Z"
+        },
+        {
+          "name": "Post Run actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 18,
+          "started_at": "2026-12-06T16:28:07Z",
+          "completed_at": "2026-12-06T16:28:08Z"
+        },
+        {
+          "name": "Post Run actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 19,
+          "started_at": "2026-12-06T16:28:08Z",
+          "completed_at": "2026-12-06T16:28:08Z"
+        },
+        {
+          "name": "Stop containers",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 20,
+          "started_at": "2026-12-06T16:28:08Z",
+          "completed_at": "2026-12-06T16:28:09Z"
+        },
+        {
+          "name": "Complete job",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 21,
+          "started_at": "2026-12-06T16:28:09Z",
+          "completed_at": "2026-12-06T16:28:09Z"
+        }
+      ],
+      "check_run_url": "https://api.github.com/repos/rezaa2544/payesh.local/check-runs/146163573155",
+      "labels": [
+        "ubuntu-latest"
+      ],
+      "runner_id": 1000047110,
+      "runner_name": "GitHub Actions 1000047110",
+      "runner_group_id": null,
+      "runner_group_name": "GitHub Actions"
+    },
+    {
+      "id": 146163573978,
+      "run_id": 47673046864,
+      "workflow_name": "native-client",
+      "head_branch": "ops/performance-verification",
+      "run_url": "https://api.github.com/repos/rezaa2544/payesh.local/actions/runs/47673046864",
+      "run_attempt": 2,
+      "node_id": "CR_kwDOVddp_88AAAAiCAck2g",
+      "head_sha": "f3a35c277075d0dc45bdb6e2e0182ec22a0e6887",
+      "url": "https://api.github.com/repos/rezaa2544/payesh.local/actions/jobs/146163573978",
+      "html_url": "https://github.com/rezaa2544/payesh.local/actions/runs/47673046864/job/146163573978",
+      "status": "completed",
+      "conclusion": "success",
+      "created_at": "2026-12-06T16:48:44Z",
+      "started_at": "2026-12-06T16:35:31Z",
+      "completed_at": "2026-12-06T16:44:06Z",
+      "name": "Native owner panel \u2014 Windows EXE + installer (upgrade over the WebView shell) + native gate",
+      "steps": [
+        {
+          "name": "Set up job",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 1,
+          "started_at": "2026-12-06T16:35:32Z",
+          "completed_at": "2026-12-06T16:35:33Z"
+        },
+        {
+          "name": "Run actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 2,
+          "started_at": "2026-12-06T16:35:33Z",
+          "completed_at": "2026-12-06T16:35:41Z"
+        },
+        {
+          "name": "Run actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 3,
+          "started_at": "2026-12-06T16:35:41Z",
+          "completed_at": "2026-12-06T16:35:45Z"
+        },
+        {
+          "name": "Flutter 3.47.9 (pinned, sha256-verified)",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 4,
+          "started_at": "2026-12-06T16:35:45Z",
+          "completed_at": "2026-12-06T16:36:25Z"
+        },
+        {
+          "name": "Build owner Windows (release) + app-local MSVC runtime",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 5,
+          "started_at": "2026-12-06T16:36:25Z",
+          "completed_at": "2026-12-06T16:38:40Z"
+        },
+        {
+          "name": "Windows 7/8 compatibility \u2014 pw7 shim + app-local UCRT (row 168)",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 6,
+          "started_at": "2026-12-06T16:38:40Z",
+          "completed_at": "2026-12-06T16:39:13Z"
+        },
+        {
+          "name": "Native gate on the REAL owner Windows bundle",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 7,
+          "started_at": "2026-12-06T16:39:13Z",
+          "completed_at": "2026-12-06T16:39:16Z"
+        },
+        {
+          "name": "Delta-update manifest (owner-update.json + owner-files/<sha>.gz)",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 8,
+          "started_at": "2026-12-06T16:39:16Z",
+          "completed_at": "2026-12-06T16:39:19Z"
+        },
+        {
+          "name": "Build payesh-owner-setup.exe (Inno Setup)",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 9,
+          "started_at": "2026-12-06T16:39:19Z",
+          "completed_at": "2026-12-06T16:42:21Z"
+        },
+        {
+          "name": "Upgrade over the WebView shell \u2192 native gate on the INSTALLED app \u2192 run \u2192 uninstall",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 10,
+          "started_at": "2026-12-06T16:42:21Z",
+          "completed_at": "2026-12-06T16:43:58Z"
+        },
+        {
+          "name": "Run actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 11,
+          "started_at": "2026-12-06T16:43:58Z",
+          "completed_at": "2026-12-06T16:44:01Z"
+        },
+        {
+          "name": "Post Run actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 21,
+          "started_at": "2026-12-06T16:44:01Z",
+          "completed_at": "2026-12-06T16:44:01Z"
+        },
+        {
+          "name": "Post Run actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 22,
+          "started_at": "2026-12-06T16:44:01Z",
+          "completed_at": "2026-12-06T16:44:03Z"
+        },
+        {
+          "name": "Complete job",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 23,
+          "started_at": "2026-12-06T16:44:03Z",
+          "completed_at": "2026-12-06T16:44:03Z"
+        }
+      ],
+      "check_run_url": "https://api.github.com/repos/rezaa2544/payesh.local/check-runs/146163573978",
+      "labels": [
+        "windows-latest"
+      ],
+      "runner_id": 1000047123,
+      "runner_name": "GitHub Actions 1000047123",
+      "runner_group_id": null,
+      "runner_group_name": "GitHub Actions"
+    },
+    {
+      "id": 146163575540,
+      "run_id": 47673046864,
+      "workflow_name": "native-client",
+      "head_branch": "ops/performance-verification",
+      "run_url": "https://api.github.com/repos/rezaa2544/payesh.local/actions/runs/47673046864",
+      "run_attempt": 2,
+      "node_id": "CR_kwDOVddp_88AAAAiCAcq9A",
+      "head_sha": "f3a35c277075d0dc45bdb6e2e0182ec22a0e6887",
+      "url": "https://api.github.com/repos/rezaa2544/payesh.local/actions/jobs/146163575540",
+      "html_url": "https://github.com/rezaa2544/payesh.local/actions/runs/47673046864/job/146163575540",
+      "status": "completed",
+      "conclusion": "success",
+      "created_at": "2026-12-06T16:48:45Z",
+      "started_at": "2026-12-06T16:26:32Z",
+      "completed_at": "2026-12-06T16:35:29Z",
+      "name": "Flutter \u2014 pub get, format, analyze, test, coverage (row 69)",
+      "steps": [
+        {
+          "name": "Set up job",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 1,
+          "started_at": "2026-12-06T16:26:32Z",
+          "completed_at": "2026-12-06T16:26:33Z"
+        },
+        {
+          "name": "Run actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 2,
+          "started_at": "2026-12-06T16:26:33Z",
+          "completed_at": "2026-12-06T16:26:36Z"
+        },
+        {
+          "name": "Flutter 3.47.9 (pinned, sha256-verified)",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 3,
+          "started_at": "2026-12-06T16:26:36Z",
+          "completed_at": "2026-12-06T16:27:17Z"
+        },
+        {
+          "name": "Verify framework revision",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 4,
+          "started_at": "2026-12-06T16:27:17Z",
+          "completed_at": "2026-12-06T16:27:18Z"
+        },
+        {
+          "name": "pub get (lockfile enforced)",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 5,
+          "started_at": "2026-12-06T16:27:18Z",
+          "completed_at": "2026-12-06T16:27:28Z"
+        },
+        {
+          "name": "No WebView / JS-engine package in the dependency graph",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 6,
+          "started_at": "2026-12-06T16:27:28Z",
+          "completed_at": "2026-12-06T16:27:28Z"
+        },
+        {
+          "name": "dart format (no diff)",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 7,
+          "started_at": "2026-12-06T16:27:28Z",
+          "completed_at": "2026-12-06T16:27:32Z"
+        },
+        {
+          "name": "analyze (0 errors, 0 warnings, 0 infos)",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 8,
+          "started_at": "2026-12-06T16:27:32Z",
+          "completed_at": "2026-12-06T16:27:57Z"
+        },
+        {
+          "name": "tests + coverage",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 9,
+          "started_at": "2026-12-06T16:27:57Z",
+          "completed_at": "2026-12-06T16:35:06Z"
+        },
+        {
+          "name": "payesh_ui goldens + RTL/Jalali/a11y (row 73, none skipped)",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 10,
+          "started_at": "2026-12-06T16:35:06Z",
+          "completed_at": "2026-12-06T16:35:25Z"
+        },
+        {
+          "name": "Run actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9",
+          "status": "completed",
+          "conclusion": "skipped",
+          "number": 11,
+          "started_at": "2026-12-06T16:35:25Z",
+          "completed_at": "2026-12-06T16:35:25Z"
+        },
+        {
+          "name": "Run actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 12,
+          "started_at": "2026-12-06T16:35:25Z",
+          "completed_at": "2026-12-06T16:35:26Z"
+        },
+        {
+          "name": "Post Run actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 24,
+          "started_at": "2026-12-06T16:35:26Z",
+          "completed_at": "2026-12-06T16:35:26Z"
+        },
+        {
+          "name": "Complete job",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 25,
+          "started_at": "2026-12-06T16:35:26Z",
+          "completed_at": "2026-12-06T16:35:26Z"
+        }
+      ],
+      "check_run_url": "https://api.github.com/repos/rezaa2544/payesh.local/check-runs/146163575540",
+      "labels": [
+        "ubuntu-latest"
+      ],
+      "runner_id": 1000047113,
+      "runner_name": "GitHub Actions 1000047113",
+      "runner_group_id": null,
+      "runner_group_name": "GitHub Actions"
+    },
+    {
+      "id": 146164362566,
+      "run_id": 47673046864,
+      "workflow_name": "native-client",
+      "head_branch": "ops/performance-verification",
+      "run_url": "https://api.github.com/repos/rezaa2544/payesh.local/actions/runs/47673046864",
+      "run_attempt": 2,
+      "node_id": "CR_kwDOVddp_88AAAAiCBMtRg",
+      "head_sha": "f3a35c277075d0dc45bdb6e2e0182ec22a0e6887",
+      "url": "https://api.github.com/repos/rezaa2544/payesh.local/actions/jobs/146164362566",
+      "html_url": "https://github.com/rezaa2544/payesh.local/actions/runs/47673046864/job/146164362566",
+      "status": "completed",
+      "conclusion": "success",
+      "created_at": "2026-12-06T16:51:11Z",
+      "started_at": "2026-12-06T16:51:13Z",
+      "completed_at": "2026-12-06T16:51:16Z",
+      "name": "native-gate (all must pass)",
+      "steps": [
+        {
+          "name": "Set up job",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 1,
+          "started_at": "2026-12-06T16:51:13Z",
+          "completed_at": "2026-12-06T16:51:14Z"
+        },
+        {
+          "name": "Verdict",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 2,
+          "started_at": "2026-12-06T16:51:14Z",
+          "completed_at": "2026-12-06T16:51:14Z"
+        },
+        {
+          "name": "Complete job",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 3,
+          "started_at": "2026-12-06T16:51:14Z",
+          "completed_at": "2026-12-06T16:51:14Z"
+        }
+      ],
+      "check_run_url": "https://api.github.com/repos/rezaa2544/payesh.local/check-runs/146164362566",
+      "labels": [
+        "ubuntu-latest"
+      ],
+      "runner_id": 1000047133,
+      "runner_name": "GitHub Actions 1000047133",
+      "runner_group_id": 0,
+      "runner_group_name": "GitHub Actions"
+    }
+  ]
+}

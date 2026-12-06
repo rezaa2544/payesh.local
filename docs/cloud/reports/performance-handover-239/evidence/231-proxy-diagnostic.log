@@ -1,0 +1,15 @@
+CAPACITY_TARGET_READY
+{"proxy_error":"ECONNRESET","message":"read ECONNRESET","school":1,"path":"/api/v1/pull","client_closed":false,"response_ended":false,"at":1796564885879}
+{"proxy_error":"ECONNRESET","message":"read ECONNRESET","school":1,"path":"/api/v1/pull","client_closed":false,"response_ended":false,"at":1796564885891}
+{"proxy_error":"ECONNRESET","message":"read ECONNRESET","school":1,"path":"/api/v1/pull","client_closed":false,"response_ended":false,"at":1796564885895}
+{"proxy_error":"ECONNRESET","message":"read ECONNRESET","school":2,"path":"/api/v1/pull","client_closed":false,"response_ended":false,"at":1796564885953}
+{"proxy_error":"ECONNRESET","message":"read ECONNRESET","school":2,"path":"/api/v1/pull","client_closed":false,"response_ended":false,"at":1796564885968}
+{"proxy_error":"ECONNRESET","message":"read ECONNRESET","school":2,"path":"/api/v1/pull","client_closed":false,"response_ended":false,"at":1796564885969}
+{"proxy_error":"ECONNRESET","message":"read ECONNRESET","school":2,"path":"/api/v1/pull","client_closed":false,"response_ended":false,"at":1796564885970}
+{"proxy_error":"ECONNRESET","message":"read ECONNRESET","school":2,"path":"/api/v1/pull","client_closed":false,"response_ended":false,"at":1796564885971}
+{"proxy_error":"ECONNRESET","message":"read ECONNRESET","school":2,"path":"/api/v1/pull","client_closed":false,"response_ended":false,"at":1796564885972}
+{"proxy_error":"ECONNRESET","message":"read ECONNRESET","school":2,"path":"/api/v1/pull","client_closed":false,"response_ended":false,"at":1796564885973}
+{"proxy_error":"ECONNRESET","message":"read ECONNRESET","school":2,"path":"/api/v1/pull","client_closed":false,"response_ended":false,"at":1796564885974}
+{"proxy_error":"ECONNRESET","message":"read ECONNRESET","school":2,"path":"/api/v1/pull","client_closed":false,"response_ended":false,"at":1796564885974}
+{"proxy_error":"ECONNRESET","message":"read ECONNRESET","school":2,"path":"/api/v1/pull","client_closed":false,"response_ended":false,"at":1796564885976}
+{"proxy_error":"ECONNRESET","message":"read ECONNRESET","school":2,"path":"/api/v1/pull","client_closed":false,"response_ended":false,"at":1796564885977}

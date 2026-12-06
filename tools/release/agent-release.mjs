@@ -31,6 +31,16 @@ export const REQUIRED_LOG_MARKERS = {
 export const sha = b => crypto.createHash('sha256').update(b).digest('hex');
 const assert = (ok, why) => { if (!ok) throw Error(why); };
 const json = p => JSON.parse(fs.readFileSync(p, 'utf8'));
+// Source consistency is not publication authorization. Active CI workflows are now
+// supported; the legacy direct publisher must still refuse a second writer.
+export function activeWorkflows(root = ROOT) {
+  const dir = path.join(root, '.github/workflows');
+  if (!fs.existsSync(dir)) return [];
+  return fs.readdirSync(dir).filter(f => /\.ya?ml$/i.test(f)).sort();
+}
+export function assertAgentOnlyPublisher(root = ROOT) {
+  assert(activeWorkflows(root).length === 0, 'Active Actions workflow found; direct agent publication is disabled to prevent concurrent publishers');
+}
 export function safeFile(root, rel) {
   assert(typeof rel === 'string' && rel.length > 0 && !path.isAbsolute(rel), 'Invalid relative file');
   const base = fs.realpathSync(root), p = path.resolve(base, rel);
@@ -224,12 +234,14 @@ async function main() {
   assert(!process.env.GITHUB_ACTIONS, 'GitHub Actions execution is forbidden');
   const [command, arg, extra] = process.argv.slice(2); assert(!extra, 'Unexpected arguments');
   if (command === 'check-source') {
-    assert(!fs.existsSync(path.join(ROOT, '.github/workflows')) || !fs.readdirSync(path.join(ROOT, '.github/workflows')).some(f => /\.ya?ml$/i.test(f)), 'Active Actions workflow found');
     assert(synchronize(ROOT).changes.length === 0, 'Version drift; run sync-version.mjs --write');
-    console.log('AGENT-SOURCE-OK'); return;
+    const active = activeWorkflows();
+    console.log('AGENT-SOURCE-OK (version consistency only; not publication authorization)');
+    if (active.length) console.log(`AGENT-DIRECT-PUBLISH-BLOCKED active_workflows=${active.length}; use the separately gated CI path`);
+    return;
   }
   assert(arg && ['verify-stage', 'publish'].includes(command), 'Usage: agent-release.mjs check-source | verify-stage STAGE | publish STAGE');
-  assert(!fs.existsSync(path.join(ROOT, '.github/workflows')) || !fs.readdirSync(path.join(ROOT, '.github/workflows')).some(f => /\.ya?ml$/i.test(f)), 'Active Actions workflow found');
+  assertAgentOnlyPublisher();
   const v = validateStage(arg); console.log(`AGENT-STAGE-OK version=${v.receipt.version} build=${v.receipt.build} files=${v.uploads.length}`);
   if (command === 'verify-stage') return;
   assert(process.env.GH_TOKEN, 'GH_TOKEN required via secure environment, never in source');

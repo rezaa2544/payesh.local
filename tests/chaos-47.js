@@ -544,12 +544,13 @@ const TALLY = { data_loss: 0, duplicate: 0, cross_tenant: 0, scenarios: 0 };
       ops: [{ uid: 'mut-1', collection: 'attendance', type: 'put', data: { student_id: 1, class_id: 1, date: '2026-11-08', status: 'present', note: 'جهش' } }],
     });
     /* خراب‌کردن عمدی: دفعهٔ دوم انگار op تازه است */
-    const realSeen = s2.syncSeen.bind(s2);
+    const realSeen = s2.syncSeen.bind(s2), realReceipt = s2.syncReceipt.bind(s2);
     s2.syncSeen = () => null;
+    s2.syncReceipt = () => null;
     sync.push(s2, { user: mgr, role: 'manager', device: null }, {
       ops: [{ uid: 'mut-1', collection: 'attendance', type: 'put', data: { student_id: 1, class_id: 1, date: '2026-11-08', status: 'present', note: 'جهش' } }],
     });
-    s2.syncSeen = realSeen;
+    s2.syncSeen = realSeen; s2.syncReceipt = realReceipt;
     const rows = s2.all('attendance');
     const inv = invariants(rows, ['جهش']);
     assert(inv.duplicate > 0, 'با حذف idempotency باید duplicate>0 شود، شد: ' + JSON.stringify(inv));
