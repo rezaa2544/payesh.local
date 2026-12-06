@@ -35,7 +35,7 @@ jobs:
           unzip -q releases/payesh-cloud.zip -d "$RUNNER_TEMP/cloud-unpacked"
           node tools/devops/test-cloud-package.mjs "$RUNNER_TEMP/cloud-unpacked" "$RUNNER_TEMP/cloud-out/package-test.json"
           cp releases/payesh-cloud.zip releases/manifest.json "$RUNNER_TEMP/cloud-out/"
-          git archive --format=tar.gz -o "$RUNNER_TEMP/cloud-out/payesh-source.tar.gz" HEAD server client deploy scripts tools config package.json package-lock.json README.md LICENSE NOTICE install.bat start.bat start.sh uninstall.bat releases/manifest.json
+          git archive --format=tar.gz -o "$RUNNER_TEMP/cloud-out/payesh-source.tar.gz" HEAD server client deploy scripts tools config package.json package-lock.json README.md install.bat start.bat start.sh uninstall.bat releases/manifest.json
           node -e 'require("fs").writeFileSync(process.argv[1],JSON.stringify({schema:1,sha:process.env.GITHUB_SHA,version:require("./package.json").version,run:process.env.GITHUB_RUN_ID},null,2))' "$RUNNER_TEMP/cloud-out/source.json"
           cd "$RUNNER_TEMP/cloud-out"
           sha256sum payesh-cloud.zip manifest.json payesh-source.tar.gz package-test.json source.json > SHA256SUMS
