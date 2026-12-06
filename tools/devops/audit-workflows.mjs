@@ -1,3 +1,4 @@
+import './check-publisher-shell.mjs';
 import fs from 'node:fs';
 import assert from 'node:assert/strict';
 const p='.github/workflows/devops-assurance.yml',s=fs.readFileSync(p,'utf8');
