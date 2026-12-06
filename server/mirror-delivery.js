@@ -16,10 +16,10 @@ function enqueue(store,actor,accepted,ctx={}){
  if(!items.length)return 0;
  if(!store._txDeferWrites)throw Error('mirror delivery must be queued inside the data transaction');
  const outbox=require('./outbox');
- // The sync HTTP endpoint accepts bodies up to 4 MiB. A committed operation
+ // The sync HTTP endpoint accepts bodies up to 8 MiB. A committed operation
  // can legitimately include a 60k attachment, so the mobile outbox's 32 KiB
  // per-item default is too small here. Keep a hard limit and durable admission.
- const MAX_MIRROR_ITEM=8*1024*1024;
+ const MAX_MIRROR_ITEM=16*1024*1024;
  const chunks=outbox.chunkItems(items,{maxItemBytes:MAX_MIRROR_ITEM,maxEnvelopeBytes:MAX_MIRROR_ITEM});
  if(chunks.reduce((n,c)=>n+c.length,0)!==items.length)throw Error('mirror_item_too_large');
  const rows=chunks.map(items=>({name:'durable-'+crypto.randomUUID()+'.json',payload:JSON.stringify(outbox.buildEnvelope(store,{user:actor.user,device:ctx.device_id||actor.device?.id||'server',items}))}));
