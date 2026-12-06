@@ -605,6 +605,13 @@ async function api(req, res, url, ip) {
         try { const v = s3mem.usingMeta(store).get(); return !!(v.endpoint && v.bucket && v.accessKey && v.secret); }
         catch (e) { return false; }
       })(),
+      /* ردیف ۲۳۹-ج: صف انتشار برون‌مرزی — شمار jobs، سقف و مقصد گیرکرده.
+         destination_changed ⇒ مدیر باید پیکربندی قبلی را برگرداند یا آگاهانه
+         تصمیم بگیرد؛ هیچ حذف خاموشی انجام نمی‌شود (backpressure fail-closed است). */
+      mirror_queue: (() => {
+        try { const st = require('./mirror-delivery').status(store); return st; }
+        catch (e) { return { jobs: null, error: 'status_unavailable' }; }
+      })(),
     });
   }
 

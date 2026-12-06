@@ -1,6 +1,6 @@
 {
   "version": "1.3.9",
-  "built_at": "2026-12-06T16:20:15.359Z",
+  "built_at": "2026-12-06T22:22:34.312Z",
   "notes": [
     "افزایش اطمینان همگام‌سازی: رسید پایدار عملیات تکراری، جداسازی کلید درخواست، حل تعارض یکپارچه، بازیابی ارسال جانبی و جلوگیری از حذف تغییرات فاقد تأیید سرور.",
     "بهبود محاسبهٔ محدودهٔ دسترسی با ابطال فوری پس از تغییر عضویت؛ هشدار روشن در خطای ذخیرهٔ محلی و حفظ نسخهٔ عملیات نیازمند بررسی."
@@ -12,8 +12,8 @@
     {
       "path": "client/app.js",
       "kind": "client",
-      "sha256": "736f419651fb1f8321be483fea0af33e14c2af81f82b35b723e5b4c710e3ef97",
-      "size": 290811
+      "sha256": "1378d8bb07a9e4ad98ca17383e49f73f4e75be3d01925d655cf59fd7d640cd2b",
+      "size": 294260
     },
     {
       "path": "client/authz.js",
@@ -318,8 +318,8 @@
     {
       "path": "server/db.js",
       "kind": "server",
-      "sha256": "1f374233d0e254e16860c8572de87496f948758c062d9ba6f1d9e41463ab1fd6",
-      "size": 31084
+      "sha256": "69b199990bc2066056b7a5545f2acc95b0fe62b3469b601620cc8677d5942317",
+      "size": 32248
     },
     {
       "path": "server/directory-api.js",
@@ -420,8 +420,8 @@
     {
       "path": "server/index.js",
       "kind": "server",
-      "sha256": "93b3b69c667fa15888a5d407879c65b0910158a23b36ab01c906e6b31a47ea2d",
-      "size": 177964
+      "sha256": "cf0fa8ee9330038d6b82ea27f281218ccfe379bf9b47344ca1c06afaa79adde3",
+      "size": 178527
     },
     {
       "path": "server/kill-switch.js",
@@ -468,8 +468,8 @@
     {
       "path": "server/mirror-delivery.js",
       "kind": "server",
-      "sha256": "2fe85e70271ba7564833a2fd6d10e6b0dff8f8d65366b32bfa69b63559b0cdc4",
-      "size": 3711
+      "sha256": "5c35d6f24e5665ea6d580958bdc5bfddf494c2d9c81b21e1026e5e9b3b3ea907",
+      "size": 4690
     },
     {
       "path": "server/mirror.js",
@@ -498,8 +498,8 @@
     {
       "path": "server/policy.js",
       "kind": "server",
-      "sha256": "498232fd1dc22ea925c635fe7e99966a87da9cdb0e5deed59199e68adb0ec370",
-      "size": 50076
+      "sha256": "a35917dad334f8482047712a4df3ea2f1ded7c60ba9ba89be7439bdfa1628207",
+      "size": 51584
     },
     {
       "path": "server/privacy.js",
@@ -746,7 +746,7 @@
     "client": 38,
     "server": 84
   },
-  "client_size": 1910385,
-  "server_size": 1405350,
-  "total_size": 3315735
+  "client_size": 1913834,
+  "server_size": 1409564,
+  "total_size": 3323398
 }

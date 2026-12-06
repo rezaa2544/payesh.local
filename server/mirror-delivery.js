@@ -6,7 +6,23 @@ const s3=require('./s3mem');
 const MAX_JOBS=1024,MAX_BYTES=64*1024*1024;
 const busy=new WeakSet(),timers=new WeakMap();
 function destination(cfg){return crypto.createHash('sha256').update(JSON.stringify([cfg.endpoint,cfg.bucket,cfg.prefix||'payesh/'])).digest('hex');}
-function status(store){const r=store._p('SELECT COUNT(*) AS jobs,COALESCE(SUM(length(CAST(payload AS BLOB))),0) AS bytes FROM mirror_delivery').get();return {jobs:Number(r.jobs),bytes:Number(r.bytes)};}
+/* ردیف ۲۳۹-ج: وضعیت صف باید «مقصدِ گیرکرده» را صریح بگوید — payloadهای
+   مقصد قدیمی سقف ۱۰۲۴/۶۴MiB را پر می‌کنند و بدون هشدار، backpressure
+   نوشتن‌ها را می‌بندد. سیاست: هیچ حذف خاموشی نیست؛ با بازگشت پیکربندیِ
+   قدیمی همان payloadها FIFO تحویل می‌شوند؛ هشدار در status و /api/health. */
+function status(store){
+  const cfg=s3.saved(store);
+  const r=store._p('SELECT COUNT(*) AS jobs,COALESCE(SUM(length(CAST(payload AS BLOB))),0) AS bytes FROM mirror_delivery').get();
+  const out={jobs:Number(r.jobs),bytes:Number(r.bytes)};
+  if(cfg&&cfg.enabled){
+    const cur=destination(cfg);
+    const s=store._p('SELECT COUNT(*) AS jobs,COALESCE(SUM(length(CAST(payload AS BLOB))),0) AS bytes FROM mirror_delivery WHERE destination<>?').get(cur);
+    out.stale_jobs=Number(s.jobs);out.stale_bytes=Number(s.bytes);
+    if(out.stale_jobs>0)out.destination_changed=true;
+  }else{out.stale_jobs=0;out.stale_bytes=0;}
+  out.capacity={jobs:out.jobs+'/'+MAX_JOBS,bytes:out.bytes+'/'+MAX_BYTES};
+  return out;
+}
 function enqueue(store,actor,accepted,ctx={}){
  if(ctx.outbox||!['manager','vice','teacher','staff'].includes(actor.role))return 0;
  const cfg=s3.saved(store);if(!cfg?.enabled)return 0;

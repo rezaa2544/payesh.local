@@ -339,7 +339,7 @@ class Store {
   getMeta(key, fallback = null) {
     if (this.closed) return fallback;
     try {
-      const r = this._p('SELECT value FROM meta WHERE key=?').get(key); /* ردیف ۲۲۹: داغ — عکس اسکوپ در هر pull */
+      const r = this._oneOrNull(this._p('SELECT value FROM meta WHERE key=?').get(key)); /* ردیف ۲۲۹: داغ — عکس اسکوپ در هر pull */
       if (!r) return fallback;
       try { return JSON.parse(r.value); } catch (e) { return fallback; }
     } catch (e) { return fallback; }
@@ -354,10 +354,10 @@ class Store {
 
   /* ── شناسه‌های یکتا به ازای هر مجموعه ── */
   nextId(collection) {
-    const row = this._p('SELECT n FROM seq WHERE collection=?').get(collection);
+    const row = this._oneOrNull(this._p('SELECT n FROM seq WHERE collection=?').get(collection));
     let n = row ? row.n : 0;
     /* اگر داده‌ای از قبل با شناسهٔ بزرگ‌تر آمده باشد (import)، از آن جلوتر برو */
-    const maxRow = this._p('SELECT MAX(id) AS m FROM records WHERE collection=?').get(collection);
+    const maxRow = this._oneOrNull(this._p('SELECT MAX(id) AS m FROM records WHERE collection=?').get(collection));
     if (maxRow && maxRow.m != null && maxRow.m >= n) n = maxRow.m;
     n += 1;
     this._p('INSERT INTO seq(collection,n) VALUES(?,?) ON CONFLICT(collection) DO UPDATE SET n=excluded.n')
@@ -367,7 +367,7 @@ class Store {
 
   /* ── خواندن ── */
   getRow(collection, id) {
-    return this._p('SELECT * FROM records WHERE collection=? AND id=?').get(collection, Number(id)) || null;
+    return this._oneOrNull(this._p('SELECT * FROM records WHERE collection=? AND id=?').get(collection, Number(id)));
   }
   get(collection, id) {
     const r = this.getRow(collection, id);
@@ -546,11 +546,25 @@ class Store {
   }
 
   /* ── idempotency ── */
-  syncSeen(uid) { return !!this._p('SELECT uid FROM sync_log WHERE uid=?').get(uid); }
+  /* ردیف ۲۳۹-ب: «بدون ردیف» در node:sqlite بین نسخه‌های Node دو رفتار دارد —
+     ‎≥۲۲.۲۳.۵/۲۴: undefined؛ برخی ۲۲.x قدیمی (اثبات‌شده روی ۲۲.۵.۰): آبجکتِ
+     همه‌ستون-nullِ «راست» — که `if (!row)` را می‌شکند (رسید جعلی ⇒
+     uid_owner_mismatch برای همه). نقطهٔ واحدِ نرمال‌سازی: ردیفِ همه-null
+     «بدون ردیف» شمرده می‌شود. */
+  _oneOrNull(row) {
+    if (row == null) return null;
+    const vals = Object.values(row);
+    return vals.length && vals.every(v => v === null) ? null : row;
+  }
+  syncSeen(uid) { return !!this._oneOrNull(this._p('SELECT uid FROM sync_log WHERE uid=?').get(uid)); }
   syncReceipt(uid) {
-    const row = this._p('SELECT user_id,result FROM sync_log WHERE uid=?').get(uid);
+    const row = this._oneOrNull(this._p('SELECT user_id,result FROM sync_log WHERE uid=?').get(uid));
     if (!row) return null;
-    return { user_id: row.user_id, result: JSON.parse(row.result || 'null') };
+    /* رسیدِ قدیمی ممکن است result غیر-JSON باشد (مثل «ok» خام) — بازپخشِ
+       بدون شناسهٔ ساخت: duplicate=true بی‌id؛ رکورد دوباره اعمال نمی‌شود. */
+    let result = null;
+    try { result = JSON.parse(row.result || 'null'); } catch (e) { result = { legacy: true }; }
+    return { user_id: row.user_id, result: result && typeof result === 'object' ? result : { legacy: true } };
   }
   syncMark(uid, userId, result) {
     this._p('INSERT OR IGNORE INTO sync_log(uid,at,user_id,result) VALUES(?,?,?,?)')

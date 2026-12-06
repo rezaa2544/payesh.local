@@ -316,9 +316,29 @@ function buildScope(store, user) {
   if (!store.permissionRevision || store.closed || store._txDeferWrites || typeof store.db?.isTransaction !== 'boolean' || store.db.isTransaction || permRole(user?.role) === 'manager') return computeScope(store,user);
   const revision = store.permissionRevision(), key = JSON.stringify(user), now=Date.now();
   let cache = scopeCaches.get(store);
-  if (!cache || cache.revision !== revision) { cache={revision,entries:new Map()};scopeCaches.set(store,cache); }
+  if (!cache || cache.revision !== revision) { cache={revision,entries:new Map(),rebuilding:new Set()};scopeCaches.set(store,cache); }
   const hit=cache.entries.get(key);
   if(hit && now-hit.at<30000) return cloneScope(hit.scope);
+  /* ردیف ۲۳۹-د (اثبات با پروب): انقضای هم‌زمان ~۲۵۵ کاربرِ وصل، ~۸.۴ ثانیه
+     بازسازیِ پشت‌سرهم روی حلقهٔ رخداد می‌سازد (هِرد ۳۰ ثانیه‌ای) و p95 pull را
+     منفجر می‌کند. درستی با revision تضمین شده (تریگرهای db.js هر تغییرِ
+     عضویت را همان لحظه بی‌اعتبار می‌کنند)؛ پس TTL فقط نگهبان حافظه است.
+     راه‌حل: تا ۱۲۰ ثانیه پس از انقضا، «کهنهٔ همان نسخه» بلافاصله سرو می‌شود
+     و بازسازی در تیکِ پس‌زمینه (تک‌به‌سردرِ هر کلید) می‌رود — پاسخِ pull
+     دیگر پشت هِرد نمی‌ماند و کهنگی از طراحی ۳۰ ثانیه‌ای فراتر نمی‌رود. */
+  if(hit && now-hit.at<120000 && !cache.rebuilding.has(key)) {
+    cache.rebuilding.add(key);
+    setImmediate(() => {
+      try {
+        if (store.closed) return;
+        const fresh=computeScope(store,user);
+        const c2 = scopeCaches.get(store);
+        if (c2 && c2.revision === revision) c2.entries.set(key,{scope:cloneScope(fresh),at:Date.now()});
+      } catch (e) { /* فروشگاه بسته/خطای گذرا: کش کهنه تا انقضای کامل می‌ماند */ }
+      finally { cache.rebuilding.delete(key); }
+    });
+    return cloneScope(hit.scope);
+  }
   const scope=computeScope(store,user);
   if(cache.entries.size>=256)cache.entries.delete(cache.entries.keys().next().value);
   cache.entries.set(key,{scope:cloneScope(scope),at:now});return scope;

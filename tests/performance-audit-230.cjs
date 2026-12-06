@@ -70,6 +70,28 @@ async function main(){let passed=0,failed=0;
   const delivery=require(path.join(ROOT,'server/mirror-delivery'));f.store.withWriteTx(()=>{for(let i=0;i<delivery.MAX_JOBS;i++)f.store.db.prepare('INSERT INTO mirror_delivery VALUES(?,?,?)').run('synthetic-'+i,'old','{}');});
   assert.throws(()=>sync.push(f.store,f.actor,{ops:[op('overflow')]}),/mirror_delivery_backpressure/);assert.equal(f.store.count('announcements'),0);assert.equal(f.store.syncSeen('overflow'),false);assert.equal(delivery.status(f.store).jobs,delivery.MAX_JOBS);
  }finally{s3.saved=saved;f.close();}});
+ await test('سیاست مقصد قدیمی: هشدار صریح، سقف پایدار و بازیابی FIFO با بازگشت پیکربندی',async()=>{const f=fixture();const s3=require(path.join(ROOT,'server/s3mem')),saved=s3.saved;let bucket='a';s3.saved=()=>({enabled:true,endpoint:'http://synthetic.invalid',bucket,prefix:'test/'});try{
+  const delivery=require(path.join(ROOT,'server/mirror-delivery'));
+  sync.push(f.store,f.actor,{ops:[op('stale-old')]});                     // برای مقصد a
+  bucket='b';
+  const st1=delivery.status(f.store);assert.equal(st1.stale_jobs,1);assert.equal(st1.destination_changed,true);
+  let sent=[];
+  const r1=await delivery.flush(f.store,{put:async(c,k)=>{sent.push(k);}});assert.equal(r1.blocked,'destination_changed');assert.equal(sent.length,0);
+  sync.push(f.store,f.actor,{ops:[op('fresh-new')]});                     // برای مقصد b
+  const st2=delivery.status(f.store);assert.equal(st2.jobs,2);assert.equal(st2.stale_jobs,1);assert.equal(st2.destination_changed,true);
+  bucket='a';                                                              // بازگشت پیکربندی قدیمی ⇒ FIFO تحویل
+  await delivery.flush(f.store,{put:async(c,k)=>{sent.push(k);}});assert.equal(sent.length,1);assert.equal(delivery.status(f.store).jobs,1);
+  bucket='b';                                                              // دوباره مقصد تازه ⇒ تازهٔ صف می‌رود
+  await delivery.flush(f.store,{put:async(c,k)=>{sent.push(k);}});assert.equal(sent.length,2);assert.equal(delivery.status(f.store).jobs,0);
+ }finally{s3.saved=saved;f.close();}});
+ await test('رسیدِ قدیمیِ sync_log (result=ok بدون ack) بازپخش بدون رکورد تکراری و بدون اختراع شناسه است',()=>{const f=fixture();try{
+  f.store.db.prepare('INSERT INTO sync_log(uid,at,user_id,result) VALUES(?,?,?,?)').run('legacy-ok','2026-01-01T00:00:00.000Z',f.actor.user.id,'ok');
+  const b=sync.push(f.store,f.actor,{ops:[op('legacy-ok')]});
+  assert.equal(b.applied.length,1);assert.equal(b.applied[0].duplicate,true);assert.equal(b.applied[0].id,undefined);
+  assert.equal(f.store.count('announcements'),0);
+  const b2=sync.push(f.store,f.actor,{ops:[op('legacy-ok','دوم')]});
+  assert.equal(b2.applied[0].duplicate,true);assert.equal(f.store.count('announcements'),0);
+ }finally{f.close();}});
  await test('صف وب، عملیات فاقد ACK را در پاسخ ناقص ۲۰۰ حذف نمی‌کند',async()=>{
   const vm=require('node:vm'),src=fs.readFileSync(path.join(ROOT,'client/app.js'),'utf8');const code=src.slice(src.indexOf('async function flushQueue()'),src.indexOf('async function pushQueueToOutbox()'));
   const a={...op('ack-a'),localId:-1},b={...op('missing-b'),localId:-2};let acks=[];const S={queue:[a,b],data:{},review:[],syncing:false};

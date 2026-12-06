@@ -28,9 +28,11 @@ const S = {
   get role() { return permRole(this._role); },
   set role(v) { this._role = v == null ? null : String(v); },
   data: {},                 /* collection -> Map(id -> row) */
-  queue: JSON.parse(localStorage.getItem('payesh.queue') || '[]'),
+  /* صف/بررسی ماندگار: اگر حافظهٔ دستگاه خراب یا نیم‌نوشته باشد، برنامه باید
+     باز هم بالا بیاید (ردیف ۲۳۹-الف) — مقدار سالم «فهرست خالی» است، نه کرش. */
+  queue: [],                /* بلافاصله زیر از حافظهٔ سالم پر می‌شود */
   /* D‑28: تعارض/ردی که باید تصمیم‌گیری شود — هرگز خاموش دور ریخته نمی‌شود */
-  review: JSON.parse(localStorage.getItem('payesh.review') || '[]'),
+  review: [],               /* بلافاصله زیر از حافظهٔ سالم پر می‌شود */
   lastSync: localStorage.getItem('payesh.sync_at') || '',
   route: 'home', params: {},
   modal: null, busy: false,
@@ -50,6 +52,17 @@ function permRole(role) {
   const r = role == null ? '' : String(role);
   return r === 'vice' || r === 'deputy' ? 'manager' : (r || null);
 }
+/* ردیف ۲۳۹-الف: خواندن ماندگارِ صف/بررسی هرگز نباید بالا آمدن برنامه را بیندازد.
+   JSON خراب/نیم‌نوشته (حافظهٔ پر، بسته‌شدن وسط نوشتن) ⇒ فهرست خالی؛
+   محتوای صفِ واقعی از صندوقچهٔ IndexedDB بازخوانی می‌شود (outboxInstance). */
+function safeStoredArray(key) {
+  try {
+    const v = JSON.parse(localStorage.getItem(key) || '[]');
+    return Array.isArray(v) ? v : [];
+  } catch (e) { return []; }
+}
+S.queue = safeStoredArray('payesh.queue');
+S.review = safeStoredArray('payesh.review');
 /* نقشِ نمایشی (برای برچسب‌ها): همان نقشی که روی کاربر ذخیره شده */
 function roleTitle() { return (S.user && S.user.role) || S._role || S.role || ''; }
 
@@ -534,7 +547,30 @@ function enqueueOp(op) {
   if (typeof liveKick === 'function') liveKick();
   return true;
 }
-function saveReview() { localStorage.setItem('payesh.review', JSON.stringify(S.review)); }
+/* ردیف ۲۳۹-الف: ذخیرهٔ «بررسی مدیر» فقط بهترین‌تلاش است، هرگز نباید چرخهٔ
+   صف را بیندازد. اگر حافظه پر/محدود شد: (۱) حالت درون‌حافظه‌ای سالم می‌ماند،
+   (۲) پرچم خطا روشن می‌شود و یک‌بار به کاربر خبر داده می‌شود، (۳) صف طبق
+   تصمیم سرور عادی تسویه می‌شود — وگرنه پرتابِ اینجا همان ردشده‌ها را در صف
+   نگه می‌داشت و در تلاش بعدی ردیف بررسی تکراری می‌ساخت. */
+function saveReview() {
+  try {
+    localStorage.setItem('payesh.review', JSON.stringify(S.review));
+    S.reviewStorageError = false;
+    return true;
+  } catch (e) {
+    if (!S.reviewStorageError && typeof toast === 'function')
+      toast('فهرست بررسی در حافظهٔ دستگاه ثبت نشد — فضای دستگاه را بررسی کنید', 'err');
+    S.reviewStorageError = true;
+    return false;
+  }
+}
+/* ردیف ۲۳۹-الف: ورودِ بررسی فقط یک‌بار به‌ازای هر (نوع، uid) — تلاش دوبارهٔ
+   flush نباید ردیف تکراری بسازد. */
+function pushReview(entry) {
+  if (!entry || !entry.uid) return;
+  if (S.review.some(r => r.kind === entry.kind && r.uid === entry.uid)) return;
+  S.review.push(entry);
+}
 
 /* F‑01: پاک‌سازی یک‌بارهٔ رمزهای خامِ کش‌شده از نسخه‌های قبلی */
 (function purgeCachedPasswords() {
@@ -793,11 +829,16 @@ async function pullAll() {
   }
   if (serverTime && consumed) {
     S.lastSync = serverTime;
-    localStorage.setItem('payesh.sync_at', serverTime);
-    /* مکان‌نمای مصرف‌شده تا server_time جلو رفت؛ id از صفر شروع می‌شود */
-    localStorage.setItem('payesh.sync_id', '0');
-    if (lastEtag) localStorage.setItem('payesh.pull_etag', JSON.stringify({ since: serverTime, since_id: 0, etag: lastEtag }));
-    else localStorage.removeItem('payesh.pull_etag');
+    /* ردیف ۲۳۹-الف: مکان‌نمای همگام‌سازی فقط بهترین‌تلاش؛ پرتاب حافظهٔ پر اینجا
+       نباید چرخهٔ pull را بشکند (حالت درون‌حافظه‌ای سالم است و داده فقط
+       دوباره می‌آید، نه گم می‌شود). */
+    try {
+      localStorage.setItem('payesh.sync_at', serverTime);
+      /* مکان‌نمای مصرف‌شده تا server_time جلو رفت؛ id از صفر شروع می‌شود */
+      localStorage.setItem('payesh.sync_id', '0');
+      if (lastEtag) localStorage.setItem('payesh.pull_etag', JSON.stringify({ since: serverTime, since_id: 0, etag: lastEtag }));
+      else localStorage.removeItem('payesh.pull_etag');
+    } catch (e) { /* حافظهٔ پر: تلاش بعدی از مکان‌نمای کهنه می‌پرسد */ }
   }
   saveCache();
   return true;
@@ -843,12 +884,15 @@ async function flushQueue() {
       if (rejected.length) {
         const dead = new Set(rejected.map(x => x.uid));
         for (const r of rejected) {
-          S.review.push({
+          const entry = {
             kind: 'rejected', uid: r.uid, error: r.error || 'rejected',
             local: batch.find(op => op.uid === r.uid) || null,
             conflict_id: r.conflict_id == null ? null : r.conflict_id,
             at: new Date().toISOString(), status: 'needs_review',
-          });
+          };
+          /* dedupe درون‌خطی (همان قرارداد pushReview) — در برش‌های vm هم بدون
+             وابستگی به تعریف بیرونی کار می‌کند و تلاش دوباره ردیف تکراری نمی‌سازد */
+          if (!S.review.some(rv => rv.kind === entry.kind && rv.uid === entry.uid)) S.review.push(entry);
         }
         saveReview();
         S.queue = S.queue.filter(op => !dead.has(op.uid));
@@ -863,13 +907,15 @@ async function flushQueue() {
              نسخهٔ محلی در فهرست «نیازمند بررسی» برای تصمیم مجاز نگه داشته
              می‌شود و هیچ‌گاه خودکار «حل‌شده» به حساب نمی‌آید. */
           const local = batch.find(op => op.uid === c.uid) || null;
-          S.review.push({
+          const entry = {
             kind: 'conflict', uid: c.uid, conflict_id: c.conflict_id == null ? null : c.conflict_id,
             collection: c.collection, id: c.id,
             server_version: c.server_version,
             local: local ? local.data : null, server: c.server || null,
             at: new Date().toISOString(), status: 'needs_review',
-          });
+          };
+          /* dedupe درون‌خطی — همان قرارداد pushReview (بدون وابستگی به برش بیرونی) */
+          if (!S.review.some(rv => rv.kind === entry.kind && rv.uid === entry.uid)) S.review.push(entry);
           if (c.server) {
             if (!S.data[c.collection]) S.data[c.collection] = new Map();
             S.data[c.collection].set(Number(c.id), c.server);
