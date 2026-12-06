@@ -5888,6 +5888,11 @@ async function waitFor(fn, ms = 15000) {
     });
 
   await test('ردیف ۲۳۰: ممیزی مستقل عملکرد، دوام retry، جداسازی کلید و صف انتشار', () => require('./performance-audit-230.cjs').main());
+  await test('ردیف ۲۳۳: بازبینی امنیت نوشتن کور و آینهٔ عملیات تأییدشده', () => {
+    const { spawnSync } = require('child_process');
+    const r = spawnSync(process.execPath, ['--experimental-sqlite', '--disable-warning=ExperimentalWarning', '--test', path.join(ROOT, 'tests/blind-write-security-233.cjs'), path.join(ROOT, 'tests/mirror-accepted-233.cjs')], { encoding: 'utf8', cwd: ROOT, timeout: 120000 });
+    assert.strictEqual(r.status, 0, (r.stdout || '') + (r.stderr || ''));
+  });
 
   /* ── ردیف ۱۵۲: پشتیبانی — پیام و گزارش مشکل کاربران به مالک (سرور مدرسه ← صندوقچه ← پنل مالک) ── */
   await test('ردیف ۱۵۲: پشتیبانی — تیکت مهرشده در صندوقچه، صف ارسال بی‌گم‌شدن، ادغام پاسخ مالک، پیش از دروازهٔ اشتراک (۶ بررسی)',

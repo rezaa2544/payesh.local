@@ -1,6 +1,6 @@
 {
   "version": "1.3.9",
-  "built_at": "2026-12-06T12:27:35.169Z",
+  "built_at": "2026-12-06T15:19:11.267Z",
   "notes": [
     "افزایش اطمینان همگام‌سازی: رسید پایدار عملیات تکراری، جداسازی کلید درخواست، حل تعارض یکپارچه، بازیابی ارسال جانبی و جلوگیری از حذف تغییرات فاقد تأیید سرور.",
     "بهبود محاسبهٔ محدودهٔ دسترسی با ابطال فوری پس از تغییر عضویت؛ هشدار روشن در خطای ذخیرهٔ محلی و حفظ نسخهٔ عملیات نیازمند بررسی."
@@ -468,8 +468,8 @@
     {
       "path": "server/mirror-delivery.js",
       "kind": "server",
-      "sha256": "972f897599d7046f17a20c6dd201a2bd82b077d815f8f2991ef7acdc99835ac8",
-      "size": 3054
+      "sha256": "9ec40635b2244a0e67ff7ee1cb92540b6a37566cac90ac8789d0fb638b7f007d",
+      "size": 3675
     },
     {
       "path": "server/mirror.js",
@@ -480,8 +480,8 @@
     {
       "path": "server/outbox.js",
       "kind": "server",
-      "sha256": "c5d177a92cac1ce469390f6cd078564a7421c34edc4bd3af437ce09768910267",
-      "size": 35977
+      "sha256": "27a05edbd5f6ad7eb6f6b53dec8365f24666bef22330f7e4892a56eb543aeb62",
+      "size": 36076
     },
     {
       "path": "server/parent-msgs.js",
@@ -654,8 +654,8 @@
     {
       "path": "server/sync.js",
       "kind": "server",
-      "sha256": "a4fcd094dc7d5726d93ccf29b2418f6a32dcecfcd1265e1c18fb78cf618c41b8",
-      "size": 41401
+      "sha256": "a64fd7f4c269509f36060350b893d49710d2a23f22e79e4eb7de79eec9ae4507",
+      "size": 42080
     },
     {
       "path": "server/tenancy.js",
@@ -747,6 +747,6 @@
     "server": 84
   },
   "client_size": 1910385,
-  "server_size": 1403915,
-  "total_size": 3314300
+  "server_size": 1405314,
+  "total_size": 3315699
 }

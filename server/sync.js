@@ -478,6 +478,7 @@ function push(store, actor, body, ctx = {}) {
   const applied = [];
   const conflicts = [];
   const rejected = [];
+  const mirrorAccepted = [];
   for (const op of ops) {
     const uid = String(op && op.uid || '');
     if (!uid || uid.length > 80) { rejected.push({ uid, error: 'bad_uid' }); continue; }
@@ -493,6 +494,7 @@ function push(store, actor, body, ctx = {}) {
     const markApplied = ack => {
       store.syncMark(uid, actor.user.id, { fingerprint: fingerprint(op), ack });
       applied.push(Object.assign({ uid }, ack));
+      mirrorAccepted.push({ op, ack });
     };
 
     const type = op.type === 'del' ? 'del' : 'put';
@@ -505,6 +507,12 @@ function push(store, actor, body, ctx = {}) {
           !policy.teacherCanDelete(store, actor.user, role, collection, existing)) {
         const c = noteRejected(store, actor, ctx, { collection, record_id: op.id, local: incoming, server: existing, reason: 'role_denied' });
         rejected.push({ uid, error: 'role_denied', conflict_id: c.id }); continue;
+      }
+      // A blind writer may delete a known current revision, but must never
+      // receive a conflict containing a row they cannot read.
+      if (!policy.canReadFor(authUser, collection) &&
+          (op.base_version == null || Number(op.base_version) !== existing._version)) {
+        rejected.push({ uid, error: 'conflict_unreadable' }); continue;
       }
       /* ردیف ۴۱ — حذف در برابر ویرایش: اگر نسخهٔ سرور بعد از نسخه‌ای که
          حذف‌کننده می‌شناخت عوض شده باشد، حذف خودکار مجاز نیست؛ ردیف
@@ -547,7 +555,9 @@ function push(store, actor, body, ctx = {}) {
     // an existing row outside the actor's current scope. Validation ordering for
     // authorized stale edits is otherwise unchanged (the native contract).
     if (!policy.canWriteFor(authUser, collection)) { rejected.push({ uid, error: 'role_denied' }); continue; }
-    if (existing && (!policy.canReadFor(authUser, collection) || !policy.rowInScope(scopeForWrite(), collection, existing))) {
+    const blindNoteWrite = role === 'manager' && collection === 'counselor_notes';
+    const canReadExisting = policy.canReadFor(authUser, collection);
+    if (existing && ((!canReadExisting && !blindNoteWrite) || !policy.rowInScope(scopeForWrite(), collection, existing))) {
       rejected.push({ uid, error: 'out_of_scope' }); continue;
     }
 
@@ -558,6 +568,7 @@ function push(store, actor, body, ctx = {}) {
       const verifierOnly = Object.keys(incoming).length > 0 && Object.keys(incoming).every(k => k === '__password_verifier');
       const stale = base == null || (base !== existing._version && !(base === 0 && verifierOnly));
       if (stale) {
+        if (!canReadExisting) { rejected.push({ uid, error: 'conflict_unreadable' }); continue; }
         /* ردیف ۴۱: تصمیم طبقه‌بندی‌شده بر اساس قواعد دامنه.
            فقط فیلدهای «auto» ادغام می‌شوند؛ هر فیلد حساس ⇒ تعارض. */
         const d = convergence.decide({
@@ -680,7 +691,7 @@ function push(store, actor, body, ctx = {}) {
     markApplied({ id: saved.id, version: saved._version });
   }
 
-  require('./mirror-delivery').enqueue(store, actor, ops, applied, ctx);
+  require('./mirror-delivery').enqueue(store, actor, mirrorAccepted, ctx);
   const out = { ok: true, schema_version: SCHEMA_VERSION, server_time: nowISO(), applied, conflicts, rejected };
   if (idemKey) { out.idempotency_key = idemKey; idemRemember(store, boundKey, out, requestHash); }
   return out;
