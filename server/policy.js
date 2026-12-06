@@ -313,7 +313,10 @@ function cloneScope(s) {
   return out;
 }
 function buildScope(store, user) {
-  if (!store.permissionRevision || store.closed || store._txDeferWrites || typeof store.db?.isTransaction !== 'boolean' || store.db.isTransaction || permRole(user?.role) === 'manager') return computeScope(store,user);
+  /* درون تراکنش کش نمی‌خوانیم (rollback ممکن است همان revision را دوباره
+     استفاده کند): رهگیری Store-سطح (db.js: _rawTxDepth — سازگار با همهٔ
+     نسخه‌های ۲۲.x، بازبینی مستقل ۲۳۹) + سیگنال بومی وقتی هست. */
+  if (!store.permissionRevision || store.closed || store._txDeferWrites || store._rawTxDepth > 0 || store.db?.isTransaction === true || permRole(user?.role) === 'manager') return computeScope(store,user);
   const revision = store.permissionRevision(), key = JSON.stringify(user), now=Date.now();
   let cache = scopeCaches.get(store);
   if (!cache || cache.revision !== revision) { cache={revision,entries:new Map(),rebuilding:new Set()};scopeCaches.set(store,cache); }

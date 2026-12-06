@@ -565,12 +565,9 @@ function saveReview() {
   }
 }
 /* ردیف ۲۳۹-الف: ورودِ بررسی فقط یک‌بار به‌ازای هر (نوع، uid) — تلاش دوبارهٔ
-   flush نباید ردیف تکراری بسازد. */
-function pushReview(entry) {
-  if (!entry || !entry.uid) return;
-  if (S.review.some(r => r.kind === entry.kind && r.uid === entry.uid)) return;
-  S.review.push(entry);
-}
+   flush نباید ردیف تکراری بسازد. قرارداد در flushQueue «درون‌خطی» اعمال
+   می‌شود (برش‌های vm بدون وابستگی به تعریف بیرونی؛ بازبینی مستقل ۲۳۹، ج۴)
+   — تابع جدا نگه‌داشته نشد تا دو پیاده‌سازی موازی واگرا نشوند. */
 
 /* F‑01: پاک‌سازی یک‌بارهٔ رمزهای خامِ کش‌شده از نسخه‌های قبلی */
 (function purgeCachedPasswords() {

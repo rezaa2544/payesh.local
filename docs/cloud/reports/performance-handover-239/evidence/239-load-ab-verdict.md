@@ -40,3 +40,29 @@ node --experimental-sqlite --disable-warning=ExperimentalWarning harness/target.
 node --experimental-sqlite --disable-warning=ExperimentalWarning harness/highconc.cjs
 # پروب‌های این مأموریت: scope-probe، pull-timing (توضیح در گزارش همین پوشه)
 ```
+
+## ضمیمهٔ خامِ همین مأموریت (لاگ‌های کنار این سند)
+
+- `239-audit-22.23.5.log` — باتری audit روی Node 22.23.5 (داکر رسمی): **passed=32 failed=0**
+- `239-audit-22.5.0.log` — همان باتری روی Node 22.5.0 (داکر رسمی): **passed=32 failed=0**
+- `239-security-mirror-22.5.0.log` — امنیت نوشتن کور + آینهٔ پذیرفته روی 22.5.0: **pass 9 / fail 0**
+- `239-node225-get-behavior.log` — اثبات رفتاری: روی Node 22.5.0، `get()` برای «بدون ردیف»
+  آبجکتِ همه-nullِ «راست» می‌دهد (`{"x":null}`، truthy=true) — ریشهٔ ۱۷ شکست تاریخی audit در ۲۲.۵
+  و مبنای `_oneOrNull` در `server/db.js`.
+
+## پیگیری بازبینی مستقل (۲۰۲۶-۱۲-۰۷)
+
+بازبینی مدل دوم (فقط‌خواندنی) چهار رفع را تأیید کرد و دو یافتهٔ آزمونی داشت که هر دو بسته شد:
+
+- **ی۱**: `tests/review-quota-239.js` به `tests/run.js` وصل شد (الگوی `main` + گارد `require.main`)
+  — دیگر یتیم نیست و در `npm test` اجرا می‌شود.
+- **ی۲**: آزمون پیرسازی پنجرهٔ SWR به باتری audit اضافه شد (با جاسوسی `byRef` و خم‌کردن `Date.now`):
+  در پنجرهٔ ۳۰–۱۲۰ثانیه «کهنه» بی‌بازخوانی سرو می‌شود، بازسازی پس‌زمینه واقعاً `computeScope`
+  می‌راند، پس از ۱۲۰ثانیه مسیر سرد، و تغییر عضویت همان لحظه ابطال می‌کند — جهش‌کُش.
+- **ج۱**: `hasChangesBeyond` هم از `_oneOrNull` گذشت (میان‌بُر ۳۰۴ روی Nodeهای متأثر برقرار است).
+- **ج۲**: `status(store,{stale:false})` سبک برای مسیر داغ enqueue؛ تجمیع stale فقط در `/api/health`.
+- **ج۳**: پرچم `reviewStorageError` در نشانگر همگام‌سازی (`pages.js`) رندر می‌شود + آزمون.
+- **ج۴**: `pushReview` دوگانه حذف شد (قرارداد فقط درون‌خطی در flushQueue).
+- اثر جانبی سازگاری: `DatabaseSync.isTransaction` در برخی ۲۲.x نیست؛ رهگیری تراکنشِ خام
+  (`_rawTxDepth` در `db.js`) جایگزین نقطهٔ واحد شد — کش اسکوپ اکنون روی همهٔ نسخه‌های اعلام‌شده
+  فعال و در تراکنش همیشه دور زده می‌شود (آزمون پیرسازی روی هر دو موتور سبز).

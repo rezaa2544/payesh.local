@@ -68,6 +68,26 @@ class Store {
     this._stmtCache = new Map();
     this._stmtCacheMiss = 0;
     this._stmtCacheHit = 0;
+    /* ردیف ۲۳۹-ب (بازبینی مستقل): رهگیری تراکنشِ خام در سطح Store —
+       `DatabaseSync.isTransaction` در برخی Nodeهای ۲۲.x (اثبات: ۲۲.۵.۰)
+       وجود ندارد و گارد «کش را درون تراکنش نخوان» در آن‌ها هرگز فعال
+       نمی‌شد. exec برای BEGIN/COMMIT/ROLLBACK/END شمارندهٔ عمق نگه می‌دارد؛
+       باWriteTx (که خودش از db.exec می‌گذرد) و exec خام هر دو پوشش دارند.
+       سیاست نقطهٔ واحد: buildScope از `_rawTxDepth>0` استفاده می‌کند. */
+    this._rawTxDepth = 0;
+    const rawExec = this.db.exec.bind(this.db);
+    this.db.exec = (sql, ...a) => {
+      const s = String(sql == null ? '' : sql).trim().toUpperCase();
+      if (s === 'BEGIN' || s.startsWith('BEGIN ') || s === 'SAVEPOINT' || s.startsWith('SAVEPOINT ')) rawExec(sql, ...a);
+      else {
+        const out = rawExec(sql, ...a);
+        if (s === 'COMMIT' || s.startsWith('COMMIT ') || s === 'END' || s.startsWith('END ') || s.startsWith('RELEASE ')) this._rawTxDepth = Math.max(0, this._rawTxDepth - 1);
+        else if (s === 'ROLLBACK' || s.startsWith('ROLLBACK ')) this._rawTxDepth = Math.max(0, this._rawTxDepth - 1);
+        return out;
+      }
+      this._rawTxDepth++;
+      return undefined;
+    };
     this.db.exec(`
       PRAGMA journal_mode = WAL;
       PRAGMA synchronous = FULL;
@@ -321,10 +341,10 @@ class Store {
   hasChangesBeyond(collections, since, sinceId) {
     if (!Array.isArray(collections) || !collections.length) return false;
     const ph = collections.map(() => '?').join(',');
-    const row = this._p(
+    const row = this._oneOrNull(this._p(
       `SELECT 1 AS x FROM records WHERE collection IN (${ph})
        AND (updated_at > ? OR (updated_at = ? AND id > ?)) LIMIT 1`
-    ).get(...collections, since, since, sinceId == null ? 0 : Number(sinceId));
+    ).get(...collections, since, since, sinceId == null ? 0 : Number(sinceId)));
     return !!row;
   }
 

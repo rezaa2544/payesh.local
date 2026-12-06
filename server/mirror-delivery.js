@@ -9,18 +9,22 @@ function destination(cfg){return crypto.createHash('sha256').update(JSON.stringi
 /* ردیف ۲۳۹-ج: وضعیت صف باید «مقصدِ گیرکرده» را صریح بگوید — payloadهای
    مقصد قدیمی سقف ۱۰۲۴/۶۴MiB را پر می‌کنند و بدون هشدار، backpressure
    نوشتن‌ها را می‌بندد. سیاست: هیچ حذف خاموشی نیست؛ با بازگشت پیکربندیِ
-   قدیمی همان payloadها FIFO تحویل می‌شوند؛ هشدار در status و /api/health. */
-function status(store){
-  const cfg=s3.saved(store);
+   قدیمی همان payloadها FIFO تحویل می‌شوند؛ هشدار در status و /api/health.
+   stale=true فقط برای سطوح مشاهده (/api/health) — مسیر داغ enqueue با
+   stale=false از تجمیع اضافه می‌گذرد (بازبینی مستقل ۲۳۹، ج۲). */
+function status(store,{stale=true}={}){
   const r=store._p('SELECT COUNT(*) AS jobs,COALESCE(SUM(length(CAST(payload AS BLOB))),0) AS bytes FROM mirror_delivery').get();
   const out={jobs:Number(r.jobs),bytes:Number(r.bytes)};
-  if(cfg&&cfg.enabled){
-    const cur=destination(cfg);
-    const s=store._p('SELECT COUNT(*) AS jobs,COALESCE(SUM(length(CAST(payload AS BLOB))),0) AS bytes FROM mirror_delivery WHERE destination<>?').get(cur);
-    out.stale_jobs=Number(s.jobs);out.stale_bytes=Number(s.bytes);
-    if(out.stale_jobs>0)out.destination_changed=true;
-  }else{out.stale_jobs=0;out.stale_bytes=0;}
-  out.capacity={jobs:out.jobs+'/'+MAX_JOBS,bytes:out.bytes+'/'+MAX_BYTES};
+  if(stale){
+    const cfg=s3.saved(store);
+    if(cfg&&cfg.enabled){
+      const cur=destination(cfg);
+      const s=store._p('SELECT COUNT(*) AS jobs,COALESCE(SUM(length(CAST(payload AS BLOB))),0) AS bytes FROM mirror_delivery WHERE destination<>?').get(cur);
+      out.stale_jobs=Number(s.jobs);out.stale_bytes=Number(s.bytes);
+      if(out.stale_jobs>0)out.destination_changed=true;
+    }else{out.stale_jobs=0;out.stale_bytes=0;}
+    out.capacity={jobs:out.jobs+'/'+MAX_JOBS,bytes:out.bytes+'/'+MAX_BYTES};
+  }
   return out;
 }
 function enqueue(store,actor,accepted,ctx={}){
@@ -39,7 +43,7 @@ function enqueue(store,actor,accepted,ctx={}){
  const chunks=outbox.chunkItems(items,{maxItemBytes:MAX_MIRROR_ITEM,maxEnvelopeBytes:MAX_MIRROR_ITEM});
  if(chunks.reduce((n,c)=>n+c.length,0)!==items.length)throw Error('mirror_item_too_large');
  const rows=chunks.map(items=>({name:'durable-'+crypto.randomUUID()+'.json',payload:JSON.stringify(outbox.buildEnvelope(store,{user:actor.user,device:ctx.device_id||actor.device?.id||'server',items}))}));
- const st=status(store),bytes=rows.reduce((n,r)=>n+Buffer.byteLength(r.payload),0);
+ const st=status(store,{stale:false}),bytes=rows.reduce((n,r)=>n+Buffer.byteLength(r.payload),0);
  if(st.jobs+rows.length>MAX_JOBS||st.bytes+bytes>MAX_BYTES)throw Error('mirror_delivery_backpressure');
  for(const row of rows)store._p('INSERT INTO mirror_delivery(name,destination,payload) VALUES(?,?,?)').run(row.name,destination(cfg),row.payload);
  return rows.length;

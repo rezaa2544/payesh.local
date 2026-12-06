@@ -54,7 +54,7 @@ function makeCtx(opts) {
   return c;
 }
 
-(async function main() {
+async function main() {
   console.log('REVIEW-QUOTA-239');
   await A('FA-01 حافظهٔ پر در saveReview: flush نمی‌شکند و ردشده در صف تسویه می‌شود', async () => {
     const c = makeCtx();
@@ -149,4 +149,8 @@ function makeCtx(opts) {
   });
   console.log('REVIEW-QUOTA-239 passed=' + passed + ' failures=' + failed);
   process.exitCode = failed ? 1 : 0;
-})();
+}
+
+/* هم‌اجرا مستقل و هم require از tests/run.js (ردیف ۲۳۹-الف — بسته به باتری) */
+if (require.main === module) main();
+else module.exports = { main };

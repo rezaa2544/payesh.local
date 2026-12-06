@@ -103,6 +103,26 @@ async function main(){let passed=0,failed=0;
   const S={queue:[{...op('conflict-a','نسخهٔ محلی'),id:9},{...op('later-b','ثبت بعدی'),id:9}],data:{announcements:new Map()},review:[],syncing:false};const context={S,_stateBlocked:false,PHONE_MODE:false,BUNDLED:false,outboxInstance:async()=>null,api:async()=>({ok:true,applied:[],conflicts:[{uid:'conflict-a',collection:'announcements',id:9,server:{title:'سرور'}}],rejected:[]}),saveReview(){},saveQueue(){},saveCache(){},toast(){},fa:String,console};
   vm.createContext(context);vm.runInContext(code,context);await context.flushQueue();assert.deepEqual(S.queue.map(o=>o.uid),['later-b']);assert.equal(S.review[0].local.title,'نسخهٔ محلی');
  });
+ await test('پنجرهٔ کهنگی کش اسکوپ: در ۳۰–۱۲۰ثانیه «کهنه» بی‌بازخوانی سرو و بازسازی پس‌زمینه می‌رود؛ پس از ۱۲۰ثانیه مسیر سرد و با تغییر عضویت ابطال فوری',async()=>{const f=fixture();try{
+  const policy=require(path.join(ROOT,'server/policy'));const u={id:77,role:'parent',active:true};f.store.insert('parent_links',{parent_id:77,student_id:51});
+  const byRef=f.store.byRef.bind(f.store);let reads=0;f.store.byRef=(...a)=>{reads++;return byRef(...a);};
+  const realNow=Date.now;
+  try {
+    const fresh=policy.buildScope(f.store,u);assert.ok(fresh.studentIds.has(51));const freshReads=reads;
+    Date.now=()=>realNow()+45000;                                    /* پنجرهٔ ۳۰–۱۲۰ثانیه: کهنه */
+    const stale=policy.buildScope(f.store,u);                        /* از کش سرو می‌شود، بی‌بازخوانی */
+    assert.equal(reads,freshReads,'کهنه بدون بازخوانی سرو شد');assert.ok(stale.studentIds.has(51));
+    await new Promise(r=>setImmediate(()=>setImmediate(r)));          /* بازسازی پس‌زمینه یک‌بار رانده شد */
+    assert.ok(reads>freshReads,'بازسازی پس‌زمینه واقعاً computeScope را رانده است');
+    Date.now=()=>realNow()+130000;                                    /* پس از انقضای کامل: مسیر سرد همزمان */
+    const cold=policy.buildScope(f.store,u);
+    assert.ok(cold.studentIds.has(51),'مسیر سرد اسکوپ درست می‌دهد');
+    Date.now=realNow;                                                 /* بازگشت ساعت: تغییر عضویت ⇒ ابطال فوری (نه کهنه) */
+    f.store.insert('parent_links',{parent_id:77,student_id:52});
+    const renewed=policy.buildScope(f.store,u);
+    assert.ok(renewed.studentIds.has(52),'تغییر عضویت همان لحظه دیده می‌شود');assert.ok(renewed.studentIds.has(51));
+  } finally { Date.now=realNow; }
+ }finally{f.close();}});
  await test('کش اسکوپ، خواندن تکراری را حذف و تغییر عضویت و SQL خام را فوری می‌بیند',()=>{const f=fixture();try{
   const policy=require(path.join(ROOT,'server/policy'));const student=f.store.insert('users',{role:'student',active:true,class_id:1});const parent=f.store.insert('users',{role:'parent',active:true});const link=f.store.insert('parent_links',{parent_id:parent.id,student_id:student.id});
   assert.equal(policy.buildScope(f.store,parent).studentIds.has(student.id),true);const byRef=f.store.byRef.bind(f.store);let reads=0;f.store.byRef=(...a)=>{reads++;return byRef(...a);};policy.buildScope(f.store,parent);if(typeof f.store.db.isTransaction==='boolean')assert.equal(reads,0);
@@ -128,7 +148,7 @@ async function main(){let passed=0,failed=0;
   const vm=require('node:vm'),src=fs.readFileSync(path.join(ROOT,'client/app.js'),'utf8'),code=src.slice(src.indexOf('function mirrorQueue()'),src.indexOf('/* افزودن یک عملیات'));let active=0,max=0,calls=0;const S={queue:[op('serial-1'),op('serial-2')]};const c={S,localStorage:{setItem(){}},outboxInstance:async()=>({enqueue:async()=>{calls++;active++;max=Math.max(max,active);await new Promise(r=>setTimeout(r,2));active--;return {ok:true};},stats:async()=>({active:2})}),toast(){}};vm.createContext(c);vm.runInContext(code,c);const saves=[c.saveQueue(),c.saveQueue(),c.saveQueue()];assert.equal(S.queueSaving,true);assert.ok((await Promise.all(saves)).every(Boolean));assert.equal(max,1);assert.ok(calls<=4);assert.equal(S.queueSaving,false);assert.equal(S.queueStorageError,false);
  });
  await test('نشانگر وب در شکست ذخیره یا پیش از commit ادعای ذخیرهٔ محلی ندارد',()=>{
-  const vm=require('node:vm'),src=fs.readFileSync(path.join(ROOT,'client/pages.js'),'utf8'),code=src.slice(src.indexOf('function syncStatePillHtml()'),src.indexOf('function offlineBarHtml()'));const S={user:{id:1},queue:[{}],online:false,queueStorageError:true};const c={S,fa:String};vm.createContext(c);vm.runInContext(code,c);assert.ok(c.syncStatePillHtml().includes('data-sync-state="storage-error"'));S.queueStorageError=false;S.queueSaving=true;assert.ok(c.syncStatePillHtml().includes('data-sync-state="saving"'));
+  const vm=require('node:vm'),src=fs.readFileSync(path.join(ROOT,'client/pages.js'),'utf8'),code=src.slice(src.indexOf('function syncStatePillHtml()'),src.indexOf('function offlineBarHtml()'));const S={user:{id:1},queue:[{}],online:false,queueStorageError:true};const c={S,fa:String};vm.createContext(c);vm.runInContext(code,c);assert.ok(c.syncStatePillHtml().includes('data-sync-state="storage-error"'));S.queueStorageError=false;S.reviewStorageError=true;assert.ok(c.syncStatePillHtml().includes('data-sync-state="storage-error"'),'خطای ذخیرهٔ بررسی هم نشانگر دارد');S.reviewStorageError=false;S.queueSaving=true;assert.ok(c.syncStatePillHtml().includes('data-sync-state="saving"'));
  });
  await test('رسید میراثی بدون شناسه، ساخت محلی را تأیید نهایی و حذف نمی‌کند',async()=>{
   const vm=require('node:vm'),src=fs.readFileSync(path.join(ROOT,'client/app.js'),'utf8'),code=src.slice(src.indexOf('async function flushQueue()'),src.indexOf('async function pushQueueToOutbox()'));const S={queue:[{...op('legacy-create'),localId:-1}],data:{},review:[],syncing:false};const c={S,_stateBlocked:false,PHONE_MODE:false,BUNDLED:false,outboxInstance:async()=>null,api:async()=>({ok:true,applied:[{uid:'legacy-create',duplicate:true}]}),remapLocal(){throw Error('invalid mapping');},saveReview(){},saveQueue:async()=>true,saveCache(){},toast(){},fa:String,console};vm.createContext(c);vm.runInContext(code,c);const r=await c.flushQueue();assert.equal(S.queue.length,1);assert.equal(r.pushed,0);
