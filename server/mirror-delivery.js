@@ -37,7 +37,7 @@ async function flush(store,{put=s3.put,limit=8}={}){
    // Retain old-destination payloads without ever sending them to a new bucket;
    // they remain bounded and become deliverable if the old configuration returns.
    const row=store._p('SELECT name,destination,payload FROM mirror_delivery WHERE destination=? ORDER BY rowid LIMIT 1').get(destination(cfg));
-   if(!row){const old=store._p('SELECT 1 AS pending FROM mirror_delivery LIMIT 1').get();return old?{sent,blocked:'destination_changed'}:{sent};}
+   if(!row||row.name==null){const old=store._p('SELECT 1 AS pending FROM mirror_delivery LIMIT 1').get();return old&&old.pending!=null?{sent,blocked:'destination_changed'}:{sent};}
    await put(cfg,String(cfg.prefix||'payesh/')+'outbox/pending/'+row.name,row.payload);
    if(store.closed)break;
    store._p('DELETE FROM mirror_delivery WHERE name=?').run(row.name);sent++;
