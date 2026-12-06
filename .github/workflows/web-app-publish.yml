@@ -49,14 +49,15 @@ env:
 
 jobs:
   publish:
+    environment: devops-production
     name: Publish the school app (browser edition) to app.payeshschool.ir
     if: >-
-      github.event_name == 'workflow_dispatch' || (
+      (github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/main') || (
       github.event.workflow_run.conclusion == 'success' &&
       github.event.workflow_run.event == 'push' &&
       github.event.workflow_run.head_branch == 'main')
     runs-on: ubuntu-latest
-    timeout-minutes: 30
+    timeout-minutes: 120
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -84,6 +85,14 @@ jobs:
           fi
           echo "id=$id" >> "$GITHUB_OUTPUT"; echo "num=$num" >> "$GITHUB_OUTPUT"
           echo "win32-edition run $id (#$num)"
+      - name: Admit only the verified source run at current main
+        env:
+          GH_TOKEN: ${{ github.token }}
+          SOURCE_RUN: ${{ steps.src.outputs.id }}
+        run: |
+          set -euo pipefail
+          sha=$(gh api "repos/$GITHUB_REPOSITORY/actions/runs/$SOURCE_RUN" --jq .head_sha)
+          node tools/devops/wait-release.mjs "$sha"
       - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
         with:
           name: web32-web

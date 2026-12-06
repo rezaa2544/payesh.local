@@ -23,19 +23,7 @@ name: win32-edition
 on:
   push:
     branches: [main, 'arena/**', 'hermes/**']
-    paths:
-      - 'apps/payesh/**'
-      - 'tools/web32/**'
-      - 'tools/owner-update-manifest.mjs'
-      - 'tools/native-independence-gate.mjs'
-      - 'install/windows/data-service/**'
-      - '.github/workflows/win32-edition.yml'
   pull_request:
-    paths:
-      - 'apps/payesh/**'
-      - 'tools/web32/**'
-      - 'install/windows/data-service/**'
-      - '.github/workflows/win32-edition.yml'
   workflow_dispatch:
 
 permissions:

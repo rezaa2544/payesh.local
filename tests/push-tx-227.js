@@ -222,6 +222,9 @@ function commitCounter(store) {
 
   /* ── ب) تجمیع last_seen ───────────────────────────────────────────── */
   {
+    const RealDate = global.Date; let clockMs = RealDate.now();
+    global.Date = class extends RealDate { constructor(...args) { super(...(args.length ? args : [clockMs])); } static now() { return clockMs; } };
+    try {
     const fx = freshSchool();
     const countCommits = commitCounter(fx.store);
     /* دستگاه و نشست، جدول‌های مستقل‌اند (نه جدول عمومی records) — مستقیم */
@@ -242,11 +245,16 @@ function commitCounter(store) {
     const after3 = fx.store.db.prepare('SELECT last_seen_at FROM devices WHERE id=?').get('dev-ls').last_seen_at;
     check('PT-11', !!s1 && after1 !== before && after3 === after1 && countCommits() === c1,
       'before=' + before + ' after1=' + after1 + ' after3=' + after3 + ' commits=' + (countCommits() - c1));
-    /* PT-12 — پنجرهٔ گذشته (ریست حافظه) ⇒ دوباره می‌نویسد */
+    /* ساعت کنترل‌شده؛ ریست در همان پنجره نیز باید نوشتن تازه ایجاد کند. */
+    clockMs += 1;
+    /* PT-12 — ریست حافظه ⇒ دوباره می‌نویسد */
     auth._lastSeenReset(fx.store);
     auth.verifySession(fx.store, token);
     const afterReset = fx.store.db.prepare('SELECT last_seen_at FROM devices WHERE id=?').get('dev-ls').last_seen_at;
     check('PT-12', afterReset !== after1, 'afterReset=' + afterReset);
+    clockMs += auth.LAST_SEEN_WRITE_MS + 1;
+    auth.verifySession(fx.store, token);
+    check('PT-12a', fx.store.db.prepare('SELECT last_seen_at FROM devices WHERE id=?').get('dev-ls').last_seen_at !== afterReset, 'پنجرهٔ واقعیِ ۶۰ ثانیه بدون ریست');
     /* PT-13 — ابطال دستگاه بی‌درنگ */
     identity.revokeDevice(fx.store, 'dev-ls', 'manager');
     const s2 = auth.verifySession(fx.store, token);
@@ -257,6 +265,7 @@ function commitCounter(store) {
     const cap = identity.checkCap(fx.store, fx.manager, { staleDays: 30, cap: 10 }, '127.0.0.1');
     const dev = fx.store.db.prepare('SELECT revoked_at FROM devices WHERE id=?').get('dev-ls');
     check('PT-14', cap === null && dev.revoked_at, 'cap=' + JSON.stringify(cap) + ' revoked_at=' + dev.revoked_at);
+    } finally { global.Date = RealDate; }
   }
 
   /* ── ج) پیوند ولی با ایندکس ───────────────────────────────────────── */

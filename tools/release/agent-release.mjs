@@ -2,6 +2,7 @@
 // Agent-only release validation/publication. Uses the Releases API, NEVER the Actions API.
 // Existing client URLs and schemas stay unchanged. Validate ALL channels before any write.
 import fs from 'node:fs';
+import { spawnSync } from 'node:child_process';
 import path from 'node:path';
 import crypto from 'node:crypto';
 import zlib from 'node:zlib';
@@ -185,6 +186,10 @@ export class GitHub {
 }
 export async function publish(stage, api, { validated, webPublish, expectedCommit } = {}) {
   const v = validated || validateStage(stage), r = v.receipt;
+  if (api instanceof GitHub) {
+    const admission=spawnSync(process.execPath,[path.join(ROOT,'tools/devops/wait-release.mjs'),r.commit],{cwd:ROOT,env:{...process.env,GITHUB_REPOSITORY:REPO,GH_TOKEN:api.token},stdio:'inherit'});
+    assert(admission.status===0,'Central DevOps release admission refused');
+  }
   if (expectedCommit) assert(expectedCommit === r.commit, 'Release is not the expected source commit');
   // Read every live channel BEFORE any mutation; network/auth failures never mean build zero.
   const releases = new Map();

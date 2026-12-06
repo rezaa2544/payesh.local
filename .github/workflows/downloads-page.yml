@@ -27,6 +27,7 @@ concurrency:
 
 jobs:
   page:
+    environment: devops-production
     name: «دانلودها» release — categorized direct links (row 169)
     if: github.event_name != 'workflow_run' || github.event.workflow_run.conclusion == 'success'
     runs-on: ubuntu-latest

@@ -31,77 +31,7 @@ name: native-client
 on:
   push:
     branches: [main, 'arena/**', 'hermes/**']
-    paths:
-      - 'apps/owner-panel/**'
-      - 'db/migrations/owner-panel/**'
-      - 'tools/owner-native-texts.mjs'
-      - 'tools/owner-update-manifest.mjs'
-      - 'tools/update-relaunch-e2e.ps1'
-      - 'apps/payesh/**'
-      - 'tools/native-independence-gate.mjs'
-      - 'tools/android-release-check-76.mjs'
-      - 'tools/android21/**'
-      - 'tools/win7/**'
-      - 'tests/android-release-76.js'
-      - 'docs/cloud/76-android-release.json'
-      - 'tests/native-gate-63.js'
-      - 'tests/conformance-engine-70.js'
-      - 'tests/conformance-outbox-71.js'
-      - 'tests/conformance-jalali-73.js'
-      - 'client/app.js'
-      - 'client/import.js'
-      - 'client/engine-web.js'
-      - 'client/outbox-web.js'
-      - 'server/sync.js'
-      - 'server/gateway.js'
-      - 'server/tenancy.js'
-      - 'server/index.js'
-      - 'server/auth.js'
-      - 'server/identity.js'
-      - 'install/windows/data-service/**'
-      - 'docs/cloud/43-native-independence.json'
-      - 'docs/cloud/contracts/conformance/**'
-      - 'docs/cloud/contracts/e2e1-vectors-107.json'
-      - 'docs/cloud/contracts/native-update-vectors-78.json'
-      - 'tools/native-update-78.mjs'
-      - 'tests/native-update-78.js'
-      - '.github/workflows/native-client.yml'
   pull_request:
-    paths:
-      - 'apps/owner-panel/**'
-      - 'db/migrations/owner-panel/**'
-      - 'tools/owner-native-texts.mjs'
-      - 'tools/owner-update-manifest.mjs'
-      - 'tools/update-relaunch-e2e.ps1'
-      - 'apps/payesh/**'
-      - 'tools/native-independence-gate.mjs'
-      - 'tools/android-release-check-76.mjs'
-      - 'tools/android21/**'
-      - 'tools/win7/**'
-      - 'tests/android-release-76.js'
-      - 'docs/cloud/76-android-release.json'
-      - 'tests/native-gate-63.js'
-      - 'tests/conformance-engine-70.js'
-      - 'tests/conformance-outbox-71.js'
-      - 'tests/conformance-jalali-73.js'
-      - 'client/app.js'
-      - 'client/import.js'
-      - 'client/engine-web.js'
-      - 'client/outbox-web.js'
-      - 'server/sync.js'
-      - 'server/gateway.js'
-      - 'server/tenancy.js'
-      - 'server/index.js'
-      - 'server/auth.js'
-      - 'server/identity.js'
-      - 'install/windows/data-service/**'
-      - 'docs/cloud/43-native-independence.json'
-      - 'docs/cloud/contracts/conformance/**'
-      - 'docs/cloud/contracts/e2e1-vectors-107.json'
-      - 'docs/cloud/contracts/native-update-vectors-78.json'
-      - 'tools/native-update-78.mjs'
-      - 'tests/native-update-78.js'
-      - '.github/workflows/native-client.yml'
   workflow_dispatch:
   # Row 95: the release gate (release-gate.yml) calls this workflow on the exact
   # release commit. Path filters do not apply under workflow_call, so a tag can
@@ -448,6 +378,7 @@ jobs:
             ui-73.txt
 
   android:
+    environment: ${{ github.event_name == 'push' && github.ref == 'refs/heads/main' && 'devops-signing' || 'devops-rehearsal' }}
     name: Android release build + native gate on APK/AAB
     needs: dart
     runs-on: ubuntu-latest
@@ -642,6 +573,7 @@ jobs:
           path: native-out/
 
   windows:
+    environment: ${{ github.event_name == 'push' && github.ref == 'refs/heads/main' && 'devops-signing' || 'devops-rehearsal' }}
     name: Windows release build + native gate on EXE bundle
     needs: dart
     runs-on: windows-latest
@@ -1051,6 +983,7 @@ jobs:
           path: owner-out/
 
   owner-android:
+    environment: ${{ github.event_name == 'push' && github.ref == 'refs/heads/main' && 'devops-signing' || 'devops-rehearsal' }}
     name: Native owner panel — Android APK (ir.payesh.owner) + native gate
     needs: dart
     runs-on: ubuntu-latest
@@ -1220,6 +1153,7 @@ jobs:
           path: owner-out/
 
   owner-windows:
+    environment: ${{ github.event_name == 'push' && github.ref == 'refs/heads/main' && 'devops-signing' || 'devops-rehearsal' }}
     name: Native owner panel — Windows EXE + installer (upgrade over the WebView shell) + native gate
     needs: dart
     runs-on: windows-latest

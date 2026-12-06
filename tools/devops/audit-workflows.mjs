@@ -19,3 +19,10 @@ assert(notify&&!notify.includes('actions/checkout'),'secret-bearing alert job mu
 assert(notify.includes("github.ref == 'refs/heads/main'"),'alert job restricted to main');
 assert(ops.includes('if: github.ref == \'refs/heads/main\''),'schedule is main-only');
 console.log('DEVOPS-WORKFLOW-AUDIT-OK');
+for(const name of ['owner-native-publish','school-native-publish','win32-publish','web-app-publish']){
+ const body=fs.readFileSync(`.github/workflows/${name}.yml`,'utf8');
+ assert(body.includes('environment: devops-production'),'publisher must use protected production environment');
+ assert(body.includes('node tools/devops/wait-release.mjs'),'publisher must use same-SHA central admission');
+ assert(body.indexOf('node tools/devops/wait-release.mjs')<body.indexOf('uses: actions/download-artifact@'),'admission before artifact use or any write');
+}
+for(const name of ['native-client','win32-edition'])assert(!/^\s+paths(?:-ignore)?:/m.test(fs.readFileSync(`.github/workflows/${name}.yml`,'utf8')),'required build must not disappear due to path filters');
