@@ -9,7 +9,7 @@ name: downloads-page
 
 on:
   workflow_run: # zizmor: ignore[dangerous-triggers] -- publish chain only runs on successful main-branch runs (guarded by conclusion/event/head_branch checks in the job if:); see docs/security/CI-HARDENING.md
-    workflows: [school-native-publish, owner-native-publish, build-and-release, win32-publish]
+    workflows: [school-native-publish, owner-native-publish, build-and-release, win32-publish, data-service-publish]
     types: [completed]
   push:
     branches: [main]

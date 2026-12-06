@@ -32,3 +32,9 @@ assert(downloads.includes('node tools/devops/wait-release.mjs'),'downloads metad
 assert(downloads.indexOf('node tools/devops/wait-release.mjs')<downloads.indexOf('gh release'),'admission before metadata mutation');
 const web=fs.readFileSync('.github/workflows/web-app-publish.yml','utf8');
 assert(web.includes('test "$(git rev-parse HEAD)" = "$sha"'),'browser publisher refuses source/artifact race');
+
+const cloud=fs.readFileSync('.github/workflows/data-service-publish.yml','utf8');
+assert(cloud.includes('needs: [package]')&&cloud.includes('environment: devops-production'));
+assert(cloud.includes('node tools/devops/test-cloud-package.mjs'),'cloud deliverable must be tested after extraction');
+assert(cloud.indexOf('node tools/devops/wait-release.mjs')<cloud.indexOf('uses: actions/download-artifact@'));
+assert(!cloud.includes('secrets: inherit'),'cloud tests do not inherit credentials');

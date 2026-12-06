@@ -15,7 +15,7 @@ const STAGE = path.join(ROOT, '.build', 'cloud');
 const OUT = path.join(ROOT, 'releases', 'payesh-cloud.zip');
 
 const DIRS = ['client', 'server', 'docs'];
-const FILES = ['package.json', 'README.md', 'LICENSE', 'NOTICE'];
+const FILES = ['package.json', 'README.md', 'LICENSE', 'NOTICE', 'install.bat', 'start.bat', 'start.sh', 'uninstall.bat'];
 
 fs.rmSync(STAGE, { recursive: true, force: true });
 fs.mkdirSync(STAGE, { recursive: true });
