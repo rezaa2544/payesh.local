@@ -1,4 +1,4 @@
-﻿// Payesh status + Helper executor — Cloudflare Workers free tier (no card, no sleep).
+// Payesh status + Helper executor — Cloudflare Workers free tier (no card, no sleep).
 // - GET /health, /api/status: public endpoint health (no school data).
 // - scheduled (cron): Helper executor class "cloudflare" for the Backblaze-bucket
 //   job queue (rows 205/206/210). Configured ONLY via Worker secrets:

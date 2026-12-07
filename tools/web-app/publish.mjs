@@ -1,4 +1,4 @@
-﻿#!/usr/bin/env node
+#!/usr/bin/env node
 // ═══════════════════════════════════════════════════════════════════
 //  Row 199 — publishes the browser edition of the school app (the SAME `flutter build web`
 //  output the 32-bit Windows edition ships, apps/payesh/app/build/web) to the website bucket
