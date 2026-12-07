@@ -1,4 +1,4 @@
-#!/usr/bin/env node
+﻿#!/usr/bin/env node
 // ═══════════════════════════════════════════════════════════════════
 //  Row 199 — publishes the browser edition of the school app (the SAME `flutter build web`
 //  output the 32-bit Windows edition ships, apps/payesh/app/build/web) to the website bucket
@@ -6,7 +6,7 @@
 //
 //  usage: node tools/web-app/publish.mjs <build/web dir>
 //  env:   PAYESH_WEB_S3_ACCESS_KEY, PAYESH_WEB_S3_SECRET            (never printed)
-//         PAYESH_WEB_S3_ENDPOINT (default https://s3.ir-central1.arvanstorage.ir)
+//         PAYESH_WEB_S3_ENDPOINT (default https://s3.us-east-005.backblazeb2.com)
 //         PAYESH_WEB_BUCKET      (default payesh-app)
 //         PAYESH_WEB_DRY=1       only check the folder, upload nothing
 //
@@ -33,7 +33,7 @@ import path from 'node:path';
 
 const DIR = process.argv[2];
 if (!DIR || !fs.existsSync(path.join(DIR, 'index.html'))) fail('usage: publish.mjs <build/web dir>');
-const ENDPOINT = process.env.PAYESH_WEB_S3_ENDPOINT || 'https://s3.ir-central1.arvanstorage.ir';
+const ENDPOINT = process.env.PAYESH_WEB_S3_ENDPOINT || 'https://s3.us-east-005.backblazeb2.com';
 const BUCKET = process.env.PAYESH_WEB_BUCKET || 'payesh-app';
 const AK = process.env.PAYESH_WEB_S3_ACCESS_KEY || '';
 const SK = process.env.PAYESH_WEB_S3_SECRET || '';
@@ -195,3 +195,4 @@ const pm = await fetch(`${pub}/${PREFIX}main.dart.js`, { method: 'HEAD' });
 if (pm.status !== 200) fail(`public ${PREFIX}main.dart.js: HTTP ${pm.status}`);
 if (pvj.version !== version.version) fail(`public version.json ${pvj.version} ≠ ${version.version}`);
 console.log(`WEB-APP-PUBLISH-OK bucket=${BUCKET} files=${files.length} version=${version.version}+${version.build_number || ''} folder=${PREFIX} url=${pub}/`);
+

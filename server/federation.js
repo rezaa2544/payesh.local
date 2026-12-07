@@ -1,4 +1,4 @@
-'use strict';
+﻿'use strict';
 /* ═══════════════════════════════════════════════════════════════════
    ردیف ۲۱۶ — توزیع هوشمند و خودتنظیم بار پردازش بین سیستم‌های روشن
    (تصمیم مالک ۲۰۲۶-۱۱-۲۹):
@@ -16,8 +16,8 @@
    قوانین (مو به مو از تصمیم مالک):
      F-1  مدرسه‌ها همیشه اولویت دارند (مدار اصلی پردازش).
      F-2  Cloudflare/GitHub فقط «کمکی»: فقط اگر ظرفیت مؤثر مدرسه‌ها کفاف ندهد.
-     F-3  آروان هرگز پردازش نمی‌کند مگر هیچ واحد پردازشی روشن دیگری نباشد؛
-          آن‌هم با flag صریح usedArvan + reason=arvan_last_resort.
+     F-3  پشتیبان ابری هرگز پردازش نمی‌کند مگر هیچ واحد پردازشی روشن دیگری نباشد؛
+          آن‌هم با flag صریح usedBackup + reason=backup_last_resort.
      F-4  واحد کم → بوست موقت فقط برای مدرسه‌ها تا سقف +۵۰٪ و فقط در
           تنگنای واقعی؛ با روشن‌شدن واحدهای بیشتر، بوست صفر می‌شود.
      F-5  هیسترزیس: تغییر سطح بوست نیازمند MIN_SAMPLES نمونهٔ پیاپی پایدار
@@ -37,7 +37,7 @@ const BOOST_MAX = 0.5;            // سقف بوست موقت: حداکثر +۵�
 const MIN_SAMPLES = 3;            // حداقل نمونهٔ پایدار برای تغییر سطح بوست
 const SCHOOL = 'school';
 const ASSIST = 'assist';          // cloudflare / github — کمکی
-const ARVAN = 'arvan';
+const BACKUP = 'backup';
 const EPS = 1e-9;
 
 const clamp = (n, lo, hi) => Math.min(hi, Math.max(lo, n));
@@ -79,15 +79,15 @@ function pass(pool, amount, factor, ctx) {
 }
 
 /* ورودی:
-     units:   [{ id, kind:'school'|'assist'|'arvan', capacity:Number>0,
+     units:   [{ id, kind:'school'|'assist'|'backup', capacity:Number>0,
                  inflight:Number≥0|null, online:Boolean,
                  assistScope:Boolean (فقط assist) }]
      demands: [{ tenant:String, jobs:Number≥0, allowAssist:Boolean }]
-     state:   { prevBoost:Number (0..BOOST_MAX), stableSamples:Number, arvanAllowed:Boolean }
+     state:   { prevBoost:Number (0..BOOST_MAX), stableSamples:Number, backupAllowed:Boolean }
    خروجی:
      { plan:[{unitId, tenant, jobs, boosted}],
        perUnit:{id:{assigned, baseCap, boostedCap, util}},
-       usedAssist:Boolean, usedArvan:Boolean,
+       usedAssist:Boolean, usedBackup:Boolean,
        overflow:[{tenant, jobs}], waiver:[{tenant, jobs}],
        boostFactor:Number, reasons:[String] } */
 function planFederation(units, demands, state) {
@@ -95,13 +95,13 @@ function planFederation(units, demands, state) {
   const reasons = [];
   const prevBoost = clamp(Number(st.prevBoost) || 0, 0, BOOST_MAX);
   const stableSamples = Number(st.stableSamples) || 0;
-  const arvanAllowed = st.arvanAllowed === true;
+  const backupAllowed = st.backupAllowed === true;
 
   const online = (Array.isArray(units) ? units : []).filter(u => u && u.online === true
     && Number.isFinite(u.capacity) && u.capacity > 0);
   const schoolUnits = online.filter(u => u.kind === SCHOOL);
   const assistUnits = online.filter(u => u.kind === ASSIST);
-  const arvanUnit = online.find(u => u.kind === ARVAN) || null;
+  const backupUnit = online.find(u => u.kind === BACKUP) || null;
 
   // ── F-4/F-5: بوست موقت فقط در تنگنای واقعی، با هیسترزیس ──
   const suggested = clamp(boostLevel(schoolUnits.length), 0, BOOST_MAX);
@@ -120,7 +120,7 @@ function planFederation(units, demands, state) {
   const perUnit = {};
   const overflow = [];
   const waiver = [];
-  let usedAssist = false, usedArvan = false;
+  let usedAssist = false, usedBackup = false;
 
   const take = (u, tenant, jobs, boosted) => {
     perUnit[u.id] = perUnit[u.id] || {
@@ -170,13 +170,13 @@ function planFederation(units, demands, state) {
 
     // ── F-3: آروان فقط وقتی هیچ واحد پردازشی دیگری روشن نباشد ──
     if (left > EPS && !schoolUnits.length && !assistUnits.length) {
-      if (arvanAllowed && arvanUnit) {
-        take(arvanUnit, tenant, left, false);
-        usedArvan = true;
-        reasons.push('arvan_last_resort_for_' + tenant);
+      if (backupAllowed && backupUnit) {
+        take(backupUnit, tenant, left, false);
+        usedBackup = true;
+        reasons.push('backup_last_resort_for_' + tenant);
         left = 0;
       } else {
-        reasons.push('arvan_not_allowed');
+        reasons.push('backup_not_allowed');
       }
     }
 
@@ -188,7 +188,10 @@ function planFederation(units, demands, state) {
     p.util = p.boostedCap > 0 ? p.assigned / p.boostedCap : 0;
   }
 
-  return { plan, perUnit, usedAssist, usedArvan, overflow, waiver, boostFactor: 1 + boost, reasons };
+  return { plan, perUnit, usedAssist, usedBackup, overflow, waiver, boostFactor: 1 + boost, reasons };
 }
 
-module.exports = { planFederation, boostLevel, applyHysteresis, TARGET_UTIL, BOOST_MAX, MIN_SAMPLES, SCHOOL, ASSIST, ARVAN };
+module.exports = { planFederation, boostLevel, applyHysteresis, TARGET_UTIL, BOOST_MAX, MIN_SAMPLES, SCHOOL, ASSIST, BACKUP };
+
+
+

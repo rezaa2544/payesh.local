@@ -1,4 +1,4 @@
-'use strict';
+﻿'use strict';
 /* ═══════════════════════════════════════════════════════════════════
    پشتیبان‌گیری مدیریت‌شده / PITR و تمرین بازیابی — ردیف ۵۰
                                                           (PITR-50)
@@ -211,3 +211,4 @@ module.exports = {
   snapshotFromTables,
   createWalArchive,
 };
+

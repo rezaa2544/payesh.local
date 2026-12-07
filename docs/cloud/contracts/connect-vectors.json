@@ -2,7 +2,7 @@
   "description": "Payesh connect bundle v1 (row 170). path = connect/<s|o>-<first 32 hex of SHA-256(utf8(\"payesh/connect/<kind>/<normLogin>\"))>.json under each base (https://payeshschool.ir/payesh/pub/ first). normLogin = trim, lowercase, Persian/Arabic digits to ASCII. secret_hex = hex(PBKDF2-HMAC-SHA256(utf8(password), utf8(\"payesh/connect/<kind>/<normLogin>\"), 120000, 32)); owner password = password + \"\\u0000\" + trim(code). key = HKDF-SHA256(ikm=utf8(secret_hex), salt=utf8(\"payesh/connect\"), info=utf8(\"v1\"), L=32); AES-256-GCM, AAD = utf8(\"payesh-connect/v1/\" + rev), ct = ciphertext || tag, base64url without padding. Plaintext = the cloud-control plaintext. Test-only values.",
   "iterations": 120000,
   "rev": 1763800000000,
-  "plaintext": "{\"v\":1,\"rev\":1763800000000,\"endpoint\":\"https://s3.ir-central1.arvanstorage.ir\",\"region\":\"ir-central1\",\"bucket\":\"payesh-madrese\",\"prefix\":\"payesh/\",\"accessKey\":\"00000000-1111-2222-3333-444444444444\",\"secret\":\"test-only-secret-not-real\"}",
+  "plaintext": "{\"v\":1,\"rev\":1763800000000,\"endpoint\":\"https://s3.us-east-005.backblazeb2.com\",\"region\":\"us-east-005\",\"bucket\":\"payesh-bucket\",\"prefix\":\"payesh/\",\"accessKey\":\"00000000-1111-2222-3333-444444444444\",\"secret\":\"test-only-secret-not-real\"}",
   "nonce_hex": "0c0b0a090807060504030201",
   "vectors": [
     {

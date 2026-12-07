@@ -36,8 +36,8 @@ function newStore() {
 
 const V = JSON.parse(fs.readFileSync(path.join(ROOT, 'docs/cloud/contracts/connect-vectors.json'), 'utf8'));
 const DOMAIN = 'https://payeshschool.ir/payesh/pub/';
-const BUCKET = 'https://s3.ir-central1.arvanstorage.ir/payesh-madrese/payesh/pub/';
-const CFG = { v: 1, endpoint: 'https://s3.ir-central1.arvanstorage.ir', region: 'ir-central1', bucket: 'payesh-madrese', prefix: 'payesh/', accessKey: 'AK-170-test', secret: 'SK-170-test-only' };
+const BUCKET = 'https://s3.us-east-005.backblazeb2.com/payesh-bucket/payesh/pub/';
+const CFG = { v: 1, endpoint: 'https://s3.us-east-005.backblazeb2.com', region: 'us-east-005', bucket: 'payesh-bucket', prefix: 'payesh/', accessKey: 'AK-170-test', secret: 'SK-170-test-only' };
 
 /* شبکهٔ جعلی: نشانی ⇒ متن؛ هر درخواست ثبت می‌شود */
 function fakeNet(files) {
@@ -111,7 +111,7 @@ function bundleFor(login, password, rev = 1763800000000, cfg = CFG) {
     const saved = s3mem.saved(st);
     assert.ok(saved && saved.enabled);
     assert.strictEqual(saved.source, 'owner');
-    assert.strictEqual(saved.bucket, 'payesh-madrese');
+    assert.strictEqual(saved.bucket, 'payesh-bucket');
     assert.strictEqual(saved.accessKey, 'AK-170-test');
     assert.strictEqual(st.getMeta('cloud:control_rev', ''), '1763800000000');
   });

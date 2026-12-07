@@ -27,7 +27,7 @@ Iterable<File> dartSources() sync* {
 
 void main() {
   final forbiddenSource = RegExp(
-    r'''(postgres(ql)?://|mysql://|mongodb(\+srv)?://|redis://|package:(postgres|pg|mysql1|mysql_client|mongo_dart|redis|aws_|minio|s3)|arvanstorage|\.s3\.|amazonaws\.com)''',
+    r'''(postgres(ql)?://|mysql://|mongodb(\+srv)?://|redis://|package:(postgres|pg|mysql1|mysql_client|mongo_dart|redis|aws_|minio|s3)|arvanstorage|backblazeb2|\.s3\.|amazonaws\.com)''',
     caseSensitive: false,
   );
 

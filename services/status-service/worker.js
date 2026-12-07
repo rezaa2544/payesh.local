@@ -1,6 +1,6 @@
-// Payesh status + Helper executor — Cloudflare Workers free tier (no card, no sleep).
+﻿// Payesh status + Helper executor — Cloudflare Workers free tier (no card, no sleep).
 // - GET /health, /api/status: public endpoint health (no school data).
-// - scheduled (cron): Helper executor class "cloudflare" for the Arvan-bucket
+// - scheduled (cron): Helper executor class "cloudflare" for the Backblaze-bucket
 //   job queue (rows 205/206/210). Configured ONLY via Worker secrets:
 //   HELPER_S3_ENDPOINT, HELPER_S3_BUCKET, HELPER_S3_ACCESS_KEY,
 //   HELPER_S3_SECRET_KEY, HELPER_BOX_SECRET (bucket secret for seal/open).
@@ -73,7 +73,7 @@ async function sha256hex(text) {
 function s3cfg(env) {
   if (!env.HELPER_S3_ENDPOINT || !env.HELPER_S3_BUCKET || !env.HELPER_S3_ACCESS_KEY || !env.HELPER_S3_SECRET_KEY || !env.HELPER_BOX_SECRET) return null;
   return { endpoint: env.HELPER_S3_ENDPOINT.replace(/\/+$/, ''), bucket: env.HELPER_S3_BUCKET,
-    ak: env.HELPER_S3_ACCESS_KEY, sk: env.HELPER_S3_SECRET_KEY, region: env.HELPER_S3_REGION || 'ir-central1',
+    ak: env.HELPER_S3_ACCESS_KEY, sk: env.HELPER_S3_SECRET_KEY, region: env.HELPER_S3_REGION || 'us-east-005',
     secret: env.HELPER_BOX_SECRET, prefix: env.HELPER_PREFIX || 'payesh/' };
 }
 async function s3(env, cfg, method, key, body) {
@@ -292,3 +292,4 @@ export default {
     ctx.waitUntil(executorTick(env).catch(() => {}));
   },
 };
+

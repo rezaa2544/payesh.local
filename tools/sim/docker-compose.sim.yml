@@ -1,4 +1,4 @@
-# Row 173 — full simulation of the Payesh deployment in Docker (one machine, no internet).
+﻿# Row 173 — full simulation of the Payesh deployment in Docker (one machine, no internet).
 #   docker compose -f tools/sim/docker-compose.sim.yml -p payesh-sim up -d --build s3 front central school1 school2
 #   docker compose -f tools/sim/docker-compose.sim.yml -p payesh-sim run --rm driver
 # (tools/sim/run-sim.ps1 does all of it and tears it down.)
@@ -155,3 +155,4 @@ services:
       - "/var/run/docker.sock:/var/run/docker.sock"
     networks: [simnet]
     profiles: [driver]
+
