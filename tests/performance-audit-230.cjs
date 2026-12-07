@@ -115,7 +115,7 @@ async function main(){let passed=0,failed=0;
  await test('پنجرهٔ کهنگی کش اسکوپ: در ۳۰–۱۲۰ثانیه «کهنه» بی‌بازخوانی سرو و بازسازی پس‌زمینه می‌رود؛ پس از ۱۲۰ثانیه مسیر سرد و با تغییر عضویت ابطال فوری',async()=>{const f=fixture();try{
   const policy=require(path.join(ROOT,'server/policy'));const u={id:77,role:'parent',active:true};f.store.insert('parent_links',{parent_id:77,student_id:51});
   const byRef=f.store.byRef.bind(f.store);let reads=0;f.store.byRef=(...a)=>{reads++;return byRef(...a);};
-  const realNow=Date.now;const realJitter=process.env.PAYESH_SCOPE_TTL_JITTER_MS;process.env.PAYESH_SCOPE_TTL_JITTER_MS='0';  /* ردیف ۲۳۹-هـ: لرزش صفر ⇒ رفتار قطعی ۳۰/۱۲۰ثانیه */
+  const realNow=Date.now;const realTtl=process.env.PAYESH_SCOPE_TTL_MS,realJitter=process.env.PAYESH_SCOPE_TTL_JITTER_MS;process.env.PAYESH_SCOPE_TTL_MS='30000';process.env.PAYESH_SCOPE_TTL_JITTER_MS='0';  /* ردیف ۲۳۹-هـ: pin کامل ⇒ رفتار قطعی ۳۰/۱۲۰ثانیه */
   try {
     const fresh=policy.buildScope(f.store,u);assert.ok(fresh.studentIds.has(51));const freshReads=reads;
     Date.now=()=>realNow()+45000;                                    /* پنجرهٔ ۳۰–۱۲۰ثانیه: کهنه */
@@ -123,18 +123,18 @@ async function main(){let passed=0,failed=0;
     assert.equal(reads,freshReads,'کهنه بدون بازخوانی سرو شد');assert.ok(stale.studentIds.has(51));
     await new Promise(r=>setImmediate(()=>setImmediate(r)));          /* بازسازی پس‌زمینه یک‌بار رانده شد */
     assert.ok(reads>freshReads,'بازسازی پس‌زمینه واقعاً computeScope را رانده است');
-    Date.now=()=>realNow()+130000;                                    /* پس از انقضای کامل: مسیر سرد همزمان */
+    Date.now=()=>realNow()+175000;                                    /* پس از ttl+کهنگی+بازسازی دوم: مسیر سرد واقعی (۴۵+۱۳۰>۱۲۰) */
     const cold=policy.buildScope(f.store,u);
-    assert.ok(cold.studentIds.has(51),'مسیر سرد اسکوپ درست می‌دهد');
+    assert.ok(cold.studentIds.has(51),'مسیر سرد اسکوپ درست می‌دهد');assert.ok(reads>0,'مسیر سرد بازخوانی دارد');
     Date.now=realNow;                                                 /* بازگشت ساعت: تغییر عضویت ⇒ ابطال فوری (نه کهنه) */
     f.store.insert('parent_links',{parent_id:77,student_id:52});
     const renewed=policy.buildScope(f.store,u);
     assert.ok(renewed.studentIds.has(52),'تغییر عضویت همان لحظه دیده می‌شود');assert.ok(renewed.studentIds.has(51));
-  } finally { Date.now=realNow;if(realJitter===undefined)delete process.env.PAYESH_SCOPE_TTL_JITTER_MS;else process.env.PAYESH_SCOPE_TTL_JITTER_MS=realJitter; }
+  } finally { Date.now=realNow;if(realTtl===undefined)delete process.env.PAYESH_SCOPE_TTL_MS;else process.env.PAYESH_SCOPE_TTL_MS=realTtl;if(realJitter===undefined)delete process.env.PAYESH_SCOPE_TTL_JITTER_MS;else process.env.PAYESH_SCOPE_TTL_JITTER_MS=realJitter; }
  }finally{f.close();}});
  await test('ردیف ۲۳۹-هـ: لرزش TTL انقضای دسته‌ای کش اسکوپ را پخش می‌کند — هیچ پنجرهٔ ۱۰ثانیه‌ای توفانِ بازسازی ندارد',async()=>{const f=fixture();try{
   const policy=require(path.join(ROOT,'server/policy'));
-  const realJitter=process.env.PAYESH_SCOPE_TTL_JITTER_MS;delete process.env.PAYESH_SCOPE_TTL_JITTER_MS;  /* لرزش پیش‌فرض (۴۵ثانیه) */
+  const realTtl=process.env.PAYESH_SCOPE_TTL_MS,realJitter=process.env.PAYESH_SCOPE_TTL_JITTER_MS;delete process.env.PAYESH_SCOPE_TTL_MS;delete process.env.PAYESH_SCOPE_TTL_JITTER_MS;  /* پیش‌فرض‌های کد: ttl ۳۰ + لرزش ۴۵ثانیه */
   const realNow=Date.now;const tick=()=>new Promise(r=>setImmediate(()=>setImmediate(r)));
   try {
     const users=[];for(let i=0;i<60;i++){const parent=f.store.insert('users',{role:'parent',active:true});users.push({id:parent.id,role:'parent',active:true});}
@@ -156,8 +156,13 @@ async function main(){let passed=0,failed=0;
     const counts=[...perWindow.values()];
     const maxWin=Math.max(...counts),total=counts.reduce((a,b)=>a+b,0);
     assert.ok(total>0,'بازسازی‌ها رخ داده‌اند (کل='+total+')');
-    assert.ok(maxWin<=total*0.4,'هیچ پنجرهٔ ۱۰ثانیه‌ای بیش از ۴۰٪ بازسازی‌ها را ندارد (بیشینه='+maxWin+' از '+total+') — توفان ندارد');
-  } finally { Date.now=realNow;if(realJitter===undefined)delete process.env.PAYESH_SCOPE_TTL_JITTER_MS;else process.env.PAYESH_SCOPE_TTL_JITTER_MS=realJitter; }
+    /* گیت جهش‌کُش (بازبینی مستقل F1): بدون لرزش، موج ۶۰تایی هر ۳۰ثانیه در
+       پنجره‌های ۳۰/۶۰/۹۰ تکرار می‌شود (بیشینه=۶۰)؛ با لرزش، انتظار هر پنجره
+       ≈۱۳ با انحراف≈۳ است ⇒ کران مطلق ۲۶ و سقف کل ۱۵۰ هر دو جهش را می‌کشد و
+       با قرعهٔ سالم برخورد نمی‌کند. */
+    assert.ok(maxWin<=26,'هیچ پنجرهٔ ۱۰ثانیه‌ای بیش از ۲۶ بازسازی ندارد (بیشینه='+maxWin+' از کل '+total+') — توفان ندارد');
+    assert.ok(total<=150,'کل بازسازی‌های ۱۲۰ثانیه بیش از ۱۵۰ نیست (کل='+total+')');
+  } finally { Date.now=realNow;if(realTtl===undefined)delete process.env.PAYESH_SCOPE_TTL_MS;else process.env.PAYESH_SCOPE_TTL_MS=realTtl;if(realJitter===undefined)delete process.env.PAYESH_SCOPE_TTL_JITTER_MS;else process.env.PAYESH_SCOPE_TTL_JITTER_MS=realJitter; }
  }finally{f.close();}});
  await test('کش اسکوپ، خواندن تکراری را حذف و تغییر عضویت و SQL خام را فوری می‌بیند',()=>{const f=fixture();try{
   const policy=require(path.join(ROOT,'server/policy'));const student=f.store.insert('users',{role:'student',active:true,class_id:1});const parent=f.store.insert('users',{role:'parent',active:true});const link=f.store.insert('parent_links',{parent_id:parent.id,student_id:student.id});
