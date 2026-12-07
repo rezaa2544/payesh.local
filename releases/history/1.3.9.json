@@ -1,6 +1,6 @@
 {
   "version": "1.3.9",
-  "built_at": "2026-12-07T15:31:03.811Z",
+  "built_at": "2026-12-07T17:26:47.593Z",
   "notes": [
     "افزایش اطمینان همگام‌سازی: رسید پایدار عملیات تکراری، جداسازی کلید درخواست، حل تعارض یکپارچه، بازیابی ارسال جانبی و جلوگیری از حذف تغییرات فاقد تأیید سرور.",
     "بهبود محاسبهٔ محدودهٔ دسترسی با ابطال فوری پس از تغییر عضویت؛ هشدار روشن در خطای ذخیرهٔ محلی و حفظ نسخهٔ عملیات نیازمند بررسی.",
@@ -355,8 +355,8 @@
     {
       "path": "server/federation.js",
       "kind": "server",
-      "sha256": "0b0b6659185d7c12f677784998ebd0604a5aad7710dfa65cb8e8d3cc41534d49",
-      "size": 10649
+      "sha256": "717433574803064ff3b49b95f692666e97c3e24ee8893f6e6f2605de81bd254a",
+      "size": 10646
     },
     {
       "path": "server/field-crypto.js",
@@ -439,8 +439,8 @@
     {
       "path": "server/live.js",
       "kind": "server",
-      "sha256": "d5c8a00b18daabdf96ec5a8e2dfee0c1b56393ba86cc140305b146d5aa3349f0",
-      "size": 13010
+      "sha256": "2ac36d32daaa0297774e58a942b29fad2b43fb445f02900a20e3a41c7fc1b855",
+      "size": 13007
     },
     {
       "path": "server/load-route.js",
@@ -493,8 +493,8 @@
     {
       "path": "server/pitr.js",
       "kind": "server",
-      "sha256": "0ff433eff55dc06ed9a14d785203801a877a182e6493419de1f0ea1650ecd402",
-      "size": 8696
+      "sha256": "0f4a6d6ae6677fe0bd83592836c85c6c4b4b6c93e655acd7610da26020f129b4",
+      "size": 8693
     },
     {
       "path": "server/policy.js",
@@ -547,8 +547,8 @@
     {
       "path": "server/replica-push.js",
       "kind": "server",
-      "sha256": "6956c871db61eaa59c176f2f333b4093d67ca6da3d05e8fa84701bc3740bd08d",
-      "size": 15252
+      "sha256": "cd5d353ff9e68dcf0c8e96b0adbfe6b3d4d1258385603b3c619c80d3cb72c6d4",
+      "size": 15249
     },
     {
       "path": "server/report-edge.js",
@@ -649,8 +649,8 @@
     {
       "path": "server/support.js",
       "kind": "server",
-      "sha256": "2260d7c44e097f45e8d8d871e454db4115a7a1a66fe2520d0016b80b3dbcc8bb",
-      "size": 10645
+      "sha256": "3ea292de4ae2f47f74823ff14b4a7562ec660ef88dfc56d28a574f98ae373414",
+      "size": 10642
     },
     {
       "path": "server/sync.js",
@@ -748,6 +748,6 @@
     "server": 84
   },
   "client_size": 1915689,
-  "server_size": 1413532,
-  "total_size": 3329221
+  "server_size": 1413517,
+  "total_size": 3329206
 }

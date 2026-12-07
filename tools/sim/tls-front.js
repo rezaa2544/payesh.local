@@ -1,4 +1,3 @@
-﻿#!/usr/bin/env node
 'use strict';
 /* ═══════════════════════════════════════════════════════════════════
    Row 173 — HTTPS front door of the Docker simulation.

@@ -1,4 +1,3 @@
-#!/usr/bin/env node
 'use strict';
 /* ═══════════════════════════════════════════════════════════════════
    Row 173 — a small S3-compatible object store for the Docker simulation

@@ -1,4 +1,3 @@
-﻿#!/usr/bin/env node
 'use strict';
 /* ═══════════════════════════════════════════════════════════════════
    Row 173 — the driver of the Docker simulation (tools/sim/docker-compose.sim.yml).
