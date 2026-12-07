@@ -105,11 +105,11 @@ List<Uri> s3EndpointAlternates(Uri endpoint) {
   final region = m3.group(1)!;
   final tld = m3.group(2)!;
   final other = tld == 'ir' ? 'com' : 'ir';
-  const _arvanRegionAliases = {
+  const arvanRegionAliases = {
     'ir-central1': 'ir-thr-at1',
     'ir-thr-at1': 'ir-central1',
   };
-  final alias = _arvanRegionAliases[region];
+  final alias = arvanRegionAliases[region];
   Uri at(String r, String t) => Uri(
     scheme: endpoint.scheme,
     host: 's3.$r.arvanstorage.$t',

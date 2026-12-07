@@ -145,6 +145,16 @@ final class _Fail implements Exception {
   final Map<String, Object?>? extra;
 }
 
+/// دادهٔ خراب/ناخوانا در صندوقچه (JSON نامعتبر، شکل پاکت ناقص، محتوای رمزگشایی‌شدهٔ
+/// نامعتبر) — این «نبودِ شیء» نیست (نبود فقط پاسخ ۴۰۴ است) و هرگز با حالت محلی
+/// بازنویسی نمی‌شود؛ با پیام دقیق فارسی به‌عنوان خطا دیده می‌شود.
+final class _UnreadableRemote implements Exception {
+  const _UnreadableRemote(this.messageFa);
+  final String messageFa;
+  @override
+  String toString() => messageFa;
+}
+
 final class _Reply {
   const _Reply(this.status, this.body);
   final int status;
@@ -551,6 +561,7 @@ final class LocalPlatform implements OwnerHttp {
 
   String _syncError(Object e) => switch (e) {
     S3Failure(:final messageFa) => messageFa,
+    _UnreadableRemote(:final messageFa) => messageFa,
     TimeoutException() => 'دیتابیس در زمان مقرر پاسخ نداد.',
     _ => 'اتصال به دیتابیس برقرار نشد.',
   };
@@ -581,6 +592,8 @@ final class LocalPlatform implements OwnerHttp {
   }
 
   /// نسخهٔ خوانده‌شده از صندوقچه (null = نبود) را با نسخهٔ این دستگاه یکی می‌کند.
+  /// «نبود» فقط از پاسخ ۴۰۴ می‌آید (s3GetText ⇒ null). دادهٔ خراب از [_open] به‌صورت
+  /// [_UnreadableRemote] بیرون می‌پرد؛ هرگز نبود و هرگز «synced» تلقی نمی‌شود.
   Future<void> _applyRemote(S3Settings s, String? text) async {
     _lastPull = _now();
     final remote = text == null ? null : await _open(s, text);
@@ -599,21 +612,44 @@ final class LocalPlatform implements OwnerHttp {
   }
 
   Future<Map<String, Object?>?> _open(S3Settings s, String text) async {
+    final Map<String, Object?> env;
     try {
-      final env = jsonDecode(text);
-      if (env is! Map<String, Object?>) return null;
-      final clear = await openBox(
+      final j = jsonDecode(text);
+      if (j is! Map<String, Object?>) {
+        throw const _UnreadableRemote(
+          'محتوای حالت پلتفرم در صندوقچه JSON نامعتبر است (دادهٔ خراب).',
+        );
+      }
+      env = j;
+    } on FormatException {
+      throw const _UnreadableRemote(
+        'محتوای حالت پلتفرم در صندوقچه JSON نامعتبر است (دادهٔ خراب).',
+      );
+    }
+    final String clear;
+    try {
+      clear = await openBox(
         secret: s.secretKey,
         salt: platformStateSalt,
         kind: platformStateKind,
         env: env,
       );
-      return _parse(clear);
     } on FormatException {
-      return null;
+      throw const _UnreadableRemote(
+        'پاکت حالت پلتفرم در صندوقچه خراب است و باز نمی‌شود (شکل نامعتبر).',
+      );
     } on SecretBoxAuthenticationError {
+      // پاکت سالم است ولی با Secret دیگری از همین Access Key مهر شده (چرخش عمدی کلید):
+      // محتوایش همان دادهٔ این دستگاه است و در همان تیک با نسخهٔ فعلی جایگزین می‌شود.
       return null;
     }
+    final parsed = _parse(clear);
+    if (parsed == null) {
+      throw const _UnreadableRemote(
+        'محتوای رمزگشایی‌شدهٔ صندوقچه معتبر نیست (دادهٔ خراب).',
+      );
+    }
+    return parsed;
   }
 
   Future<void> _push() async {

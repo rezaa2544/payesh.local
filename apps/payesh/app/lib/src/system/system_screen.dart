@@ -1286,7 +1286,7 @@ class _CloudScreenState extends State<CloudScreen> {
                     : k == 'cld-endpoint'
                     // web placeholder names the storage host; D-36 keeps storage hosts out of
                     // native code, so only the shape is shown
-                    ? 'https://s3.us-east-005.backblazeb2.com'
+                    ? 'https://s3.us-east-005.…'
                     : k == 'cld-region'
                     ? 'us-east-005'
                     : null,
