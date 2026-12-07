@@ -51,6 +51,8 @@
     { "name": "PAYESH_TOMBSTONE_RETAIN_DAYS", "need": "optional", "secret": false, "default": "90", "fa": "نگه‌داشت سنگ‌قبر حذف (حداقل ۳۱)." },
     { "name": "PAYESH_INFRA_ALLOW_PRIVATE", "need": "optional", "secret": false, "default": "", "fa": "1 = بررسی سلامت زیرساخت به نشانی‌های خصوصی هم مجاز باشد." },
     { "name": "PAYESH_LOG", "need": "optional", "secret": false, "default": "1", "fa": "0 = لاگ info/warn خاموش (خطا همیشه چاپ می‌شود)." },
+    { "name": "PAYESH_SCOPE_TTL_MS", "need": "optional", "secret": false, "default": "30000", "fa": "عمر پایهٔ کش اسکوپ (میلی‌ثانیه، حداقل ۱۰۰۰؛ ردیف ۲۳۹-هـ). TTL فقط نگهبان حافظه است؛ درستی با revision تضمین می‌شود." },
+    { "name": "PAYESH_SCOPE_TTL_JITTER_MS", "need": "optional", "secret": false, "default": "45000", "fa": "لرزش تصادفی انقضای کش اسکوپ (۰ تا این مقدار) — انقضای هم‌زمان دسته‌ای و توفان بازسازی را پخش می‌کند (ردیف ۲۳۹-هـ). ۰ = رفتار قطعی." },
     { "name": "PAYESH_SERVICE_NAME", "need": "optional", "secret": false, "default": "payesh-local", "fa": "نام سرویس در لاگ ساخت‌یافته." },
     { "name": "PAYESH_PG_ADMIN", "need": "admin", "secret": true, "default": "", "fa": "فقط برای admin.cjs: اتصال مدیر migration (CREATEROLE). در محیط Gateway در حال اجرا نگذارید." },
     { "name": "PAYESH_RUNTIME_PASSWORD", "need": "admin", "secret": true, "default": "", "fa": "فقط admin.cjs logins: رمز تازهٔ payesh_runtime (حداقل ۲۰ نویسه؛ فقط هش SCRAM به سرور می‌رود)." },

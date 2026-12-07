@@ -307,6 +307,29 @@ function classOf(store, cid) {
 // Store-owned, hard-bounded cache. SQLite triggers also cover raw import/restore SQL.
 // Never read/populate it inside a transaction: a rollback may reuse its revision.
 const scopeCaches = new WeakMap();
+/* ردیف ۲۳۹-هـ (تصمیم مالک ۲۰۲۶-۱۲-۰۷: «اول رفع توفان، بعد انتشار»): انقضای
+   هم‌زمانِ دسته‌ایِ ورودی‌های کش (همه در یک موج ساخته شده‌اند) توفانِ بازسازی
+   می‌سازد — حتی با سروِ کهنه، بازسازی‌های پس‌زمینه پشت‌سرهم حلقهٔ رخداد را
+   می‌گیرند و p95 پول بالا می‌ماند. راه‌حل: عمرِ هر ورودی = TTL پایه + لرزشِ
+   تصادفی (پیش‌فرض ۰ تا ۴۵ ثانیه) — انقضاها پخش می‌شوند و بازسازی‌ها هرگز
+   هم‌زمان نمی‌شوند. درستی با revision تضمین شده است؛ TTL فقط نگهبان حافظه
+   است. کلیدهای env برای آزمون و بهره‌برداری: PAYESH_SCOPE_TTL_MS و
+   PAYESH_SCOPE_TTL_JITTER_MS (لرزشِ صفر = رفتار قطعی قدیمی). */
+/* دسترسی لترال process.env.X عمدی است: پویش گیت‌وی (ردیف ۱۲۰) همین شکل را می‌بیند */
+const scopeTtlMs = () => {
+  const raw = process.env.PAYESH_SCOPE_TTL_MS;
+  if (raw == null || String(raw).trim() === '') return 30000;
+  const v = +raw;
+  return Number.isFinite(v) ? Math.max(1000, v) : 30000;
+};
+const scopeTtlJitterMs = () => {
+  const raw = process.env.PAYESH_SCOPE_TTL_JITTER_MS;
+  if (raw == null || String(raw).trim() === '') return 45000;
+  const v = +raw;
+  return Number.isFinite(v) ? Math.max(0, v) : 45000;
+};
+const SCOPE_STALE_EXTRA_MS = 90000;
+const freshScopeTtl = () => scopeTtlMs() + Math.floor(Math.random() * scopeTtlJitterMs());
 function cloneScope(s) {
   const out = Object.assign({}, s);
   for (const k of ['classIds','studentIds','cohorts','grantRead']) if (s[k]) out[k] = new Set(s[k]);
@@ -321,22 +344,20 @@ function buildScope(store, user) {
   let cache = scopeCaches.get(store);
   if (!cache || cache.revision !== revision) { cache={revision,entries:new Map(),rebuilding:new Set()};scopeCaches.set(store,cache); }
   const hit=cache.entries.get(key);
-  if(hit && now-hit.at<30000) return cloneScope(hit.scope);
-  /* ردیف ۲۳۹-د (اثبات با پروب): انقضای هم‌زمان ~۲۵۵ کاربرِ وصل، ~۸.۴ ثانیه
-     بازسازیِ پشت‌سرهم روی حلقهٔ رخداد می‌سازد (هِرد ۳۰ ثانیه‌ای) و p95 pull را
-     منفجر می‌کند. درستی با revision تضمین شده (تریگرهای db.js هر تغییرِ
-     عضویت را همان لحظه بی‌اعتبار می‌کنند)؛ پس TTL فقط نگهبان حافظه است.
-     راه‌حل: تا ۱۲۰ ثانیه پس از انقضا، «کهنهٔ همان نسخه» بلافاصله سرو می‌شود
-     و بازسازی در تیکِ پس‌زمینه (تک‌به‌سردرِ هر کلید) می‌رود — پاسخِ pull
-     دیگر پشت هِرد نمی‌ماند و کهنگی از طراحی ۳۰ ثانیه‌ای فراتر نمی‌رود. */
-  if(hit && now-hit.at<120000 && !cache.rebuilding.has(key)) {
+  if(hit && now-hit.at<hit.ttl) return cloneScope(hit.scope);
+  /* ردیف ۲۳۹-د (اثبات با پروب): تا ۹۰ ثانیه پس از انقضای هر ورودی، «کهنهٔ
+     همان نسخه» بلافاصله سرو می‌شود و بازسازی در تیکِ پس‌زمینه (تک‌به‌سردرِ
+     هر کلید) می‌رود — پاسخِ pull دیگر پشت هِرد نمی‌ماند و کهنگی از
+     (TTL+لرزش+۹۰ ثانیه) فراتر نمی‌رود. با لرزشِ ردیف ۲۳۹-هـ، بازسازی‌ها
+     پخش‌اند و توفان ندارد. */
+  if(hit && now-hit.at<hit.ttl+SCOPE_STALE_EXTRA_MS && !cache.rebuilding.has(key)) {
     cache.rebuilding.add(key);
     setImmediate(() => {
       try {
         if (store.closed) return;
         const fresh=computeScope(store,user);
         const c2 = scopeCaches.get(store);
-        if (c2 && c2.revision === revision) c2.entries.set(key,{scope:cloneScope(fresh),at:Date.now()});
+        if (c2 && c2.revision === revision) c2.entries.set(key,{scope:cloneScope(fresh),at:Date.now(),ttl:freshScopeTtl()});
       } catch (e) { /* فروشگاه بسته/خطای گذرا: کش کهنه تا انقضای کامل می‌ماند */ }
       finally { cache.rebuilding.delete(key); }
     });
@@ -344,7 +365,7 @@ function buildScope(store, user) {
   }
   const scope=computeScope(store,user);
   if(cache.entries.size>=256)cache.entries.delete(cache.entries.keys().next().value);
-  cache.entries.set(key,{scope:cloneScope(scope),at:now});return scope;
+  cache.entries.set(key,{scope:cloneScope(scope),at:now,ttl:freshScopeTtl()});return scope;
 }
 function computeScope(store, user) {
   user = Object.assign({}, user, { role: permRole(user && user.role) });
