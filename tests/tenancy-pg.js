@@ -117,8 +117,13 @@ async function main() {
         headers: { 'x-tenant': TENANT_B, 'x-tenant-id': TENANT_B },
         body: { collection: 'classes', id: 11, tenant_id: TENANT_B, school_id: 999, data: { name: 'با تلاش جعل', tenant_id: TENANT_B, school_id: 999 } },
       });
-      assert(r.status === 201, 'درج انجام شد');
-      assert(!r.data.row.data.tenant_id && !r.data.row.data.school_id, 'فیلدهای مستأجر از دادهٔ ذخیره‌شده حذف شدند');
+      assert(r.status === 403 && r.data.error === 'cross_tenant', 'جعل مستأجر باید صریحاً رد شود: ' + JSON.stringify(r));
+      const absentA = await http(`${P}/classes/11`, { token: A });
+      const absentB = await http(`${P}/classes/11`, { token: B });
+      assert(absentA.status === 404 && absentB.status === 404, 'درخواست ردشده هیچ اثر جزئی ندارد');
+      const clean = await http(P, { method: 'POST', token: A, body: { collection: 'classes', id: 11, data: { name: 'کلاس مجاز' } } });
+      assert(clean.status === 201, 'درج مجاز بعد از رد جعل موفق است');
+      assert(!clean.data.row.data.tenant_id && !clean.data.row.data.school_id, 'هیچ میدان جعلی ذخیره نشده است');
       const ga = await http(`${P}/classes/11`, { token: A });
       const gb = await http(`${P}/classes/11`, { token: B });
       assert(ga.status === 200, 'مستأجر A ردیف را می‌بیند');

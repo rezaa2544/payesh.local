@@ -307,6 +307,8 @@ function isUpdateDismissed(version) {
    منبع: S.online (آبزور کامپوننت اتصال) و S.queue (صف پایدار IndexedDB). */
 function syncStatePillHtml() {
   if (!S.user) return '';
+  if (S.queueStorageError || S.reviewStorageError) return '<div class="d2-syncpill is-pending" data-sync-state="storage-error" role="alert">⚠️ ذخیرهٔ ماندگار ناموفق؛ برنامه را نبندید</div>';
+  if (S.queueSaving) return '<div class="d2-syncpill is-pending" data-sync-state="saving" role="status">⏳ در حال ذخیره روی دستگاه</div>';
   const q = (S.queue && S.queue.length) || 0;
   const off = !S.online || S.offline;
   if (off) {

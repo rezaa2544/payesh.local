@@ -68,6 +68,26 @@ class Store {
     this._stmtCache = new Map();
     this._stmtCacheMiss = 0;
     this._stmtCacheHit = 0;
+    /* ردیف ۲۳۹-ب (بازبینی مستقل): رهگیری تراکنشِ خام در سطح Store —
+       `DatabaseSync.isTransaction` در برخی Nodeهای ۲۲.x (اثبات: ۲۲.۵.۰)
+       وجود ندارد و گارد «کش را درون تراکنش نخوان» در آن‌ها هرگز فعال
+       نمی‌شد. exec برای BEGIN/COMMIT/ROLLBACK/END شمارندهٔ عمق نگه می‌دارد؛
+       باWriteTx (که خودش از db.exec می‌گذرد) و exec خام هر دو پوشش دارند.
+       سیاست نقطهٔ واحد: buildScope از `_rawTxDepth>0` استفاده می‌کند. */
+    this._rawTxDepth = 0;
+    const rawExec = this.db.exec.bind(this.db);
+    this.db.exec = (sql, ...a) => {
+      const s = String(sql == null ? '' : sql).trim().toUpperCase();
+      if (s === 'BEGIN' || s.startsWith('BEGIN ') || s === 'SAVEPOINT' || s.startsWith('SAVEPOINT ')) rawExec(sql, ...a);
+      else {
+        const out = rawExec(sql, ...a);
+        if (s === 'COMMIT' || s.startsWith('COMMIT ') || s === 'END' || s.startsWith('END ') || s.startsWith('RELEASE ')) this._rawTxDepth = Math.max(0, this._rawTxDepth - 1);
+        else if (s === 'ROLLBACK' || s.startsWith('ROLLBACK ')) this._rawTxDepth = Math.max(0, this._rawTxDepth - 1);
+        return out;
+      }
+      this._rawTxDepth++;
+      return undefined;
+    };
     this.db.exec(`
       PRAGMA journal_mode = WAL;
       PRAGMA synchronous = FULL;
@@ -160,6 +180,25 @@ class Store {
         ip TEXT
       );
       CREATE INDEX IF NOT EXISTS ix_audit_at ON audit(at);
+
+      CREATE TABLE IF NOT EXISTS permission_revision (id INTEGER PRIMARY KEY CHECK(id=1), version INTEGER NOT NULL);
+      INSERT OR IGNORE INTO permission_revision VALUES(1,0);
+      CREATE TRIGGER IF NOT EXISTS permission_insert AFTER INSERT ON records
+        WHEN NEW.collection IN ('users','classes','schedule','parent_links','counselor_refs')
+        BEGIN UPDATE permission_revision SET version=version+1 WHERE id=1; END;
+      CREATE TRIGGER IF NOT EXISTS permission_update AFTER UPDATE ON records
+        WHEN OLD.collection IN ('users','classes','schedule','parent_links','counselor_refs')
+          OR NEW.collection IN ('users','classes','schedule','parent_links','counselor_refs')
+        BEGIN UPDATE permission_revision SET version=version+1 WHERE id=1; END;
+      CREATE TRIGGER IF NOT EXISTS permission_delete AFTER DELETE ON records
+        WHEN OLD.collection IN ('users','classes','schedule','parent_links','counselor_refs')
+        BEGIN UPDATE permission_revision SET version=version+1 WHERE id=1; END;
+
+      CREATE TABLE IF NOT EXISTS mirror_delivery (
+        name TEXT PRIMARY KEY,
+        destination TEXT NOT NULL,
+        payload TEXT NOT NULL
+      );
 
       CREATE TABLE IF NOT EXISTS sync_log (
         uid TEXT PRIMARY KEY,
@@ -302,11 +341,15 @@ class Store {
   hasChangesBeyond(collections, since, sinceId) {
     if (!Array.isArray(collections) || !collections.length) return false;
     const ph = collections.map(() => '?').join(',');
-    const row = this._p(
+    const row = this._oneOrNull(this._p(
       `SELECT 1 AS x FROM records WHERE collection IN (${ph})
        AND (updated_at > ? OR (updated_at = ? AND id > ?)) LIMIT 1`
-    ).get(...collections, since, since, sinceId == null ? 0 : Number(sinceId));
+    ).get(...collections, since, since, sinceId == null ? 0 : Number(sinceId)));
     return !!row;
+  }
+
+  permissionRevision() {
+    return Number(this._p('SELECT version FROM permission_revision WHERE id=1').get().version);
   }
 
   /* ── meta ── */
@@ -316,7 +359,7 @@ class Store {
   getMeta(key, fallback = null) {
     if (this.closed) return fallback;
     try {
-      const r = this._p('SELECT value FROM meta WHERE key=?').get(key); /* ردیف ۲۲۹: داغ — عکس اسکوپ در هر pull */
+      const r = this._oneOrNull(this._p('SELECT value FROM meta WHERE key=?').get(key)); /* ردیف ۲۲۹: داغ — عکس اسکوپ در هر pull */
       if (!r) return fallback;
       try { return JSON.parse(r.value); } catch (e) { return fallback; }
     } catch (e) { return fallback; }
@@ -331,10 +374,10 @@ class Store {
 
   /* ── شناسه‌های یکتا به ازای هر مجموعه ── */
   nextId(collection) {
-    const row = this._p('SELECT n FROM seq WHERE collection=?').get(collection);
+    const row = this._oneOrNull(this._p('SELECT n FROM seq WHERE collection=?').get(collection));
     let n = row ? row.n : 0;
     /* اگر داده‌ای از قبل با شناسهٔ بزرگ‌تر آمده باشد (import)، از آن جلوتر برو */
-    const maxRow = this._p('SELECT MAX(id) AS m FROM records WHERE collection=?').get(collection);
+    const maxRow = this._oneOrNull(this._p('SELECT MAX(id) AS m FROM records WHERE collection=?').get(collection));
     if (maxRow && maxRow.m != null && maxRow.m >= n) n = maxRow.m;
     n += 1;
     this._p('INSERT INTO seq(collection,n) VALUES(?,?) ON CONFLICT(collection) DO UPDATE SET n=excluded.n')
@@ -344,7 +387,7 @@ class Store {
 
   /* ── خواندن ── */
   getRow(collection, id) {
-    return this._p('SELECT * FROM records WHERE collection=? AND id=?').get(collection, Number(id)) || null;
+    return this._oneOrNull(this._p('SELECT * FROM records WHERE collection=? AND id=?').get(collection, Number(id)));
   }
   get(collection, id) {
     const r = this.getRow(collection, id);
@@ -523,7 +566,26 @@ class Store {
   }
 
   /* ── idempotency ── */
-  syncSeen(uid) { return !!this._p('SELECT uid FROM sync_log WHERE uid=?').get(uid); }
+  /* ردیف ۲۳۹-ب: «بدون ردیف» در node:sqlite بین نسخه‌های Node دو رفتار دارد —
+     ‎≥۲۲.۲۳.۵/۲۴: undefined؛ برخی ۲۲.x قدیمی (اثبات‌شده روی ۲۲.۵.۰): آبجکتِ
+     همه‌ستون-nullِ «راست» — که `if (!row)` را می‌شکند (رسید جعلی ⇒
+     uid_owner_mismatch برای همه). نقطهٔ واحدِ نرمال‌سازی: ردیفِ همه-null
+     «بدون ردیف» شمرده می‌شود. */
+  _oneOrNull(row) {
+    if (row == null) return null;
+    const vals = Object.values(row);
+    return vals.length && vals.every(v => v === null) ? null : row;
+  }
+  syncSeen(uid) { return !!this._oneOrNull(this._p('SELECT uid FROM sync_log WHERE uid=?').get(uid)); }
+  syncReceipt(uid) {
+    const row = this._oneOrNull(this._p('SELECT user_id,result FROM sync_log WHERE uid=?').get(uid));
+    if (!row) return null;
+    /* رسیدِ قدیمی ممکن است result غیر-JSON باشد (مثل «ok» خام) — بازپخشِ
+       بدون شناسهٔ ساخت: duplicate=true بی‌id؛ رکورد دوباره اعمال نمی‌شود. */
+    let result = null;
+    try { result = JSON.parse(row.result || 'null'); } catch (e) { result = { legacy: true }; }
+    return { user_id: row.user_id, result: result && typeof result === 'object' ? result : { legacy: true } };
+  }
   syncMark(uid, userId, result) {
     this._p('INSERT OR IGNORE INTO sync_log(uid,at,user_id,result) VALUES(?,?,?,?)')
       .run(uid, nowISO(), userId || null, JSON.stringify(result).slice(0, 500));
@@ -551,7 +613,7 @@ class Store {
     };
   }
 
-  close() { this.closed = true; try { this._stmtCache && this._stmtCache.clear(); } catch (e) { /* noop */ } try { this.db.close(); } catch (e) { /* noop */ } }
+  close() { require('./mirror-delivery').stop(this); this.closed = true; try { this._stmtCache && this._stmtCache.clear(); } catch (e) { /* noop */ } try { this.db.close(); } catch (e) { /* noop */ } }
 }
 
 function openStore(file) { return new Store(file); }

@@ -605,6 +605,13 @@ async function api(req, res, url, ip) {
         try { const v = s3mem.usingMeta(store).get(); return !!(v.endpoint && v.bucket && v.accessKey && v.secret); }
         catch (e) { return false; }
       })(),
+      /* ردیف ۲۳۹-ج: صف انتشار برون‌مرزی — شمار jobs، سقف و مقصد گیرکرده.
+         destination_changed ⇒ مدیر باید پیکربندی قبلی را برگرداند یا آگاهانه
+         تصمیم بگیرد؛ هیچ حذف خاموشی انجام نمی‌شود (backpressure fail-closed است). */
+      mirror_queue: (() => {
+        try { const st = require('./mirror-delivery').status(store); return st; }
+        catch (e) { return { jobs: null, error: 'status_unavailable' }; }
+      })(),
     });
   }
 
@@ -1180,18 +1187,9 @@ async function api(req, res, url, ip) {
     const out = sync.push(store, actor, body, ctx);
     /* قرارداد Sync v1: خطای سطح درخواست همیشه 4xx است، نه 200 با ok:false */
     if (!out || !out.ok) return json(out || { ok: false, error: 'write_failed' }, 400);
-    /* ثبت‌های تازه در صندوقچهٔ ابری آینه می‌شوند تا اگر «مدرسه» دستگاهی
-       دیگر باشد، همان‌ها را هم ببیند. خطای ابر هرگز جلوی ثبت را نمی‌گیرد.
-       ردیف ۲۱۲: یک پاکت امضاشده به ازای هر همگام‌سازی (نه یک فایل به ازای هر ردیف). */
-    if (out && out.ok && (out.applied || []).length) {
-      const okUids = new Set((out.applied || []).map(a => a.uid));
-      const fresh = (Array.isArray(body && body.ops) ? body.ops : []).filter(op => okUids.has(String(op && op.uid || '')));
-      if (fresh.length) {
-        outbox.mirror(store, actor, fresh, ctx)
-          .then(m => { if (m && m.count) console.log('[outbox] ' + m.count + ' ثبت در صندوقچه آینه شد'); })
-          .catch(() => { /* ابر در دسترس نیست — داده روی همین دستگاه محفوظ است */ });
-      }
-    }
+    // The payload was durably queued inside sync.push's data transaction.
+    // A failed PUT or process crash leaves the same signed file queued for retry.
+    require('./mirror-delivery').flush(store).catch(() => {});
     return json(out);
   }
 
@@ -2829,6 +2827,7 @@ if (process.env.PAYESH_CLOUD_AUTO !== '0') {
 /* ── صندوقچهٔ آفلاین: اولین دستگاهی که روشن شود، ثبت‌های بقیه را اعمال می‌کند ── */
 if (process.env.PAYESH_OUTBOX_AUTO !== '0') {
   outbox.start(store, { everyMs: Number(process.env.PAYESH_OUTBOX_EVERY_MS || 3 * 60_000) });
+  require('./mirror-delivery').start(store);
 }
 
 /* ── راه‌اندازی مجدد خودکار پس از آپدیت ───────────────────────────── */

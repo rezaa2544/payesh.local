@@ -304,7 +304,49 @@ function classOf(store, cid) {
   if (!cid) return null;
   try { return (store && store.get && store.get('classes', cid)) || null; } catch (e) { return null; }
 }
+// Store-owned, hard-bounded cache. SQLite triggers also cover raw import/restore SQL.
+// Never read/populate it inside a transaction: a rollback may reuse its revision.
+const scopeCaches = new WeakMap();
+function cloneScope(s) {
+  const out = Object.assign({}, s);
+  for (const k of ['classIds','studentIds','cohorts','grantRead']) if (s[k]) out[k] = new Set(s[k]);
+  return out;
+}
 function buildScope(store, user) {
+  /* درون تراکنش کش نمی‌خوانیم (rollback ممکن است همان revision را دوباره
+     استفاده کند): رهگیری Store-سطح (db.js: _rawTxDepth — سازگار با همهٔ
+     نسخه‌های ۲۲.x، بازبینی مستقل ۲۳۹) + سیگنال بومی وقتی هست. */
+  if (!store.permissionRevision || store.closed || store._txDeferWrites || store._rawTxDepth > 0 || store.db?.isTransaction === true || permRole(user?.role) === 'manager') return computeScope(store,user);
+  const revision = store.permissionRevision(), key = JSON.stringify(user), now=Date.now();
+  let cache = scopeCaches.get(store);
+  if (!cache || cache.revision !== revision) { cache={revision,entries:new Map(),rebuilding:new Set()};scopeCaches.set(store,cache); }
+  const hit=cache.entries.get(key);
+  if(hit && now-hit.at<30000) return cloneScope(hit.scope);
+  /* ردیف ۲۳۹-د (اثبات با پروب): انقضای هم‌زمان ~۲۵۵ کاربرِ وصل، ~۸.۴ ثانیه
+     بازسازیِ پشت‌سرهم روی حلقهٔ رخداد می‌سازد (هِرد ۳۰ ثانیه‌ای) و p95 pull را
+     منفجر می‌کند. درستی با revision تضمین شده (تریگرهای db.js هر تغییرِ
+     عضویت را همان لحظه بی‌اعتبار می‌کنند)؛ پس TTL فقط نگهبان حافظه است.
+     راه‌حل: تا ۱۲۰ ثانیه پس از انقضا، «کهنهٔ همان نسخه» بلافاصله سرو می‌شود
+     و بازسازی در تیکِ پس‌زمینه (تک‌به‌سردرِ هر کلید) می‌رود — پاسخِ pull
+     دیگر پشت هِرد نمی‌ماند و کهنگی از طراحی ۳۰ ثانیه‌ای فراتر نمی‌رود. */
+  if(hit && now-hit.at<120000 && !cache.rebuilding.has(key)) {
+    cache.rebuilding.add(key);
+    setImmediate(() => {
+      try {
+        if (store.closed) return;
+        const fresh=computeScope(store,user);
+        const c2 = scopeCaches.get(store);
+        if (c2 && c2.revision === revision) c2.entries.set(key,{scope:cloneScope(fresh),at:Date.now()});
+      } catch (e) { /* فروشگاه بسته/خطای گذرا: کش کهنه تا انقضای کامل می‌ماند */ }
+      finally { cache.rebuilding.delete(key); }
+    });
+    return cloneScope(hit.scope);
+  }
+  const scope=computeScope(store,user);
+  if(cache.entries.size>=256)cache.entries.delete(cache.entries.keys().next().value);
+  cache.entries.set(key,{scope:cloneScope(scope),at:now});return scope;
+}
+function computeScope(store, user) {
   user = Object.assign({}, user, { role: permRole(user && user.role) });
   const scope = {
     role: user.role,

@@ -349,6 +349,9 @@ function openConflict(store, actor, ctx, info) {
 
 /* D‑28: حل تعارض فقط با نقش مجاز و با ثبت هویت تصمیم‌گیرنده. */
 function resolveConflict(store, actor, id, decision, ctx = {}) {
+  return store.withWriteTx(() => resolveConflictTx(store, actor, id, decision, ctx));
+}
+function resolveConflictTx(store, actor, id, decision, ctx) {
   const rec = store.get('conflicts', id);
   if (!rec) return { ok: false, error: 'not_found' };
   if (rec.status !== 'needs_review') return { ok: false, error: 'already_resolved' };
@@ -405,16 +408,23 @@ function idemIndex(store) {
   const l = store.getMeta('idem:index', []);
   return Array.isArray(l) ? l : [];
 }
-function idemRemember(store, key, response) {
-  store.setMeta('idem:' + key, { at: nowISO(), response });
+function idemRemember(store, key, response, fingerprint) {
+  store.setMeta('idem:' + key, { at: nowISO(), fingerprint, permission_revision: store.permissionRevision(), response });
   const list = idemIndex(store).filter(e => e && e.k !== key);
   list.push({ k: key, at: nowISO() });
   while (list.length > IDEM_KEEP) {
     const drop = list.shift();
-    try { const raw = store.db.prepare('DELETE FROM meta WHERE key=?').run('idem:' + drop.k); } catch (e) { /* noop */ }
+    store._p('DELETE FROM meta WHERE key=?').run('idem:' + drop.k);
   }
   store.setMeta('idem:index', list);
 }
+
+function stableJSON(value) {
+  if (Array.isArray(value)) return '[' + value.map(v => stableJSON(v) || 'null').join(',') + ']';
+  if (value && typeof value === 'object') return '{' + Object.keys(value).sort().filter(k => value[k] !== undefined).map(k => JSON.stringify(k) + ':' + stableJSON(value[k])).join(',') + '}';
+  return JSON.stringify(value);
+}
+function fingerprint(value) { return crypto.createHash('sha256').update(stableJSON(value)).digest('hex'); }
 
 function push(store, actor, body, ctx = {}) {
   const ops = Array.isArray(body && body.ops) ? body.ops : [];
@@ -423,10 +433,21 @@ function push(store, actor, body, ctx = {}) {
   if (idemKey && idemKey.length > IDEM_MAX) {
     return { ok: false, schema_version: SCHEMA_VERSION, error: 'bad_idempotency_key', limit: IDEM_MAX };
   }
+  // Never reuse another principal/device's response, or accept a different payload.
+  // Legacy unbound response caches are intentionally not replayed; sync_log still prevents reapplication.
+  const boundKey = 'v2:' + fingerprint({ tenant: tenantCtx.tenantOf(actor), user: actor.user.id, role: actor.role,
+    device: actor.device?.id || ctx.device_id || null, key: idemKey });
+  const requestHash = fingerprint(ops);
   if (idemKey) {
-    const hit = store.getMeta('idem:' + idemKey, null);
+    const hit = store.getMeta('idem:' + boundKey, null);
     if (hit && hit.response && hit.response.ok) {
-      return Object.assign({}, hit.response, { replayed: true, idempotency_key: idemKey });
+      if (hit.fingerprint !== requestHash) return { ok: false, schema_version: SCHEMA_VERSION, error: 'idempotency_payload_mismatch' };
+      // A receipt containing private conflict data cannot outlive permission or row changes.
+      const current = hit.permission_revision === store.permissionRevision() && (hit.response.conflicts || []).every(c => {
+        const row = c.id == null ? null : store.get(c.collection, c.id);
+        return c.server ? row && row._version === c.server._version : !row;
+      });
+      if (current) return Object.assign({}, hit.response, { replayed: true, idempotency_key: idemKey });
     }
   }
 
@@ -434,6 +455,15 @@ function push(store, actor, body, ctx = {}) {
   /* ردیف ۲۱۳: گروه‌های دبیر در همین بسته یک بار حساب می‌شود (نه برای هر ردیف
      از یک push؛ ۲۰۰ ردیف حضور نباید ۲۰۰ بار کل کاربران را بخواند). */
   const writeOpts = role === 'teacher' ? { groups: roster.teacherGroups(store, actor.user) } : undefined;
+  const authUser = Object.assign({}, actor.user, { role });
+  let operationScope = null, operationScopeRevision = null;
+  const scopeForWrite = () => {
+    const revision = store.permissionRevision();
+    if (!operationScope || operationScopeRevision !== revision) {
+      operationScope = policy.buildScope(store, authUser); operationScopeRevision = revision;
+    }
+    return operationScope;
+  };
 
   /* ردیف ۲۲۷: همهٔ نوشتن‌های این بسته در «یک» تراکنش کران‌دار (سقف MAX_OPS):
      رکورد، audit، نشان UID و شناسهٔ تازه هماهنگ commit می‌شوند (پنجرهٔ
@@ -448,6 +478,7 @@ function push(store, actor, body, ctx = {}) {
   const applied = [];
   const conflicts = [];
   const rejected = [];
+  const mirrorAccepted = [];
   for (const op of ops) {
     const uid = String(op && op.uid || '');
     if (!uid || uid.length > 80) { rejected.push({ uid, error: 'bad_uid' }); continue; }
@@ -455,7 +486,16 @@ function push(store, actor, body, ctx = {}) {
     if (!policy.collectionAllowed(collection)) { rejected.push({ uid, error: 'unknown_collection' }); continue; }
 
     /* idempotency */
-    if (store.syncSeen(uid)) { applied.push({ uid, duplicate: true }); continue; }
+    const prior = store.syncReceipt(uid);
+    if (prior) {
+      if (Number(prior.user_id) !== Number(actor.user.id)) { rejected.push({ uid, error: 'uid_owner_mismatch' }); continue; }
+      applied.push(Object.assign({ uid, duplicate: true }, prior.result?.ack || {})); continue;
+    }
+    const markApplied = ack => {
+      store.syncMark(uid, actor.user.id, { fingerprint: fingerprint(op), ack });
+      applied.push(Object.assign({ uid }, ack));
+      mirrorAccepted.push({ op, ack });
+    };
 
     const type = op.type === 'del' ? 'del' : 'put';
     let incoming = Object.assign({}, op.data || {});
@@ -467,6 +507,12 @@ function push(store, actor, body, ctx = {}) {
           !policy.teacherCanDelete(store, actor.user, role, collection, existing)) {
         const c = noteRejected(store, actor, ctx, { collection, record_id: op.id, local: incoming, server: existing, reason: 'role_denied' });
         rejected.push({ uid, error: 'role_denied', conflict_id: c.id }); continue;
+      }
+      // A blind writer may delete a known current revision, but must never
+      // receive a conflict containing a row they cannot read.
+      if (!policy.canReadFor(authUser, collection) &&
+          (op.base_version == null || Number(op.base_version) !== existing._version)) {
+        rejected.push({ uid, error: 'conflict_unreadable' }); continue;
       }
       /* ردیف ۴۱ — حذف در برابر ویرایش: اگر نسخهٔ سرور بعد از نسخه‌ای که
          حذف‌کننده می‌شناخت عوض شده باشد، حذف خودکار مجاز نیست؛ ردیف
@@ -487,8 +533,7 @@ function push(store, actor, body, ctx = {}) {
       }
       store.remove(collection, op.id);
       store.audit({ user_id: actor.user.id, role, device_id: ctx.device_id, collection, record_id: op.id, action: 'delete', before: existing, ip: ctx.ip });
-      store.syncMark(uid, actor.user.id, 'deleted');
-      applied.push({ uid, id: Number(op.id), deleted: true });
+      markApplied({ id: Number(op.id), deleted: true });
       continue;
     }
 
@@ -506,6 +551,16 @@ function push(store, actor, body, ctx = {}) {
       }
     }
 
+    // Authorization must precede OCC: even an error/merge must not expose or change
+    // an existing row outside the actor's current scope. Validation ordering for
+    // authorized stale edits is otherwise unchanged (the native contract).
+    if (!policy.canWriteFor(authUser, collection)) { rejected.push({ uid, error: 'role_denied' }); continue; }
+    const blindNoteWrite = role === 'manager' && collection === 'counselor_notes';
+    const canReadExisting = policy.canReadFor(authUser, collection);
+    if (existing && ((!canReadExisting && !blindNoteWrite) || !policy.rowInScope(scopeForWrite(), collection, existing))) {
+      rejected.push({ uid, error: 'out_of_scope' }); continue;
+    }
+
     if (existing) {
       const base = op.base_version != null ? Number(op.base_version) : null;
       /* base=0 تنها برای به‌روزرسانی «اثر انگشت رمز» مجاز است؛ هر دادهٔ دیگر
@@ -513,6 +568,7 @@ function push(store, actor, body, ctx = {}) {
       const verifierOnly = Object.keys(incoming).length > 0 && Object.keys(incoming).every(k => k === '__password_verifier');
       const stale = base == null || (base !== existing._version && !(base === 0 && verifierOnly));
       if (stale) {
+        if (!canReadExisting) { rejected.push({ uid, error: 'conflict_unreadable' }); continue; }
         /* ردیف ۴۱: تصمیم طبقه‌بندی‌شده بر اساس قواعد دامنه.
            فقط فیلدهای «auto» ادغام می‌شوند؛ هر فیلد حساس ⇒ تعارض. */
         const d = convergence.decide({
@@ -520,19 +576,19 @@ function push(store, actor, body, ctx = {}) {
         });
         if (d.action === 'merge') {
           const merged = convergence.mergedDoc(existing, incoming, d.fields);
+          const mergeGate = policy.canWriteRow(store, actor.user, role, collection, merged, existing, writeOpts);
+          if (!mergeGate.ok) { rejected.push({ uid, error: mergeGate.error }); continue; }
           const saved = store.update(collection, existing.id, merged);
           store.audit({
             user_id: actor.user.id, role, device_id: ctx.device_id, collection,
             record_id: saved.id, action: 'conflict_auto_merge', before: existing, after: saved,
             ip: ctx.ip,
           });
-          store.syncMark(uid, actor.user.id, 'merged');
-          applied.push({ uid, id: saved.id, version: saved._version });
+          markApplied({ id: saved.id, version: saved._version });
           continue;
         }
         if (d.action === 'noop') {
-          store.syncMark(uid, actor.user.id, 'noop');
-          applied.push({ uid, id: Number(id), version: existing._version });
+          markApplied({ id: Number(id), version: existing._version });
           continue;
         }
         if (d.action === 'conflict') {
@@ -632,12 +688,12 @@ function push(store, actor, body, ctx = {}) {
         action: existing ? 'update' : 'create', before: existing || null, after: saved, ip: ctx.ip,
       });
     }
-    store.syncMark(uid, actor.user.id, 'ok');
-    applied.push({ uid, id: saved.id, version: saved._version });
+    markApplied({ id: saved.id, version: saved._version });
   }
 
+  require('./mirror-delivery').enqueue(store, actor, mirrorAccepted, ctx);
   const out = { ok: true, schema_version: SCHEMA_VERSION, server_time: nowISO(), applied, conflicts, rejected };
-  if (idemKey) { out.idempotency_key = idemKey; try { idemRemember(store, idemKey, out); } catch (e) { /* حافظهٔ کلید نباید نوشتن را بشکند */ } }
+  if (idemKey) { out.idempotency_key = idemKey; idemRemember(store, boundKey, out, requestHash); }
   return out;
   }); /* ردیف ۲۲۷: پایان تراکنش کران‌دار بسته — withWriteTx */
 }

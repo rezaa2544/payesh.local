@@ -1,0 +1,6 @@
+REPRODUCED legacy create receipt has no record id and cannot remap
+REPRODUCED manager existing counselor note update rejected although write allowed
+REPRODUCED valid 40k attachment rolls back when mirror enabled
+REPRODUCED old destination blocks current destination
+REPRODUCED same UID rejected delete mirrored with accepted create ID
+REPRODUCED manager delete stale counselor note discloses unreadable private row
