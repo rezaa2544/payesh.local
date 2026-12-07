@@ -21,7 +21,7 @@ const int ownerBuild = int.fromEnvironment('PAYESH_OWNER_BUILD');
 /// نسخهٔ یکپارچهٔ همهٔ نصب‌کننده‌ها (همان `version:` در pubspec.yaml و ریشه‌ی package.json).
 /// از ردیف ۱۹۲ («همه چیز یک نسخه»): یک نسخه برای همهٔ پنل‌ها و نصب‌کننده‌ها؛ به‌روزرسانی با شمارهٔ
 /// ساخت CI سنجیده می‌شود (نمایشی ثابت: `1.3.0`).
-const String ownerVersionBase = '1.3.9';
+const String ownerVersionBase = '1.3.10';
 
 const UpdateChannel ownerChannel = UpdateChannel(
   id: 'owner',
