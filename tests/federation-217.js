@@ -4,7 +4,7 @@
    ردیف ۲۱۷ — توزیع هوشمند و خودتنظیم بار پردازش (server/federation.js)
    خواستهٔ مو به موی مالک ۲۰۲۶-۱۱-۲۹ دربارهٔ تقسیم پردازش بین سیستم‌های روشن.
 
-     FB-01  بدون هیچ واحد پردازشی روشن + آروان مجاز ⇒ usedArvan=true و reason شفاف
+     FB-01  بدون هیچ واحد پردازشی روشن + آروان مجاز ⇒ usedBackup=true و reason شفاف
      FB-02  بدون هیچ واحد پردازشی روشن + آروان غیرمجاز ⇒ overflow صریح (گم نمی‌شود)
      FB-03  مدار مدرسه کافی ⇒ هیچ واحد کمکی/آروان وارد نمی‌شود، بوست صفر
      FB-04  یک مدرسه در مدار + نمونه‌های کافی ⇒ بوست موقت فقط تا سقف تعیین‌شده
@@ -33,33 +33,33 @@ const school = (id, capacity, inflight = 0, online = true) =>
   ({ id, kind: 'school', capacity, inflight, online });
 const assist = (id, capacity, assistScope = true, online = true) =>
   ({ id, kind: 'assist', capacity, inflight: 0, online, assistScope });
-const arvan = (id = 'arvan', capacity = 1000, online = true) =>
-  ({ id, kind: 'arvan', capacity, inflight: 0, online });
+const backup = (id = 'backup', capacity = 1000, online = true) =>
+  ({ id, kind: 'backup', capacity, inflight: 0, online });
 const demand = (tenant, jobs, allowAssist = true) => ({ tenant, jobs, allowAssist });
 const stable = { stableSamples: 5 };
 
-check('FB-01', 'هیچ واحد پردازشی روشن نیست + آروان مجاز ⇒ usedArvan=true', () => {
-  const r = fed.planFederation([], [demand('sch-1', 10)], { stableSamples: 5, arvanAllowed: true });
+check('FB-01', 'هیچ واحد پردازشی روشن نیست + آروان مجاز ⇒ usedBackup=true', () => {
+  const r = fed.planFederation([], [demand('sch-1', 10)], { stableSamples: 5, backupAllowed: true });
   // آروان باید روشن باشد ولی بقیه نباشند؛ در این تست آروان اصلاً واحد «پردازشی» نیست مگر صریحاً داده شود
-  const r2 = fed.planFederation([arvan()], [demand('sch-1', 10)], { stableSamples: 5, arvanAllowed: true });
-  assert(r2.usedArvan === true, 'arvan not used despite last-resort rule');
-  assert(r2.reasons.some(x => x.startsWith('arvan_last_resort')), 'missing reason: ' + r2.reasons.join(','));
-  assert(r2.overflow.length === 0, 'arvan plan overflowed unexpectedly');
+  const r2 = fed.planFederation([backup()], [demand('sch-1', 10)], { stableSamples: 5, backupAllowed: true });
+  assert(r2.usedBackup === true, 'backup not used despite last-resort rule');
+  assert(r2.reasons.some(x => x.startsWith('backup_last_resort')), 'missing reason: ' + r2.reasons.join(','));
+  assert(r2.overflow.length === 0, 'backup plan overflowed unexpectedly');
   assert(r2.plan.every(p => p.tenant === 'sch-1'), 'tenant leaked');
   // بدون واحد آروان اصلاً در مدار: overflow صریح
   assert(r.overflow.length === 1 && r.overflow[0].jobs === 10, 'missing offline-overflow');
 });
 
 check('FB-02', 'هیچ واحد پردازشی روشن نیست + آروان غیرمجاز ⇒ overflow صریح', () => {
-  const r = fed.planFederation([], [demand('sch-2', 7)], { stableSamples: 5, arvanAllowed: false });
+  const r = fed.planFederation([], [demand('sch-2', 7)], { stableSamples: 5, backupAllowed: false });
   assert(r.overflow.length === 1 && Math.abs(r.overflow[0].jobs - 7) < 1e-6, 'overflow missing');
-  assert(r.usedArvan === false, 'arvan used without permission');
+  assert(r.usedBackup === false, 'backup used without permission');
 });
 
 check('FB-03', 'مدار مدرسه کافی ⇒ بدون assist/آروان، بوست هم صفر', () => {
   const units = [school('s1', 10), school('s2', 10), school('s3', 10), school('s4', 10)];
   const r = fed.planFederation(units, [demand('sch-1', 20)], stable);
-  assert(r.usedAssist === false && r.usedArvan === false, 'extra systems engaged unnecessarily');
+  assert(r.usedAssist === false && r.usedBackup === false, 'extra systems engaged unnecessarily');
   assert(Math.abs(r.boostFactor - 1) < 1e-9, 'boost applied with ≥4 schools online');
   assert(Math.abs(r.plan.reduce((s, p) => s + p.jobs, 0) - 20) < 1e-6, 'jobs not fully assigned');
 });
@@ -115,9 +115,9 @@ check('FB-09', 'تقسیم متناسب با ظرفیت آزاد؛ هیچ واح
 });
 
 check('FB-10', 'مدرسه‌های اشباع + کمک‌کنندهٔ کافی ⇒ آروان هرگز وارد نمی‌شود', () => {
-  const units = [school('s1', 2), school('s2', 2), school('s3', 2), school('s4', 2), assist('gha', 100, true), arvan()];
+  const units = [school('s1', 2), school('s2', 2), school('s3', 2), school('s4', 2), assist('gha', 100, true), backup()];
   const r = fed.planFederation(units, [demand('sch-1', 30, true)], stable);
-  assert(r.usedArvan === false, 'arvan engaged while assists were available');
+  assert(r.usedBackup === false, 'backup engaged while assists were available');
   assert(r.usedAssist === true, 'assist not used');
 });
 
@@ -144,3 +144,14 @@ check('FB-12', 'کارِ مازاد بر کل ظرفیت ⇒ overflow صریح �
 
 console.log(`\nتوزیع_فدراسیون: ${passed} موفق · ${failed} ناموفق\n`);
 process.exit(failed ? 1 : 0);
+
+
+
+
+
+
+
+
+
+
+
