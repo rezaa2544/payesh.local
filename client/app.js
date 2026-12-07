@@ -501,10 +501,14 @@ function mirrorQueue() {
 function saveQueue() {
   const mirrored = mirrorQueue();
   S.queueSaving = true;
+  /* بازبینی ۲۳۹ (CodeRabbit، نخ app.js:507): پس از تسویهٔ ذخیره — موفق یا
+     ناموفق — نشانگرِ حالت همگام‌سازی همان لحظه بازنقاشی می‌شود؛ وگرنه
+     نشانگر می‌تواند تا رندر بعدی روی «در حال ذخیره» بماند. */
+  const repaint = () => { if (typeof updateTopChrome === 'function') updateTopChrome(); };
   return persistQueue().then(() => {
-    S.queueSaving = false; S.queueStorageError = false; return true;
+    S.queueSaving = false; S.queueStorageError = false; repaint(); return true;
   }, () => {
-    S.queueSaving = false; S.queueStorageError = !mirrored;
+    S.queueSaving = false; S.queueStorageError = !mirrored; repaint();
     if (!mirrored && typeof toast === 'function') toast('ذخیرهٔ ماندگار انجام نشد؛ برنامه را نبندید و فضای دستگاه را بررسی کنید', 'err');
     return mirrored;
   });
@@ -867,13 +871,17 @@ async function flushQueue() {
       if (await saveQueue() === false) throw new Error('queue_not_durable');
       if (ob) { try { await ob.markInflight(batch.map(o => o.uid)); } catch (e) { /* noop */ } }
       const r = await api('/api/sync', { method: 'POST', body: { ops: batch }, noAuthRedirect: false });
-      const appliedIds = new Map((r.applied || []).filter(a => {
-        const op = batch.find(o => o.uid === a.uid);
-        return op && (!(op.localId < 0) || (Number.isInteger(Number(a.id)) && Number(a.id) > 0));
-      }).map(a => [a.uid, a]));
+      /* بازبینی ۲۳۹ (نخ sync.js:492 — رسیدِ پیش از ارتقا): پاسخِ duplicate:true
+         «تصمیمِ» سرور است و عملیات را تثبیت می‌کند؛ فقط remap به idِ نامعتبر
+         ممنوع است. create با localId منفی و رسید قدیمیِ بی-id: بدون remap تثبیت
+         می‌شود (ردیف محلی منفی می‌ماند و pull رکورد واقعی را می‌آورد) — وگرنه
+         فیلترِ قدیمیِ appliedIds همان عملیات را برای همیشه در صف گیر می‌انداخت
+         (incomplete_sync_ack بی‌پایان). */
+      const responses = new Map((r.applied || []).map(a => [a.uid, a]));
       for (const op of batch) {
-        const ap = appliedIds.get(op.uid);
-        if (ap && ap.id != null && op.localId && op.localId < 0) remapLocal(op, ap.id, ap.version);
+        const ap = responses.get(op.uid);
+        if (ap && ap.id != null && op.localId && op.localId < 0 &&
+            Number.isInteger(Number(ap.id)) && Number(ap.id) > 0) remapLocal(op, ap.id, ap.version);
         if (ap) pushed++;
       }
       const rejected = r.rejected || [];
@@ -896,7 +904,7 @@ async function flushQueue() {
         toast(fa(rejected.length) + ' تغییر رد شد — نیازمند بررسی مدیر', 'err');
       }
       // Only an explicit ACK settles an operation. A partial/empty 200 is not an ACK.
-      const done = new Set(appliedIds.keys());
+      const done = new Set(responses.keys());
       S.queue = S.queue.filter(op => !done.has(op.uid));
       if (conflicts.length) {
         for (const c of conflicts) {

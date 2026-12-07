@@ -103,6 +103,15 @@ async function main(){let passed=0,failed=0;
   const S={queue:[{...op('conflict-a','نسخهٔ محلی'),id:9},{...op('later-b','ثبت بعدی'),id:9}],data:{announcements:new Map()},review:[],syncing:false};const context={S,_stateBlocked:false,PHONE_MODE:false,BUNDLED:false,outboxInstance:async()=>null,api:async()=>({ok:true,applied:[],conflicts:[{uid:'conflict-a',collection:'announcements',id:9,server:{title:'سرور'}}],rejected:[]}),saveReview(){},saveQueue(){},saveCache(){},toast(){},fa:String,console};
   vm.createContext(context);vm.runInContext(code,context);await context.flushQueue();assert.deepEqual(S.queue.map(o=>o.uid),['later-b']);assert.equal(S.review[0].local.title,'نسخهٔ محلی');
  });
+ await test('saveQueue پس از تسویهٔ ذخیره نشانگر حالت را بازنقاشی می‌کند (موفق و ناموفق)',async()=>{
+  const vm=require('node:vm'),src=fs.readFileSync(path.join(ROOT,'client/app.js'),'utf8');const code=src.slice(src.indexOf('function saveQueue()'),src.indexOf('let _queuePersisting'));
+  const S={queue:[],queueSaving:false,queueStorageError:false};let repaints=0;const toasts=[];
+  const context={S,persistQueue:async()=>{},mirrorQueue:()=>true,updateTopChrome:()=>{repaints++;},toast:m=>toasts.push(m),fa:String,console};
+  vm.createContext(context);vm.runInContext(code,context);
+  await context.saveQueue();assert.ok(repaints>=1,'موفق: نشانگر بازنقاشی شد');
+  context.mirrorQueue=()=>false;context.persistQueue=async()=>{throw new Error('quota');};
+  const ok2=await context.saveQueue();assert.ok(repaints>=2,'ناموفق: نشانگر بازنقاشی شد');assert.equal(ok2,false);assert.equal(toasts.length,1,'خبرِ کاربر حفظ شده');
+ });
  await test('پنجرهٔ کهنگی کش اسکوپ: در ۳۰–۱۲۰ثانیه «کهنه» بی‌بازخوانی سرو و بازسازی پس‌زمینه می‌رود؛ پس از ۱۲۰ثانیه مسیر سرد و با تغییر عضویت ابطال فوری',async()=>{const f=fixture();try{
   const policy=require(path.join(ROOT,'server/policy'));const u={id:77,role:'parent',active:true};f.store.insert('parent_links',{parent_id:77,student_id:51});
   const byRef=f.store.byRef.bind(f.store);let reads=0;f.store.byRef=(...a)=>{reads++;return byRef(...a);};
@@ -150,8 +159,8 @@ async function main(){let passed=0,failed=0;
  await test('نشانگر وب در شکست ذخیره یا پیش از commit ادعای ذخیرهٔ محلی ندارد',()=>{
   const vm=require('node:vm'),src=fs.readFileSync(path.join(ROOT,'client/pages.js'),'utf8'),code=src.slice(src.indexOf('function syncStatePillHtml()'),src.indexOf('function offlineBarHtml()'));const S={user:{id:1},queue:[{}],online:false,queueStorageError:true};const c={S,fa:String};vm.createContext(c);vm.runInContext(code,c);assert.ok(c.syncStatePillHtml().includes('data-sync-state="storage-error"'));S.queueStorageError=false;S.reviewStorageError=true;assert.ok(c.syncStatePillHtml().includes('data-sync-state="storage-error"'),'خطای ذخیرهٔ بررسی هم نشانگر دارد');S.reviewStorageError=false;S.queueSaving=true;assert.ok(c.syncStatePillHtml().includes('data-sync-state="saving"'));
  });
- await test('رسید میراثی بدون شناسه، ساخت محلی را تأیید نهایی و حذف نمی‌کند',async()=>{
-  const vm=require('node:vm'),src=fs.readFileSync(path.join(ROOT,'client/app.js'),'utf8'),code=src.slice(src.indexOf('async function flushQueue()'),src.indexOf('async function pushQueueToOutbox()'));const S={queue:[{...op('legacy-create'),localId:-1}],data:{},review:[],syncing:false};const c={S,_stateBlocked:false,PHONE_MODE:false,BUNDLED:false,outboxInstance:async()=>null,api:async()=>({ok:true,applied:[{uid:'legacy-create',duplicate:true}]}),remapLocal(){throw Error('invalid mapping');},saveReview(){},saveQueue:async()=>true,saveCache(){},toast(){},fa:String,console};vm.createContext(c);vm.runInContext(code,c);const r=await c.flushQueue();assert.equal(S.queue.length,1);assert.equal(r.pushed,0);
+ await test('رسید میراثی بدون شناسه: ساخت محلی تثبیت می‌شود (بی‌remap، بی‌حلقه) — قرارداد بازبینی ۲۳۹',async()=>{
+  const vm=require('node:vm'),src=fs.readFileSync(path.join(ROOT,'client/app.js'),'utf8'),code=src.slice(src.indexOf('async function flushQueue()'),src.indexOf('async function pushQueueToOutbox()'));const S={queue:[{...op('legacy-create'),localId:-1}],data:{},review:[],syncing:false};const acked=[];const c={S,_stateBlocked:false,PHONE_MODE:false,BUNDLED:false,outboxInstance:async()=>({recover:async()=>{},markInflight:async()=>{},ackMany:async(u)=>acked.push(...u),failMany:async()=>{}}),api:async()=>({ok:true,applied:[{uid:'legacy-create',duplicate:true}]}),remapLocal(){throw Error('invalid mapping');},saveReview(){},saveQueue:async()=>true,saveCache(){},toast(){},fa:String,console};vm.createContext(c);vm.runInContext(code,c);const r=await c.flushQueue();assert.equal(S.queue.length,0,'دستگاه گیر نمی‌کند');assert.deepEqual(acked,['legacy-create'],'ACK صادر شد');assert.equal(r.pushed,1,'سرور دربارهٔ عملیات تصمیم گرفته (duplicate هم تصمیم است)');
  });
  await test('کلید درخواستِ دو دستگاه از یک کاربر، پاسخ یکدیگر را مصرف نمی‌کند',()=>{const f=fixture();try{
   const a=sync.push(f.store,{...f.actor,device:{id:'device-a'}},{ops:[op('dev-a')],idempotency_key:'shared-key'});const b=sync.push(f.store,{...f.actor,device:{id:'device-b'}},{ops:[op('dev-b','دستگاه دوم')],idempotency_key:'shared-key'});assert.equal(a.ok,true);assert.equal(b.ok,true);assert.notEqual(a.applied[0].id,b.applied[0].id);assert.equal(f.store.count('announcements'),2);
