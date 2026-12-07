@@ -10,12 +10,13 @@ import 'package:crypto/crypto.dart';
 import 'package:payesh_core/payesh_core.dart';
 import 'package:payesh_data/payesh_data.dart';
 
-import 'classes.dart' show fieldGroupMember;
+import 'classes.dart' show classMember;
 import 'leave_spec.dart';
 import 'outbox.dart';
 import 'school_access.dart' show permRole;
 import 'school_calendar.dart' show DayOff, DayOffKind;
 import 'school_structure.dart' show SchoolStructure;
+import 'users.dart' show fullName;
 
 /// The five attendance states of the web client (`ATT_LABEL`) and the server
 /// (`server/policy.js` `ATT_STATUS`).
@@ -250,8 +251,10 @@ final class AttendanceBook {
     _ => null,
   };
 
+  /// Row 212: a person's name as every page shows it ([fullName]) — the roster used to print
+  /// only `name` while the users list printed name + last name.
   static String _name(Map<String, Object?> d, int id, String fallback) {
-    final n = '${d['name'] ?? ''}'.trim();
+    final n = fullName(d);
     return n.isEmpty ? '$fallback $id' : n;
   }
 
@@ -323,18 +326,13 @@ final class AttendanceBook {
   }
 
   /// Row 197-Q04: a student of class [id] — its own `class_id`, or (no class yet) the
-  /// «پایه + رشته» group of a field-mode class.
+  /// «پایه + رشته» group of a field-mode class. Row 212: the rule itself lives in
+  /// [classMember] so attendance, grades and the class report cannot drift apart again.
   static bool _isMember(
     Map<String, Object?> cls,
     int id,
     Map<String, Object?> u,
-  ) {
-    if (u['role'] != 'student') return false;
-    if (u['active'] == false || u['deleted'] == true) return false;
-    final own = _int(u['class_id']) ?? 0;
-    if (own != 0) return own == id;
-    return fieldGroupMember(cls, u);
-  }
+  ) => classMember(cls, id, u);
 
   Future<void> _requireClass(int classId) async {
     if (!(await classes()).any((c) => c.id == classId)) {

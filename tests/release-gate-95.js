@@ -200,13 +200,13 @@ async function suite(G, S, { quiet = false } = {}) {
     const pub = wf.slice(wf.indexOf('\n  publish:'));
     assert(/needs: \[verdict\]/.test(pub) && /needs\.verdict\.result == 'success'/.test(pub), 'publish must depend on a green verdict');
     assert(!/softprops\/action-gh-release|gh release create/.test(wf.slice(0, wf.indexOf('\n  publish:'))), 'something publishes before the verdict');
-    const nc = fs.readFileSync(path.join(ROOT, '.github/workflows/native-client.yml'), 'utf8');
+    const nc = fs.readFileSync(path.join(ROOT, '.github/agent-workflow-reference/native-client.yml'), 'utf8');
     assert(/^  workflow_call:/m.test(nc), 'native-client.yml has no workflow_call trigger');
     assert(/results:\s*\n\s*(description:.*\n\s*)?value: \$\{\{ jobs\.native-gate\.outputs\.results \}\}/.test(nc), 'native-client.yml does not export results');
     for (const g of CONFIG.gates) for (const list of Object.values(g.sub || {})) for (const s of list) {
       assert(nc.includes(`${s}=\${{ needs.${s}.result }}`), `native-client results output lacks ${s}`);
     }
-    const ac = fs.readFileSync(path.join(ROOT, '.github/workflows/api-contract.yml'), 'utf8');
+    const ac = fs.readFileSync(path.join(ROOT, '.github/agent-workflow-reference/api-contract.yml'), 'utf8');
     assert(/^  workflow_call:/m.test(ac), 'api-contract.yml has no workflow_call trigger');
     return `${jobs.length} jobs wired`;
   });

@@ -37,7 +37,7 @@
 | `payesh_db_up` / `payesh_data_writable` | خواندن DB / نوشتن داده | `store.get()` و `fs.access(W_OK)` |
 | `payesh_disk_free_pct` | فضای آزاد | `statfs` |
 | `payesh_backup_age_seconds` / `payesh_mirror_age_seconds` | عمر پشتیبان/آینه | mtime جدیدترین فایل |
-| `payesh_sync_lag_seconds` | بیشترین فاصلهٔ «آخرین تماس دستگاه» تا الان | جدول `devices.last_seen_at` |
+| `payesh_sync_lag_seconds` | بیشترین فاصلهٔ «آخرین تماس دستگاه» تا الان | جدول `devices.last_seen_at` (ردیف ۲۲۷: دانه‌بندی نوشتن ~۶۰ ثانیه — دستگاه فعال تا ~۶۰ث گزارش می‌شود؛ هشدار ۹۰۰ث بی‌اثر است، آستانهٔ زیر ~۹۰ث معنا ندارد) |
 | `payesh_sync_devices_total` | دستگاه‌های فعال (بدون ابطال) | همان جدول |
 | `payesh_sync_queue_depth` | پاکت‌های منتظر در صندوقچهٔ ماندگار (از ردیف ۲۱۲ هر پاکت = یک همگام‌سازی یا یک ارسال دستگاه، تا ۲۰۰ قلم؛ نه یک ردیف) | شمارش `outbox/pending/*.json` |
 | `payesh_http_requests_total{class}` | شمارش پاسخ‌ها بر کلاس | `res.on('finish')` روی هر پاسخ واقعی |

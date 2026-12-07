@@ -2,6 +2,7 @@ name: native-client
 
 # ═══════════════════════════════════════════════════════════════════
 #  Native Payesh client — ADR-43 / D-43 · rows 63 + 69 + 70 + 71 + 72 + 73 + 75
+#  فعال‌سازی دوباره با دستور مالک ۲۰۲۶-۱۲-۰۵ (لغو ممنوعیت ۲۰۲۶-۱۲-۰۴) — AGENTS.md
 #  One Flutter/Dart codebase → standalone Android APK/AAB + Windows EXE.
 #  No WebView, no browser wrapper, no Node.js in the client bundle.
 #
@@ -30,77 +31,7 @@ name: native-client
 on:
   push:
     branches: [main, 'arena/**', 'hermes/**']
-    paths:
-      - 'apps/owner-panel/**'
-      - 'db/migrations/owner-panel/**'
-      - 'tools/owner-native-texts.mjs'
-      - 'tools/owner-update-manifest.mjs'
-      - 'tools/update-relaunch-e2e.ps1'
-      - 'apps/payesh/**'
-      - 'tools/native-independence-gate.mjs'
-      - 'tools/android-release-check-76.mjs'
-      - 'tools/android21/**'
-      - 'tools/win7/**'
-      - 'tests/android-release-76.js'
-      - 'docs/cloud/76-android-release.json'
-      - 'tests/native-gate-63.js'
-      - 'tests/conformance-engine-70.js'
-      - 'tests/conformance-outbox-71.js'
-      - 'tests/conformance-jalali-73.js'
-      - 'client/app.js'
-      - 'client/import.js'
-      - 'client/engine-web.js'
-      - 'client/outbox-web.js'
-      - 'server/sync.js'
-      - 'server/gateway.js'
-      - 'server/tenancy.js'
-      - 'server/index.js'
-      - 'server/auth.js'
-      - 'server/identity.js'
-      - 'install/windows/data-service/**'
-      - 'docs/cloud/43-native-independence.json'
-      - 'docs/cloud/contracts/conformance/**'
-      - 'docs/cloud/contracts/e2e1-vectors-107.json'
-      - 'docs/cloud/contracts/native-update-vectors-78.json'
-      - 'tools/native-update-78.mjs'
-      - 'tests/native-update-78.js'
-      - '.github/workflows/native-client.yml'
   pull_request:
-    paths:
-      - 'apps/owner-panel/**'
-      - 'db/migrations/owner-panel/**'
-      - 'tools/owner-native-texts.mjs'
-      - 'tools/owner-update-manifest.mjs'
-      - 'tools/update-relaunch-e2e.ps1'
-      - 'apps/payesh/**'
-      - 'tools/native-independence-gate.mjs'
-      - 'tools/android-release-check-76.mjs'
-      - 'tools/android21/**'
-      - 'tools/win7/**'
-      - 'tests/android-release-76.js'
-      - 'docs/cloud/76-android-release.json'
-      - 'tests/native-gate-63.js'
-      - 'tests/conformance-engine-70.js'
-      - 'tests/conformance-outbox-71.js'
-      - 'tests/conformance-jalali-73.js'
-      - 'client/app.js'
-      - 'client/import.js'
-      - 'client/engine-web.js'
-      - 'client/outbox-web.js'
-      - 'server/sync.js'
-      - 'server/gateway.js'
-      - 'server/tenancy.js'
-      - 'server/index.js'
-      - 'server/auth.js'
-      - 'server/identity.js'
-      - 'install/windows/data-service/**'
-      - 'docs/cloud/43-native-independence.json'
-      - 'docs/cloud/contracts/conformance/**'
-      - 'docs/cloud/contracts/e2e1-vectors-107.json'
-      - 'docs/cloud/contracts/native-update-vectors-78.json'
-      - 'tools/native-update-78.mjs'
-      - 'tests/native-update-78.js'
-      - '.github/workflows/native-client.yml'
   workflow_dispatch:
   # Row 95: the release gate (release-gate.yml) calls this workflow on the exact
   # release commit. Path filters do not apply under workflow_call, so a tag can
@@ -447,6 +378,7 @@ jobs:
             ui-73.txt
 
   android:
+    environment: ${{ github.event_name == 'push' && github.ref == 'refs/heads/main' && 'devops-signing' || 'devops-rehearsal' }}
     name: Android release build + native gate on APK/AAB
     needs: dart
     runs-on: ubuntu-latest
@@ -545,14 +477,22 @@ jobs:
           set -uo pipefail
           flutter config --no-analytics >/dev/null
           flutter pub get --enforce-lockfile
-          # the build MUST fail here; the runner shell is `bash -e`, so capture the exit code explicitly
-          code=0
-          env -u PAYESH_KEYSTORE -u PAYESH_KEYSTORE_PASS -u PAYESH_KEY_ALIAS -u PAYESH_KEY_PASS \
-            PAYESH_NATIVE_REQUIRE_RELEASE_SIGNING=true flutter build apk --release > "$RUNNER_TEMP/require-signing.log" 2>&1 || code=$?
+          # the build MUST fail with PAYESH-SIGNING-REQUIRED; a non-zero exit WITHOUT the marker is an
+          # environmental failure (e.g. a transient artifact-download error) — it is retried, never
+          # treated as proof of fail-closed, and never silently passed. Only the marker counts.
+          code=1
+          for attempt in 1 2 3; do
+            code=0
+            env -u PAYESH_KEYSTORE -u PAYESH_KEYSTORE_PASS -u PAYESH_KEY_ALIAS -u PAYESH_KEY_PASS \
+              PAYESH_NATIVE_REQUIRE_RELEASE_SIGNING=true flutter build apk --release > "$RUNNER_TEMP/require-signing.log" 2>&1 || code=$?
+            if [ $code -eq 0 ] || grep -q 'PAYESH-SIGNING-REQUIRED' "$RUNNER_TEMP/require-signing.log"; then break; fi
+            echo "::warning title=Inconclusive signing-control attempt $attempt::non-zero exit without PAYESH-SIGNING-REQUIRED — retrying (environmental failure, not proof)"
+            sleep 20
+          done
           grep -m1 'PAYESH-SIGNING-REQUIRED' "$RUNNER_TEMP/require-signing.log" || true
           if [ $code -eq 0 ] || ! grep -q 'PAYESH-SIGNING-REQUIRED' "$RUNNER_TEMP/require-signing.log"; then
             tail -30 "$RUNNER_TEMP/require-signing.log"
-            echo "::error::Gradle built a release APK although signing was required and no key was given"
+            echo "::error::Gradle built a release APK although signing was required and no key was given (or the control stayed inconclusive)"
             exit 1
           fi
           echo "SIGNING-REQUIRED-CONTROL-OK (exit $code)"
@@ -567,9 +507,14 @@ jobs:
           set -euo pipefail
           flutter config --no-analytics >/dev/null
           flutter pub get --enforce-lockfile
-          # ردیف ۱۴۸: نسخه = 0.2.<run_number> و همان شماره در برنامه (چراغ به‌روزرسانی)
-          flutter build apk --release --build-number=${{ github.run_number }} --build-name=0.2.${{ github.run_number }} --dart-define=PAYESH_APP_BUILD=${{ github.run_number }} --dart-define=PAYESH_SERVERS_URL=https://s3.ir-central1.arvanstorage.ir/payesh-madrese/payesh/pub/school-servers.json
-          flutter build appbundle --release --build-number=${{ github.run_number }} --build-name=0.2.${{ github.run_number }} --dart-define=PAYESH_APP_BUILD=${{ github.run_number }} --dart-define=PAYESH_SERVERS_URL=https://s3.ir-central1.arvanstorage.ir/payesh-madrese/payesh/pub/school-servers.json
+          # ردیف ۱۹۲: نسخهٔ یکپارچه برای همه (package.json ریشه)؛ به‌روزرسانی با شمارهٔ ساخت سنجیده می‌شود
+          PKG=$(node -p "require('../../../package.json').version")
+          test -n "$PKG" || { echo '::error::node -p package.json failed'; exit 1; }
+          # شمارهٔ ساخت = ۱۰۰۰۰ + شمارهٔ اجرا (قانون شمارهٔ ساخت مشترک: حداقل ۱۰۰۰۰ و بالاتر از هر
+          # مانیفست زنده — versionCode پایین‌تر از نصب‌شده‌ها باعث شکست ارتقای درجا و آپدیت کاذب می‌شود)
+          BN_SCHOOL=$((10000 + ${{ github.run_number }}))
+          flutter build apk --release --build-number=$BN_SCHOOL --build-name=$PKG --dart-define=PAYESH_APP_BUILD=$BN_SCHOOL --dart-define=PAYESH_SERVERS_URL=https://s3.ir-central1.arvanstorage.ir/payesh-madrese/payesh/pub/school-servers.json
+          flutter build appbundle --release --build-number=$BN_SCHOOL --build-name=$PKG --dart-define=PAYESH_APP_BUILD=$BN_SCHOOL --dart-define=PAYESH_SERVERS_URL=https://s3.ir-central1.arvanstorage.ir/payesh-madrese/payesh/pub/school-servers.json
       - name: Native gate on the REAL APK/AAB
         run: |
           set -euo pipefail
@@ -636,6 +581,7 @@ jobs:
           path: native-out/
 
   windows:
+    environment: ${{ github.event_name == 'push' && github.ref == 'refs/heads/main' && 'devops-signing' || 'devops-rehearsal' }}
     name: Windows release build + native gate on EXE bundle
     needs: dart
     runs-on: windows-latest
@@ -666,7 +612,10 @@ jobs:
           flutter config --no-analytics | Out-Null
           flutter pub get --enforce-lockfile
           if ($LASTEXITCODE -ne 0) { throw 'pub get failed' }
-          flutter build windows --release --build-name=0.2.${{ github.run_number }} --dart-define=PAYESH_APP_BUILD=${{ github.run_number }} --dart-define=PAYESH_SERVERS_URL=https://s3.ir-central1.arvanstorage.ir/payesh-madrese/payesh/pub/school-servers.json
+          $pkg = node -p "require('../../../package.json').version"
+          if (-not $pkg) { throw 'node -p package.json failed' }
+          $bn = 10000 + ${{ github.run_number }}
+          flutter build windows --release --build-name=$pkg --dart-define=PAYESH_APP_BUILD=$bn --dart-define=PAYESH_SERVERS_URL=https://s3.ir-central1.arvanstorage.ir/payesh-madrese/payesh/pub/school-servers.json
           if ($LASTEXITCODE -ne 0) { throw 'flutter build windows failed' }
       # Row 77: the installer must run on a clean Windows without the VC++ redistributable,
       # so the MSVC runtime DLLs the binaries import are deployed app-locally (allowed by
@@ -781,7 +730,7 @@ jobs:
           set -euo pipefail
           mkdir -p native-out
           REL=apps/payesh/app/build/windows/x64/runner/Release
-          node tools/owner-update-manifest.mjs --name app --dir "$REL" --out native-out --build ${{ github.run_number }} --commit ${{ github.sha }} | tee native-out/app-update-manifest.txt
+          node tools/owner-update-manifest.mjs --name app --dir "$REL" --out native-out --build $((10000 + ${{ github.run_number }})) --commit ${{ github.sha }} | tee native-out/app-update-manifest.txt
           grep -q '^OWNER-UPDATE-MANIFEST-OK' native-out/app-update-manifest.txt
           node -e 'const m=require("./native-out/app-update.json"); if(m.schema!=="payesh-app-update/1"||!m.files.some(f=>f.path==="data/app.so")||!m.files.some(f=>f.path==="payesh_app.exe")) throw new Error("app files missing from the manifest"); console.log("build", m.build, "files", m.files.length)'
       # ── Row 127 / row 170 (D-51): the school data service — built FIRST, it travels inside payesh-native-setup.exe ──
@@ -818,9 +767,8 @@ jobs:
           Copy-Item client\lib\*.js "$stage\client\lib\"
           Copy-Item package.json $stage
           if (Test-Path releases\manifest.json) { Copy-Item releases\manifest.json "$stage\releases\" }
-          # ردیف ۱۴۵: نسخه = <major.minor از pubspec>.<run_number> ⇒ هر انتشار نسخهٔ تازه دارد (مثل پنل مالک)
-          $mm = (Select-String -Path 'apps\payesh\app\pubspec.yaml' -Pattern '^version:\s*([0-9]+\.[0-9]+)\.').Matches[0].Groups[1].Value
-          $v = "$mm.${{ github.run_number }}"
+          # ردیف ۱۹۲: نسخهٔ یکپارچه = package.json ریشه
+          $v = node -p "require('./package.json').version"
           "APP-VERSION $v"
           & $iscc "/DAppVersion=$v" "/DStageDir=$stage" 'install\windows\data-service\payesh-data-service.iss' 2>&1 | Tee-Object -FilePath native-out\iscc-data-service.log
           if ($LASTEXITCODE -ne 0) { Get-Content native-out\iscc-data-service.log -Tail 15; throw "ISCC failed ($LASTEXITCODE)" }
@@ -843,9 +791,8 @@ jobs:
           $iscc = @(Get-ChildItem 'C:\Program Files (x86)\Inno Setup*','C:\Program Files\Inno Setup*' -Filter ISCC.exe -Recurse -ErrorAction SilentlyContinue | Sort-Object FullName -Descending | Select-Object -First 1).FullName
           if (-not $iscc) { throw 'ISCC not found' }
           "ISCC: $iscc"
-          # ردیف ۱۴۵: نسخه = <major.minor از pubspec>.<run_number> ⇒ هر انتشار نسخهٔ تازه دارد (مثل پنل مالک)
-          $mm = (Select-String -Path 'apps\payesh\app\pubspec.yaml' -Pattern '^version:\s*([0-9]+\.[0-9]+)\.').Matches[0].Groups[1].Value
-          $v = "$mm.${{ github.run_number }}"
+          # ردیف ۱۹۲: نسخهٔ یکپارچه = package.json ریشه
+          $v = node -p "require('./package.json').version"
           "APP-VERSION $v"
           # ردیف ۱۷۰ (D-51): سرویس داده درون همین نصب‌کننده — دانلود جداگانهٔ «سرور» وجود ندارد
           $ds = (Resolve-Path 'native-out\payesh-data-service-setup.exe').Path
@@ -917,9 +864,16 @@ jobs:
         run: |
           $ErrorActionPreference = 'Stop'
           $log = 'native-out\data-service-127.txt'
+          $dir = Join-Path $env:ProgramFiles 'PayeshDataService'
+          # Simulate a previous updater that left UI files in the service directory.
+          # The upgrade must remove those files without deleting unrelated files or libraries.
+          New-Item -ItemType Directory -Force -Path (Join-Path $dir 'client') | Out-Null
+          foreach ($f in 'app.js','index.html','styles.css') { Set-Content -LiteralPath (Join-Path $dir "client\$f") -Value 'legacy-ui-test' }
+          Set-Content -LiteralPath (Join-Path $dir 'client\keep-sentinel.txt') -Value 'preserve-me'
           $p = Start-Process -FilePath (Resolve-Path 'native-out\payesh-data-service-setup.exe') -ArgumentList '/VERYSILENT','/SUPPRESSMSGBOXES','/NORESTART' -Wait -PassThru
           if ($p.ExitCode -ne 0) { throw "silent install failed ($($p.ExitCode))" }
-          $dir = Join-Path $env:ProgramFiles 'PayeshDataService'
+          if ((Get-Content -LiteralPath (Join-Path $dir 'client\keep-sentinel.txt') -Raw).Trim() -ne 'preserve-me') { throw 'upgrade deleted unrelated file' }
+          if (-not (Test-Path (Join-Path $dir 'client\lib\s3mini.js'))) { throw 'upgrade deleted shared server library' }
           foreach ($f in 'node.exe','pw7.dll','server\start.js','server\index.js','payesh-service.cmd','unins000.exe') {
             if (-not (Test-Path (Join-Path $dir $f))) { throw "missing after install: $f" }
           }
@@ -927,6 +881,7 @@ jobs:
           foreach ($f in 'client\index.html','client\app.js','client\styles.css','WebView2Loader.dll','desktop') {
             if (Test-Path (Join-Path $dir $f)) { throw "data service ships $f" }
           }
+          'UPGRADE-LEGACY-UI-CLEANUP-OK' | Tee-Object -FilePath $log -Append
           $task = Get-ScheduledTask -TaskName PayeshDataService
           "task: user=$($task.Principal.UserId) limit=$($task.Settings.ExecutionTimeLimit) trigger=$($task.Triggers[0].CimClass.CimClassName) action=$($task.Actions[0].Execute)" | Tee-Object -FilePath $log -Append
           if ($task.Principal.UserId -notmatch 'SYSTEM') { throw 'scheduled task does not run as SYSTEM' }
@@ -1036,6 +991,7 @@ jobs:
           path: owner-out/
 
   owner-android:
+    environment: ${{ github.event_name == 'push' && github.ref == 'refs/heads/main' && 'devops-signing' || 'devops-rehearsal' }}
     name: Native owner panel — Android APK (ir.payesh.owner) + native gate
     needs: dart
     runs-on: ubuntu-latest
@@ -1121,15 +1077,19 @@ jobs:
           PAYESH_OWNER_REQUIRE_RELEASE_SIGNING: ${{ steps.signing.outputs.ready == 'true' && 'true' || 'false' }}
         run: |
           set -euo pipefail
-          # 100000+run: always above every WebView owner build (versionCode = run_number)
-          BN=$((100000 + ${{ github.run_number }}))
+          # versionCode مالک = ۱۱۰۰۰۰ + اجرا: همیشه بالاتر از WebViewهای قدیمی (run_number) و از
+          # ساخت ایجنتی ۱.۳.۲ (۱۰۰۰۰۰+۱۰۰۰۰=۱۱۰۰۰۰) — وگرنه ارتقای درجا روی دستگاه‌های موجود می‌شکند
+          BN=$((110000 + ${{ github.run_number }}))
           # PAYESH_OWNER_BUILD: شمارهٔ ساخت برای «به‌روزرسانی برنامه» (ADR 126 §۱۲)
-          # نسخه = <major.minor از pubspec>.<run_number> ⇒ با هر تغییرِ منتشرشده عوض می‌شود (نوار بالا)
-          OV="$(sed -nE 's/^version:[[:space:]]*([0-9]+\.[0-9]+)\..*/\1/p' pubspec.yaml).${{ github.run_number }}"
-          echo "OWNER-VERSION $OV"
-          flutter build apk --release --build-number=$BN --build-name=1.1.${{ github.run_number }} --dart-define=PAYESH_OWNER_BUILD=${{ github.run_number }}
-          flutter build appbundle --release --build-number=$BN --build-name=1.1.${{ github.run_number }} --dart-define=PAYESH_OWNER_BUILD=${{ github.run_number }}
-          [ "$OV" = "1.1.${{ github.run_number }}" ] || { echo "::error::pubspec version ($OV) and --build-name differ"; exit 1; }
+          # ردیف ۱۹۲: نسخهٔ یکپارچهٔ سه‌بخشی pubspec = package.json ریشه؛ همان و تنها «--build-name»
+          PKG=$(node -p "require('../../../package.json').version")
+          test -n "$PKG" || { echo '::error::node -p package.json failed'; exit 1; }
+          OV="$(sed -nE 's/^version:[[:space:]]*([0-9]+\.[0-9]+\.[0-9]+)\+.*/\1/p' pubspec.yaml)"
+          echo "OWNER-VERSION $PKG (pubspec: $OV)"
+          OB=$((10000 + ${{ github.run_number }}))
+          flutter build apk --release --build-number=$BN --build-name=$PKG --dart-define=PAYESH_OWNER_BUILD=$OB
+          flutter build appbundle --release --build-number=$BN --build-name=$PKG --dart-define=PAYESH_OWNER_BUILD=$OB
+          [ "$OV" = "$PKG" ] || { echo "::error::pubspec version ($OV) and package.json ($PKG) differ"; exit 1; }
       - name: Native gate + identity + signature on the REAL owner APK/AAB
         env:
           READY: ${{ steps.signing.outputs.ready }}
@@ -1201,6 +1161,7 @@ jobs:
           path: owner-out/
 
   owner-windows:
+    environment: ${{ github.event_name == 'push' && github.ref == 'refs/heads/main' && 'devops-signing' || 'devops-rehearsal' }}
     name: Native owner panel — Windows EXE + installer (upgrade over the WebView shell) + native gate
     needs: dart
     runs-on: windows-latest
@@ -1232,7 +1193,10 @@ jobs:
           flutter pub get --enforce-lockfile
           if ($LASTEXITCODE -ne 0) { throw 'pub get failed' }
           # PAYESH_OWNER_BUILD: شمارهٔ ساخت برای به‌روزرسانی درجا (فقط تغییرات، ADR 126 §۱۲)
-          flutter build windows --release --build-name=1.1.${{ github.run_number }} --dart-define=PAYESH_OWNER_BUILD=${{ github.run_number }}
+          $PKG = node -p "require('../../../package.json').version"
+          if (-not $PKG) { throw 'node -p package.json failed' }
+          $ob = 10000 + ${{ github.run_number }}
+          flutter build windows --release --build-name=$PKG --dart-define=PAYESH_OWNER_BUILD=$ob
           if ($LASTEXITCODE -ne 0) { throw 'flutter build windows failed' }
           Pop-Location
           $vs = & "${env:ProgramFiles(x86)}\Microsoft Visual Studio\Installer\vswhere.exe" -latest -property installationPath
@@ -1268,7 +1232,7 @@ jobs:
         run: |
           set -euo pipefail
           REL=apps/payesh/owner/build/windows/x64/runner/Release
-          node tools/owner-update-manifest.mjs --dir "$REL" --out owner-out --build ${{ github.run_number }} --commit ${{ github.sha }} | tee owner-out/owner-update-manifest.txt
+          node tools/owner-update-manifest.mjs --dir "$REL" --out owner-out --build $((10000 + ${{ github.run_number }})) --commit ${{ github.sha }} | tee owner-out/owner-update-manifest.txt
           grep -q '^OWNER-UPDATE-MANIFEST-OK' owner-out/owner-update-manifest.txt
           node -e 'const m=require("./owner-out/owner-update.json"); if(!m.files.some(f=>f.path==="data/app.so")||!m.files.some(f=>f.path==="payesh_owner.exe")) throw new Error("app files missing from the manifest"); console.log("build", m.build, "files", m.files.length)'
       - name: Build payesh-owner-setup.exe (Inno Setup)
@@ -1278,9 +1242,8 @@ jobs:
           choco install innosetup --no-progress -y | Out-Null
           $iscc = @(Get-ChildItem 'C:\Program Files (x86)\Inno Setup*','C:\Program Files\Inno Setup*' -Filter ISCC.exe -Recurse -ErrorAction SilentlyContinue | Sort-Object FullName -Descending | Select-Object -First 1).FullName
           if (-not $iscc) { throw 'ISCC not found' }
-          # نسخهٔ نصب‌کننده = همان نسخهٔ برنامه: <major.minor>.<run_number>
-          $mm = (Select-String -Path 'apps\payesh\owner\pubspec.yaml' -Pattern '^version:\s*([0-9]+\.[0-9]+)\.').Matches[0].Groups[1].Value
-          $v = "$mm.${{ github.run_number }}"
+          # نسخهٔ نصب‌کننده = نسخهٔ یکپارچهٔ package.json ریشه
+          $v = node -p "require('./package.json').version"
           "OWNER-VERSION $v"
           New-Item -ItemType Directory -Force native-out | Out-Null
           & $iscc "/DAppVersion=$v" 'apps\payesh\owner\windows\installer\payesh-owner-native.iss' 2>&1 | Tee-Object -FilePath owner-out\iscc-owner.log

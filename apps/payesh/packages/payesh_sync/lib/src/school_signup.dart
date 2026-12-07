@@ -6,6 +6,7 @@ import 'package:payesh_secure/payesh_secure.dart' show SecureStore;
 import 'lan_access.dart';
 
 import 'package:payesh_core/net.dart';
+import 'package:payesh_core/payesh_core.dart' show iranProvinceNames;
 
 /// Row 145 — «درخواست ثبت نام مدرسه جدید» و اشتراک (برگردان p2) در برنامهٔ کاربران.
 ///
@@ -27,40 +28,8 @@ const List<String> signupLevels = [
   'متوسطه دوم',
 ];
 
-/// ۳۱ استان کشور (همان فهرست فرم مدرسهٔ پنل مالک).
-const List<String> signupProvinces = [
-  'آذربایجان شرقی',
-  'آذربایجان غربی',
-  'اردبیل',
-  'اصفهان',
-  'البرز',
-  'ایلام',
-  'بوشهر',
-  'تهران',
-  'چهارمحال و بختیاری',
-  'خراسان جنوبی',
-  'خراسان رضوی',
-  'خراسان شمالی',
-  'خوزستان',
-  'زنجان',
-  'سمنان',
-  'سیستان و بلوچستان',
-  'فارس',
-  'قزوین',
-  'قم',
-  'کردستان',
-  'کرمان',
-  'کرمانشاه',
-  'کهگیلویه و بویراحمد',
-  'گلستان',
-  'گیلان',
-  'لرستان',
-  'مازندران',
-  'مرکزی',
-  'هرمزگان',
-  'همدان',
-  'یزد',
-];
+/// ۳۱ استان کشور — تک‌منبع حقیقت: `payesh_core/iran_divisions.dart` (`iranProvinceNames`).
+final List<String> signupProvinces = iranProvinceNames;
 
 String _latin(String s) {
   const fa = '۰۱۲۳۴۵۶۷۸۹';
@@ -96,6 +65,7 @@ final class SchoolSignup {
     required this.managerName,
     required this.username,
     required this.password,
+    this.idempotencyKey,
   });
   final String schoolName;
   final String level;
@@ -108,6 +78,10 @@ final class SchoolSignup {
   final String managerName;
   final String username;
   final String password;
+
+  /// ردیف/FE-01: کلیدِ یکتایِ سمت کلاینت — سرور با آنِ درخواست تکراری را دوباره اجرا
+  /// نمی‌کند (همان id/token برمی‌گردد؛ replayed=true). null ⇒ بدون idempotency.
+  final String? idempotencyKey;
 
   String get normalizedPhone => _latin(phone).replaceAll(RegExp('[^0-9]'), '');
   String get normalizedUsername => LanServerRules.normalizeLogin(username);
@@ -188,6 +162,7 @@ final class SchoolSignup {
     'username': normalizedUsername,
     'password': password,
     'device_hash': ?deviceHash,
+    'idempotency_key': ?idempotencyKey,
   };
 }
 

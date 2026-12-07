@@ -213,7 +213,7 @@
         err.kind = 'http'; err.status = res.status; err.detail = String(text).slice(0, 300);
         throw err;
       }
-      return { status: res.status, text };
+      return { status: res.status, text, etag: res.headers && typeof res.headers.get === 'function' ? res.headers.get('etag') : null };
     }
     {
       const err = new Error('به صندوقچه نرسیدیم — آدرس/اینترنت/CORS را بررسی کنید');

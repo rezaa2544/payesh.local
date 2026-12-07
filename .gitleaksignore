@@ -1,9 +1,12 @@
 # Gitleaks baseline - historical findings reviewed 2026-11-28 (CI hardening task).
 # All 52 findings are test vectors/fixtures, third-party sqlite3mc sources, or local sim keys.
 # No real production secret was found. New findings outside this baseline fail the security-scan workflow.
+# 2026-12-03: فیکسچر مرورشدهٔ tests/fe01-idempotency.js (سطر ۶۷) — «sk-fe01-idempotency» راز واقعی نیست؛ رمزِ stub حافظه‌ای S3 در آزمون idempotency ثبت‌نام (همان ردیف FE-01، کامیت 5f8321c). هیچ رازی افزوده نشد.
+# 2026-12-02: فیکسچر مرورشدهٔ tests/connect-165.js از خط ۲۴۶ به ۲۵۶ جلو آمد (بخش C-09 تست‌های تونل، +۱۰ خط بالای همان فایل)؛ همان فیکسچر است (رمز تست راه‌اندازی محلی Strong-Pass-165)، هیچ راز جدیدی اضافه نشد.
 # 2026-12-01 (دوم): همان فیکسچرهای مرورشده — خط‌ها از 134027b (پایش ناوگان، +۲ خط روی local_platform_test.dart) و از ردیف ۲۲۸ این انتشار (پیش‌دبستانی در LEVELS، +۱ خط روی schools-vectors.json) جلو آمدند؛ هیچ راز/فیکسچر جدیدی نیست.
 # 2026-12-01: فیکسچر مرورشدهٔ tests/fleet-report.js (const SECRET — رمز تست مانیتور دروغین، فقط لوکال) اضافه شد؛ هیچ راز واقعی نیست.
 # 2026-11-29: اثر انگشت grades_wave3_test.dart از خط ۲۰ به ۲۱ منتقل شد (a4f13857 یک خط بالا افزود)؛ همان فیکسچر مرورشده (const secret32 — کلید تست ویجت) است، هیچ فیکسچر/راز جدیدی به baseline اضافه نشد.
+tests/fe01-idempotency.js:generic-api-key:67
 apps/payesh/app/test/attendance_wave2_test.dart:generic-api-key:20
 apps/payesh/app/test/family_wave5_test.dart:generic-api-key:24
 apps/payesh/app/test/grades_wave3_test.dart:generic-api-key:21
@@ -45,7 +48,7 @@ docs/cloud/reports/evidence/cc15-gate.txt:generic-api-key:27
 docs/cloud/reports/evidence/cc15-raw-drill.txt:generic-api-key:15
 docs/cloud/reports/evidence/load-82-direct-report.json:generic-api-key:11
 docs/cloud/reports/lab-176/evidence/GRADLE-VERIFY.attempt1-compare-bug.log:generic-api-key:81
-tests/connect-165.js:generic-api-key:246
+tests/connect-165.js:generic-api-key:256
 tests/direct-identity-106.js:generic-api-key:34
 tests/direct-sync-108.js:generic-api-key:48
 tests/e2e-keys-107.js:generic-api-key:36
@@ -62,6 +65,8 @@ tools/sim/docker-compose.sim.yml:generic-api-key:146
 tools/sim/docker-compose.sim.yml:generic-api-key:84
 
 # Git-history scan baseline (gitleaks git) - same reviewed test fixtures/vectors in older commits.
+# 2026-12-02: اثر انگشت گیت‌محورِ همان فیکسچر connect-165 (Strong-Pass-165 در خط ۲۴۶) در کامیت 8bdbdfb (۲۰۲۶-۱۱-۱۶)؛ پس از سبزشدن اسکن dir آشکار شد. همان فیکسچر مرورشده، هیچ راز واقعی‌ای نیست.
+8bdbdfb584cfacf84bf361db9f51457bf5bbd0c9:tests/connect-165.js:generic-api-key:246
 05889f9746b10cab1a3d883fcbf29d2b92f2595d:apps/payesh/app/test/attendance_wave2_test.dart:generic-api-key:17
 40d797570f9c84a285102260854b6af1a78b119d:apps/payesh/app/test/grades_wave3_test.dart:generic-api-key:18
 4d7005947ca5cfc6bf2a0f9138d2dd891da4cd0c:apps/payesh/owner/test/local_mode_test.dart:generic-api-key:550

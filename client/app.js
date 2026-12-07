@@ -5,7 +5,7 @@
 'use strict';
 
 /* با build-release هم‌تراز می‌شود؛ برای تشخیص «نسخهٔ کهنه در حافظهٔ مرورگر» */
-const CLIENT_VERSION = '0.9.115';
+const CLIENT_VERSION = '1.3.9';
 
 /* ── حالت «همه‌چیز داخل برنامه» (اندروید/ویندوز بسته‌بندی‌شده) ──────────
    وقتی فایل‌ها روی خودِ دستگاه اجرا می‌شوند (و نه از خود سرور)، آدرس سرور
@@ -28,9 +28,11 @@ const S = {
   get role() { return permRole(this._role); },
   set role(v) { this._role = v == null ? null : String(v); },
   data: {},                 /* collection -> Map(id -> row) */
-  queue: JSON.parse(localStorage.getItem('payesh.queue') || '[]'),
+  /* صف/بررسی ماندگار: اگر حافظهٔ دستگاه خراب یا نیم‌نوشته باشد، برنامه باید
+     باز هم بالا بیاید (ردیف ۲۳۹-الف) — مقدار سالم «فهرست خالی» است، نه کرش. */
+  queue: [],                /* بلافاصله زیر از حافظهٔ سالم پر می‌شود */
   /* D‑28: تعارض/ردی که باید تصمیم‌گیری شود — هرگز خاموش دور ریخته نمی‌شود */
-  review: JSON.parse(localStorage.getItem('payesh.review') || '[]'),
+  review: [],               /* بلافاصله زیر از حافظهٔ سالم پر می‌شود */
   lastSync: localStorage.getItem('payesh.sync_at') || '',
   route: 'home', params: {},
   modal: null, busy: false,
@@ -50,6 +52,17 @@ function permRole(role) {
   const r = role == null ? '' : String(role);
   return r === 'vice' || r === 'deputy' ? 'manager' : (r || null);
 }
+/* ردیف ۲۳۹-الف: خواندن ماندگارِ صف/بررسی هرگز نباید بالا آمدن برنامه را بیندازد.
+   JSON خراب/نیم‌نوشته (حافظهٔ پر، بسته‌شدن وسط نوشتن) ⇒ فهرست خالی؛
+   محتوای صفِ واقعی از صندوقچهٔ IndexedDB بازخوانی می‌شود (outboxInstance). */
+function safeStoredArray(key) {
+  try {
+    const v = JSON.parse(localStorage.getItem(key) || '[]');
+    return Array.isArray(v) ? v : [];
+  } catch (e) { return []; }
+}
+S.queue = safeStoredArray('payesh.queue');
+S.review = safeStoredArray('payesh.review');
 /* نقشِ نمایشی (برای برچسب‌ها): همان نقشی که روی کاربر ذخیره شده */
 function roleTitle() { return (S.user && S.user.role) || S._role || S.role || ''; }
 
@@ -274,7 +287,112 @@ async function secureCache() {
     return _secure;
   } catch (e) { _secure = null; _secureKey = ''; return null; }
 }
+/* ردیف/FE-01 (بخش دوم، بند ۸): «دامنهٔ مدرسه» روی کش پایدار.
+   علامت‌گذار (نام/شناسهٔ مدرسه) در localStorage می‌ماند — غیرمحرمانه و
+   هم‌پایهٔ «payesh.lastuser» است. اگر کشِ ذخیره‌شده متعلق به مدرسهٔ
+   دیگری باشد، به جای نمایشِ دادهٔ مدرسهٔ قبلی به کاربر تازه، کش
+   باطل و null برمی‌گردد (یعنی pull تازه). مدرسهٔ ثبت‌شده در همین
+   نشست برنده است. */
+function schoolScope() {
+  const s = S.server && S.server.school;
+  let raw = '';
+  if (s && typeof s === 'object') raw = s.id != null ? ('id:' + s.id) : ('name:' + (s.name || ''));
+  else if (s) raw = 'name:' + String(s);
+  raw = raw.trim().slice(0, 160);
+  return raw;
+}
+async function wipeLocalCache() {
+  try { await idbDelete('data'); } catch (e) { /* noop */ }
+  try { const sc = await secureCache(); if (sc && sc.del) await sc.del('cache', 1); } catch (e) { /* noop */ }
+  try { localStorage.removeItem('payesh.cache.data'); localStorage.removeItem('payesh.cache.saved_at'); } catch (e) { /* noop */ }
+}
+
+/* ══════════ مالکِ وضعیت پایدار وب — قرینهٔ DeviceOwner بومی (ردیف ۷۴) ══════════
+   روی یک مرورگر ممکن است به‌ترتیب چند مدرسه باز شود. صف نوشته‌های
+   ارسال‌نشده و مکان‌نماهای همگام‌سازی به «مدرسه/کاربر قبلی» تعلق دارند؛
+   اگر بدون سنجش مالک، pull/flush برای مدرسهٔ تازه شروع شود:
+     · نوشته‌های مدرسهٔ قبلی داخل پایگاه دادهٔ مدرسهٔ تازه می‌نشیند
+       (همان «قاطی‌شدن اطلاعات مدرسه‌ها» و شمارش اشتباه کاربران)،
+     · مکان‌نمای کهنه، pull مدرسهٔ تازه را خالی/کهنه می‌گذارد (و ETag
+       کهنه می‌تواند «not_modified» بدهد؛ یعنی صفر بایت داده).
+   قاعده (همان بومی): همان مالک ⇒ ادامه؛ مالک تازه و بدون نوشتهٔ
+   ارسال‌نشده ⇒ پاک‌سازی وضعیت قبلی و pull از صفر؛ مالک تازه و صف پُر ⇒
+   بلاک با پیام فارسی — هیچ ارسالی به سرور تازه نمی‌رود؛ کاربر قبلی باید
+   یک‌بار وارد شود تا صفش به سرور خودش برود. */
+const STATE_OWNER_KEYS = ['payesh.sync_at', 'payesh.sync_id', 'payesh.pull_etag',
+  'payesh.scope_version',
+  'payesh.live.seq', 'payesh.live.rev', 'payesh.live.core', 'payesh.live.persons'];
+
+/* حالت بلاکِ ادعا: تا ورود دوبارهٔ کاربر قبلی، هیچ flush ای نباید اجرا شود */
+let _stateBlocked = false;
+
+function stateOwnerTag(school, user) {
+  let sc = '';
+  if (school && typeof school === 'object') sc = school.id != null ? ('id:' + school.id) : ('name:' + (school.name || ''));
+  else if (school) sc = 'name:' + String(school);
+  const uid = user && user.id != null ? 'u' + user.id : '';
+  return sc.trim().slice(0, 160) + '/' + uid;
+}
+
+/* آخرین کاربرِ شناس‌شدهٔ همین مرورگر (payesh.lastuser) — برای نسبت‌دادن
+   صفِ بی‌برچسبِ پیش از این رفع (مرورگری که همین‌حالا ارتقا می‌کند) */
+function lastOwnerTag() {
+  try {
+    const lu = JSON.parse(localStorage.getItem('payesh.lastuser') || 'null');
+    if (lu && (lu.user || lu.school)) return stateOwnerTag(lu.school, lu.user);
+  } catch (e) { /* noop */ }
+  return '';
+}
+
+async function claimClientState(owner) {
+  if (!owner) return 'none';
+  let prev = '';
+  try { prev = localStorage.getItem('payesh.state.owner') || ''; } catch (e) { /* noop */ }
+  if (prev === owner) { _stateBlocked = false; try { localStorage.removeItem('payesh.state.blocked'); } catch (e) { /* noop */ } return 'same'; }
+  let active = S.queue.length + S.review.length;
+  try {
+    const ob = await outboxInstance();
+    if (ob) { const st = await ob.stats(); active += Number(st.active || 0); }
+  } catch (e) { /* بدون صندوقچه: آینهٔ localStorage کافی است */ }
+  if (active > 0) {
+    /* نوشته‌های ارسال‌نشده روی دستگاه هست: اگر مالکشان همین کاربر است
+       (ریلود/ارتقا — برچسبِ پیش از این رفع ثبت نشده بود) ادامه می‌دهیم؛
+       وگرنه بلاک — برچسب مالکِ قبلی می‌ماند تا ورودِ دوبارهٔ او صفش را
+       به سرور خودش ببرد و بلاک باز شود. */
+    if (!prev && lastOwnerTag() === owner) {
+      try { localStorage.setItem('payesh.state.owner', owner); localStorage.removeItem('payesh.state.blocked'); } catch (e) { /* noop */ }
+      _stateBlocked = false;
+      return 'same';
+    }
+    _stateBlocked = true;
+    try { localStorage.setItem('payesh.state.blocked', '1'); } catch (e) { /* noop */ }
+    return 'blocked';
+  }
+  _stateBlocked = false;
+  /* مالک تازه (یا نخستین) و بدون نوشتهٔ ارسال‌نشده: وضعیتِ وابسته به
+     مالک قبلی پاک می‌شود — چیزی از دست نمی‌رود، چون چیزی در کار نبود.
+     دادهٔ درون‌حافظه هم پاک می‌شود: ردیف‌های مدرسهٔ قبلی نباید در
+     Maps همین نشست بمانند و با pull تازه قاطی شوند. */
+  S.data = {};
+  S.queue = []; S.review = []; S.lastSync = '';
+  try {
+    for (const k of ['payesh.queue', 'payesh.review', 'payesh.state.owner', 'payesh.state.blocked'].concat(STATE_OWNER_KEYS)) localStorage.removeItem(k);
+  } catch (e) { /* noop */ }
+  try { localStorage.setItem('payesh.state.owner', owner); } catch (e) { /* noop */ }
+  return prev ? 'switched' : 'fresh';
+}
 async function cacheRead() {
+  const want = schoolScope();
+  if (want) {
+    let saved = '';
+    try { saved = localStorage.getItem('payesh.cache.school') || ''; } catch (e) { /* noop */ }
+    if (saved && saved !== want) {
+      /* کش متعلق به مدرسهٔ دیگر است؛ هیچ بایتی از آن نباید به این نشست برسد */
+      await wipeLocalCache();
+      try { localStorage.removeItem('payesh.cache.school'); } catch (e) { /* noop */ }
+      return null;
+    }
+  }
   const sc = await secureCache();
   if (sc) {
     try {
@@ -290,14 +408,16 @@ async function cacheRead() {
   return legacy;
 }
 async function cacheWrite(plain) {
+  const markScope = () => { const s = schoolScope(); if (s) { try { localStorage.setItem('payesh.cache.school', s); } catch (e) { /* noop */ } } };
   const sc = await secureCache();
   if (sc) {
-    try { await sc.put('cache', 1, plain); await idbSet('saved_at', new Date().toISOString()); return 'encrypted'; }
+    try { await sc.put('cache', 1, plain); await idbSet('saved_at', new Date().toISOString()); markScope(); return 'encrypted'; }
     catch (e) { /* پایین‌تر: اگر محیط امن است، نوشتن روشن ممنوع */ }
   }
   if (SECURE_CAPABLE) return 'skipped_no_key';   /* بدون کلید، متنی روی دیسک نمی‌نشیند */
   await idbSet('data', plain);
   await idbSet('saved_at', new Date().toISOString());
+  markScope();
   return 'plaintext_legacy';
 }
 
@@ -373,24 +493,49 @@ function outboxInstance() {
 }
 
 function mirrorQueue() {
-  /* آینهٔ کش؛ هرگز جای عملیات را نمی‌گیرد */
-  try { localStorage.setItem('payesh.queue', JSON.stringify(S.queue)); }
-  catch (e) { try { localStorage.removeItem('payesh.queue'); } catch (e2) { /* noop */ } }
+  // Keep the previous recovery copy if quota/storage access fails.
+  try { localStorage.setItem('payesh.queue', JSON.stringify(S.queue)); return true; }
+  catch (e) { return false; }
 }
 
 function saveQueue() {
-  const pending = persistQueue();
-  mirrorQueue();
-  return pending;
+  const mirrored = mirrorQueue();
+  S.queueSaving = true;
+  /* بازبینی ۲۳۹ (CodeRabbit، نخ app.js:507): پس از تسویهٔ ذخیره — موفق یا
+     ناموفق — نشانگرِ حالت همگام‌سازی همان لحظه بازنقاشی می‌شود؛ وگرنه
+     نشانگر می‌تواند تا رندر بعدی روی «در حال ذخیره» بماند. */
+  const repaint = () => { if (typeof updateTopChrome === 'function') updateTopChrome(); };
+  return persistQueue().then(() => {
+    S.queueSaving = false; S.queueStorageError = false; repaint(); return true;
+  }, () => {
+    S.queueSaving = false; S.queueStorageError = !mirrored; repaint();
+    if (!mirrored && typeof toast === 'function') toast('ذخیرهٔ ماندگار انجام نشد؛ برنامه را نبندید و فضای دستگاه را بررسی کنید', 'err');
+    return mirrored;
+  });
 }
 
-async function persistQueue() {
-  const ob = await outboxInstance();
-  if (!ob) return;                        /* محیط بدون IndexedDB: آینه کافی است */
-  for (const op of S.queue) {
-    try { await ob.enqueue(op); } catch (e) { /* نوشتن نباید UI را بشکند */ }
-  }
-  try { S.outbox = await ob.stats(); } catch (e) { /* noop */ }
+let _queuePersisting = null, _queuePersistAgain = false;
+function persistQueue() {
+  _queuePersistAgain = true;
+  if (_queuePersisting) return _queuePersisting;
+  _queuePersisting = (async () => {
+    do {
+      _queuePersistAgain = false;
+      const ob = await outboxInstance();
+      if (!ob) {
+        if (!mirrorQueue()) throw new Error('queue_storage_unavailable');
+        continue;
+      }
+      // Serialize/coalesce writes; no old writer may resurrect an ACKed operation.
+      for (const op of S.queue.slice()) {
+        if (!S.queue.some(q => q.uid === op.uid)) continue;
+        const r = await ob.enqueue(op);
+        if (!r || !r.ok) throw new Error((r && r.error) || 'queue_storage_failed');
+      }
+      S.outbox = await ob.stats();
+    } while (_queuePersistAgain);
+  })().finally(() => { _queuePersisting = null; });
+  return _queuePersisting;
 }
 
 /* افزودن یک عملیات با سقف صریح — پر بودن صف، عملیات تازه را می‌پذیرد
@@ -406,7 +551,27 @@ function enqueueOp(op) {
   if (typeof liveKick === 'function') liveKick();
   return true;
 }
-function saveReview() { localStorage.setItem('payesh.review', JSON.stringify(S.review.slice(-200))); }
+/* ردیف ۲۳۹-الف: ذخیرهٔ «بررسی مدیر» فقط بهترین‌تلاش است، هرگز نباید چرخهٔ
+   صف را بیندازد. اگر حافظه پر/محدود شد: (۱) حالت درون‌حافظه‌ای سالم می‌ماند،
+   (۲) پرچم خطا روشن می‌شود و یک‌بار به کاربر خبر داده می‌شود، (۳) صف طبق
+   تصمیم سرور عادی تسویه می‌شود — وگرنه پرتابِ اینجا همان ردشده‌ها را در صف
+   نگه می‌داشت و در تلاش بعدی ردیف بررسی تکراری می‌ساخت. */
+function saveReview() {
+  try {
+    localStorage.setItem('payesh.review', JSON.stringify(S.review));
+    S.reviewStorageError = false;
+    return true;
+  } catch (e) {
+    if (!S.reviewStorageError && typeof toast === 'function')
+      toast('فهرست بررسی در حافظهٔ دستگاه ثبت نشد — فضای دستگاه را بررسی کنید', 'err');
+    S.reviewStorageError = true;
+    return false;
+  }
+}
+/* ردیف ۲۳۹-الف: ورودِ بررسی فقط یک‌بار به‌ازای هر (نوع، uid) — تلاش دوبارهٔ
+   flush نباید ردیف تکراری بسازد. قرارداد در flushQueue «درون‌خطی» اعمال
+   می‌شود (برش‌های vm بدون وابستگی به تعریف بیرونی؛ بازبینی مستقل ۲۳۹، ج۴)
+   — تابع جدا نگه‌داشته نشد تا دو پیاده‌سازی موازی واگرا نشوند. */
 
 /* F‑01: پاک‌سازی یک‌بارهٔ رمزهای خامِ کش‌شده از نسخه‌های قبلی */
 (function purgeCachedPasswords() {
@@ -513,8 +678,15 @@ async function api(path, opts = {}) {
   let data = null;
   try { data = await res.json(); } catch (e) { data = { ok: false, error: 'bad_response' }; }
   if (res.status === 401 && !opts.noAuthRedirect && !opts._retried && S.deviceToken) {
-    /* نشست منقضی شده؟ بی‌صدا تازه‌اش می‌کنیم و همان درخواست را تکرار می‌کنیم */
-    if (await silentRefresh()) return api(path, Object.assign({}, opts, { _retried: true }));
+    /* نشست منقضی شده؟ بی‌صدا تازه‌اش می‌کنیم؛ ولی درخواست را کورکورانه
+       دوباره نمی‌زنیم: نوشتن‌های غیرایدپوتنت با اجرای دوباره ممکن است
+       دادهٔ تکراری/خطای دوباره بسازند. فقط خواندنی‌ها و درخواست‌های
+       دارای کلید idempotency اجازهٔ تکرار دارند. */
+    const m = String(opts.method || 'GET').toUpperCase();
+    const safeRefire = m === 'GET' || m === 'HEAD' || m === 'OPTIONS'
+      || opts.idempotent === true
+      || !!(opts.body && typeof opts.body === 'object' && opts.body.idempotency_key);
+    if (safeRefire && await silentRefresh()) return api(path, Object.assign({}, opts, { _retried: true }));
   }
   if (data && typeof data === 'object' && res.ok) data._etag = res.headers.get('etag') || null;
   if (data && data.error === 'device_revoked') {
@@ -553,6 +725,8 @@ function friendlyError(e) {
   if (st === 401) return map.unauthorized;
   if (st === 403) return map.forbidden;
   if (/Failed to fetch|NetworkError|load failed/i.test(raw)) return map.offline;
+  /* کدهای ناشناختهٔ انگلیسی نباید خام به کاربر نشان داده شوند؛ پیام فارسی و روشن */
+  if (/^[a-z0-9_.-]+$/i.test(raw)) return 'خطای نامشخص — لطفاً دوباره تلاش کنید';
   return raw || 'خطای نامشخص';
 }
 
@@ -623,15 +797,27 @@ async function pullAll() {
      ردیف‌هایی که همان مهر زمانیِ مرز صفحه را دارند گم می‌شوند. */
   let since = S.lastSync || '1970-01-01T00:00:00.000Z';
   let sinceId = Number(localStorage.getItem('payesh.sync_id') || 0) || 0;
+  /* ردیف ۲۲۷: نسخهٔ اسکوپِ شناخته‌شدهٔ دستگاه همراه مکان‌نما می‌رود؛ اگر عضویت
+     عوض نشده باشد سرور فهرستِ کاربران/کلاس‌های درون‌اسکوپ را دوباره نمی‌فرستد
+     (سرور همان pull بلوک scope را می‌دهد). این کلید در فهرست STATE_OWNER_KEYS
+     است: با تعویض مدرسه/کاربر، ادعای مالکِ وضعیت آن را پاک می‌کند تا اسکوپ
+     دستگاه تازه از صفر شناخته شود (همان قاعدهٔ ردیف ۷۴). */
+  let scopeVer = '';
+  try { scopeVer = String(localStorage.getItem('payesh.scope_version') || ''); } catch (e) { scopeVer = ''; }
   let guard = 0, serverTime = null, consumed = false, lastEtag = null;
   /* ردیف ۴۲: ETag ذخیره‌شده فقط برای همین مکان‌نما معتبر است */
   let saved = null;
   try { saved = JSON.parse(localStorage.getItem('payesh.pull_etag') || 'null'); } catch (e) { saved = null; }
   const connEtag = saved && saved.since === since && Number(saved.since_id) === sinceId ? saved.etag : null;
   while (guard++ < 60) {
-    const r = await api('/api/v1/pull?since=' + encodeURIComponent(since) + '&since_id=' + sinceId,
+    const r = await api('/api/v1/pull?since=' + encodeURIComponent(since) + '&since_id=' + sinceId +
+      (scopeVer ? '&scope_version=' + encodeURIComponent(scopeVer) : ''),
       guard === 1 && connEtag ? { etag: connEtag } : {});
     if (r.not_modified) return false;                    /* چیزی عوض نشده: صفر بایت داده */
+    if (r.scope && r.scope.version != null) {
+      scopeVer = String(r.scope.version);
+      try { localStorage.setItem('payesh.scope_version', scopeVer); } catch (e) { /* noop */ }
+    }
     if (r.server_time) {
       serverTime = r.server_time;
       S.clockOffset = new Date(r.server_time).getTime() - Date.now();
@@ -644,17 +830,25 @@ async function pullAll() {
   }
   if (serverTime && consumed) {
     S.lastSync = serverTime;
-    localStorage.setItem('payesh.sync_at', serverTime);
-    /* مکان‌نمای مصرف‌شده تا server_time جلو رفت؛ id از صفر شروع می‌شود */
-    localStorage.setItem('payesh.sync_id', '0');
-    if (lastEtag) localStorage.setItem('payesh.pull_etag', JSON.stringify({ since: serverTime, since_id: 0, etag: lastEtag }));
-    else localStorage.removeItem('payesh.pull_etag');
+    /* ردیف ۲۳۹-الف: مکان‌نمای همگام‌سازی فقط بهترین‌تلاش؛ پرتاب حافظهٔ پر اینجا
+       نباید چرخهٔ pull را بشکند (حالت درون‌حافظه‌ای سالم است و داده فقط
+       دوباره می‌آید، نه گم می‌شود). */
+    try {
+      localStorage.setItem('payesh.sync_at', serverTime);
+      /* مکان‌نمای مصرف‌شده تا server_time جلو رفت؛ id از صفر شروع می‌شود */
+      localStorage.setItem('payesh.sync_id', '0');
+      if (lastEtag) localStorage.setItem('payesh.pull_etag', JSON.stringify({ since: serverTime, since_id: 0, etag: lastEtag }));
+      else localStorage.removeItem('payesh.pull_etag');
+    } catch (e) { /* حافظهٔ پر: تلاش بعدی از مکان‌نمای کهنه می‌پرسد */ }
   }
   saveCache();
   return true;
 }
 
 async function flushQueue() {
+  /* حکم دوم مالکِ وضعیت (ردیف ۷۴ وب): با بلاک‌بودن ادعا هیچ نوشته‌ای به
+     سرور تازه نمی‌رود — حتی اگر مسیر دیگری flush را صدا بزند. */
+  if (_stateBlocked) return { pushed: 0, blocked: true };
   if (!S.queue.length || S.syncing) return { pushed: 0 };
   /* روی گوشی، مقصدِ ثبت‌ها صندوقچهٔ ابری است، نه یک سرور */
   if (PHONE_MODE) {
@@ -674,12 +868,20 @@ async function flushQueue() {
     while (S.queue.length) {
       const batch = S.queue.slice(0, 120);
       lastBatch = batch;
+      if (await saveQueue() === false) throw new Error('queue_not_durable');
       if (ob) { try { await ob.markInflight(batch.map(o => o.uid)); } catch (e) { /* noop */ } }
       const r = await api('/api/sync', { method: 'POST', body: { ops: batch }, noAuthRedirect: false });
-      const appliedIds = new Map((r.applied || []).map(a => [a.uid, a]));
+      /* بازبینی ۲۳۹ (نخ sync.js:492 — رسیدِ پیش از ارتقا): پاسخِ duplicate:true
+         «تصمیمِ» سرور است و عملیات را تثبیت می‌کند؛ فقط remap به idِ نامعتبر
+         ممنوع است. create با localId منفی و رسید قدیمیِ بی-id: بدون remap تثبیت
+         می‌شود (ردیف محلی منفی می‌ماند و pull رکورد واقعی را می‌آورد) — وگرنه
+         فیلترِ قدیمیِ appliedIds همان عملیات را برای همیشه در صف گیر می‌انداخت
+         (incomplete_sync_ack بی‌پایان). */
+      const responses = new Map((r.applied || []).map(a => [a.uid, a]));
       for (const op of batch) {
-        const ap = appliedIds.get(op.uid);
-        if (ap && ap.id != null && op.localId && op.localId < 0) remapLocal(op, ap.id, ap.version);
+        const ap = responses.get(op.uid);
+        if (ap && ap.id != null && op.localId && op.localId < 0 &&
+            Number.isInteger(Number(ap.id)) && Number(ap.id) > 0) remapLocal(op, ap.id, ap.version);
         if (ap) pushed++;
       }
       const rejected = r.rejected || [];
@@ -687,37 +889,43 @@ async function flushQueue() {
       if (rejected.length) {
         const dead = new Set(rejected.map(x => x.uid));
         for (const r of rejected) {
-          S.review.push({
+          const entry = {
             kind: 'rejected', uid: r.uid, error: r.error || 'rejected',
+            local: batch.find(op => op.uid === r.uid) || null,
             conflict_id: r.conflict_id == null ? null : r.conflict_id,
             at: new Date().toISOString(), status: 'needs_review',
-          });
+          };
+          /* dedupe درون‌خطی (همان قرارداد pushReview) — در برش‌های vm هم بدون
+             وابستگی به تعریف بیرونی کار می‌کند و تلاش دوباره ردیف تکراری نمی‌سازد */
+          if (!S.review.some(rv => rv.kind === entry.kind && rv.uid === entry.uid)) S.review.push(entry);
         }
         saveReview();
         S.queue = S.queue.filter(op => !dead.has(op.uid));
         toast(fa(rejected.length) + ' تغییر رد شد — نیازمند بررسی مدیر', 'err');
-      } else {
-        const done = new Set(batch.map(o => o.uid));
-        S.queue = S.queue.filter(op => !done.has(op.uid));
       }
+      // Only an explicit ACK settles an operation. A partial/empty 200 is not an ACK.
+      const done = new Set(responses.keys());
+      S.queue = S.queue.filter(op => !done.has(op.uid));
       if (conflicts.length) {
         for (const c of conflicts) {
           /* D‑28: هر دو نسخه می‌مانند. نسخهٔ سرور نمایش داده می‌شود، ولی
              نسخهٔ محلی در فهرست «نیازمند بررسی» برای تصمیم مجاز نگه داشته
              می‌شود و هیچ‌گاه خودکار «حل‌شده» به حساب نمی‌آید. */
-          const local = S.queue.find(op => op.uid === c.uid) || null;
-          S.review.push({
+          const local = batch.find(op => op.uid === c.uid) || null;
+          const entry = {
             kind: 'conflict', uid: c.uid, conflict_id: c.conflict_id == null ? null : c.conflict_id,
             collection: c.collection, id: c.id,
             server_version: c.server_version,
             local: local ? local.data : null, server: c.server || null,
             at: new Date().toISOString(), status: 'needs_review',
-          });
+          };
+          /* dedupe درون‌خطی — همان قرارداد pushReview (بدون وابستگی به برش بیرونی) */
+          if (!S.review.some(rv => rv.kind === entry.kind && rv.uid === entry.uid)) S.review.push(entry);
           if (c.server) {
             if (!S.data[c.collection]) S.data[c.collection] = new Map();
             S.data[c.collection].set(Number(c.id), c.server);
           }
-          S.queue = S.queue.filter(op => op.uid !== c.uid && !(op.collection === c.collection && c.id != null && Number(op.id) === Number(c.id)));
+          S.queue = S.queue.filter(op => op.uid !== c.uid);
         }
         saveReview();
         toast('تعارض در ' + fa(conflicts.length) + ' رکورد — هر دو نسخه نگه داشته شد؛ نیازمند تصمیم', 'err');
@@ -729,6 +937,8 @@ async function flushQueue() {
         if (settled.length) { try { await ob.ackMany(settled); } catch (e) { /* noop */ } }
       }
       saveQueue();
+      const waiting = new Set(S.queue.map(o => o.uid));
+      if (batch.some(o => waiting.has(o.uid))) throw new Error('incomplete_sync_ack');
     }
     saveCache();
   } catch (e) {
@@ -805,18 +1015,21 @@ async function loadOutbox(silent = true) {
 }
 
 async function syncNow(silent = true) {
+  /* حکم دوم مالکِ وضعیت (ردیف ۷۴ وب): با بلاکِ ادعا هیچ همگام‌سازی‌ای —
+     نه pull نه flush نه صندوقچه — نباید اجرا شود؛ وگرنه رویداد «online»
+     (بدون نشست) از راه silentRefresh نشست تازه می‌سازد و مکان‌نماهای
+     مالکِ بلاک‌شده با مکان‌نمای مدرسهٔ تازه بازنویسی می‌شود. */
+  if (_stateBlocked) { if (!silent) toast('ارسال/دریافت تا ورود کاربر قبلی متوقف است', 'err'); return; }
   if (!S.online) { if (!silent) toast('اینترنت/شبکه در دسترس نیست — تغییرات در صف می‌مانند', 'err'); return; }
   if (PHONE_MODE) {
     await flushQueue();
     try {
       const data = await window.PayeshPhone.pullData(S.user);
       if (data && !data.missing) {
-        for (const c of Object.keys(data.collections || {})) {
-          const rows = data.collections[c] || [];
-          if (!S.data[c]) S.data[c] = new Map();
-          for (const r of rows) S.data[c].set(Number(r.id), r);
-        }
-        S.lastSync = data.at || S.lastSync;
+        /* همان مسیرِ مشترکِ pull (applyPulled) — پیش‌تر این‌جا حلقهٔ جداگانه‌ای
+           بود که «فرزندان من» و مدرسه/کاربر را به‌روز نمی‌کرد؛ نتیجه: ولی
+           پس از همگام‌سازیِ دستی پیوند تازه/لغوشده را نمی‌دید. */
+        applyPulled(data);
         saveCache();
         if (!silent) toast('اطلاعات تازه شد', 'ok');
       } else if (!silent) toast('صندوقچهٔ ابری هنوز چیزی ندارد', 'err');
@@ -861,23 +1074,39 @@ const liveState = { at: null, changes: 0, error: null };
 
 /* «فرزندان من» برای ولی — دادهٔ گوشی فقط فرزندان همان ولی را می‌آورد
    (data/person/<id>.json → children)، پس همان‌جا پیوند والد ساخته می‌شود
-   تا همهٔ صفحه‌های ولی (خانه، مرخصی، پرونده) درست کار کنند. */
+   تا همهٔ صفحه‌های ولی (خانه، مرخصی، پرونده) درست کار کنند.
+   فهرستِ `children` مرجع است، نه فقط «افزودن»: اگر مدرسه پیوند ولی را لغو
+   کند یا حساب دانش‌آموز پاک شود، همان فهرست کوتاه‌تر (یا خالی) برمی‌گردد و
+   پیوندِ ساختگیِ فرزندِ رفته باید از این دستگاه برود — وگرنه ولی هنوز
+   نام/پرونده/مرخصیِ دانش‌آموزی را می‌دید که دیگر به او وصل نیست.
+   فقط پیوندهای ساختگیِ همین دستگاه (`_local`، شناسهٔ منفی) پاک می‌شوند؛
+   پیوندهای واقعیِ سرور (شناسهٔ مثبت) دست‌نخورده می‌مانند و اگر فیلد
+   `children` اصلاً نیامده باشد (undefined) هیچ داوری‌ای نمی‌کنیم. */
 function applyChildren(children) {
-  if (!Array.isArray(children) || !children.length) return false;
+  if (!Array.isArray(children)) return false;
   const me = S.user && S.user.id != null ? Number(S.user.id) : null;
   if (me == null) return false;
   if (!S.data.users) S.data.users = new Map();
   if (!S.data.parent_links) S.data.parent_links = new Map();
   let changed = false;
+  const keep = new Set();
   for (const child of children) {
     if (!child || child.id == null) continue;
     const id = Number(child.id);
+    keep.add(id);
     if (!S.data.users.has(id)) { S.data.users.set(id, Object.assign({ role: 'student' }, child)); changed = true; }
     const linkId = -(id);   /* شناسهٔ محلی پایدار و منفی: با سرور تعارض ندارد */
     if (!S.data.parent_links.has(linkId)) {
       S.data.parent_links.set(linkId, { id: linkId, parent_id: me, student_id: id, _local: true });
       changed = true;
     }
+  }
+  for (const link of [...S.data.parent_links.values()]) {
+    if (!link || !link._local) continue;
+    if (Number(link.parent_id) !== me) continue;
+    if (keep.has(Number(link.student_id))) continue;
+    S.data.parent_links.delete(Number(link.id));
+    changed = true;
   }
   return changed;
 }
@@ -1008,12 +1237,19 @@ function startLive() {
   if (liveTimer) return;
   scheduleLive(400);
 }
-function stopLive() { if (liveTimer) clearTimeout(liveTimer); liveTimer = null; }
+function stopLive() {
+  if (liveTimer) clearTimeout(liveTimer); liveTimer = null;
+  /* ردیف ۲۲۹: تایمر تجمیعِ معلق هم خاموش شود تا پس از توقف، pull ناگهانی نرود */
+  if (liveChangeCoalesce) { clearTimeout(liveChangeCoalesce); liveChangeCoalesce = null; }
+}
 
 /* ═══ ردیف ۱۷۷: «انتشار/اشتراک» — خبرِ تغییر از سرور (SSE روی fetch، چون EventSource
    سرآیند Authorization نمی‌فرستد). سرور فقط وقتی چیزی نوشته شد می‌گوید «کدام بخش»؛
    در بیکاری هیچ بایتی جابه‌جا نمی‌شود (جز یک «:» هر ۴۵ ثانیه برای زنده ماندن اتصال). ═══ */
 const LIVE_SAFETY_MS = 5 * 60_000;
+/* ردیف ۲۲۹: پنجرهٔ تجمیع خبرهای تغییر SSE — چند خبر پشت‌سرهم، یک pull */
+const LIVE_CHANGE_COALESCE_MS = 250;
+let liveChangeCoalesce = null;
 let liveEvents = null;          /* { ctrl, ok, seq } — اتصال جاری */
 let livePending = false;        /* خبر تغییر آمده و هنوز گرفته نشده */
 let liveSafetyAt = Date.now();
@@ -1025,6 +1261,10 @@ function liveEventsSupported() {
 }
 function closeLiveEvents() {
   if (liveEventsRetry) { clearTimeout(liveEventsRetry); liveEventsRetry = null; }
+  /* ردیف ۲۲۹ (پیشنهاد بازبینی مستقل): تایمر تجمیعِ معلق هم اینجا دفاعی
+     خاموش می‌شود — امروز هر دو فراخوانی با stopLive جفت است، ولی این
+     پاک‌سازی یک‌خطی مسیر آینده را ایمن نگه می‌دارد. */
+  if (liveChangeCoalesce) { clearTimeout(liveChangeCoalesce); liveChangeCoalesce = null; }
   const cur = liveEvents;
   liveEvents = null;
   if (cur) { cur.ok = false; try { cur.ctrl.abort(); } catch (e) { /* noop */ } }
@@ -1039,7 +1279,17 @@ function onLiveEvent(me, ev, d) {
     else scheduleLive(LIVE_SAFETY_MS);       /* وصل شدیم: دیگر چیزی برای پرسیدن نیست */
   } else if (ev === 'change') {
     livePending = true;
-    liveKick();
+    /* ردیف ۲۲۹ (بازبینی عملکرد §۳ — گام «تجمیع درخواست‌های یک دستگاه»): چند
+       خبرِ تغییر پشت‌سرهم (بورستِ چند مجموعه در پنجره‌های ۱۵۰ms سرور) به‌جای
+       پول‌های جدا، در پنجرهٔ کوتاه ۲۵۰ms یکی می‌شوند. بی‌خطر است: pull
+       مکان‌نمایی و بی‌حالت است و هیچ خبری گم نمی‌شود — فقط همان پول، کمی دیرتر
+       (تا ۲۵۰ms) و یک‌بار می‌رود. کلیدهای مستقیم (بازگشت به صفحه، hello.missed،
+       syncNow) همچنان بی‌درنگ‌اند. */
+    if (liveChangeCoalesce) return;
+    liveChangeCoalesce = setTimeout(() => {
+      liveChangeCoalesce = null;
+      liveKick();
+    }, LIVE_CHANGE_COALESCE_MS);
   }
 }
 async function openLiveEvents() {
@@ -1179,6 +1429,9 @@ function saveDevice(token) { S.deviceToken = token; localStorage.setItem('payesh
 function lockApp() {
   S.session = ''; localStorage.removeItem('payesh.session');
   S.user = null; S.role = null;
+  /* ردیف ۷۴ وب: دادهٔ درون‌حافظه به کاربرِ خروج‌کرده تعلق دارد — با قفل،
+     از دید می‌رود (ورود بعدی، کش یا pull تازه را می‌آورد) */
+  S.data = {};
   /* ردیف ۴۴: با قفل‌شدن، کلید از حافظه می‌رود و کش تا ورود بعدی خواندنی نیست */
   if (_secure) { try { _secure.lock(); } catch (e) { /* noop */ } }
   stopLive();
@@ -1196,6 +1449,9 @@ async function handleDeviceRevoked(reason = 'device_revoked') {
   } catch (e) { evidence = { wiped: false, reason, error: String((e && e.message) || e) }; }
   S.deviceToken = ''; try { localStorage.removeItem('payesh.device'); } catch (e) { /* noop */ }
   S.session = ''; try { localStorage.removeItem('payesh.session'); } catch (e) { /* noop */ }
+  /* ردیف ۷۴ وب: ابطال دستگاه، ادعای مالک وضعیت را هم باطل می‌کند */
+  try { localStorage.removeItem('payesh.state.owner'); localStorage.removeItem('payesh.state.blocked'); } catch (e) { /* noop */ }
+  _stateBlocked = false;
   try { await idbDelete('data'); } catch (e) { /* noop */ }
   try { localStorage.removeItem('payesh.cache.data'); } catch (e) { /* noop */ }
   try { localStorage.removeItem('payesh.lastuser'); } catch (e) { /* noop */ }
@@ -1368,6 +1624,15 @@ async function enterPhone(user) {
   S.boot = Object.assign({}, S.boot || {}, { user, role: user.role });
   S.creds = {};   /* روی گوشی رمزها نمایش داده نمی‌شوند */
   S.server = Object.assign({}, S.server, { ok: false, offline: true, setupDone: true, school: S.server.school || null });
+  /* ردیف ۷۴ وب در حالت گوشی هم — ادعا پیش از هر pull/flush و با مدیریت
+     نتیجه: با بلاک، صفحهٔ قفل و هیچ صف‌کشی‌ای به صندوقچهٔ این پیکربندی. */
+  const claim = await claimClientState(stateOwnerTag(S.server.school, S.user));
+  if (claim === 'blocked') {
+    toast('روی این دستگاه ثبت‌های ارسال‌نشدهٔ کاربر دیگری هست — آن کاربر باید یک بار وارد شود تا ارسال شوند', 'err');
+    S.user = null; S.role = null; S.session = ''; S.data = {};
+    renderLock();
+    return;
+  }
   toast('در حال آوردن اطلاعات…');
   let data = null;
   try { data = await window.PayeshPhone.pullData(user); } catch (e) { data = null; }
@@ -1495,7 +1760,7 @@ function deviceName() {
    منبع: RELEASE_NOTES.json ← tools/gen-whats-new-179.mjs (همان متن پنل مالک و اپ مدرسه).
    نسخهٔ دیده‌شده روی همین دستگاه نگه داشته می‌شود؛ اگر چند نسخه جا افتاده باشد همه با هم. */
 /* WHATS_NEW:BEGIN — ساخته‌شده با tools/gen-whats-new-179.mjs؛ دستی ویرایش نکنید */
-const WHATS_NEW = [{"v":"0.9.115","n":["پایداری اتصال: درخواست‌های هم‌زمان تغییر حالت تونل به‌ترتیب اعمال می‌شوند تا تغییر تازه از دست نرود."]},{"v":"0.9.114","n":["دفتر هزینهٔ دانش‌آموزی (اپ مدرسه و وب): مدیر می‌تواند هزینه‌ها (سرویس، اردو، لوازم‌التحریر، …) را ثبت، به دانش‌آموزان تخصیص دهد و پرداخت‌ها را ثبت‌شده و مانده‌ها را ببیند؛ ولی هزینه‌ها و پرداخت‌های فرزند خودش را می‌بیند.","تحلیل خودکار تحصیلی: کارت «تحلیل خودکار» در پروندهٔ هر دانش‌آموز — ضعف درسی و روند نزولی و غیبت بالا از روی نمره‌های تأییدشده و حضورِ خود مدرسه؛ نشانِ «نیازمند رسیدگی» در فهرست دانش‌آموزان و ارجاع به مشاور فقط با تأیید شما.","هشدار انضباطی خودکار برای مدیر: «نیازمند پیگیری» تذکرها و غیبت‌های ۳۰ روز اخیر را می‌سنجد (هشدار / بحرانی) و اگر درسی هم افت کرده باشد همان‌جا نشان می‌دهد؛ قواعد از «تنظیمات» (وب) قابل تغییر و خاموش‌کردن‌اند و اپ‌ها همان را می‌خوانند. ولی و دانش‌آموز این هشدار را نمی‌بینند؛ پیام به ولی، نسخهٔ جداگانهٔ بی‌جزئیات است که شما پیش از ارسال می‌بینید.","پنل پیامک مدیر (اپ مدرسه و وب): ارسال «غیبت / تأخیر / سررسید هزینه / امتحان فردا / تعطیلی» با قالب آماده، پیش‌نمایش، ارسال آزمایشی و تاریخچهٔ فقط-مدیر با سقف روزانه؛ تا وقتی پنل وصل نشده همه‌چیز خاموش است و کد پیامکی ورود دست‌نخورده باقی می‌ماند.","ثبت‌نام آنلاین مدرسهٔ جدید از سایت: فرم عمومی ← درخواست ثبت‌نام؛ هیچ مدرسه‌ای بدون تأیید مالک فعال نمی‌شود.","اگر بعد از به‌روزرسانی صفحه‌ای جور درنمی‌آید، یک‌بار مرورگر را تازه کنید (Ctrl+Shift+R یا Cmd+Shift+R)."]},{"v":"0.9.113","n":["گزارش‌دهی ناوگان حالا به سرویس پایش روی دامنهٔ اختصاصی monitor.payeshschool.ir می‌رود و اتصال رله به‌طور پیش‌فرض wss://relay.payeshschool.ir است؛ هر دو با کلید محیطی و بدون تغییر در کار مدرسه. با PAYESH_MONITOR=0 گزارش‌دهی خاموش می‌شود."]},{"v":"0.9.112","n":["برنامهٔ هفتگی حالا برای هر زنگ «فرمت» دارد: زنگ کامل، تک‌زنگ (زنگ نصف می‌شود؛ هر نیمه درس و دبیر خودش را دارد و تداخل هر نیمه جدا چک می‌شود)، چرخش هفته‌ای (درسِ هفتهٔ زوج و هفتهٔ فرد — چرخش خودکار و خودکارِ همهٔ دستگاه‌ها) و «بیکار» (بدون درس و خاکستری). فرمت را در همان خانه، در فرم «زنگ» انتخاب کنید؛ برنامهٔ دبیران و دانش‌آموزان خودکار همگام می‌شوند."]},{"v":"0.9.111","n":["پایش زندهٔ ناوگان در پنل مالک: وضعیت هر مدرسه (نسخه، دانش‌آموزان، کاربران فعال، وضعیت پایگاه داده و رله، آنلاین/آفلاین) به‌همراه سلامت زیرساخت کلادفلر، واقعی و به‌روز دیده می‌شود. سیستم مدرسه هر ۵ دقیقه یک ضربان قلب سبک و بدون دادهٔ شخصی به سرویس مانیتور می‌فرستد؛ بدون تنظیم، هیچ چیزی ارسال نمی‌شود."]},{"v":"0.9.110","n":["نسخهٔ وب مدرسه حالا یک PWA واقعی است: سرویس‌ورکر شل برنامه را کش می‌کند تا برنامه آفلاین باز شود و آیکون نصب‌پذیر دارد (قبلاً sw.js خالی بود)؛ آپدیت دلتا مثل قبل است."]},{"v":"0.9.109","n":["إصلاح نهائي: «رلهٔ پایدار» حالا واقعاً وصل می‌شود (رفع یک باگ در سیم‌پروتکل فریم‌های کلاینت — FIN همیشه ۱). نشانی ثابت مدرسه در دسترس اپ‌ها قرار می‌گیرد."]},{"v":"0.9.108","n":["رفع یک مشکل ریشه‌ای در مسیر اتصال: «رلهٔ پایدار» که تا امروز بی‌صدا روشن نمی‌شد، حالا بدون هیچ وابستگی اضافه وصل می‌شود و نشانی ثابت مدرسه همیشه در دسترس برنامه‌هاست — اتصال از هر شبکه، حتی وقتی نشانی قبلی عوض شده، بدون هیچ تنظیم دستی."]},{"v":"0.9.107","n":["اگر اشتراک یک کاربر (مثلاً ولی) فعال نبود، در اولین ورود هنگام گذاشتن رمز تازه گیر می‌کرد و برنامه فقط می‌گفت «انجام نشد»؛ حالا گذاشتن رمز تازه همیشه ممکن است و هرجا اشتراک لازم باشد، برنامه دلیل را روشن می‌گوید."]},{"v":"0.9.106","n":["تکمیل رفع ناهماهنگی مدرسه و پنل مالک: سرور مدرسه حتی وقتی نام کاربری مدیر در فهرست با شماره همراه ثبت شده باشد، مدرسهٔ درست را پیدا و گره را اصلاح می‌کند."]},{"v":"0.9.105","n":["رفع یک ناهماهنگی ریشه‌ای: اگر شناسهٔ مدرسه روی سرور با فهرست پنل مالک یکی نباشد (مثلاً مدرسه حذف و دوباره ساخته شده باشد)، سرور خودش گره را اصلاح می‌کند تا وضعیت آنلاین و اطلاعات مدرسه درست و هم‌زمان در پنل دیده شود."]},{"v":"0.9.104","n":["هماهنگی کامل‌تر بین مدرسه و پنل مالک: اگر مدیر مدرسه رمز یا نام کاربری‌اش را داخل مدرسه تغییر دهد، پنل مالک هم همان را می‌گیرد (و برعکس)؛ پیام‌های پشتیبانی هم بدون بازوبسته‌کردن صفحه تازه می‌شوند."]},{"v":"0.9.103","n":["این نسخه برای کاربران تغییری ندارد؛ فقط زیرساخت فنیِ آماده‌سازیِ تقسیم هوشمند پردازش بین سیستم‌های روشن اضافه شد (تصمیم و فعال‌سازی آن با مالک است)."]},{"v":"0.9.102","n":["وضعیت آنلاین بودن مدارس حالا در همهٔ پنل‌ها یکی و به‌روز است: گزارش زندهٔ هر مدرسه سریع‌تر می‌رسد و مدرسهٔ خاموش دیگر آنلاین نشان داده نمی‌شود؛ تغییرات هم با تأخیر کمتر در پنل دیده می‌شوند."]},{"v":"0.9.101","n":["ویندوز: هر برنامه (پنل مالک و پنل کاربران) از این پس فقط یک پنجره باز می‌کند؛ اجرای دوباره، همان پنجرهٔ باز را جلو می‌آورد — دیگر دو نسخه از برنامه هم‌زمان باز نمی‌شود."]}];
+const WHATS_NEW = [{"v":"1.3.9","n":["افزایش اطمینان همگام‌سازی: رسید پایدار عملیات تکراری، جداسازی کلید درخواست، حل تعارض یکپارچه، بازیابی ارسال جانبی و جلوگیری از حذف تغییرات فاقد تأیید سرور.","بهبود محاسبهٔ محدودهٔ دسترسی با ابطال فوری پس از تغییر عضویت؛ هشدار روشن در خطای ذخیرهٔ محلی و حفظ نسخهٔ عملیات نیازمند بررسی.","پایداری سرعت در شلوغی: انقضای کش محدودهٔ دسترسی با لرزش تصادفی پخش می‌شود تا هیچ موجی از کاربران هم‌زمان بازسازی و مکث ایجاد نکند."]},{"v":"1.3.8","n":["بهبود اطمینان انتشار و بازیابی: هم‌ترازی هش فایل‌ها با کد نهایی، آزمون خودکار امنیت و کار آفلاین، و کنترل بازیابی پشتیبان؛ اطلاعات و صف‌های ذخیره‌شدهٔ کاربران حفظ می‌شوند."]},{"v":"1.3.7","n":["بهبودهای بیشتر سرعت و سبکی همگام‌سازی: پاسخ «چیزی عوض نشده» سرور حالا با یک پرس‌وجوی سبک ساخته می‌شود و حدود ۲۰ برابر ارزان‌تر از قبل است؛ خبرهای تغییر پشت‌سرهم روی دستگاه در یک پنجرهٔ کوتاه ۲۵۰ میلی‌ثانیه‌ای یکی می‌شوند و به‌جای چند درخواست فقط یکی می‌رود؛ پرس‌وجوهای پرتکرار سرور برای استفادهٔ دوباره آماده نگه داشته می‌شوند و فهرست‌های بزرگ برای «آخرین تغییر» دیگر پیمایش کامل نمی‌شوند."]},{"v":"1.3.6","n":["سرعت بیشتر ثبت گروهی: ثبت دسته‌ای حضور و نمره (بسته‌های همگام‌سازی) حالا در سرور یک‌جا و یکپارچه پایدار می‌شود — در اندازه‌گیری با بار یکسان، زمان هر بستهٔ ۳۰ ردیفی از حدود ۳۰۰ میلی‌ثانیه به حدود ۱۷ میلی‌ثانیه رسید و توقف حلقهٔ رویداد سرور حدود ۱۰ برابر کمتر شد. امنیت و شفافیت دست‌نخورده است: هر ردیف با حسابرسی و نشانِ خودش هم‌زمان ثبت می‌شود، اگر وسط بسته خطایی پیش بیاید هیچ ردیف جزئی ثبت نمی‌ماند و دستگاه همان عملیات را با همان شناسه دوباره می‌فرستد؛ اعلان زندهٔ تغییر هم فقط پس از ثبت پایدار پخش می‌شود.","کاهش فشار سرور در استفادهٔ چند دستگاهی: یادداشت «آخرین دیده‌شدن» هر دستگاه حداکثر هر ۶۰ ثانیه یک‌بار نوشته می‌شود (به‌جای هر درخواست) — خواندن‌های معمول دیگر تبدیل به نوشتن نمی‌شوند و ابطال دستگاه یا نشست همچنان همان لحظه اثر می‌کند.","همگام‌سازی سبک‌تر برای نقش‌های محدود (دبیر/ولی/مشاور): دستگاه نسخهٔ فهرستِ مجاز خودش را به سرور می‌گوید؛ اگر عضویت عوض نشده باشد فهرست دوباره فرستاده نمی‌شود. با تعویض مدرسه یا کاربر روی یک مرورگر، این نسخه هم با بقیهٔ وضعیت پاک می‌شود."]},{"v":"1.3.5","n":["هم‌راستاشدن کارت‌های داشبورد با ستون‌های هم‌اندازه و فاصلهٔ یکسان؛ حفظ چیدمان تک‌ستونه در نمایشگرهای کوچک."]},{"v":"1.3.4","n":["رفع قاطی‌شدن اطلاعات چند مدرسه روی یک مرورگر: وقتی با یک مرورگر به‌ترتیب در چند مدرسه کار شود، دیگر نوشته‌های ارسال‌نشدهٔ مدرسهٔ قبلی به سرور مدرسهٔ بعدی نمی‌رود و شمارش کاربران در «پنل مدیریت» و «کاربران» مثل بقیهٔ داده‌ها فقط از مدرسهٔ خودتان می‌آید؛ اگر روی دستگاه ثبت‌های ارسال‌نشدهٔ کاربر دیگری مانده باشد، برنامه با پیام روشن می‌گوید تا آن کاربر یک‌بار وارد شود."]},{"v":"1.3.3","n":["همگام‌شدن اطلاعات در همهٔ بخش‌ها: ویرایش یا حذف یک کاربر/دانش‌آموز در یک صفحه، همان لحظه در بقیهٔ صفحه‌ها هم دیده می‌شود (حضور، نمره، کارنامه، کاربران).","هنرستان (رشته‌محور): دانش‌آموز بی‌کلاس با «پایه + رشته» در حضور و غیاب، برگهٔ نمره، کارنامهٔ کلاس و فهرست دانش‌آموزان دبیر همه‌جا یکی است.","ویرایش مشخصات ولی، پروندهٔ فرزندش را هم هم‌زمان به‌روز می‌کند؛ حذف دانش‌آموز ردیف‌های وابسته (نمره، حضور، انضباط، مرخصی) را یتیم نمی‌گذارد.","سرور فقط نمره/حضور دانش‌آموزِ همان کلاس یا گروه را می‌پذیرد و با تغییر عضویت، فهرست تازه و حذف عضویت‌های گذشته به دستگاه‌ها می‌رسد."]},{"v":"1.3.2","n":["اصلاح انتشار به‌روزرسانی همهٔ نسخه‌ها، هم‌ترازکردن نسخهٔ اپ‌ها و انتقال ساخت و انتشار به ایجنت‌ها بدون GitHub Actions."]},{"v":"1.3.1","n":["حذف داشبورد کوییک از منوی وب و اپلیکیشن بومی (اندروید و ویندوز) و بازگشت به ظاهر پیش‌فرض."]},{"v":"1.3.0","n":["افزودن «داشبورد کوییک» برای مدیر و معاون با سه صحنهٔ واقعی (مالی، برنامه و تقویم جلالی، مدیریت) و کلید «تغییر حالت»."]},{"v":"1.2.0","n":["یک نسخهٔ یکپارچه برای همه: وب (PWA)، سرویس مدرسه و نصب‌کنندهٔ ویندوز، اپ اندروید/ویندوز مدرسه و پنل مالک همه‌جا «1.2.0» نشان می‌دهند — دیگر سه ردهٔ نسخه جدا (0.9.x / 0.2.x / 1.1.x) وجود ندارد و تا وقتی نسخهٔ تازه بیاید، به‌روزرسانی با شمارهٔ ساخت انجام می‌شود.","«قالب کوییک» برای خودِ اپ مدرسه (اندروید و ویندوز) پیاده شد — همان ظاهر سنجیدهٔ پنل وب: ظاهر روشنِ مدرسه با سبز واحد، ظاهر تیرهٔ گرم با دکمه‌های طلایی‌نارنجی، کارت‌های گرد و منوی قرصی؛ داشبورد مدیریت «یک نگاه به امروز» را بالا نشان می‌دهد."]},{"v":"0.9.121","n":["قالب تازهٔ «کوییک» برای پنل وب مدرسه: ظاهر روشن «مدرسه» و ظاهر تیرهٔ گرم قالب داشبورد کوییک (کارت‌های گرد، دکمه‌ها و منوی قرصی، رنگ واحد سبز در روشن و طلایی‌نارنجی در تیره)؛ منوی کناری همهٔ نقش‌ها دسته‌بندی کامل شد — «کارهای روزانه»، «پیکربندی» (کاربران، کلاس‌ها، برنامهٔ هفتگی)، «خروجی» (گزارش‌ها و حضور) و «دیگر» (سلامت، شبکه، حافظهٔ ابری، سیستم)؛ داشبورد مدیر حالا با یک نگاه بالای صفحه «یک نگاه به امروز» را نشان می‌دهد: زنگ‌های امروز، نیازمند پیگیری، مرخصی‌های در انتظار، پیام‌های اولیا و ارجاع‌های باز مشاور. مثل همیشه پس از به‌روزرسانی اگر صفحه‌ای جور درنمی‌آید یک‌بار Ctrl+Shift+R بزنید."]},{"v":"0.9.120","n":["مهندسی فرانت‌اند (ردیف FE-01): دکمهٔ ثبت پس از اولین کلیک قفل می‌شود و فقط خطای موقت دوباره‌اش را فعال می‌کند؛ جستجو با debounce؛ کش پایدارِ نسخه‌دار با ابطال صریح؛ اعتبارسنجهٔ تایپ‌شدهٔ هم‌معنا در کلاینت و سرور؛ idempotency ثبت‌نام و پرداخت؛ پس از انقضای نشست، نوشتن‌های غیرایدپوتنت کورکورانه تکرار نمی‌شوند؛ کش دستگاه فقط در دامنهٔ همان مدرسه خوانده می‌شود؛ نشانگر «ذخیره‌شده روی دستگاه / در انتظار همگام‌سازی / همگام‌شده» به نوار کناری اضافه شد."]},{"v":"0.9.119","n":["فهرست و شمارش دانش‌آموزان همه‌جای پنل وب با «پایه و رشته» و اپ مدرسه یکسان شد: دانش‌آموزِ غیرفعال دیگر در فهرست‌ها و شمارها (حضور و غیاب، نمره، گزارش‌ها، هزینه‌ها، ارجاع به مشاور، حذف کلاس/پایه/رشته، کلاس‌ها و داشبورد) دیده و شمرده نمی‌شود."]},{"v":"0.9.118","n":["داشبورد مدیر: در کارت «پوشش حضور امروز · پایه و رشته» ستون «تعداد دانش‌آموزان» به «تعداد» کوتاه شد و کنار هم آمدند (حاضر، غایب، تأخیر). با زدن هر پایه، فهرست دانش‌آموزان همان پایه باز می‌شود؛ در کارت «پوشش محل‌های برگزاری» با زدن محلِ در حال برگزاری، فهرست دانش‌آموزان همان کلاس باز می‌شود — فهرست دانش‌آموزان همه‌جای برنامه یکسان و یکپارچه است."]}];
 /* WHATS_NEW:END */
 const WN_SEEN = 'payesh.whatsnew.seen';
 function wnCmp(a, b) {
@@ -1588,7 +1853,21 @@ async function start() {
       publicUrl: boot.public_url || S.server.publicUrl || null,
     });
     S.clockOffset = new Date(boot.server_time).getTime() - Date.now();
+    /* مالکِ وضعیت پایدار (قرینهٔ DeviceOwner بومی، ردیف ۷۴): پیش از هر
+       pull/flush — وگرنه صف/مکان‌نمای مدرسهٔ قبلی به مدرسهٔ تازه می‌ریزد.
+       ترتیب مهم است: payesh.lastuser باید بعد از ادعا نوشته شود، وگرنه
+       نسبت‌دادن صفِ بی‌برچسب (ارتقا) به کاربر تازه غلط می‌شود. */
+    const claim = await claimClientState(stateOwnerTag(boot.school, boot.user));
+    if (claim === 'blocked') {
+      S.offline = true;
+      toast('روی این دستگاه ثبت‌های ارسال‌نشدهٔ کاربر دیگری هست — آن کاربر باید یک بار وارد شود تا ارسال شوند', 'err');
+      S.user = null; S.role = null; S.session = ''; S.data = {};
+      try { localStorage.removeItem('payesh.session'); } catch (e) { /* noop */ }
+      renderLock();
+      return;
+    }
     try { localStorage.setItem('payesh.lastuser', JSON.stringify({ user: boot.user, role: boot.role, version: boot.version, school: boot.school })); } catch (e) { /* noop */ }
+    try { localStorage.removeItem('payesh.state.blocked'); } catch (e) { /* noop */ }
     const cached = await cacheRead();
     if (cached) {
       S.data = {};
@@ -2416,27 +2695,51 @@ if (typeof document !== 'undefined') {
    کنش‌ها و فرم‌ها — واگذاری رویداد (بدون هیچ inline handler)
    ═══════════════════════════════════════════════════════════════════ */
 
-/* جستجوها: هر کادری که data-search دارد، بعد از ۲۵۰ میلی‌ثانیه سکوت */
+/* debounce مشترک (client/formkit.js — FormKit)؛ اگر فایل بارگذاری نشود، بازگشتی درون‌خطی
+   همان رفتار قبلی (۲۵۰ms) را می‌دهد تا جستجو بدون وقفه کار کند. */
+const formDebounce = (typeof FormKit !== 'undefined' && FormKit.debounce)
+  ? FormKit.debounce
+  : function (fn, wait) {
+      const w = Math.max(0, Number.isFinite(wait) ? wait : 250);
+      let timer = null;
+      return function (...args) {
+        if (timer) clearTimeout(timer);
+        timer = setTimeout(() => { timer = null; fn(...args); }, w);
+      };
+    };
+
+/* جستجوها: هر کادری که data-search دارد، بعد از ۲۵۰ میلی‌ثانیه سکوت (یک شمارندهٔ مشترک) */
+const debouncedListSearch = formDebounce(() => render(), 250);
 document.addEventListener('input', (e) => {
   const el = e.target.closest('[data-search]');
   if (!el) return;
   S[el.getAttribute('data-search')] = el.value;
-  clearTimeout(window._q);
-  window._q = setTimeout(() => render(), 250);
+  debouncedListSearch();
+});
+
+/* «داشبورد کوییک»: فیلتر زندهٔ ردیف‌ها (workout-row / history tr / session) بدون رندر دوباره */
+document.addEventListener('input', (e) => {
+  const el = e.target && e.target.closest ? e.target.closest('[data-board-filter]') : null;
+  if (!el) return;
+  const q = String(el.value || '').trim();
+  const scope = el.closest('.ql-scene');
+  if (!scope) return;
+  scope.querySelectorAll('.board-filterable').forEach(row => {
+    row.classList.toggle('board-hidden', !!q && String(row.textContent || '').indexOf(q) < 0);
+  });
 });
 
 /* Row 180 — جستجوی سریع نوار کناری (طرح ۲): همان S.q صفحهٔ کاربران/دانش‌آموزان؛
    اگر جای دیگری هستیم، پس از ۲۵۰ میلی‌ثانیه به همان صفحه می‌رویم. Ctrl K = فوکوس. */
+const debouncedSideSearch = formDebounce((route) => {
+  if (route && S.route !== route) location.hash = '#/' + route;
+  else render();
+}, 250);
 document.addEventListener('input', (e) => {
   const el = e.target.closest('[data-side-search]');
   if (!el) return;
   S.q = el.value;
-  clearTimeout(window._sq);
-  window._sq = setTimeout(() => {
-    const route = el.getAttribute('data-side-search');
-    if (route && S.route !== route) location.hash = '#/' + route;
-    else render();
-  }, 250);
+  debouncedSideSearch(el.getAttribute('data-side-search'));
 });
 document.addEventListener('keydown', (e) => {
   if (!(e.ctrlKey || e.metaKey) || String(e.key || '').toLowerCase() !== 'k') return;
@@ -2625,8 +2928,17 @@ function liveSpinIcon(el) {
 }
 
 function liveBegin(el) {
-  const noBusy = /^(modal-bg|modal-close|nav|go)$/.test(String(el && el.getAttribute('data-act') || ''));
+  const act = el && el.getAttribute ? String(el.getAttribute('data-act') || '') : '';
+  const noBusy = /^(modal-bg|modal-close|nav|go)$/.test(act);
   if (el && !noBusy && !el.classList.contains('is-busy')) el.classList.add('is-busy');
+  /* ردیف/FE-01: کلیک کیبورد روی دکمهٔ در حال اجرا (focus + Enter) از pointer-events:none
+     بی‌خبر است؛ پس خودِ عنصر هم قفل می‌شود: disabled + aria-busy تا هم منطق هم اعلام
+     دسترس‌پذیری بداند «در حال پردازش» است. modal-close/nav همیشه آزاد می‌مانند. */
+  let disabledSet = false, ariaSet = false;
+  if (el && !noBusy) {
+    if ('disabled' in el && !el.disabled) { el.disabled = true; disabledSet = true; }
+    if (el.setAttribute && el.getAttribute && el.getAttribute('aria-busy') !== 'true') { el.setAttribute('aria-busy', 'true'); ariaSet = true; }
+  }
   const restoreIcon = noBusy ? null : liveSpinIcon(el);
   LIVE_COUNT += 1;
   liveBar(true);
@@ -2644,6 +2956,8 @@ function liveBegin(el) {
       if (restoreIcon) { try { restoreIcon(); } catch (e) { /* noop */ } }
       if (el && el.classList) {
         el.classList.remove('is-busy');
+        if (disabledSet) el.disabled = false;
+        if (ariaSet && el.removeAttribute) el.removeAttribute('aria-busy');
         el.classList.add('done-flash');
         setTimeout(() => { try { el.classList.remove('done-flash'); } catch (e) { /* noop */ } }, 450);
       }
@@ -2658,6 +2972,10 @@ function liveBegin(el) {
 document.addEventListener('click', (e) => {
   const el = e.target.closest('[data-act]');
   if (!el || el.disabled) return;
+  /* ردیف/FE-01: دکمه‌ای که کنش قبلی‌اش در جریان است — با ماوس یا با کیبورد —
+     دوباره اجرا نمی‌شود. modal-close/nav همیشه باز می‌مانند. */
+  const actNow = String(el.getAttribute('data-act') || '');
+  if (el.classList && el.classList.contains('is-busy') && !/^(modal-bg|modal-close|nav|go)$/.test(actNow)) return;
   const done = liveBegin(el);
   /* بدنهٔ کنش همان‌جا و هم‌زمان اجرا می‌شود (مثل قبل) تا هیچ واکنشی
      عقب نیفتد؛ فقط نشانگر و خطاگیری اضافه شده است. */
@@ -2693,6 +3011,8 @@ async function handleActionClick(e, el) {
   }
 
   switch (act) {
+    case 'dash-cohort': if (typeof dashCohortModal === 'function') dashCohortModal(el.getAttribute('data-key')); return;
+    case 'dash-room': if (typeof dashRoomModal === 'function') dashRoomModal(el.getAttribute('data-id')); return;
     case 'modal-close': S.schedPendingSlot = null; closeModal(); return;
     case 'whats-new-all': showReleaseHistory(); return;
     /* ردیف ۱۷۹: روشن ← تاریک ← سیستم (فقط همین مرورگر) */
@@ -2850,6 +3170,11 @@ async function handleActionClick(e, el) {
     }
     case 'forget-device':
       localStorage.removeItem('payesh.device'); localStorage.removeItem('payesh.session');
+      /* ردیف ۷۴ وب: فراموشی دستگاه = بازنشانی کامل وضعیت پایدار؛ نوشته‌های
+         ارسال‌نشدهٔ بی‌صاحب هم با انتخاب آگاهانهٔ کاربر پاک می‌شوند (مسیر
+         گشایش بلاک وقتی صاحب صف دیگر در دسترس نیست). */
+      for (const k of ['payesh.state.owner', 'payesh.state.blocked', 'payesh.queue', 'payesh.review'].concat(STATE_OWNER_KEYS)) localStorage.removeItem(k);
+      S.queue = []; S.review = []; S.lastSync = ''; _stateBlocked = false;
       S.deviceToken = ''; S.session = ''; S.user = null; S.role = null;
       renderPair(); return;
     case 'lock': lockApp(); return;
@@ -2928,6 +3253,17 @@ async function handleActionClick(e, el) {
     }
     case 'goto-network': go('network'); return;
     case 'goto': go(el.getAttribute('data-route')); return;
+    /* «داشبورد کوییک»: جابه‌جایی بین سه صحنه و ورق‌زدن ماه تقویم */
+    case 'board-mode': {
+      const m = String(el.getAttribute('data-mode') || 'finance');
+      S.boardMode = (m === 'fitness' || m === 'admin' || m === 'finance') ? m : 'finance';
+      render(); return;
+    }
+    case 'board-month': {
+      const dir = Number(el.getAttribute('data-dir') || 0) === 1 ? 1 : -1;
+      S.boardMonthOffset = Math.max(-24, Math.min(24, Number(S.boardMonthOffset || 0) + dir));
+      render(); return;
+    }
     case 'print': window.print(); return;
     case 'update-check': await checkUpdate(false); render(); return;
     case 'update-now': await updOneClick(); return;
@@ -3287,7 +3623,7 @@ async function handleActionClick(e, el) {
     case 'class-delete': {
       const c = byId('classes', Number(id));
       if (!c) return;
-      const kids = list('users').filter(u => u.role === 'student' && Number(u.class_id) === Number(c.id));
+      const kids = list('users').filter(u => rosterStudent(u) && Number(u.class_id) === Number(c.id));
       const msg = kids.length
         ? 'کلاس «' + c.name + '» حذف شود؟ ' + fa(kids.length) + ' دانش‌آموز بدون کلاس می‌شوند (خودشان حذف نمی‌شوند).'
         : 'کلاس «' + c.name + '» حذف شود؟';
@@ -3420,7 +3756,7 @@ async function handleActionClick(e, el) {
         return;
       }
       const ids = new Set(linked.map(c => Number(c.id)));
-      const students = list('users').filter(u => u.role === 'student' && ids.has(Number(u.class_id)));
+      const students = list('users').filter(u => rosterStudent(u) && ids.has(Number(u.class_id)));
       const nStu = students.length;
       S.modalTitle = 'حذف ' + label + ' — ' + r.name;
       modal(`<div class="small">این ${label} در <b>${fa(linked.length)} کلاس</b> استفاده شده است:
@@ -3482,7 +3818,7 @@ async function handleActionClick(e, el) {
       if (!r) return;
       const linked = list('classes').filter(c => String(r.kind === 'grade' ? c.grade : c.branch || '') === String(r.name));
       const ids = new Set(linked.map(c => Number(c.id)));
-      const students = list('users').filter(u => u.role === 'student' && ids.has(Number(u.class_id)));
+      const students = list('users').filter(u => rosterStudent(u) && ids.has(Number(u.class_id)));
       if (!confirm('«' + r.name + '» با ' + fa(linked.length) + ' کلاس و ' + fa(students.length) + ' دانش‌آموزش حذف شود؟ این کار برگشت‌پذیر نیست.')) return;
       let removedStudents = 0;
       for (const u of students) {
@@ -3779,7 +4115,7 @@ async function handleFeeForm(kind, f, recId) {
     const classId = Number(f.class_id.value || 0) || null;
     const studentId = Number(f.student_id.value || 0) || null;
     let targets = [];
-    const students = list('users').filter(u => u.role === 'student' && u.active !== false);
+    const students = list('users').filter(u => rosterStudent(u));
     if (scope === 'class') {
       if (!classId) return toast('کلاس را انتخاب کنید', 'err');
       targets = students.filter(u => Number(u.class_id) === classId);

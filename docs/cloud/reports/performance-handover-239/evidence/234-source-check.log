@@ -1,0 +1,6 @@
+
+> payesh-local@1.3.9 release:check
+> node tools/release/agent-release.mjs check-source
+
+AGENT-SOURCE-OK (version consistency only; not publication authorization)
+AGENT-DIRECT-PUBLISH-BLOCKED active_workflows=10; use the separately gated CI path

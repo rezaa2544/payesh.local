@@ -204,6 +204,12 @@ int Main(HINSTANCE instance) {
   s.background_color = CefColorSetARGB(255, 255, 255, 255);
   s.persist_session_cookies = true;
 
+  // Win7 and older: skip the doomed separate-renderer dance and run everything
+  // in one process from the start (see util.h). --payesh-multi opts out for diagnostics.
+  if (IsWindows7OrOlder() && !cl->HasSwitch("payesh-multi")) {
+    PayeshSetForceSingleProcess();
+    ShellLog(L"win7: starting in single-process mode (renderer process dies on these machines)");
+  }
   ShellLog(L"start " + ExePath());
   ShellLog(std::wstring(L"os-win7-or-older: ") + (IsWindows7OrOlder() ? L"yes (software GL)" : L"no"));
   if (!CefInitialize(args, s, app.get(), nullptr)) {

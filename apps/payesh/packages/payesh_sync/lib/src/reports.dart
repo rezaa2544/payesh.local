@@ -11,6 +11,7 @@ import 'package:payesh_data/payesh_data.dart';
 
 import 'classes.dart'
     show
+        classRoster,
         gradeKey,
         groupKey,
         rosterStudent,
@@ -23,6 +24,7 @@ import 'grade_scheme.dart';
 import 'leave_spec.dart';
 import 'records.dart';
 import 'timetable.dart';
+import 'users.dart' show fullName;
 
 /// Web `ATT_LABEL`.
 const Map<String, String> attLabelFa = {
@@ -158,12 +160,17 @@ final class RoomNow {
     this.cohort = '',
     this.subject = '',
     this.teacher = '',
+    this.classId,
   });
   final int id;
   final String name;
   final String cohort;
   final String subject;
   final String teacher;
+
+  /// ردیف ۲۳۶: the class in session in this room right now (null when خالی است) —
+  /// tapping the room opens its roster («پوشش محل‌های برگزاری»).
+  final int? classId;
   bool get busy => subject.isNotEmpty;
 }
 
@@ -390,11 +397,11 @@ final class SchoolReports {
     _requireManager();
     final cls = await db.get('classes', classId);
     final users = await db.allOrEmpty('users');
-    final roster = [
-      for (final u in users)
-        if (u.data['role'] == 'student' && _int(u.data['class_id']) == classId)
-          u,
-    ]..sort((a, b) => _s(a.data['name']).compareTo(_s(b.data['name'])));
+    // row 212: the class roster is the one rule of [classMember] — the report card of a field
+    // group listed nobody because those students have no `class_id` while their attendance and
+    // marks are recorded under the group.
+    final roster = classRoster(users, cls?.data ?? const {}, classId)
+      ..sort((a, b) => fullName(a.data).compareTo(fullName(b.data)));
     final grades = await db.allOrEmpty('grades');
     final subjectNames = {
       for (final s in await db.allOrEmpty('subjects')) s.id: _s(s.data['name']),
@@ -440,7 +447,7 @@ final class SchoolReports {
       rows.add(
         ReportRow(
           studentId: s.id,
-          name: _s(s.data['name']),
+          name: fullName(s.data),
           scores: scores,
           values: values,
           average: averageOf([for (final g in mine) averageScore(g.data)]),
@@ -465,7 +472,7 @@ final class SchoolReports {
   Future<List<DayClass>> day(String iso) async {
     _requireManager();
     final names = {
-      for (final u in await db.allOrEmpty('users')) u.id: _s(u.data['name']),
+      for (final u in await db.allOrEmpty('users')) u.id: fullName(u.data),
     };
     final att = [
       for (final a in await db.allOrEmpty('attendance'))
@@ -572,7 +579,7 @@ final class SchoolReports {
         g,
         b,
         cid,
-        _s(cls['name']).isNotEmpty ? _s(cls['name']) : _s(s.data['name']),
+        _s(cls['name']).isNotEmpty ? _s(cls['name']) : fullName(s.data),
       ).students.add(s.id);
     }
     final coverage =
@@ -609,7 +616,7 @@ final class SchoolReports {
 
     // rooms in use in the current bell
     final (bell, _) = await bells();
-    final names = {for (final u in users) u.id: _s(u.data['name'])};
+    final names = {for (final u in users) u.id: fullName(u.data)};
     final subjects = {
       for (final s in await db.allOrEmpty('subjects')) s.id: _s(s.data['name']),
     };
@@ -655,6 +662,7 @@ final class SchoolReports {
           cohort: g.isEmpty ? '—' : (b.isEmpty ? g : '$g · $b'),
           subject: subjects[_int(slot.data['subject_id'])] ?? '—',
           teacher: names[_int(slot.data['teacher_id'])] ?? '—',
+          classId: _int(slot.data['class_id']),
         ),
       );
     }
@@ -746,7 +754,7 @@ final class SchoolReports {
         if (!x.isBreak) x.order.toInt(): x,
     };
     final names = {
-      for (final u in await db.allOrEmpty('users')) u.id: _s(u.data['name']),
+      for (final u in await db.allOrEmpty('users')) u.id: fullName(u.data),
     };
     final subjects = {
       for (final s in await db.allOrEmpty('subjects')) s.id: _s(s.data['name']),
@@ -796,7 +804,7 @@ final class SchoolReports {
   Future<List<LeaveRow>> leaves() async {
     _requireManager();
     final users = await db.allOrEmpty('users');
-    final names = {for (final u in users) u.id: _s(u.data['name'])};
+    final names = {for (final u in users) u.id: fullName(u.data)};
     final classOf = {for (final u in users) u.id: _int(u.data['class_id'])};
     final classNames = {
       for (final c in await db.allOrEmpty('classes')) c.id: _s(c.data['name']),
@@ -851,7 +859,7 @@ final class SchoolReports {
         if (u.data['role'] == 'student' && u.data['active'] != false)
           LeavePick(
             u.id,
-            _s(u.data['name']),
+            fullName(u.data),
             classNames[_int(u.data['class_id'])] ?? '',
           ),
     ]..sort((a, b) => a.name.compareTo(b.name));

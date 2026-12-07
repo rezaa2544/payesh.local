@@ -222,7 +222,7 @@ function assertSchema(validate, payload, what) {
     assert.strictEqual(first.data.applied[0].duplicate || false, false);
     const second = await req('/api/sync', { method: 'POST', token, body: { ops: [op] } });
     assert.strictEqual(second.data.applied[0].duplicate, true);
-    assert.ok(!second.data.applied[0].id, 'بازفرست نباید شناسهٔ تازه بسازد');
+    assert.strictEqual(second.data.applied[0].id, first.data.applied[0].id, 'بازفرست همان نگاشت شناسهٔ ثبت‌شده را برمی‌گرداند، نه شناسهٔ تازه');
   });
 
   await test('push: uid خالی و کالکشن ناشناس با کد مشخص رد می‌شوند', async () => {
@@ -362,7 +362,12 @@ function assertSchema(validate, payload, what) {
   });
 
   try { child.kill('SIGKILL'); } catch (e) { /* already gone */ }
-  fs.rmSync(TMP, { recursive: true, force: true });
+  /* ردیف ۲۲۸: پس از SIGKILL، ویندوز ممکن است قفل فایل‌های فرزند را کوتاهی
+     نگه دارد — rmSync را کوتاه تکرار می‌کنیم (شکست پاک‌سازی، نتیجهٔ آزمون نیست) */
+  for (let attempt = 0; attempt < 5; attempt++) {
+    try { fs.rmSync(TMP, { recursive: true, force: true }); break; }
+    catch (e) { if (attempt === 4) { console.log('    (پاک‌سازی Temp ناموفق ماند — محیطی، نتیجهٔ آزمون نیست)'); break; } await new Promise(r => setTimeout(r, 250)); }
+  }
 
   console.log('\n' + PASS + ' موفق · ' + FAIL + ' ناموفق\n');
   if (FAIL) { console.log('شکست‌ها:\n - ' + failures.join('\n - ')); process.exit(1); }

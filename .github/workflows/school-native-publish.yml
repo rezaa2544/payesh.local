@@ -38,11 +38,13 @@ concurrency:
 
 jobs:
   publish:
+    environment: devops-production
     name: Publish the NATIVE school app to native-continuous (gated on the same files)
     if: >-
       github.event.workflow_run.conclusion == 'success' &&
       github.event.workflow_run.event == 'push' &&
       github.event.workflow_run.head_branch == 'main'
+    timeout-minutes: 120
     runs-on: ubuntu-latest
     permissions:
       contents: write
@@ -55,6 +57,18 @@ jobs:
       - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
         with:
           node-version: '22'
+      - name: Require current-main same-SHA tests and BOTH real builds before any publication
+        env:
+          GH_TOKEN: ${{ github.token }}
+          SOURCE_SHA: ${{ github.event.workflow_run.head_sha }}
+        run: node tools/devops/wait-release.mjs "$SOURCE_SHA"
+      - name: Preserve same-SHA release admission evidence
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: release-admission-${{ github.workflow }}-${{ github.run_id }}
+          path: devops-release-admission.json
+          if-no-files-found: error
+          retention-days: 90
       - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
         with:
           name: native-windows
@@ -114,7 +128,7 @@ jobs:
             const fs = require("fs"), crypto = require("crypto");
             const m = JSON.parse(fs.readFileSync(process.argv[1], "utf8"));
             if (m.schema !== "payesh-app-update/1") throw new Error("schema " + m.schema);
-            if (m.build !== Number(process.env.RUN_NUMBER)) throw new Error("manifest build " + m.build + " != run " + process.env.RUN_NUMBER);
+            if (m.build !== 10000 + Number(process.env.RUN_NUMBER)) throw new Error("manifest build " + m.build + " != run " + process.env.RUN_NUMBER);
             if (m.commit !== process.env.SRC_SHA) throw new Error("manifest commit != head_sha");
             if (!m.files.some(f => f.path === "payesh_app.exe") || !m.files.some(f => f.path === "data/app.so")) throw new Error("app files missing");
             if (process.env.APK) { const a = fs.readFileSync(process.env.APK); m.android = { sha256: crypto.createHash("sha256").update(a).digest("hex"), size: a.length }; }
@@ -135,10 +149,14 @@ jobs:
           TAG=native-continuous
           R="$GITHUB_REPOSITORY"
           prev=0
+          livever=""
           if gh release download "$TAG" -R "$R" -p school-native-status.json -D prev 2>/dev/null; then
             prev=$(node -p "Number(require('./prev/school-native-status.json').run_number)||0")
+            livever=$(node -p "JSON.parse(require('fs').readFileSync('./prev/school-native-status.json','utf8')).version||''")
           fi
-          if [ "$prev" -ge "$RUN_NUMBER" ]; then echo "native-client run #$prev is already published (>= #$RUN_NUMBER) — nothing to do"; exit 0; fi
+          newver=$(node -p "JSON.parse(require('fs').readFileSync('pub/app-update.json','utf8')).version||''")
+          # گارد «قبلاً منتشر شده» فقط برای همان نسخه است؛ نسخهٔ تازه همیشه منتشر می‌شود (شمارهٔ ساخت ایجنتی ۱۰۰۰۰ نباید ساخت Actions را کور کند)
+          if [ -n "$livever" ] && [ "$livever" = "$newver" ] && [ "$prev" -ge "$RUN_NUMBER" ]; then echo "native-client run #$prev (same version $livever) is already published (>= #$RUN_NUMBER) — nothing to do"; exit 0; fi
           node -e '
             const fs = require("fs");
             const files = {};
@@ -146,6 +164,7 @@ jobs:
             const release = process.env.ANDROID === "release";
             fs.writeFileSync("pub/school-native-status.json", JSON.stringify({
               kind: "native-flutter", webview: false, row: 129,
+              version: JSON.parse(fs.readFileSync("pub/app-update.json", "utf8")).version,
               run_number: Number(process.env.RUN_NUMBER), run_url: process.env.RUN_URL, commit: process.env.SRC_SHA,
               gate: "NATIVE-GATE-OK (tools/native-independence-gate.mjs, docs/cloud/43-native-independence.json) on the published files",
               windows: "payesh_app.exe + Inno Setup; CI: silent install → gate on the installed app → uninstall; Authenticode: BLOCKED unless PAYESH_WIN_PFX_* secrets exist",

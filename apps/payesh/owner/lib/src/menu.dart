@@ -111,7 +111,7 @@ class NabdSideNav extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final tk = context.tokens;
-    if (tk.isMinimal && extended) return _MinimalSideNav(nav: this);
+    if (tk.isDesign2 && extended) return _MinimalSideNav(nav: this);
     return Container(
       width: extended ? 260 : 92,
       decoration: BoxDecoration(
@@ -454,7 +454,7 @@ class _NabdNavItem extends StatelessWidget {
     // Row 190 (owner: «گزینه‌های منو پررنگ‌تر و برجسته‌تر»): 14px w600 ink labels, 19px ink
     // icons; the chosen item is a framed card-white pill, a violet bar at its start, a violet
     // icon and w800 text.
-    final pill = tk.isMinimal;
+    final pill = tk.isDesign2;
     final dark = Theme.of(context).brightness == Brightness.dark;
     final fg = selected ? (pill ? tk.ink : Colors.white) : tk.ink;
     final icon = Icon(
@@ -585,8 +585,8 @@ class NabdCapsuleBar extends StatelessWidget {
             // violet icon and w800 ink text
             decoration: BoxDecoration(
               color: on ? tk.soft : null,
-              border: on && tk.isMinimal ? Border.all(color: tk.line) : null,
-              borderRadius: BorderRadius.circular(tk.isMinimal ? 10 : 18),
+              border: on && tk.isDesign2 ? Border.all(color: tk.line) : null,
+              borderRadius: BorderRadius.circular(tk.cardRadius),
             ),
             child: Column(
               mainAxisSize: MainAxisSize.min,
@@ -595,8 +595,8 @@ class NabdCapsuleBar extends StatelessWidget {
                   icon,
                   size: 22,
                   color: on
-                      ? (tk.isMinimal ? tk.link : tk.primary)
-                      : (tk.isMinimal ? tk.ink2 : tk.muted),
+                      ? (tk.isDesign2 ? tk.link : tk.primary)
+                      : (tk.isDesign2 ? tk.ink2 : tk.muted),
                 ),
                 const SizedBox(height: 2),
                 Text(
@@ -604,13 +604,13 @@ class NabdCapsuleBar extends StatelessWidget {
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
                   style: TextStyle(
-                    fontSize: tk.isMinimal ? 12 : 11,
+                    fontSize: tk.isDesign2 ? 12 : 11,
                     color: on
-                        ? (tk.isMinimal ? tk.ink : tk.primary)
-                        : (tk.isMinimal ? tk.ink2 : tk.muted),
+                        ? (tk.isDesign2 ? tk.ink : tk.primary)
+                        : (tk.isDesign2 ? tk.ink2 : tk.muted),
                     fontWeight: on
-                        ? (tk.isMinimal ? FontWeight.w800 : FontWeight.w700)
-                        : (tk.isMinimal ? FontWeight.w600 : FontWeight.w500),
+                        ? (tk.isDesign2 ? FontWeight.w800 : FontWeight.w700)
+                        : (tk.isDesign2 ? FontWeight.w600 : FontWeight.w500),
                   ),
                 ),
               ],
@@ -624,7 +624,7 @@ class NabdCapsuleBar extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final tk = context.tokens;
-    if (tk.isMinimal) {
+    if (tk.isDesign2) {
       // design 2 `.tabbar`: flat, the card colour, a hairline on top; «بیشتر» last
       return Container(
         decoration: BoxDecoration(

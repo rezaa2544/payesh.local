@@ -42,7 +42,7 @@ const F = {
   unit: 'apps/payesh/packages/payesh_sync/test/notices_test.dart',
   widget: 'apps/payesh/app/test/notices_wave4_test.dart',
   it: 'apps/payesh/packages/payesh_sync/test/notices_it_test.dart',
-  ci: '.github/workflows/native-client.yml',
+  ci: '.github/agent-workflow-reference/native-client.yml',
   doc: 'docs/cloud/74-native-wave4-notices.md',
 };
 

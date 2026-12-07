@@ -1,0 +1,491 @@
+/* پایش — «قالب کوییک» (ردیف UI-QUICK، دستور مالک ۱۴۰۵-۰۹)
+   الهام‌گرفته از «قالب داشبورد فارسی کوییک» با هویت مدرسه‌ای پایش. فقط ظاهر؛ هیچ منطق یا
+   داده‌ای این‌جا تغییر نمی‌کند. همهٔ کامپوننت‌های موجود صرفاً از متغیرها و CSS زیر تغذیه می‌شوند.
+   روشن = «داشبورد مدرسه» (سفید روی خاکستری نرم، سبز #087e55، قرص‌های گرد)؛
+   تیره = «داشبورد ورزشی» (قهوه‌ای تیره با نارنجی‌طلاری، مثل صحنهٔ تیرهٔ قالب). */
+
+/* ── روشن (پیش‌فرض) ─────────────────────────────────────────────── */
+:root {
+  --bg: #eeeff4;
+  --card: #ffffff;
+  --ink: #292d37;
+  --muted: #63646c;          /* قالب: #a2a3aa — تیره‌تر برای 4.5:1 روی متن */
+  --line: #e4e5ea;
+  --frame: #d7d8de;
+  --soft: #f2f3f7;
+  --primary: #087e55;
+  --primary-2: #066a47;
+  --accent: #087e55;
+  --green: #087e55;
+  --green-bg: #e9f5ef;
+  --red: #b42318;
+  --red-bg: #fceae8;
+  --amber: #b45309;
+  --amber-bg: #fdeed9;
+  --purple: #6d28d9;
+  --purple-bg: #f1effe;
+  --radius: 22px;            /* کارت‌ها و دکمه‌ها قرص‌مانند مثل قالب (۲۲–۲۷px) */
+  --shadow: 0 10px 30px rgba(41, 45, 55, .08);
+  --shadow-lift: 0 16px 44px rgba(41, 45, 55, .12);
+  --ring: 0 0 0 3px rgba(8, 126, 85, .18);
+  --on-primary: #ffffff;
+  --input-line: #e2e3e9;
+  --ink2: #4c4e58;
+  --nav-bg: #ffffff;
+  --track: #e6e7ed;
+  --link: #087e55;
+  --av-bg: #e9edf1;
+}
+
+/* ── تیره (انتخاب کاربر یا پیروی از سیستم با پوستهٔ تاریک) ────────── */
+@media (prefers-color-scheme: dark) {
+  :root {
+    --bg: #211713;
+    --card: #2c211b;
+    --ink: #f3e9dd;
+    --muted: #b8a48f;
+    --line: #3d2f26;
+    --frame: #4a3a2e;
+    --soft: #352820;
+    --primary: #e0713d;
+    --primary-2: #c05f2e;
+    --accent: #f0913f;
+    --green: #35c07c;
+    --green-bg: #1f3328;
+    --red: #ff9d8a;
+    --red-bg: #3a201a;
+    --amber: #f0b429;
+    --amber-bg: #372a12;
+    --purple: #d8b4fe;
+    --purple-bg: #2e2340;
+    --shadow: none;
+    --shadow-lift: 0 18px 50px rgba(0, 0, 0, .45);
+    --ring: 0 0 0 3px rgba(224, 113, 61, .30);
+    --on-primary: #2a1a10;
+    --input-line: #3d2f26;
+    --ink2: #e2d5c6;
+    --nav-bg: #2c211b;
+    --track: #352820;
+    --link: #f0913f;
+    --av-bg: #352820;
+  }
+}
+
+html.dark, body.dark, [data-theme="dark"] {
+  --bg: #211713;
+  --card: #2c211b;
+  --ink: #f3e9dd;
+  --muted: #b8a48f;
+  --line: #3d2f26;
+  --frame: #4a3a2e;
+  --soft: #352820;
+  --primary: #e0713d;
+  --primary-2: #c05f2e;
+  --accent: #f0913f;
+  --green: #35c07c;
+  --green-bg: #1f3328;
+  --red: #ff9d8a;
+  --red-bg: #3a201a;
+  --amber: #f0b429;
+  --amber-bg: #372a12;
+  --purple: #d8b4fe;
+  --purple-bg: #2e2340;
+  --shadow: none;
+  --shadow-lift: 0 18px 50px rgba(0, 0, 0, .45);
+  --ring: 0 0 0 3px rgba(224, 113, 61, .30);
+  --on-primary: #2a1a10;
+  --input-line: #3d2f26;
+  --ink2: #e2d5c6;
+  --nav-bg: #2c211b;
+  --track: #352820;
+  --link: #f0913f;
+  --av-bg: #352820;
+}
+
+[data-theme="light"] {
+  --bg: #eeeff4;
+  --card: #ffffff;
+  --ink: #292d37;
+  --muted: #63646c;
+  --line: #e4e5ea;
+  --frame: #d7d8de;
+  --soft: #f2f3f7;
+  --primary: #087e55;
+  --primary-2: #066a47;
+  --accent: #087e55;
+  --green: #087e55;
+  --green-bg: #e9f5ef;
+  --red: #b42318;
+  --red-bg: #fceae8;
+  --amber: #b45309;
+  --amber-bg: #fdeed9;
+  --purple: #6d28d9;
+  --purple-bg: #f1effe;
+  --shadow: 0 10px 30px rgba(41, 45, 55, .08);
+  --shadow-lift: 0 16px 44px rgba(41, 45, 55, .12);
+  --ring: 0 0 0 3px rgba(8, 126, 85, .18);
+  --on-primary: #ffffff;
+  --input-line: #e2e3e9;
+  --ink2: #4c4e58;
+  --nav-bg: #ffffff;
+  --track: #e6e7ed;
+  --link: #087e55;
+  --av-bg: #e9edf1;
+}
+
+/* ── بدنه و تایپوگرافی ───────────────────────────────────────────── */
+body { font-size: 14px; }
+
+/* ── پوسته (Shell): سایدبار کپسولی سفید مثل ریل قالب ──────────────── */
+@media (min-width: 900px) {
+  .shell { grid-template-columns: 262px 1fr; gap: 18px; padding: 18px 18px 18px 0; }
+  .sidebar {
+    position: sticky; top: 18px; height: calc(100vh - 36px); border-radius: 26px;
+    border: 1px solid var(--line); background: var(--nav-bg); box-shadow: var(--shadow);
+    padding: 18px 14px; overflow: auto; border-inline-end: 1px solid var(--line);
+  }
+  .main { padding: 6px 22px 40px 0; }
+}
+.sidebar .brand.d2-brand { padding: 2px 8px 14px; gap: 11px; }
+.d2-logo { width: 38px; height: 38px; border-radius: 50%; background: var(--primary); padding: 6px; box-shadow: 0 3px 8px rgba(8, 126, 85, .25); }
+.d2-bn b { font-size: 14px; font-weight: 800; }
+.d2-search { border-radius: 999px; background: var(--soft); border-color: transparent; margin-bottom: 14px; }
+.d2-search:focus-within { border-color: var(--primary); background: var(--card); }
+
+/* گزینه‌های منو: قرص کامل؛ فعال = پرِ سبز با سایهٔ ملایم */
+.navitem {
+  border-radius: 999px; padding: .6rem .95rem; font-size: 13.5px; color: var(--ink2);
+  transition: background .18s ease, color .18s ease, transform .18s ease;
+}
+.navitem span:first-child { font-size: 17px; }
+.navitem:hover { background: var(--soft); color: var(--ink); transform: translateX(-3px); }
+.navitem.on, .navitem.on:hover {
+  background: var(--primary); color: var(--on-primary); font-weight: 800; transform: none;
+  box-shadow: 0 6px 16px rgba(8, 126, 85, .32);
+}
+[data-theme="dark"] .navitem.on, [data-theme="dark"] .navitem.on:hover { box-shadow: 0 6px 16px rgba(224, 113, 61, .30); }
+@media (prefers-color-scheme: dark) {
+  .navitem.on, .navitem.on:hover { box-shadow: 0 6px 16px rgba(224, 113, 61, .30); }
+  :root[data-theme="light"] .navitem.on, :root[data-theme="light"] .navitem.on:hover { box-shadow: 0 6px 16px rgba(8, 126, 85, .32); }
+}
+
+/* سرگروه‌های منو — «پیکربندی»، «خروجی»، «کارهای روزانه»، «دیگر» */
+.navgroup {
+  font-size: 10.5px; color: var(--muted); letter-spacing: .6px; font-weight: 700;
+  margin: 16px 10px 5px; padding-top: 12px; border-top: 1px solid var(--line);
+}
+.navgroup:first-child { border-top: 0; padding-top: 0; margin-top: 6px; }
+
+/* ── کارت‌ها ─────────────────────────────────────────────────────── */
+.card { border-radius: 24px; padding: 18px; box-shadow: var(--shadow); border-color: var(--line); }
+.card.tight { border-radius: 18px; }
+.card-h h3, .card-h h3 small { color: var(--ink); }
+
+/* ── دکمه‌ها: قرص سبز مثل قالب ───────────────────────────────────── */
+.btn { border-radius: 999px; min-height: 44px; font-weight: 700; transition: transform .15s ease, background .18s ease, box-shadow .18s ease; }
+.btn.primary { background: var(--primary); border-color: var(--primary); color: var(--on-primary); box-shadow: 0 4px 14px rgba(8, 126, 85, .28); }
+.btn.primary:hover { background: var(--primary-2); border-color: var(--primary-2); color: var(--on-primary); }
+.btn.primary:active, .btn:active { transform: scale(.97); }
+.btn.ghost { border-color: transparent; background: var(--soft); }
+.btn.ghost:hover { background: var(--track); }
+.btn.danger { border-color: var(--red-bg); }
+
+/* ── فرم‌ها و ورودی‌ها ───────────────────────────────────────────── */
+.input, .btn.sched-top-action { font-size: 13px; }
+.input {
+  border-radius: 14px; border: 1px solid var(--input-line); background: var(--soft);
+  min-height: 44px; padding: .55rem .8rem; transition: border-color .15s ease, background .15s ease, box-shadow .15s ease;
+}
+.input:focus { outline: none; border-color: var(--primary); background: var(--card); box-shadow: var(--ring); }
+select.input { cursor: pointer; }
+
+/* ── نشان‌ها و تراشه‌ها: قرص ─────────────────────────────────────── */
+.badge { border-radius: 999px; }
+.chip { border-radius: 999px !important; padding: 4px 12px !important; }
+
+/* ── جدول‌ها: تمیز و مدرسه‌ای ────────────────────────────────────── */
+table th { font-size: 11.5px; color: var(--muted); letter-spacing: .2px; border-bottom: 2px solid var(--line); }
+table td { border-bottom: 1px solid var(--line); }
+.table-wrap { border-radius: 18px; }
+tr:hover td { background: color-mix(in srgb, var(--soft) 55%, transparent); }
+
+/* ── داشبورد مدیر: حلقه، ستون‌ها و فهرست‌ها مثل قالب ─────────────── */
+.mgrid .ring { background: conic-gradient(var(--primary) calc(var(--p) * 1%), var(--track) 0); }
+.mgrid .ring > div { border-radius: 50%; }
+.mgrid .bar i { border-radius: 999px; background: repeating-linear-gradient(135deg, color-mix(in srgb, var(--primary) 26%, var(--track)) 0 5px, var(--track) 5px 7px); }
+.mgrid .bar.on i { background: var(--primary); box-shadow: 0 4px 12px rgba(8, 126, 85, .35); }
+.mgrid .card-h .lnk { color: var(--link); font-weight: 700; }
+.mgrid .av, .mgrid .n-ic { border-radius: 12px; }
+.dashboard-topbar h2 { font-weight: 800; }
+
+/* نوار «یک نگاه به امروز» — شاخص‌های کلیدی پرتکرار مدیر */
+.quick-strip { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 12px; margin: 14px 0 16px; }
+.quick-mini { display: flex; align-items: center; gap: 11px; background: var(--card); border: 1px solid var(--line); border-radius: 20px; padding: 12px 14px; text-decoration: none; box-shadow: var(--shadow); transition: transform .15s ease, box-shadow .2s ease; }
+a.quick-mini:hover { transform: translateY(-2px); box-shadow: var(--shadow-lift); }
+.quick-mini .qm-ico { width: 42px; height: 42px; flex: none; border-radius: 13px; display: grid; place-items: center; font-size: 19px; background: var(--soft); }
+.quick-mini b { font-size: 17px; line-height: 1.15; color: var(--ink); display: block; }
+.quick-mini small { font-size: 11px; color: var(--muted); line-height: 1.5; display: block; }
+.quick-mini.warn { border-inline-start: 4px solid var(--amber); }
+.quick-mini.ok { border-inline-start: 4px solid var(--green); }
+
+/* نوار به‌روزرسانی و همگام‌سازی: قرص مینیمال */
+.d2-syncpill { border-radius: 999px !important; }
+.updbar { border-radius: 999px; }
+
+/* نوار پایین موبایل */
+.bn.on { border-radius: 14px; }
+.bottomnav { border-top-color: var(--line); }
+
+/* پوشش */
+@media (prefers-reduced-motion: reduce) { *, *::before, *::after { transition: none !important; animation: none !important; } }
+
+/* ══════════════ «داشبورد کوییک» — سه صحنه (ردیف UI-QUICK) ══════════════
+   روشن = «داشبورد مدرسه»، تیره = «داشبورد ورزشی» / «مدیریت». رنگ‌ها آگاهانهٔ ثابت‌اند
+   (نه وابسته به پوستهٔ کاربر)، مثل نسخهٔ تأییدشدهٔ قالب. همهٔ اعداد از ثبت‌های واقعی
+   سامانه محاسبه می‌شوند؛ هر بخش در نبود داده حالت خالی صادقانه دارد. */
+.qlb { max-width: 1560px; margin: 0 auto; direction: rtl; }
+.ql-scene { display: none; }
+.ql-scene.active { display: block; animation: ql-in .45s cubic-bezier(.22,1,.36,1) both; }
+@keyframes ql-in { from { opacity: 0; transform: translateY(14px); } to { opacity: 1; transform: none; } }
+.board-hidden { display: none !important; }
+.empty-note { color: #8a8a94; font-size: 11px; line-height: 1.9; padding: 16px 10px; text-align: center; }
+.empty-note.tall { padding: 42px 10px; }
+.empty-note a, .progress-hint a, .mini-line a { color: var(--green, #087e55); font-weight: 700; text-decoration: none; }
+.progress-hint { font-size: 10.5px; margin-top: 10px; }
+.mini-line { font-size: 10px; color: #8a8a94; margin-top: 8px; }
+.board-filterable { transition: background .15s ease; border-radius: 8px; }
+
+/* ───────── صحنهٔ روشن: «داشبورد مدرسه» ───────── */
+.ql-finance { background: #eeeff4; border-radius: 26px; padding: 16px 16px 26px; color: #292d37; font-size: 12px; }
+.ql-finance .topbar { height: 56px; background: #fff; border-radius: 36px; display: flex; align-items: center; justify-content: space-between; padding: 0 18px; gap: 16px; box-shadow: 0 2px 10px rgba(41,45,55,.05); }
+.ql-finance .brand { display: flex; align-items: center; gap: 9px; font-weight: 850; font-size: 16px; color: #292d37; }
+.ql-finance .brand > span { background: #087e55; color: #fff; border-radius: 50%; width: 33px; height: 33px; display: grid; place-items: center; font-size: 19px; font-weight: 900; font-family: Arial, sans-serif; }
+.ql-finance .topnav { display: flex; padding: 4px; background: #f4f4f6; border-radius: 30px; gap: 3px; }
+.ql-finance .topnav a { background: none; color: #70717b; padding: 6px 16px; font-size: 11px; border-radius: 24px; text-decoration: none; }
+.ql-finance .topnav a.selected { color: #252832; background: #fff; box-shadow: 0 2px 7px rgba(34,34,34,.13); font-weight: 700; }
+.ql-finance .header-tools { display: flex; align-items: center; gap: 10px; }
+.ql-finance .icon-btn { width: 34px; height: 34px; display: grid; place-items: center; border-radius: 50%; background: #f5f5f7; color: #72747e; text-decoration: none; }
+.ql-finance .avatar { width: 34px; height: 34px; border-radius: 50%; background: linear-gradient(155deg,#9bd4ff,#2576db); color: #16396b; border: 3px solid #dfeaff; font-weight: 900; display: grid; place-items: center; text-decoration: none; }
+.ql-finance .welcome { display: flex; justify-content: space-between; align-items: center; gap: 12px; margin: 18px 4px 14px; flex-wrap: wrap; }
+.ql-finance .welcome h1 { font-size: 24px; font-weight: 800; letter-spacing: -.5px; margin: 0; }
+.ql-finance .welcome h1 span { font-weight: 400; color: #8a8a94; }
+.ql-finance .welcome > div { display: flex; gap: 10px; flex-wrap: wrap; }
+.ql-finance .date-pill { display: flex; align-items: center; gap: 8px; background: #fff; border-radius: 30px; padding: 8px 16px; font-size: 11px; font-weight: 600; color: #3a3d46; text-decoration: none; }
+.ql-finance .date-pill.now-pill { background: #e9f5ef; color: #066a47; font-weight: 700; }
+.ql-finance .finance-shell { display: flex; gap: 16px; }
+.ql-finance .rail.light { width: 50px; border-radius: 30px; display: flex; align-items: center; flex-direction: column; gap: 12px; padding: 12px 6px; background: #fff; flex-shrink: 0; box-shadow: 0 2px 10px rgba(41,45,55,.05); }
+.ql-finance .rail-btn { width: 37px; height: 37px; display: grid; place-items: center; border-radius: 13px; background: none; color: #94959e; font-size: 19px; text-decoration: none; }
+.ql-finance .rail-btn.on, .ql-finance .rail-btn:hover { background: #087e55; color: #fff; box-shadow: 0 4px 14px rgba(8,126,85,.33); }
+.ql-finance .rail hr { border: 0; border-top: 1px solid #f0f1f3; width: 26px; margin: 0; }
+.ql-finance .rail .bottom { margin-top: auto; }
+.ql-finance .financial-grid { flex: 1; min-width: 0; display: grid; grid-template-columns: 1fr 1.7fr 1fr; gap: 14px; align-content: start; }
+.ql-finance .card { background: #fff; border-radius: 24px; padding: 16px; border: 0; box-shadow: 0 6px 22px rgba(41,45,55,.06); min-width: 0; }
+.ql-finance h2 { font-size: 13.5px; font-weight: 750; margin: 0; color: #292d37; }
+.ql-finance .card-sub { display: block; font-size: 9.5px; color: #a2a3aa; font-weight: 500; margin-top: 2px; }
+.ql-finance p { margin: 0; }
+.ql-finance .card-title { display: flex; align-items: flex-start; justify-content: space-between; gap: 10px; }
+.ql-finance .card-title p { font-size: 10px; color: #a2a3aa; margin-top: 3px; line-height: 1.7; }
+.ql-finance .corner { display: grid; place-items: center; flex-shrink: 0; width: 29px; height: 29px; background: #f5f5f7; border-radius: 10px; color: #898b94; text-decoration: none; font-size: 17px; }
+.credit-card { position: relative; overflow: hidden; border-radius: 19px; background: linear-gradient(120deg,#078858,#00613f); color: #fff; margin: 12px 0; padding: 16px 18px; box-shadow: 0 10px 20px rgba(6,124,82,.18); text-align: left; direction: ltr; min-height: 140px; }
+.credit-card::before { content: ""; position: absolute; width: 170px; height: 170px; background: rgba(255,255,255,.09); border-radius: 50%; right: -75px; top: -70px; }
+.credit-top { display: flex; justify-content: space-between; margin-bottom: 10px; position: relative; }
+.credit-top strong { font: italic 800 19px Arial, sans-serif; letter-spacing: 2px; }
+.credit-top span { font-size: 12px; transform: rotate(180deg); opacity: .9; }
+.credit-card small { opacity: .75; font-size: 10px; }
+.credit-card .balance { font-size: 22px; letter-spacing: .5px; font-weight: 700; line-height: 1.6; }
+.credit-bottom { display: flex; justify-content: space-between; font-size: 9px; opacity: .8; margin-top: 6px; }
+.sub-split { padding: 12px 14px !important; margin-bottom: 10px; background: #f7f8fa !important; box-shadow: none !important; }
+.ql-finance .revenue { display: flex; justify-content: space-between; align-items: center; gap: 8px; }
+.sub-split .revenue + .revenue { margin-top: 10px; padding-top: 10px; border-top: 1px dashed #e4e5ea; }
+.ql-finance .revenue strong { font-size: 16px; white-space: nowrap; color: #292d37; }
+.ql-finance .revenue small { font-weight: 500; font-size: 10px; color: #a2a3aa; }
+.ql-finance .revenue p { font-size: 10px; color: #a2a3aa; }
+.ql-finance .week-line { padding: 2px 4px 0; }
+.ql-finance .week-line strong { font-size: 19px; }
+.ql-finance .badge { white-space: nowrap; background: #087e55; color: #fff; border-radius: 20px; padding: 4px 10px; font-size: 10px; direction: ltr; display: inline-block; }
+.ql-finance .badge.flat { background: #eef0f3; color: #70717b; }
+.period-note { font-size: 9.5px; color: #9798a0; background: #f6f6f8; border-radius: 20px; padding: 4px 10px; align-self: center; }
+.chart-wrap { display: flex; height: 190px; padding-top: 22px; gap: 12px; }
+.ql-finance .bars { display: flex; flex: 1; justify-content: space-around; gap: 10px; background: repeating-linear-gradient(to top, transparent 0, transparent calc(20% - 1px), #f0f1f3 calc(20% - 1px), #f0f1f3 20%); background-size: 100% calc(100% - 22px); background-repeat: no-repeat; direction: ltr; }
+.bar-col { height: 100%; flex: 1; display: flex; align-items: center; flex-direction: column; justify-content: flex-end; gap: 7px; position: relative; }
+.bar-col i { width: 65%; max-width: 32px; min-width: 17px; border-radius: 25px; background: repeating-linear-gradient(135deg,#b4d9cc 0 5px,#8ebcac 5px 6.5px); height: var(--h); }
+.bar-col.chosen i { background: #087e55; }
+.bar-col.chosen::after { content: attr(data-v); position: absolute; bottom: calc(100% - 10px); left: 50%; transform: translateX(-50%); background: #087e55; color: #fff; border-radius: 20px; padding: 2px 9px; font-size: 8.5px; white-space: nowrap; }
+.bar-col span { font-size: 9px; color: #999ba3; }
+.total-card { display: flex; flex-direction: column; }
+.ql-finance .total { text-align: center; margin-top: 10px; }
+.ql-finance .total p { font-size: 10px; color: #a2a3aa; }
+.ql-finance .total strong { font-size: 21px; display: block; line-height: 1.5; color: #292d37; }
+.ql-finance .total small { font-size: 9px; color: #a9abb0; }
+.ql-finance .wave { width: 100%; height: 95px; margin: 10px 0; overflow: visible; }
+.ql-finance .wave-line { fill: none; stroke: #5c9f88; stroke-width: 2.3; }
+.money-actions { display: flex; gap: 10px; margin-top: auto; padding-top: 8px; }
+.money-actions a { flex: 1; border-radius: 30px; background: #f5f5f7; padding: 9px; font-size: 10.5px; text-align: center; text-decoration: none; color: #5a5c66; font-weight: 600; }
+.money-actions a.primary { background: #087e55; color: #fff; }
+.history { grid-column: span 2; min-height: 220px; }
+.table-scroll { overflow-x: auto; }
+.ql-finance table { width: 100%; border-collapse: collapse; margin-top: 10px; font-size: 10.5px; text-align: right; white-space: nowrap; }
+.ql-finance th { color: #a1a2ab; font-weight: 500; font-size: 9.5px; padding: 6px 8px; border-bottom: 2px solid #f0f1f3; }
+.ql-finance td { padding: 10px 8px; border-bottom: 1px solid #f5f6f8; color: #3a3d46; }
+.ql-finance tr:last-child td { border-bottom: 0; }
+.payee { display: flex; align-items: center; gap: 10px; }
+.payee > span { width: 34px; height: 34px; border-radius: 50%; display: grid; place-items: center; font-size: 15px; font-weight: 800; background: #fbe7f1; color: #df4d92; flex-shrink: 0; }
+.payee small { display: block; color: #5baf91; font-size: 8.5px; }
+.ql-finance .status { font-size: 10px; color: #2f7d5b; font-weight: 600; }
+.ql-finance .status::before { content: ""; display: inline-block; width: 6px; height: 6px; border-radius: 50%; background: #50b193; margin-inline-end: 5px; }
+.side-cards { display: flex; flex-direction: column; gap: 13px; }
+.credit-amount .revenue { margin-top: 14px; }
+.credit-amount .revenue strong { font-size: 20px; }
+.mandatory .corner { text-decoration: none; }
+.mandatory-list { margin: 10px 0; display: flex; flex-direction: column; gap: 8px; }
+.mandatory-item { display: flex; align-items: center; gap: 10px; background: #f7f8fa; border-radius: 14px; padding: 8px 10px; }
+.mandatory-item > span { font-size: 19px; }
+.mandatory-item b { font-size: 11px; display: block; color: #3a3d46; }
+.mandatory-item small { font-size: 9px; color: #a2a3aa; }
+.mandatory > p, .mandatory .empty-note p { font-size: 10px; color: #a2a3aa; line-height: 1.8; }
+
+/* ───────── صحنهٔ تیره: «داشبورد ورزشی» و «مدیریت» ───────── */
+.ql-dark { position: relative; border-radius: 26px; padding: 14px; color: #f4f1ef; overflow: hidden;
+  background: linear-gradient(112deg, rgba(231,219,198,.55) 0%, rgba(163,139,113,.35) 24%, rgba(110,74,46,.35) 52%, rgba(41,30,29,.92) 100%),
+    linear-gradient(180deg, #6e4a2e 0%, #a38b71 22%, #b9a98f 22.5%, #d6c7b3 23%, #6b5747 70%, #241b19 100%);
+}
+.ql-dark::before { content: ""; position: absolute; inset: 0; pointer-events: none;
+  background: radial-gradient(620px 420px at 12% 12%, rgba(255,244,224,.28), transparent 60%),
+    radial-gradient(500px 380px at 88% 78%, rgba(224,113,61,.20), transparent 62%); }
+.ql-scene.ql-dark.active { display: grid; grid-template-columns: 52px minmax(0,1fr) 300px; gap: 14px; align-items: start; }
+.ql-dark > * { position: relative; }
+.glass { border: 1px solid rgba(255,255,255,.09); border-radius: 26px; background: linear-gradient(125deg, rgba(57,52,59,.87), rgba(50,42,40,.82)); backdrop-filter: blur(22px); -webkit-backdrop-filter: blur(22px); box-shadow: 0 6px 25px rgba(30,21,22,.35); }
+.ql-dark .rail.dark { display: flex; flex-direction: column; align-items: center; gap: 12px; padding: 12px 5px; background: rgba(48,43,43,.85); border-radius: 26px; border: 1px solid rgba(255,255,255,.09); backdrop-filter: blur(24px); position: sticky; top: 14px; min-height: 560px; }
+.fitness-logo { font-size: 22px; color: #ec8d39; height: 40px; display: grid; place-items: center; }
+.fitness-menu { margin: auto 0; display: flex; flex-direction: column; gap: 6px; }
+.ql-dark .rail-btn { width: 37px; height: 37px; display: grid; place-items: center; border-radius: 12px; color: #ccc8c5; text-decoration: none; font-size: 17px; }
+.ql-dark .rail-btn:hover { background: rgba(255,255,255,.08); }
+.ql-dark .rail-btn.on { background: #df7737; color: #fff; box-shadow: 0 4px 13px rgba(162,67,32,.4); }
+.workout-panel { padding: 18px 18px 22px; min-height: 560px; min-width: 0; }
+.fitness-header { display: flex; justify-content: space-between; align-items: center; gap: 12px; margin-bottom: 14px; flex-wrap: wrap; }
+.fitness-header h1 { font-size: 18px; font-weight: 650; margin: 0; color: #fbf7f2; }
+.fitness-header p { color: #c9c2bd; font-size: 10px; margin: 3px 0 0; }
+.fit-tools { display: flex; gap: 10px; align-items: center; }
+.search-box { display: flex; align-items: center; gap: 8px; background: #211f27; border-radius: 25px; padding: 8px 12px; min-width: 150px; max-width: 240px; }
+.search-box svg { color: #b0a9ae; flex-shrink: 0; }
+.search-box input { min-width: 0; width: 100%; font-size: 10px; border: 0; background: none; color: #fff; outline: 0; font-family: inherit; }
+.ql-dark .icon-btn { width: 34px; height: 34px; display: grid; place-items: center; border-radius: 50%; background: #29262d; color: #b9b2b1; position: relative; text-decoration: none; border: 0; }
+.ql-dark .icon-btn i { position: absolute; top: 7px; inset-inline-end: 8px; width: 6px; height: 6px; border-radius: 50%; background: #ee8038; }
+.workout-heading { background: #ded9d9; border: 1px solid rgba(255,255,255,.08); border-radius: 20px; color: #302c2b; padding: 13px 16px; display: flex; justify-content: space-between; align-items: center; gap: 12px; margin-bottom: 12px; }
+.workout-heading h2 { font-size: 14px; margin: 0; }
+.workout-heading p { color: #8d8583; font-size: 9.5px; margin: 4px 0 0; }
+.orange { background: #dd783c; color: #fff !important; padding: 9px 16px; border-radius: 23px; font-size: 10.5px; white-space: nowrap; box-shadow: 0 3px 12px rgba(158,75,49,.4); text-decoration: none; font-weight: 700; }
+.workout-list { display: flex; flex-direction: column; gap: 8px; }
+.workout-row { width: 100%; text-align: right; min-height: 60px; background: rgba(222,217,217,.88); border: 1px solid rgba(255,255,255,.07); border-radius: 17px; color: #302c2b; padding: 11px 15px; display: flex; justify-content: space-between; align-items: center; gap: 12px; text-decoration: none; }
+.workout-row small { display: block; font-size: 8.5px; font-weight: 750; margin-bottom: 4px; }
+.workout-row b { font-size: 10.5px; font-weight: 600; color: #2e2a29; }
+.workout-row .done, .workout-status.done { color: #4c7a56; }
+.workout-row .progress, .workout-status.progress { color: #a95e38; }
+.workout-row .scheduled, .workout-status.scheduled { color: #5a6f8c; }
+.workout-status { font-size: 9.5px; white-space: nowrap; font-weight: 700; }
+.progress-note { color: #e8e2df; font-size: 11.5px; margin-top: 6px; }
+.progress-bar { width: 100%; height: 9px; margin-top: 10px; accent-color: #ef8a43; }
+.admin-stats { display: grid; grid-template-columns: repeat(3,1fr); gap: 12px; margin: 16px 0; }
+.admin-stats article { background: rgba(255,255,255,.09); border-radius: 19px; padding: 18px 14px; }
+.admin-stats strong { font-size: 30px; display: block; color: #fff; line-height: 1.2; }
+.admin-stats span { font-size: 10px; color: #cfc9c6; line-height: 1.7; display: block; margin-top: 6px; }
+.view-admin .empty-note, .view-workouts .empty-note { color: #b9b2b1; }
+
+/* پنل پروفایل و تقویم */
+.profile-panel { padding: 16px 14px; min-width: 0; }
+.profile-head { display: flex; align-items: center; gap: 10px; }
+.profile-head strong { font-size: 11px; color: #fbf7f2; display: block; }
+.profile-head small { display: block; font-size: 8.5px; direction: ltr; text-align: right; color: #bcb6b4; margin-top: 2px; }
+.avatar.warm { background: #c0a48a; color: #4a372b; border: 2px solid #e5d8c6; width: 38px; height: 38px; border-radius: 50%; display: grid; place-items: center; font-weight: 800; }
+.more { background: rgba(255,255,255,.08); color: #d8d2d1; border-radius: 50%; width: 30px; height: 30px; margin-inline-start: auto; display: grid; place-items: center; text-decoration: none; font-size: 13px; letter-spacing: 2px; }
+.body-stats { background: rgba(255,255,255,.09); border-radius: 17px; display: flex; justify-content: space-around; padding: 13px 6px; margin: 12px 0; }
+.body-stats > div { display: flex; flex-direction: column; text-align: center; gap: 3px; }
+.body-stats > div + div { border-inline-start: 1px solid rgba(255,255,255,.07); padding-inline-start: 12px; }
+.body-stats b { font-size: 15px; color: #fff; }
+.body-stats span { font-size: 9px; color: #bcb4b5; }
+.calendar-box { background: rgba(255,255,255,.09); border-radius: 19px; padding: 13px 11px; margin-bottom: 12px; }
+.calendar-title { display: flex; align-items: center; justify-content: space-between; margin-bottom: 12px; font-size: 11px; color: #fbf7f2; }
+.calendar-title div { display: flex; gap: 4px; }
+.calendar-title button { background: rgba(255,255,255,.1); color: #ddd; border: 0; border-radius: 50%; width: 23px; height: 23px; font-size: 15px; line-height: 1; cursor: pointer; }
+.weekdays, .calendar-days { display: grid; grid-template-columns: repeat(7,1fr); text-align: center; gap: 4px; }
+.weekdays { color: #bab4b6; font-size: 8.5px; margin-bottom: 7px; }
+.calendar-days span { width: 24px; height: 24px; justify-self: center; }
+.calendar-days b { width: 24px; height: 24px; justify-self: center; border-radius: 50%; color: #d7d3d5; font-size: 9.5px; font-weight: 400; display: grid; place-items: center; }
+.calendar-days b.green { background: #2bbb70; color: #fff; box-shadow: 0 0 10px rgba(43,187,112,.35); }
+.calendar-days b.today { background: #e77737; color: #fff; outline: 1px solid #f4c99e; outline-offset: 2px; }
+.calendar-legend { display: flex; align-items: center; gap: 6px; font-size: 8.5px; color: #bab4b6; margin-top: 9px; }
+.lg-green { width: 9px; height: 9px; border-radius: 50%; background: #2bbb70; display: inline-block; }
+.schedule-title { display: flex; justify-content: space-between; align-items: center; margin: 12px 2px 8px; }
+.schedule-title h2 { font-size: 11px; border-inline-start: 3px solid #e8833f; padding-inline-start: 8px; margin: 0; color: #fbf7f2; }
+.schedule-title a { font-size: 9px; color: #c9c4c3; text-decoration: none; }
+.sessions-wrap { display: flex; flex-direction: column; gap: 8px; }
+.session { display: flex; align-items: center; gap: 9px; background: rgba(255,255,255,.08); border: 1px solid rgba(255,255,255,.07); border-radius: 16px; padding: 9px; text-decoration: none; color: inherit; text-align: right; }
+.session-thumb { width: 42px; height: 42px; flex-shrink: 0; border-radius: 12px; background: linear-gradient(135deg,#a3b4a4,#d1b7a4); display: grid; place-items: center; font-size: 20px; }
+.session-body { min-width: 0; display: flex; flex-direction: column; gap: 2px; }
+.session strong { display: block; font-size: 10px; color: #fbf7f2; }
+.session small { font-size: 8px; color: #bfb8b7; line-height: 1.6; }
+.session-tag { font-size: 7.5px; background: rgba(255,255,255,.12); border-radius: 4px; padding: 1px 6px; width: max-content; color: #d8d2d1; }
+.session-date { margin-inline-start: auto; white-space: nowrap; font-size: 8.5px; color: #e8e2df; }
+.ql-dark .empty-note a, .ql-dark .progress-hint a { color: #f0913f; }
+
+/* ───────── سوییچر «تغییر حالت» ───────── */
+.ql-switcher { position: sticky; bottom: 14px; z-index: 6; margin: 14px auto 0; width: max-content; max-width: calc(100% - 16px); background: #24283df0; color: #d3d5df; border: 1px solid rgba(255,255,255,.09); border-radius: 40px; padding: 5px 8px; display: flex; align-items: center; gap: 3px; box-shadow: 0 10px 30px rgba(17,17,51,.35); backdrop-filter: blur(18px); -webkit-backdrop-filter: blur(18px); direction: ltr; }
+.ql-switcher .switch-label { font-size: 9px; letter-spacing: 1px; padding: 0 12px; white-space: nowrap; }
+.ql-switcher button { background: none; border: 0; border-radius: 30px; color: #bfc3d2; font-size: 11px; padding: 9px 17px; display: flex; align-items: center; gap: 7px; white-space: nowrap; direction: rtl; cursor: pointer; font-family: inherit; }
+.ql-switcher button.active { color: #fff; background: #087e55; box-shadow: 0 1px 9px rgba(8,126,85,.4); }
+.qlb[data-ql-mode="fitness"] .ql-switcher button.active, .qlb[data-ql-mode="admin"] .ql-switcher button.active { background: #ee803b; box-shadow: 0 0 12px rgba(243,128,59,.45); }
+.ql-note { text-align: center; color: #8f8f97; font-size: 9.5px; margin: 9px 4px 2px; }
+
+/* ───────── ریسپانسیو ───────── */
+@media (max-width: 1100px) {
+  .ql-finance { padding: 12px 12px 20px; }
+  .ql-finance .topnav a { padding: 6px 10px; font-size: 10px; }
+  .ql-finance .financial-grid { grid-template-columns: 1fr 1.45fr 1fr; gap: 11px; }
+  .ql-finance .card { padding: 13px; }
+  .ql-finance .welcome h1 { font-size: 20px; }
+  .ql-scene.ql-dark.active { grid-template-columns: 48px minmax(0,1fr) 268px; gap: 10px; }
+  .search-box { max-width: 170px; }
+}
+@media (max-width: 900px) {
+  /* نوار پایین موبایل (z-index 40) روی سوییچر نمی‌افتد */
+  .ql-switcher { bottom: calc(58px + env(safe-area-inset-bottom)); z-index: 45; }
+  .ql-finance .topnav { display: none; }
+  .ql-finance .welcome .date-pill.now-pill { display: none; }
+  .ql-finance .financial-grid { grid-template-columns: 1fr 1.4fr; }
+  .total-card { grid-column: 1; grid-row: 1; }
+  .engagement { grid-column: 2; grid-row: 1; }
+  .wallet-card { grid-column: 1 / -1; grid-row: 2; display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+  .wallet-card .card-title { grid-column: span 2; }
+  .history { grid-row: 4; grid-column: span 2; }
+  .side-cards { grid-column: 2; grid-row: 3; }
+  .ql-scene.ql-dark.active { grid-template-columns: 48px 1fr; }
+  .profile-panel { grid-column: 1 / -1; display: grid; grid-template-columns: 1fr 1fr; gap: 12px; align-items: start; }
+  .profile-head, .body-stats { grid-column: 1; }
+  .calendar-box { grid-column: 2; grid-row: 1 / span 3; margin: 0; }
+  .schedule-title, .sessions-wrap { grid-column: 1; }
+  .workout-panel { min-height: 520px; }
+}
+@media (max-width: 600px) {
+  .ql-finance .finance-shell { gap: 0; }
+  .ql-finance .rail.light { display: none; }
+  .ql-finance .financial-grid { grid-template-columns: 1fr; }
+  .total-card, .engagement, .wallet-card, .history, .side-cards { grid-column: 1; grid-row: auto; }
+  .wallet-card { display: block; }
+  .wallet-card .credit-card { margin: 12px 0; }
+  .side-cards { display: grid; grid-template-columns: 1fr; }
+  .ql-scene.ql-dark.active { grid-template-columns: 1fr; display: block; }
+  .ql-dark .rail.dark { flex-direction: row; min-height: 0; width: 100%; height: 52px; border-radius: 22px; padding: 5px 10px; margin-bottom: 10px; gap: 8px; }
+  .fitness-logo { height: auto; font-size: 18px; }
+  .fitness-menu { flex-direction: row; margin: 0 auto; gap: 2px; }
+  .admin-stats { grid-template-columns: 1fr 1fr; }
+  .profile-panel { display: block; padding: 14px; }
+  .calendar-box { margin: 12px 0; }
+  .ql-switcher { width: 100%; justify-content: center; bottom: 8px; }
+  .ql-switcher button { font-size: 9.5px; padding: 8px 11px; gap: 5px; }
+  .ql-switcher .switch-label { display: none; }
+}
+@media print {
+  .ql-switcher, .ql-note, .ql-finance .rail.light, .ql-dark .rail.dark { display: none !important; }
+  .ql-finance, .ql-dark { background: #fff !important; color: #000 !important; }
+  .ql-scene { display: block !important; margin-bottom: 20px; }
+}

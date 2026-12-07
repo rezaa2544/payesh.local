@@ -263,8 +263,9 @@ class PayeshApp extends StatelessWidget {
   /// device decides (tests, previews).
   final PayeshThemeMode? themeMode;
 
-  /// Row 179: the app's look — «مینیمال حرفه‌ای», chosen by the owner.
-  static const look = PayeshLook.minimal;
+  /// Row 191: the app's look — «قالب کوییک» (light «داشبورد مدرسه» / dark warm template),
+  /// 1:1 with the web client's client/quicklook.css. Chosen by the owner.
+  static const look = PayeshLook.quicklook;
 
   /// Keeps the web-parity palette ([Web]) in step with the resolved theme; true when it changed.
   static bool syncPalette(ThemeData theme) {

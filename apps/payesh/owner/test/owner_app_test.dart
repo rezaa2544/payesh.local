@@ -216,75 +216,73 @@ void main() {
     });
   });
 
-  group(
-    'row 179: the owner panel wears «مینیمال حرفه‌ای» (owner\'s choice)',
-    () {
-      testWidgets(
-        'light + dark: minimal tokens, violet primary, radius 10, flat cards, soft nav pill',
-        (tester) async {
-          final store = MemorySettingsStore({'origin': _origin});
-          await _pumpApp(tester, backend: FakeBackend(), store: store);
-          final app = tester.widget<MaterialApp>(find.byType(MaterialApp));
-          final light = app.theme!.extension<PayeshTokens>()!;
-          final dark = app.darkTheme!.extension<PayeshTokens>()!;
-          expect(light.look, PayeshLook.minimal);
-          expect(dark.look, PayeshLook.minimal);
-          expect(light, same(PayeshTokens.minimalLight));
-          expect(dark, same(PayeshTokens.minimalDark));
-          // row 180 design 2 (client/pulse.css): --primary #18181b (ink), dark --primary
-          // #fafafa, --radius 10px; row 190: --bg #fafafa (a faint grey page under white cards)
-          expect(app.theme!.colorScheme.primary, const Color(0xFF18181B));
-          expect(app.theme!.scaffoldBackgroundColor, const Color(0xFFFAFAFA));
-          expect(app.darkTheme!.colorScheme.primary, const Color(0xFFFAFAFA));
-          expect(
-            (app.theme!.cardTheme.shape! as RoundedRectangleBorder)
-                .borderRadius,
-            const BorderRadius.all(Radius.circular(10)),
-          );
-          // row 190: a hint of lift under the stronger frame in light, flat in dark
-          expect(app.theme!.cardTheme.elevation, 1, reason: 'faint lift');
-          expect(
-            app.darkTheme!.cardTheme.elevation ?? 0,
-            0,
-            reason: 'flat cards',
-          );
-          expect(
-            (app.theme!.cardTheme.shape! as RoundedRectangleBorder).side.color,
-            const Color(0xFFC4C4CC),
-            reason: 'row 190: the stronger card frame',
-          );
-          // login page: brand mark + (flat) backdrop
-          expect(find.byType(PayeshBrandMark), findsOneWidget);
-          expect(find.byKey(const Key('payesh-backdrop')), findsNothing);
-          await _login(tester, 'owner', 'pw-owner-1');
-          expect(find.byKey(const Key('owner-brand')), findsOneWidget);
-          // active item: a soft grey pill with ink text (no gradient, no glow)
-          final rail = Theme.of(
-            tester.element(find.byKey(const Key('nav-rail'))),
-          ).navigationRailTheme;
-          expect(rail.indicatorColor, const Color(0xFFF4F4F5));
-          expect(rail.selectedIconTheme?.color, const Color(0xFF09090B));
-          // NEG: classic stays classic
-          expect(
-            PayeshUi.light().extension<PayeshTokens>()!.look,
-            PayeshLook.classic,
-          );
-          expect(tester.takeException(), isNull);
-          // روشن → تاریک: same look, dark zinc surfaces
-          await tester.tap(find.byKey(const Key('theme')));
-          await tester.pumpAndSettle();
-          await tester.tap(find.byKey(const Key('theme')));
-          await tester.pumpAndSettle();
-          final ctx = tester.element(find.byKey(const Key('nav-rail')));
-          expect(Theme.of(ctx).brightness, Brightness.dark);
-          expect(ctx.tokens.look, PayeshLook.minimal);
-          expect(ctx.tokens.bg, const Color(0xFF09090B));
-          expect(store.values['theme'], 'dark');
-          expect(tester.takeException(), isNull);
-        },
-      );
-    },
-  );
+  group('row 179/191: the owner panel wears «قالب کوییک» (the owner panel look)', () {
+    testWidgets(
+      'light + dark: quicklook tokens, school green / warm orange primary, radius 22, stadium nav pill',
+      (tester) async {
+        final store = MemorySettingsStore({'origin': _origin});
+        await _pumpApp(tester, backend: FakeBackend(), store: store);
+        final app = tester.widget<MaterialApp>(find.byType(MaterialApp));
+        final light = app.theme!.extension<PayeshTokens>()!;
+        final dark = app.darkTheme!.extension<PayeshTokens>()!;
+        expect(light.look, PayeshLook.quicklook);
+        expect(dark.look, PayeshLook.quicklook);
+        expect(light, same(PayeshTokens.quicklookLight));
+        expect(dark, same(PayeshTokens.quicklookDark));
+        // row 191 «قالب کوییک» (client/quicklook.css): light «داشبورد مدرسه»
+        // --bg #EEEFF4 under white cards, school green #087E55, --radius 22px;
+        // dark «داشبورد کوییک» --bg #211713 under #2C211B cards, warm orange #E0713D
+        expect(app.theme!.colorScheme.primary, const Color(0xFF087E55));
+        expect(app.theme!.scaffoldBackgroundColor, const Color(0xFFEEEFF4));
+        expect(app.darkTheme!.colorScheme.primary, const Color(0xFFE0713D));
+        expect(app.darkTheme!.scaffoldBackgroundColor, const Color(0xFF211713));
+        expect(
+          (app.theme!.cardTheme.shape! as RoundedRectangleBorder).borderRadius,
+          const BorderRadius.all(Radius.circular(22)),
+        );
+        // row 191: the soft lift of quicklook.css --shadow in light, flat in dark
+        expect(app.theme!.cardTheme.elevation, 3, reason: 'soft lift');
+        expect(
+          app.darkTheme!.cardTheme.elevation ?? 0,
+          0,
+          reason: 'flat cards',
+        );
+        expect(
+          (app.theme!.cardTheme.shape! as RoundedRectangleBorder).side.color,
+          const Color(0xFFD7D8DE),
+          reason: 'quicklook frame (light)',
+        );
+        // login page: brand mark + (flat) backdrop
+        expect(find.byType(PayeshBrandMark), findsOneWidget);
+        expect(find.byKey(const Key('payesh-backdrop')), findsNothing);
+        await _login(tester, 'owner', 'pw-owner-1');
+        expect(find.byKey(const Key('owner-brand')), findsOneWidget);
+        // active item: a soft grey pill with ink text (no gradient, no glow)
+        final rail = Theme.of(tester.element(find.byKey(const Key('nav-rail'))))
+            .navigationRailTheme;
+        expect(rail.indicatorColor, const Color(0xFF087E55));
+        expect(rail.selectedIconTheme?.color, const Color(0xFFFFFFFF));
+        expect(rail.indicatorShape, const StadiumBorder());
+        // NEG: classic stays classic
+        expect(
+          PayeshUi.light().extension<PayeshTokens>()!.look,
+          PayeshLook.classic,
+        );
+        expect(tester.takeException(), isNull);
+        // روشن → تاریک: same look, dark zinc surfaces
+        await tester.tap(find.byKey(const Key('theme')));
+        await tester.pumpAndSettle();
+        await tester.tap(find.byKey(const Key('theme')));
+        await tester.pumpAndSettle();
+        final ctx = tester.element(find.byKey(const Key('nav-rail')));
+        expect(Theme.of(ctx).brightness, Brightness.dark);
+        expect(ctx.tokens.look, PayeshLook.quicklook);
+        expect(ctx.tokens.bg, const Color(0xFF211713));
+        expect(store.values['theme'], 'dark');
+        expect(tester.takeException(), isNull);
+      },
+    );
+  });
 
   group('all nine pages', () {
     testWidgets(
@@ -364,6 +362,33 @@ void main() {
       await tester.pump(const Duration(milliseconds: 900000));
       await tester.pump();
       expect(find.byKey(const Key('fleet-health-stale')), findsOneWidget);
+      await _go(tester, 'dashboard');
+      expect(tester.takeException(), isNull);
+    });
+
+    testWidgets('school heartbeat expires independently of a fresh snapshot', (
+      tester,
+    ) async {
+      var clock = 1730000000000;
+      final be = FakeBackend()..fleetSchoolSeenAt = clock - 899500;
+      await _pumpApp(
+        tester,
+        backend: be,
+        store: MemorySettingsStore({'origin': _origin}),
+        now: () => DateTime.fromMillisecondsSinceEpoch(clock),
+      );
+      await _login(tester, 'owner', 'pw-owner-1');
+      await _go(tester, 'health');
+      final schools = find.byKey(const Key('fleet-schools'));
+      Finder state(String text) =>
+          find.descendant(of: schools, matching: find.text(text));
+      expect(state('آنلاین'), findsOneWidget);
+      clock += 600;
+      await tester.pump(const Duration(milliseconds: 600));
+      await tester.pump();
+      expect(state('آنلاین'), findsNothing);
+      expect(state('نامعلوم'), findsOneWidget);
+      expect(find.byKey(const Key('fleet-health-stale')), findsNothing);
       await _go(tester, 'dashboard');
       expect(tester.takeException(), isNull);
     });

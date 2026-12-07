@@ -102,7 +102,7 @@ class _UpdateLightState extends State<UpdateLight> {
     };
     final aud = widget.audience;
     if (aud != null &&
-        tk.isMinimal &&
+        tk.isDesign2 &&
         MediaQuery.sizeOf(context).width >= PayeshTokens.mediumMax) {
       final calm =
           u.phase == UpdatePhase.idle || u.phase == UpdatePhase.upToDate;

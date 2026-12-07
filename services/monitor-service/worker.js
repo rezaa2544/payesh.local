@@ -368,7 +368,12 @@ export class FleetStore2 {
     if (!this._configured('owner')) return new Response('not_configured\n', { status: 503, headers: { 'content-type': 'text/csv; charset=utf-8' } });
     const now = Date.now();
     const schools = this._schoolRows(now);
-    const esc = (v) => `"${String(v ?? '').replace(/"/g, '""')}"`;
+    const esc = (v) => {
+      let text = String(v ?? '');
+      // Prevent spreadsheet programs from evaluating user-controlled strings.
+      if (typeof v === 'string' && /^[\s\x00-\x1f]*[=+\-@]/.test(text)) text = "'" + text;
+      return `"${text.replace(/"/g, '""')}"`;
+    };
     const head = ['school_id', 'name', 'online', 'last_seen_iso', 'stale_min', 'version', 'students', 'teachers', 'users_active',
       'db_state', 'relay_state', 'latency_ms', 'uptime_pct_24h', 'uptime_pct_7d', 'region', 'first_seen_iso'].join(',');
     const lines = schools.map((s) => [s.school_id, s.name, s.online ? 1 : 0, new Date(s.seen_at).toISOString(),

@@ -19,8 +19,8 @@ Future<void> _pump(
   await tester.pumpWidget(
     MaterialApp(
       theme: dark
-          ? PayeshUi.dark(look: PayeshLook.minimal)
-          : PayeshUi.light(look: PayeshLook.minimal),
+          ? PayeshUi.dark(look: PayeshLook.quicklook)
+          : PayeshUi.light(look: PayeshLook.quicklook),
       home: Directionality(
         textDirection: TextDirection.rtl,
         child: Scaffold(body: SingleChildScrollView(child: child)),

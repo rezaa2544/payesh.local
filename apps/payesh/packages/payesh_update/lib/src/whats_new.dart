@@ -229,8 +229,8 @@ Future<void> showWhatsNewDialog(
                   key: const Key('whats-new-ok'),
                   onPressed: () => Navigator.of(ctx).pop(),
                   style: FilledButton.styleFrom(
-                    backgroundColor: tk.isMinimal ? tk.primary : null,
-                    foregroundColor: tk.isMinimal ? tk.onPrimary : null,
+                    backgroundColor: tk.isDesign2 ? tk.primary : null,
+                    foregroundColor: tk.isDesign2 ? tk.onPrimary : null,
                     shape: RoundedRectangleBorder(
                       borderRadius: BorderRadius.circular(10),
                     ),
@@ -245,7 +245,7 @@ Future<void> showWhatsNewDialog(
                   unawaited(showReleaseHistory(context, audience, all: all));
                 },
                 style: TextButton.styleFrom(
-                  foregroundColor: tk.isMinimal ? tk.link : null,
+                  foregroundColor: tk.isDesign2 ? tk.link : null,
                 ),
                 child: const Text('همهٔ تغییرات نسخه‌ها'),
               ),
@@ -348,12 +348,12 @@ class _Badge extends StatelessWidget {
     final tk = context.tokens;
     final cs = Theme.of(context).colorScheme;
     // design 2: 40px, radius 10, violet tint (#F1EFFE light) with the violet spark
-    final bg = tk.isMinimal
+    final bg = tk.isDesign2
         ? (Theme.of(context).brightness == Brightness.dark
               ? const Color(0xFF221F3A)
               : const Color(0xFFF1EFFE))
         : cs.primaryContainer;
-    final fg = tk.isMinimal ? tk.link : cs.onPrimaryContainer;
+    final fg = tk.isDesign2 ? tk.link : cs.onPrimaryContainer;
     return Container(
       width: 40,
       height: 40,

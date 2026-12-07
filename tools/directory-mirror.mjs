@@ -45,17 +45,34 @@ export function pickMirrorDoc(docs) {
   return firstValid;
 }
 
-async function main(urls) {
+// Ignore the destination of this workflow even if an optional central host redirects to it.
+// Otherwise a stale non-empty mirror becomes its own first-priority source forever.
+export function isSelfMirror(url) {
+  try {
+    const u = new URL(url);
+    return u.protocol === 'https:' && u.hostname === 'raw.githubusercontent.com' &&
+      ['/rezaa2544/payesh.local/directory/school-servers.json',
+       '/rezaa2544/payesh.local/refs/heads/directory/school-servers.json'].includes(u.pathname);
+  } catch { return false; }
+}
+
+export async function readMirrorSources(urls, fetcher = fetch) {
   const docs = [];
   for (const u of urls) {
+    if (isSelfMirror(u)) continue;
     try {
-      const r = await fetch(u, { signal: AbortSignal.timeout(60_000) });
-      if (!r.ok) continue;
+      const r = await fetcher(u, { signal: AbortSignal.timeout(60_000) });
+      if (!r.ok || isSelfMirror(r.url)) continue;
       docs.push(await r.json());
     } catch {
       /* منبع بعدی */
     }
   }
+  return docs;
+}
+
+async function main(urls) {
+  const docs = await readMirrorSources(urls);
   const doc = pickMirrorDoc(docs);
   if (!doc) {
     console.error('directory-mirror: no valid list from any source');

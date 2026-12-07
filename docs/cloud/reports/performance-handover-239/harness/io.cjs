@@ -1,0 +1,3 @@
+const fs=require('fs'),{DatabaseSync}=require('node:sqlite');
+let out={at:new Date().toISOString(),node:process.version,tests:[]};
+for(const sync of ['FULL','NORMAL']){let p='/labdata/io-check.sqlite';try{fs.unlinkSync(p)}catch(e){}let d=new DatabaseSync(p);d.exec(`PRAGMA journal_mode=WAL;PRAGMA synchronous=${sync};CREATE TABLE x(id INTEGER PRIMARY KEY,v TEXT)`);let q=d.prepare('INSERT INTO x(v) VALUES(?)'),a=[];for(let i=0;i<500;i++){let t=performance.now();q.run('synthetic'.repeat(50));a.push(performance.now()-t)}a.sort((a,b)=>a-b);out.tests.push({mode:sync,commits:500,total_ms:a.reduce((a,b)=>a+b,0),p50:a[250],p95:a[475],max:a[499]});d.close();fs.unlinkSync(p)}console.log(JSON.stringify(out));

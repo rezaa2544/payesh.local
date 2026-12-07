@@ -1,0 +1,40 @@
+name: evidence-regen
+# ابزار دستی بازتولید «شاهد آزمون» ممیزی ۰۵–۱۱ روی CI (ماشین محلی ممکن است RAM کافی نداشته باشد؛
+# دروازهٔ شاهد به npm test کامل روی درخت همین HEAD نیاز دارد).
+# فقط workflow_dispatch — هیچ‌وقت خودکار اجرا نمی‌شود. خودش را پاک نمی‌کند تا انگشت‌نگاری
+# محصول (همهٔ فایل‌های tracked به‌جز docs/) با درخت دروازه یکسان بماند.
+on:
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  evidence:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version: '22'
+      - name: نصب وابستگی‌ها
+        run: npm ci --no-audit --no-fund
+      - name: بازتولید شاهد (npm test واقعی) و اجرای دروازهٔ ساختار
+        run: |
+          set -e
+          bash docs/cloud/reports/evidence/run-tests-evidence.sh
+          bash docs/cloud/reports/evidence/gen-audit-evidence.sh
+      - name: ثبت شاهد روی main
+        run: |
+          set -e
+          git config user.name  "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          ARCHIVE=$(git rev-parse --short=7 HEAD)
+          git add docs/cloud/reports/evidence/mission-05-tests-run.log \
+                  docs/cloud/reports/evidence/mission-05-11-structure.txt
+          git add docs/cloud/reports/evidence/tests-run-${ARCHIVE}-*.log 2>/dev/null || true
+          git status --porcelain
+          if git diff --cached --quiet; then echo "شاهد تغییری نکرد"; exit 0; fi
+          git commit -m "شواهد ممیزی ۰۵–۱۱ روی همین HEAD — بازتولید روی CI با آزمون واقعی"
+          git push

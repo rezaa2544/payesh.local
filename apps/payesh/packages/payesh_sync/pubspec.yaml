@@ -1,7 +1,7 @@
 name: payesh_sync
 description: Offline outbox + Sync v1 pull/push client of the Payesh native app (row 71). Same semantics as client/outbox-web.js.
 publish_to: none
-version: 0.1.0
+version: 1.2.0
 resolution: workspace
 environment:
   sdk: ^3.13.0

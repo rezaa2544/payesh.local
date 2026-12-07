@@ -69,24 +69,28 @@ void main() {
     );
     expect(appChannel.exeName, 'payesh_app.exe');
     expect(appChannel.stagingFolder, 'PayeshNative');
-    // دو بخش اول نسخه = pubspec و همان «--build-name=0.2.<run>» در CI
+    // ردیف ۱۹۲: نسخهٔ یکپارچهٔ سه‌بخشی pubspec = همان «--build-name=1.3.0» در CI
     final pub = File('pubspec.yaml').readAsStringSync();
     final m = RegExp(
-      r'^version:\s*(\d+\.\d+)\.',
+      r'^version:\s*(\d+\.\d+\.\d+)\+',
       multiLine: true,
     ).firstMatch(pub);
     expect(m?.group(1), appVersionBase);
-    final ci = File('../../../.github/workflows/native-client.yml')
-        .readAsStringSync();
-    for (final kind in ['apk', 'appbundle', 'windows']) {
-      expect(
-        ci,
-        contains(
-          'flutter build $kind --release ${kind == 'windows' ? '' : r'--build-number=${{ github.run_number }} '}'
-          '--build-name=$appVersionBase.\${{ github.run_number }} --dart-define=PAYESH_APP_BUILD=\${{ github.run_number }}',
-        ),
-      );
-    }
+    final ci = File(
+      '../../../.github/agent-workflow-reference/native-client.yml',
+    ).readAsStringSync();
+    // ردیف ۱۹۲: CI نسخهٔ تکی را از ریشه (package.json) می‌خواند؛ هیچ اعدادی زیرمسیرهای جدا باقی نماند
+    expect(
+      ci,
+      contains("PKG=\$(node -p \"require('../../../package.json').version\")"),
+    );
+    expect(
+      ci,
+      contains(r'--build-name=$PKG'),
+    ); // APK / AAB / Windows (bash + pwsh)
+    expect(ci, isNot(contains('--build-name=0.2.')));
+    expect(ci, isNot(contains('--build-name=1.1.')));
+    expect(ci, isNot(contains('--build-name=0.9.')));
     // ردیف ۱۶۵ (تصمیم مالک): نصب درون برنامه مثل پنل مالک — مجوز نصب + فراهم‌کنندهٔ فقط‌خواندنی
     // همان APK دانلودشده + کانال بومی + گیرندهٔ «پس از نصب»
     final mf = File('android/app/src/main/AndroidManifest.xml')

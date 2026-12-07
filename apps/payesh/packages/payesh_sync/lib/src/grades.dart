@@ -16,9 +16,11 @@ import 'package:payesh_core/payesh_core.dart';
 import 'package:payesh_data/payesh_data.dart';
 
 import 'attendance.dart';
+import 'classes.dart' show classMember;
 import 'grade_scheme.dart';
 import 'outbox.dart';
 import 'school_access.dart' show permRole;
+import 'users.dart' show fullName;
 
 /// The three terms of the web client's grade page (stored as the same Persian text in `term`).
 enum GradeTerm {
@@ -340,8 +342,9 @@ final class GradeBook {
     _ => null,
   };
 
+  /// Row 212: the same full name every other page prints ([fullName]).
   static String _name(Map<String, Object?> d, int id, String fallback) {
-    final n = '${d['name'] ?? ''}'.trim();
+    final n = fullName(d);
     return n.isEmpty ? '$fallback $id' : n;
   }
 
@@ -456,9 +459,11 @@ final class GradeBook {
       };
     }
     final out = <GradeEntry>[];
-    for (final u in await engine.byRef('users', 'class_id', classId)) {
-      if (u.data['role'] != 'student') continue;
-      if (u.data['active'] == false || u.data['deleted'] == true) continue;
+    // row 212: the same roster rule as attendance (`classMember`), so a student of a field
+    // group without a «کلاس» is in the marks sheet of the group its attendance is taken for.
+    final cls = (await engine.get('classes', classId))?.data ?? const {};
+    for (final u in await _all('users')) {
+      if (!classMember(cls, classId, u.data)) continue;
       if (retakers != null && !retakers.contains(u.id)) continue;
       final ex = existing[u.id];
       out.add(

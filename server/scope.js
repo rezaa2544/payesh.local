@@ -22,6 +22,8 @@ const finance = require('./school-finance');
 const parentMsgs = require('./parent-msgs');
 const yearRollover = require('./year-rollover');
 const examRules = require('./exam-rules');
+/* ردیف ۲۱۳: همان قاعدهٔ کانونیک عضویت که سرور محلی دارد (کلاس یا «پایه + رشته») */
+const roster = require('./roster');
 
 const T = () => require('./tenancy').PRODUCT_TABLE;
 const BIG = (col) => `(case when r.data->>'${col}' ~ '^[0-9]{1,18}$' then (r.data->>'${col}')::bigint end)`;
@@ -39,6 +41,46 @@ function emptyScope(role, uid) {
   return { role, uid, all: false, classIds: [], studentIds: [], cohorts: [], grantRead: [], grantWrite: [] };
 }
 
+/* ── ردیف ۲۱۳: کلاس‌ها و «پایه + رشته»های کانونیک (همان قاعدهٔ سرور محلی) ──
+   کلاس‌ها یک بار خوانده می‌شوند؛ هر جا کلاس هست، پایه/رشتهٔ کلاس مقدم است
+   (همان studentGradeOf/studentBranchOf اپ). */
+async function classIndex(c) {
+  const q = await c.query(
+    `select record_id, data->>'grade' as grade, data->>'branch' as branch, data->>'kind' as kind
+       from ${T()} r where collection = 'classes' and deleted_at is null`, []
+  );
+  const byId = new Map();
+  for (const row of q.rows) byId.set(Number(row.record_id), row);
+  return byId;
+}
+function cohortOfRow(classById, row) {
+  if (!row) return null;
+  const cls = row.class_id != null ? classById.get(Number(row.class_id)) || null : null;
+  const grade = roster.effectiveGrade(row, cls);
+  const branch = roster.effectiveBranch(row, cls);
+  if (!grade || !branch) return null;
+  return { grade, branch };
+}
+function cohortKeys(cohorts) {
+  const out = new Set();
+  for (const x of cohorts || []) {
+    const k = roster.cohortKey(x && x.grade, x && x.branch);
+    if (k) out.add(k);
+  }
+  return out;
+}
+function fieldClassIds(classById, cohorts) {
+  const want = cohortKeys(cohorts);
+  const out = [];
+  if (!want.size) return out;
+  for (const [id, row] of classById) {
+    const k = roster.classCohort({ kind: row.kind, grade: row.grade, branch: row.branch });
+    if (k && want.has(k)) out.push(id);
+  }
+  return out;
+}
+
+
 /* ── ساخت اسکوپ از دادهٔ خودِ مستأجر (داخل همان تراکنش/زمینهٔ RLS) ── */
 async function build(c, claims) {
   const role = policy.permRole(String((claims && claims.role) || ''));
@@ -51,19 +93,65 @@ async function build(c, claims) {
   const nums = (rows, key) => rows.map(r => Number(r[key])).filter(n => Number.isInteger(n) && n > 0);
 
   if (role === 'teacher') {
+    /* ردیف ۲۱۳ — همان اسکوپ سرور محلی، با یکسان‌سازی «پایه + رشته»:
+       کلاس‌های برنامه + کلاس خودش + گروه‌های «پایه + رشته»ی برنامه‌اش
+       (ردیف برنامه ممکن است `class_id` نداشته باشد و فقط پایه/رشته بگوید). */
+    const classById = await classIndex(c);
     const sched = await c.query(
-      `select distinct ${BIG('class_id')} as class_id
+      `select ${BIG('class_id')} as class_id,
+              data->>'grade' as grade, data->>'branch' as branch, data->>'field' as field
          from ${T()} r
         where collection = 'schedule' and deleted_at is null
           and ${BIG('teacher_id')} = $1`, [uid]
     );
     scope.classIds = nums(sched.rows, 'class_id');
+    for (const row of sched.rows) {
+      const co = cohortOfRow(classById, row);
+      if (co) scope.cohorts.push(co);
+    }
     const own = await c.query(
-      `select ${BIG('class_id')} as class_id from ${T()} r
-        where collection = 'users' and record_id = $1`, [uid]
+      `select ${BIG('class_id')} as class_id, data->>'grade' as grade,
+              data->>'branch' as branch, data->>'field' as field
+         from ${T()} r where collection = 'users' and deleted_at is null and record_id = $1`, [uid]
     );
-    if (own.rows.length && own.rows[0].class_id != null) scope.classIds.push(Number(own.rows[0].class_id));
-    scope.classIds = [...new Set(scope.classIds)];
+    const me = own.rows[0] || null;
+    if (me && me.class_id != null) scope.classIds.push(Number(me.class_id));
+    /* ردیف ۲۱۳: «پایه/رشته»ی شخصیِ ردیف دبیر اسکوپ نمی‌سازد (فقط برنامه/کلاس) */
+    /* ردیف ۲۱۳: کلاسِ «پایه + رشته»ای که دبیر دارد ⇒ گروهش هم مال اوست
+       (دانش‌آموزِ بی‌کلاسِ همان پایه/رشته هم عضو فهرست است). */
+    for (const id of [...scope.classIds]) {
+      const cls = classById.get(Number(id));
+      if (!cls) continue;
+      const k = roster.classCohort({ kind: cls.kind, grade: cls.grade, branch: cls.branch });
+      if (k) scope.cohorts.push({ grade: String(cls.grade).trim(), branch: String(cls.branch).trim() });
+    }
+    /* گروه‌های «پایه + رشته» ⇒ کلاس‌های همان گروه هم در اسکوپ‌اند (مثل policy.buildScope) */
+    scope.classIds = [...new Set(scope.classIds.concat(fieldClassIds(classById, scope.cohorts)))];
+    const wantCohorts = cohortKeys(scope.cohorts);
+    /* دانش‌آموزان: کلاس‌های بالا، و دانش‌آموزِ بی‌کلاسِ همان «پایه + رشته» */
+    const st = await c.query(
+      `select record_id, ${BIG('class_id')} as class_id, data->>'grade' as grade,
+              data->>'branch' as branch, data->>'field' as field,
+              data->>'followup_reason' as followup_reason,
+              data->>'active' as active, data->>'deleted' as deleted
+         from ${T()} r
+        where collection = 'users' and deleted_at is null and data->>'role' = 'student'
+          and (${BIG('class_id')} = any($1::bigint[])
+               or (${BIG('class_id')} is null and coalesce(data->>'grade', '') <> ''))`,
+      [scope.classIds.length ? scope.classIds : [-1]]
+    );
+    const classSet = new Set(scope.classIds);
+    const found = [];
+    for (const u of st.rows) {
+      const cid = u.class_id == null ? 0 : Number(u.class_id);
+      if (cid) { if (classSet.has(cid)) found.push(Number(u.record_id)); continue; }
+      if (!wantCohorts.size) continue;
+      if (String(u.followup_reason || '').trim()) continue;      /* «نیازمند پیگیری» عضو گروه نیست */
+      if (u.active === 'false' || u.deleted === 'true') continue; /* غیرفعال/حذف‌شده عضو فهرست نیست */
+      const k = roster.cohortKey(u.grade, u.branch || u.field);
+      if (k && wantCohorts.has(k)) found.push(Number(u.record_id));
+    }
+    scope.studentIds = [...new Set(found)];
   } else if (role === 'parent') {
     const links = await c.query(
       `select ${BIG('student_id')} as student_id from ${T()} r
@@ -87,12 +175,21 @@ async function build(c, claims) {
   } else if (role === 'student') {
     scope.studentIds = [uid];
     const own = await c.query(
-      `select ${BIG('class_id')} as class_id, data->>'grade' as grade, data->>'branch' as branch
+      `select ${BIG('class_id')} as class_id, data->>'grade' as grade,
+              data->>'branch' as branch, data->>'field' as field
          from ${T()} r where collection = 'users' and record_id = $1`, [uid]
     );
     if (own.rows.length) {
-      if (own.rows[0].class_id != null) scope.classIds.push(Number(own.rows[0].class_id));
-      if (own.rows[0].grade) scope.cohorts.push({ grade: String(own.rows[0].grade).trim(), branch: String(own.rows[0].branch || '').trim() });
+      const classById = await classIndex(c);
+      const row = own.rows[0];
+      const cid = row.class_id == null ? 0 : Number(row.class_id);
+      if (cid) scope.classIds.push(cid);
+      const co = cohortOfRow(classById, row);
+      if (co) {
+        scope.cohorts.push(co);
+        /* ردیف ۲۱۳: کلاسِ گروه «پایه + رشته» هم دیده می‌شود (نه فقط کلاس دستی) */
+        scope.classIds = [...new Set(scope.classIds.concat(fieldClassIds(classById, [co])))];
+      }
     }
   }
 
@@ -109,25 +206,31 @@ async function build(c, claims) {
     scope.gateLeaves = policy.gateLeavesOnly(user);
   }
 
-  if (role !== 'student' && (role === 'teacher' || role === 'parent') && scope.studentIds.length === 0) {
-    /* دانش‌آموزان کلاس‌های در اختیار (برای teacher) — ولی فقط برای همان مستأجر */
-    if (role === 'teacher' && scope.classIds.length) {
-      const st = await c.query(
-        `select record_id from ${T()} r
-          where collection = 'users' and deleted_at is null
-            and ${BIG('class_id')} = any($1::bigint[])`, [scope.classIds]
-      );
-      scope.studentIds = nums(st.rows, 'record_id');
-    }
-  }
+  /* ردیف ۲۱۳: ولی — کلاس/گروه فرزند، با پایه/رشتهٔ کانونیک (کلاس مقدم است) و
+     کلاسِ «پایه + رشته»ی همان گروه، تا برنامه و گزارش‌ها هم دیده شود. */
   if (role === 'parent' && scope.studentIds.length) {
     const st = await c.query(
-      `select ${BIG('class_id')} as class_id, data->>'grade' as grade, data->>'branch' as branch
+      `select ${BIG('class_id')} as class_id, data->>'grade' as grade,
+              data->>'branch' as branch, data->>'field' as field
          from ${T()} r where collection = 'users' and deleted_at is null and record_id = any($1::bigint[])`,
       [scope.studentIds]
     );
+    const classById = await classIndex(c);
     scope.classIds = [...new Set(nums(st.rows, 'class_id'))];
-    scope.cohorts = st.rows.filter(x => x.grade).map(x => ({ grade: String(x.grade).trim(), branch: String(x.branch || '').trim() }));
+    for (const row of st.rows) {
+      const co = cohortOfRow(classById, row);
+      if (co) scope.cohorts.push(co);
+    }
+    scope.classIds = [...new Set(scope.classIds.concat(fieldClassIds(classById, scope.cohorts)))];
+  }
+  if (role === 'teacher' && scope.studentIds.length === 0 && scope.classIds.length) {
+    /* سازگاری با اسکوپ‌های ساخته‌شدهٔ قدیمی/آزمون: دانش‌آموزان کلاس‌ها */
+    const st = await c.query(
+      `select record_id from ${T()} r
+        where collection = 'users' and deleted_at is null
+          and ${BIG('class_id')} = any($1::bigint[])`, [scope.classIds]
+    );
+    scope.studentIds = nums(st.rows, 'record_id');
   }
   return scope;
 }
@@ -174,10 +277,14 @@ function rowInScope(scope, collection, row) {
       return Number(data.student_id) === uid || has(scope.studentIds, data.student_id);
     case 'parent_links':
       return Number(data.parent_id) === uid;
-    case 'schedule':
+    case 'schedule': {
+      /* ردیف ۲۱۳: «پایه + رشته» با همان یکسان‌سازیِ کلاس‌ها (هم‌ارز آینهٔ محلی) */
+      const rowKey = roster.cohortKey(data.grade, data.branch || data.field);
       return has(scope.classIds, data.class_id) ||
-        (data.grade && (scope.cohorts || []).some(c => String(c.grade).trim() === String(data.grade).trim() && String(c.branch || '').trim() === String(data.branch || '').trim())) ||
+        (rowKey !== null && (scope.cohorts || []).some(x => typeof x === 'string'
+          ? x === rowKey : roster.cohortKey(x && x.grade, x && x.branch) === rowKey)) ||
         (scope.role === 'teacher' && Number(data.teacher_id) === uid);
+    }
     case 'classes':
       return has(scope.classIds, row && row.id);
     case 'substitutions':
@@ -469,8 +576,57 @@ function sqlPredicate(scope, startIndex = 1) {
   return { sql: pieces.length ? '(' + pieces.join(' or ') + ')' : 'false', params };
 }
 
+/* ══ ردیف ۲۱۳: هویت ردیف هنگام نوشتن ═════════════════════════════════
+   یک دانش‌آموز در همهٔ امکانات یک هویت دارد: ردیف حضور/نمره/کارآموزی/
+   انضباط باید به دانش‌آموزی اشاره کند که واقعاً عضو همان کلاس/گروه است و
+   آن کلاس هم در اسکوپ همان دبیر است. پیش از این Gateway فقط «کلاس در اسکوپ»
+   را می‌دید، پس ردیفِ نمرهٔ دانش‌آموزِ کلاس دیگر با class_id دلخواه پذیرفته
+   می‌شد (سرور محلی همین را برای حضور می‌گرفت، برای نمره نه).
+   فقط برای دبیر و فقط کالکشن‌های دانش‌آموزی؛ مدیر و نواحی تیک‌خورده مثل قبل.
+   برمی‌گرداند null (این لایه دخالتی نمی‌کند) یا {ok, error}. */
+const ROSTER_WRITE_COLLECTIONS = Object.freeze(['attendance', 'grades', 'internships', 'discipline']);
+async function rosterVerdict(c, scope, collection, row) {
+  if (!scope || scope.all || !ROSTER_WRITE_COLLECTIONS.includes(collection)) return null;
+  if (scope.role !== 'teacher') return null;
+  if ((scope.grantWrite || []).includes(collection)) return null;
+  const rid = Number(row && row.student_id);
+  if (!Number.isInteger(rid) || rid < 1) return { ok: false, error: 'student_not_in_class' };
+  const q = await c.query(
+    `select record_id, ${BIG('class_id')} as class_id, data->>'role' as role,
+            data->>'grade' as grade, data->>'branch' as branch, data->>'field' as field,
+            data->>'followup_reason' as followup_reason,
+            data->>'active' as active, data->>'deleted' as deleted
+       from ${T()} r where collection = 'users' and deleted_at is null and record_id = $1`, [rid]
+  );
+  const srow = q.rows[0];
+  if (!srow || srow.role !== 'student' || srow.active === 'false' || srow.deleted === 'true') {
+    return { ok: false, error: 'student_not_in_class' };
+  }
+  const user = {
+    id: rid, role: 'student', class_id: srow.class_id, grade: srow.grade,
+    branch: srow.branch, field: srow.field, followup_reason: srow.followup_reason,
+  };
+  const cid = Number(row.class_id);
+  if (!Number.isInteger(cid) || cid < 1) {
+    /* کارآموزی کلاس ندارد؛ همان قاعدهٔ سرور محلی: دانش‌آموز در گروه‌های دبیر */
+    return (collection === 'internships' && (scope.studentIds || []).includes(rid))
+      ? { ok: true } : { ok: false, error: collection === 'internships' ? 'out_of_scope' : 'student_not_in_class' };
+  }
+  if (!(scope.classIds || []).includes(cid)) return { ok: false, error: 'out_of_scope' };
+  const cl = await c.query(
+    `select record_id, data->>'grade' as grade, data->>'branch' as branch, data->>'kind' as kind
+       from ${T()} r where collection = 'classes' and deleted_at is null and record_id = $1`, [cid]
+  );
+  const crow = cl.rows[0];
+  const cls = crow
+    ? { id: Number(crow.record_id), kind: crow.kind, grade: crow.grade, branch: crow.branch }
+    : { id: cid, kind: 'class' };
+  if (!roster.memberOfClass(cls, user)) return { ok: false, error: 'student_not_in_class' };
+  return { ok: true };
+}
+
 module.exports = {
   build, emptyScope, rowInScope, canWriteRow,
-  canReadCollection, canWriteCollection, sqlPredicate, outOfScopeError,
-  OPEN_COLLECTIONS, STUDENT_COLLECTIONS,
+  canReadCollection, canWriteCollection, sqlPredicate, outOfScopeError, rosterVerdict,
+  OPEN_COLLECTIONS, STUDENT_COLLECTIONS, ROSTER_WRITE_COLLECTIONS,
 };

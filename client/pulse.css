@@ -455,8 +455,8 @@ a, .lnk { color: var(--link); }
 .d2-top .dashboard-now-line strong { font-weight: 400; color: var(--muted); }
 .d2-top .nowchip { display: none; }
 .d2-top .top-act .row { gap: 10px; }
-.mgrid { display: grid; grid-template-columns: 1.25fr 1fr; gap: 14px; margin-bottom: 14px; }
-.mgrid > .card { margin: 0; }
+.mgrid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; margin-bottom: 14px; }
+.mgrid > .card { margin: 0; min-width: 0; }
 .mhero { display: flex; gap: 22px; align-items: center; }
 .mgrid .ring { --p: 0; width: 112px; height: 112px; border-radius: 50%; flex: none; display: grid; place-items: center; background: conic-gradient(var(--link) calc(var(--p) * 1%), var(--track) 0); }
 .mgrid .ring > div { width: 96px; height: 96px; border-radius: 50%; background: var(--card); display: grid; place-items: center; align-content: center; text-align: center; }
@@ -683,3 +683,19 @@ a, .lnk { color: var(--link); }
   .bn.on { color: var(--ink); font-weight: 800; background: var(--soft) !important; border: 1px solid var(--line); }
   .bn.on > .pjs-ic { color: var(--accent); }
 }
+
+/* ردیف ۲۳۶ — کلید-پیوند داشبورد («پوشش حضور» و «پوشش محل‌های برگزاری») */
+.dash-link {
+  background: none;
+  border: 0;
+  padding: 0;
+  margin: 0;
+  font: inherit;
+  font-weight: 800;
+  color: var(--link);
+  cursor: pointer;
+  text-decoration: underline;
+  text-decoration-thickness: 1.2px;
+  text-underline-offset: 2px;
+}
+.dash-link:hover { filter: brightness(.92); }

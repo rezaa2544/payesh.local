@@ -44,6 +44,14 @@ const std::wstring& ShellLogFilePath();
 // Copies the shell log to the desktop as payesh-web32-log.txt (field support round-trips).
 void CopyShellLogToDesktop();
 
+// Windows 7 and older: run the whole browser in ONE process (CEF --single-process).
+// A separate 32-bit renderer process is what keeps dying on those boxes (AV hooks into
+// the render process, low RAM, software WebGL), which in the field showed up as the
+// window refreshing a few times and then disappearing without any message. Opt out with
+// --payesh-multi (diagnostics).
+void PayeshSetForceSingleProcess();
+bool PayeshForceSingleProcess();
+
 // Windows command-line quoting of one argument (MSVCRT rules, like dart:io).
 std::wstring QuoteArg(const std::wstring& arg);
 

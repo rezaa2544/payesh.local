@@ -1,0 +1,5 @@
+'use strict';
+// Read-only independent post-run accounting; synthetic lab volume only.
+const fs=require('node:fs'),{DatabaseSync}=require('node:sqlite');const rows=[];
+for(const name of fs.readdirSync('/labdata').filter(n=>/^school-\d+$/.test(n))){const file='/labdata/'+name+'/payesh.sqlite';if(!fs.existsSync(file))continue;const d=new DatabaseSync(file,{readOnly:true});try{const get=sql=>d.prepare(sql).get();rows.push({school:name,integrity:get('PRAGMA quick_check'),records:get('SELECT count(*) AS n FROM records'),unique_durable_uids:get('SELECT count(*) AS n FROM sync_log'),audit:get('SELECT count(*) AS n FROM audit'),uid_prefixes:d.prepare("SELECT substr(uid,1,32) AS prefix,count(*) AS n FROM sync_log GROUP BY substr(uid,1,32) ORDER BY n DESC LIMIT 25").all(),files:fs.readdirSync('/labdata/'+name).filter(n=>/sqlite/.test(n)).map(n=>({name:n,bytes:fs.statSync('/labdata/'+name+'/'+n).size}))});}finally{d.close();}}
+console.log(JSON.stringify({method:'read-only-post-run; durable unique UID count is not identical to harness HTTP applied count',schools:rows}));

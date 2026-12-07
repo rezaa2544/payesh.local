@@ -43,8 +43,8 @@ function selfTest() {
   const sample = [
     { path: 'install/android/test.p12', text: '' },
     { path: 'install/android/app/build.gradle', text: ['storePassword', ' "synthetic-not-a-secret"\n'].join('') },
-    { path: '.github/workflows/injected-unquoted.yml', text: ['PAYESH_KEYSTORE_PASS', ': synthetic-value\n'].join('') },
-    { path: '.github/workflows/injected-quoted.yml', text: ['PAYESH_KEYSTORE_B64', ': "synthetic-value"\n'].join('') },
+    { path: '.github/agent-workflow-reference/injected-unquoted.yml', text: ['PAYESH_KEYSTORE_PASS', ': synthetic-value\n'].join('') },
+    { path: '.github/agent-workflow-reference/injected-quoted.yml', text: ['PAYESH_KEYSTORE_B64', ': "synthetic-value"\n'].join('') },
     { path: 'install/android/SIGNING.txt', text: 'رمز (نمونه): synthetic-not-a-secret\n' },
   ];
   const violations = inspectEntries(sample);

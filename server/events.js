@@ -81,37 +81,42 @@ function serve(req, res, { topics, since, heartbeatMs = HEARTBEAT_MS } = {}) {
     return;
   }
   const want = parseTopics(topics);
+  let closed = false, hb = null, off = () => {};
+  const c = { at: Date.now() };
+  const close = () => {
+    if (closed) return;
+    closed = true;
+    if (hb) clearInterval(hb);
+    off(); clients.delete(c);
+    req.off('close', close); res.off('close', close); res.off('error', close);
+  };
+  // Never accumulate an application-side event queue for a slow receiver.
+  // Close on pressure; EventSource reconnects, hello.missed requests a cursor pull.
+  const write = text => {
+    if (closed) return false;
+    try {
+      if (res.write(text) !== false) return true;
+    } catch (_) { /* same bounded close path */ }
+    close(); res.destroy(); return false;
+  };
+  const send = (event, data) => write(`event: ${event}\ndata: ${JSON.stringify(data)}\n\n`);
   res.writeHead(200, {
     'content-type': 'text/event-stream; charset=utf-8',
-    'cache-control': 'no-cache, no-transform',
-    connection: 'keep-alive',
+    'cache-control': 'no-cache, no-transform', connection: 'keep-alive',
     'x-accel-buffering': 'no',
   });
-  req.socket?.setTimeout?.(0);
-  req.socket?.setKeepAlive?.(true, 30_000);
-  const send = (event, data) => {
-    try { res.write(`event: ${event}\ndata: ${JSON.stringify(data)}\n\n`); } catch (e) { /* closed */ }
-  };
-  // اگر دستگاه از seq دیگری می‌آید، همان اول می‌گوییم «چیزی جا مانده»
-  const s0 = Number(since);
-  res.write('retry: 10000\n');
-  send('hello', { seq, at: lastAt, missed: Number.isFinite(s0) && s0 !== seq && s0 >= 0 && since !== undefined && since !== null && since !== '' });
-  const c = { at: Date.now() };
+  req.socket?.setTimeout?.(0); req.socket?.setKeepAlive?.(true, 30_000);
   clients.add(c);
-  const off = onChange((ev) => {
+  req.on('close', close); res.on('close', close); res.on('error', close);
+  const s0 = Number(since);
+  if (!write('retry: 10000\n') || !send('hello', { seq, at: lastAt,
+    missed: Number.isFinite(s0) && s0 !== seq && s0 >= 0 && since !== undefined && since !== null && since !== '' })) return;
+  off = onChange(ev => {
     const hit = want ? ev.topics.filter(t => want.has(t) || t === '*') : ev.topics;
     if (hit.length) send('change', { seq: ev.seq, topics: hit, at: ev.at });
   });
-  const hb = setInterval(() => { try { res.write(':\n\n'); } catch (e) { /* closed */ } }, Math.max(1000, heartbeatMs));
+  hb = setInterval(() => write(':\n\n'), Math.max(1000, heartbeatMs));
   hb.unref?.();
-  const close = () => {
-    clearInterval(hb);
-    off();
-    clients.delete(c);
-  };
-  req.on('close', close);
-  res.on('close', close);
-  res.on('error', close);
 }
 
 /** شمار دستگاه‌های وصل (live.js با آن تصمیم می‌گیرد چقدر زود حافظه را نگاه کند). */

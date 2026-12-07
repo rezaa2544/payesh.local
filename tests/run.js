@@ -76,10 +76,15 @@ async function waitFor(fn, ms = 15000) {
     assert.strictEqual(policy.rowInScope(studentScope, 'schedule', { grade: 'دهم', branch: 'الکترونیک' }), true);
     assert.strictEqual(policy.rowInScope(studentScope, 'schedule', { grade: 'دهم', branch: 'گرافیک' }), false);
     const parent = { id: 50, role: 'parent' };
-    const parentStore = Object.assign({}, store, { all: name => name === 'parent_links' ? [{ parent_id: 50, student_id: 40 }] : store.all() });
+    const parentStore = Object.assign({}, store, { byRef: (collection, ref, id, options) => {
+      assert.strictEqual(collection, 'parent_links'); assert.strictEqual(ref, 'ref1');
+      assert.strictEqual(options.ordered, false);
+      return Number(id) === 50 ? [{ parent_id: 50, student_id: 40 }] : [];
+    } });
     const parentScope = policy.buildScope(parentStore, parent);
     assert.strictEqual(policy.rowInScope(parentScope, 'schedule', { grade: 'دهم', branch: 'الکترونیک' }), true);
     assert.strictEqual(policy.rowInScope(parentScope, 'schedule', { grade: 'یازدهم', branch: 'الکترونیک' }), false);
+    assert.strictEqual(policy.rowInScope(policy.buildScope(parentStore, { id: 51, role: 'parent' }), 'schedule', { grade: 'دهم', branch: 'الکترونیک' }), false, 'ولی بدون پیوند دسترسی ندارد');
     const syncScope = require('../server/scope');
     const predicate = syncScope.sqlPredicate({ role: 'student', uid: 40, classIds: [], studentIds: [40], cohorts: [{ grade: 'دهم', branch: 'الکترونیک' }] });
     assert.ok(predicate.sql.includes('jsonb_array_elements'), 'اسکوپ SQL هم برنامهٔ همین پایه و رشته را می‌خواند');
@@ -707,7 +712,7 @@ async function waitFor(fn, ms = 15000) {
       assert.strictEqual(crypto.createHash('sha256').update(bytes).digest('hex'), file.sha256,
         'هش فایل با مانیفست می‌خواند: ' + file.path);
     }
-    const workflow = fs.readFileSync(path.join(ROOT, '.github/workflows/build.yml'), 'utf8');
+    const workflow = fs.readFileSync(path.join(ROOT, '.github/agent-workflow-reference/build.yml'), 'utf8');
     assert.ok(/git add client\/app\.js releases\/manifest\.json releases\/history/.test(workflow),
       'نسخهٔ هم‌تراز شدهٔ کلاینت هم همراه مانیفست در main ثبت می‌شود');
   });
@@ -944,7 +949,7 @@ async function waitFor(fn, ms = 15000) {
     assert.ok(ps.includes('WebView2'), 'SDK وب‌ویو در ساخت');
     assert.ok(ps.includes('Payesh.exe'), 'خروجی exe');
     /* ردیف ۱۲۹: ساخت WebView ویندوز فقط کنترل منفی CI است (school-webview-control.yml) و منتشر نمی‌شود */
-    const ci = fs.readFileSync(path.join(ROOT, '.github/workflows/school-webview-control.yml'), 'utf8');
+    const ci = fs.readFileSync(path.join(ROOT, '.github/agent-workflow-reference/school-webview-control.yml'), 'utf8');
     assert.ok(ci.includes('desktop\\build.ps1'), 'CI برنامه را (فقط به‌عنوان کنترل منفی) می‌سازد');
     assert.ok(/^permissions:\n {2}contents: read$/m.test(ci) && !/gh release|softprops/.test(ci), 'کنترل منفی چیزی منتشر نمی‌کند');
   });
@@ -2370,7 +2375,7 @@ async function waitFor(fn, ms = 15000) {
     assert.ok(act.includes('shouldInterceptRequest'), 'سرو دارایی‌ها از داخل APK');
     const gradle = fs.readFileSync(path.join(ROOT, 'install/android/app/build.gradle'), 'utf8');
     assert.ok(gradle.includes('bundleWebAssets'), 'کپی خودکار client/ داخل assets هنگام ساخت');
-    const wf = fs.readFileSync(path.join(ROOT, '.github/workflows/build.yml'), 'utf8');
+    const wf = fs.readFileSync(path.join(ROOT, '.github/agent-workflow-reference/build.yml'), 'utf8');
     assert.ok(wf.includes('assets/www/app.js'), 'CI وجود فایل‌های برنامه در APK را بررسی می‌کند');
   });
 
@@ -2524,7 +2529,7 @@ async function waitFor(fn, ms = 15000) {
     const gradle = fs.readFileSync(path.join(ROOT, 'install/android/app/build.gradle'), 'utf8');
     assert.ok(/enableV2Signing true/.test(gradle) && /enableV3Signing true/.test(gradle),
       'امضای v2 و v3 (استاندارد گوگل) روشن است');
-    const wf = fs.readFileSync(path.join(ROOT, '.github/workflows/build.yml'), 'utf8');
+    const wf = fs.readFileSync(path.join(ROOT, '.github/agent-workflow-reference/build.yml'), 'utf8');
     assert.ok(/gradle assembleRelease/.test(wf), 'نسخهٔ انتشار (release) ساخته می‌شود، نه debug');
     assert.ok(!/gradle assembleDebug/.test(wf), 'دیگر نسخهٔ debug منتشر نمی‌شود');
     assert.ok(/Verified using v\$v scheme/.test(wf) && /for v in 2 3/.test(wf), 'ساخت بدون امضای v2/v3 متوقف می‌شود');
@@ -4249,7 +4254,9 @@ async function waitFor(fn, ms = 15000) {
     const rooms = html.match(/<section id="dashboard-room-coverage">([\s\S]*?)<\/section>/);
     assert.ok(html.includes('class="dashboard-coverage-grid"') && html.indexOf('id="dashboard-attendance-coverage"') < html.indexOf('id="dashboard-room-coverage"'), 'دو پوشش در یک چیدمان مشترک با حضور در ستون راست هستند');
     assert.ok(attendance && attendance[1].includes('دهم') && attendance[1].includes('الکترونیک'), 'پوشش حضور با پایه و رشته جدول‌بندی شد');
-    assert.ok(attendance[1].includes('۲ / ۲') && attendance[1].includes('حاضر') && attendance[1].includes('غایب'), 'تعداد ثبت‌شده و تفکیک حاضر/غایب دیده می‌شود');
+    assert.ok(attendance[1].includes('۱ / ۲') && attendance[1].includes('حاضر') && attendance[1].includes('غایب'), 'ستون «تعداد»: حاضر / کل و تفکیک حاضر/غایب دیده می‌شود');
+    assert.ok(attendance[1].includes('data-act="dash-cohort"'), 'کلیک روی پایه، فهرست دانش‌آموزان همان پایه را باز می‌کند');
+    assert.ok(rooms[1].includes('data-act="dash-room"'), 'کلیک روی محل برگزاری، فهرست دانش‌آموزان آن را باز می‌کند');
     assert.ok(!attendance[1].includes('کلاس ۱۰۱'), 'محل فیزیکی به‌جای پایه/رشته در جدول حضور نمایش داده نمی‌شود');
     assert.ok(rooms && /dashboard-room-row is-occupied[^>]*data-room-id="7"/.test(rooms[1]), 'کلاس ۱۰۱ هنگام وجود زنگ جاری در وضعیت سبز است');
     assert.ok(html.includes('dashboard-now') && html.includes('<span class="dashboard-now-kicker">الان در</span><strong>زنگ اول</strong>'), 'زنگ جاری در گوشهٔ بالای داشبورد نمایش داده می‌شود');
@@ -4905,9 +4912,15 @@ async function waitFor(fn, ms = 15000) {
     let l = await leaveRow();
     assert.strictEqual(l.status, 'pending', 'ولی نمی‌تواند خودش تأیید کند');
     assert.strictEqual(l.date_to, '2026-11-23'); assert.strictEqual(l.type, 'sick'); assert.strictEqual(l.attachment, png);
-    /* ۶) NEG: دبیر تأیید نمی‌کند */
+    /* ۶) NEG: دانش‌آموزِ این نمونه خارج از محدودهٔ دبیر است؛ مجوز پیش از
+       بررسی تأیید سنجیده می‌شود تا وجود/محتوای رکورد خصوصی افشا نشود.
+       حالت درون محدوده و approval_denied جداگانه در بردار scope زیر سنجیده می‌شود. */
+    const teacherLeaves = await req('/api/v1/pull?collections=leaves', { token: teacherTok });
+    assert.strictEqual(teacherLeaves.status, 200);
+    assert.ok(!((teacherLeaves.data.collections || {}).leaves || []).some(x => Number(x.id) === Number(lid)), 'نمونه خارج از محدودهٔ دبیر باشد');
     const t1 = await sync(teacherTok, [{ uid: 'lv197-t', collection: 'leaves', type: 'put', id: lid, base_version: l._version, data: Object.assign({}, l, { status: 'approved' }) }]);
-    assert.strictEqual(t1.data.applied.length, 0); assert.strictEqual(t1.data.rejected[0].error, 'approval_denied');
+    assert.strictEqual(t1.data.applied.length, 0); assert.strictEqual(t1.data.rejected[0].error, 'out_of_scope');
+    assert.strictEqual(t1.data.conflicts.length, 0); assert.strictEqual((await leaveRow()).status, 'pending');
     /* ۷) مدیر تأیید می‌کند */
     const m1 = await sync(managerToken, [{ uid: 'lv197-m', collection: 'leaves', type: 'put', id: lid, base_version: l._version, data: Object.assign({}, l, { status: 'approved', decided_by: 1 }) }]);
     assert.strictEqual(m1.data.applied.length, 1, JSON.stringify(m1.data).slice(0, 300));
@@ -5138,12 +5151,12 @@ async function waitFor(fn, ms = 15000) {
     assert.ok(/server.{0,3}start\.js/.test(iss), 'حذف نصب ناظر را هم متوقف می‌کند');
     assert.ok(!/Filename:.*start-hidden\.vbs/.test(iss), 'نصب‌کننده دو مالک جدا برای سرور راه نمی‌اندازد');
     /* ردیف ۱۲۹: بستهٔ WebView ویندوز فقط در کنترل منفی ساخته می‌شود و دروازهٔ بومی باید ردش کند */
-    const wf = read('.github/workflows/school-webview-control.yml');
+    const wf = read('.github/agent-workflow-reference/school-webview-control.yml');
     assert.ok(/desktop\/Payesh\.exe/.test(wf) && /payesh-local-windows\.zip/.test(wf),
       'بستهٔ ویندوز همراه برنامهٔ پنجره‌ای ساخته می‌شود (کنترل منفی)');
     assert.ok(/native-independence-gate\.mjs --expect-fail --windows releases\/payesh-local-windows\.zip/.test(wf),
       'دروازهٔ بومی بستهٔ WebView را رد می‌کند');
-    assert.ok(!/payesh-local-windows\.zip|payesh-setup\.exe/.test(read('.github/workflows/build.yml').split('\n').filter((l) => !/^\s*#/.test(l)).join('\n')),
+    assert.ok(!/payesh-local-windows\.zip|payesh-setup\.exe/.test(read('.github/agent-workflow-reference/build.yml').split('\n').filter((l) => !/^\s*#/.test(l)).join('\n')),
       'build.yml دیگر نسخهٔ WebView ویندوز را منتشر نمی‌کند');
 
     /* ۶) اندروید: صفحهٔ اینترنتی داخل قاب برنامه باز نمی‌شود */
@@ -5837,6 +5850,51 @@ async function waitFor(fn, ms = 15000) {
       console.log('    ' + r.stdout.trim().split('\n').pop());
     });
 
+  /* ── ردیف/FE-01: ارتقای مهندسی فرانت‌اند — قفل ارسال، debounce، کش پایدار، تایپ‌بندی، idempotency ── */
+  await test('FE-01: FormKit + برابری تایپ‌شدهٔ کلاینت/سرور + idempotency + سریع‌کلیک + آفلاین/جداسازی مدرسه + سنجهٔ خام کارایی',
+    async () => {
+      const { spawnSync } = require('child_process');
+      const r1 = spawnSync(process.execPath, [path.join(ROOT, 'tests/fe01-formkit.js')], { encoding: 'utf8', cwd: ROOT, timeout: 60000 });
+      assert.strictEqual(r1.status, 0, 'fe01-formkit: ' + (r1.stdout || '').split('\n').filter(l => /^FAIL|FE01-FORMKIT/.test(l)).join(' | ') + (r1.stderr || ''));
+      const r2 = spawnSync(process.execPath, [path.join(ROOT, 'tests/fe01-typed-parity.js')], { encoding: 'utf8', cwd: ROOT, timeout: 60000 });
+      assert.strictEqual(r2.status, 0, 'fe01-typed-parity: ' + (r2.stdout || '').split('\n').filter(l => /^FAIL|PARITY/.test(l)).join(' | ') + (r2.stderr || ''));
+      const r3 = spawnSync(process.execPath, ['--experimental-sqlite', '--disable-warning=ExperimentalWarning', path.join(ROOT, 'tests/fe01-idempotency.js')], { encoding: 'utf8', cwd: ROOT, timeout: 180000 });
+      assert.strictEqual(r3.status, 0, 'fe01-idempotency: ' + (r3.stdout || '').split('\n').filter(l => /^FAIL|IDEMPOTENCY/.test(l)).join(' | ') + (r3.stderr || ''));
+      const r4 = spawnSync(process.execPath, ['--experimental-sqlite', '--disable-warning=ExperimentalWarning', path.join(ROOT, 'tests/fe01-frontend.js')], { encoding: 'utf8', cwd: ROOT, timeout: 180000 });
+      assert.strictEqual(r4.status, 0, 'fe01-frontend: ' + (r4.stdout || '').split('\n').filter(l => /^FAIL|FRONTEND/.test(l)).join(' | ') + (r4.stderr || ''));
+      const r5 = spawnSync(process.execPath, ['--experimental-sqlite', '--disable-warning=ExperimentalWarning', path.join(ROOT, 'tests/fe01-offline.js')], { encoding: 'utf8', cwd: ROOT, timeout: 120000 });
+      assert.strictEqual(r5.status, 0, 'fe01-offline: ' + (r5.stdout || '').split('\n').filter(l => /^FAIL|OFFLINE/.test(l)).join(' | ') + (r5.stderr || ''));
+      const r6 = spawnSync(process.execPath, ['--experimental-sqlite', '--disable-warning=ExperimentalWarning', path.join(ROOT, 'tests/fe01-metrics.js')], { encoding: 'utf8', cwd: ROOT, timeout: 180000 });
+      assert.strictEqual(r6.status, 0, 'fe01-metrics: ' + (r6.stdout || '').split('\n').filter(l => /^FAIL|METRICS/.test(l)).join(' | ') + (r6.stderr || ''));
+      console.log('    ' + [r1, r2, r3, r4, r5, r6].map(r => r.stdout.trim().split('\n').pop()).join(' · '));
+    });
+
+  /* ── ردیف ۲۲۶: مالکِ وضعیت پایدار وب — قاطی‌شدن اطلاعات چند‌مدرسه‌ای روی یک مبدأ ── */
+  await test('ردیف ۲۲۶: مالکِ وضعیت وب (قرینهٔ DeviceOwner بومی) — صف مدرسهٔ قبلی هرگز به سرور مدرسهٔ تازه نمی‌رود؛ بلاک/تعویض/همان‌مالک؛ مکان‌نماها پاک؛ صندوقچهٔ ماندگار شمرده می‌شود؛ گارد syncNow و flushQueue (۳۰ بررسی)',
+    async () => {
+      const { spawnSync } = require('child_process');
+      const r = spawnSync(process.execPath, [path.join(ROOT, 'tests/web-multi-tenant-226.js')], { encoding: 'utf8', cwd: ROOT, timeout: 120000 });
+      assert.strictEqual(r.status, 0, 'web-multi-tenant-226: ' + (r.stdout || '').split('\n').filter(l => /^FAIL|WEB-MULTI-TENANT/.test(l)).join(' | ') + (r.stderr || ''));
+      console.log('    ' + r.stdout.trim().split('\n').pop());
+    });
+
+  /* ── ردیف ۲۲۷/۲۲۸/۲۲۹: دروازه‌های پذیرش عملکرد — تراکنش کران‌دار push، تجمیع last_seen، پیوند ولی با ایندکس، scope_version کلاینت، میان‌بُر ۳۰۴، تجمیع خبر SSE، کش گزاره ── */
+  await test('ردیف ۲۲۷–۲۲۹: عملکرد — تراکنش کران‌دار push (اتمیِ رکورد/audit/UID، اعلان فقط پس از commit، rollback کامل)، تجمیع ۶۰ثانیه‌ای last_seen، پیوند ولی با ایندکس ref1، scope_version کلاینت با مالکیت وضعیت، میان‌بُر ایمن ۳۰۴ با ETag برابر (مدیر و نقش محدود)، تجمیع ۲۵۰ms خبرهای SSE، کش گزاره و ایندکس MAX (۲۸ بررسی)',
+    async () => {
+      const { spawnSync } = require('child_process');
+      const r = spawnSync(process.execPath, ['--experimental-sqlite', '--disable-warning=ExperimentalWarning', path.join(ROOT, 'tests/push-tx-227.js')], { encoding: 'utf8', cwd: ROOT, timeout: 180000 });
+      assert.strictEqual(r.status, 0, 'push-tx-227: ' + (r.stdout || '').split('\n').filter(l => /^FAIL|PUSH-TX-227/.test(l)).join(' | ') + (r.stderr || ''));
+      console.log('    ' + r.stdout.trim().split('\n').pop());
+    });
+
+  await test('ردیف ۲۳۰: ممیزی مستقل عملکرد، دوام retry، جداسازی کلید و صف انتشار', () => require('./performance-audit-230.cjs').main());
+  await test('ردیف ۲۳۹-الف: کوتی و ماندگاری بررسی مدیر در مرورگر (سقف حافظه، پرچم خطا، dedupe، تسویه)', () => require('./review-quota-239.js').main());
+  await test('ردیف ۲۳۳: بازبینی امنیت نوشتن کور و آینهٔ عملیات تأییدشده', () => {
+    const { spawnSync } = require('child_process');
+    const r = spawnSync(process.execPath, ['--experimental-sqlite', '--disable-warning=ExperimentalWarning', '--test', path.join(ROOT, 'tests/blind-write-security-233.cjs'), path.join(ROOT, 'tests/mirror-accepted-233.cjs')], { encoding: 'utf8', cwd: ROOT, timeout: 120000 });
+    assert.strictEqual(r.status, 0, (r.stdout || '') + (r.stderr || ''));
+  });
+
   /* ── ردیف ۱۵۲: پشتیبانی — پیام و گزارش مشکل کاربران به مالک (سرور مدرسه ← صندوقچه ← پنل مالک) ── */
   await test('ردیف ۱۵۲: پشتیبانی — تیکت مهرشده در صندوقچه، صف ارسال بی‌گم‌شدن، ادغام پاسخ مالک، پیش از دروازهٔ اشتراک (۶ بررسی)',
     async () => {
@@ -6181,6 +6239,18 @@ async function waitFor(fn, ms = 15000) {
       console.log('    ' + r.stdout.trim().split('\n').pop());
     });
 
+  await test('Headless updater: no web UI, server library updates, downgrade blocked', async () => {
+    const { spawnSync } = require('child_process');
+    const r = spawnSync(process.execPath, [path.join(ROOT, 'tests/headless-update-regression.cjs')], { encoding: 'utf8', cwd: ROOT, timeout: 30000 });
+    assert.strictEqual(r.status, 0, 'headless-update-regression: ' + (r.stderr || '') + (r.stdout || ''));
+    assert.match(r.stdout, /HEADLESS-UPDATE-REGRESSION-OK/);
+  });
+  await test('Headless service upgrade: remove known stale UI, preserve libraries and other files', async () => {
+    const { spawnSync } = require('child_process');
+    const r = spawnSync(process.execPath, [path.join(ROOT, 'tests/data-service-upgrade-safety.cjs')], { encoding: 'utf8', cwd: ROOT, timeout: 30000 });
+    assert.strictEqual(r.status, 0, 'data-service-upgrade-safety: ' + (r.stderr || '') + (r.stdout || ''));
+    assert.match(r.stdout, /DATA-SERVICE-UPGRADE-SAFETY-OK/);
+  });
   /* ── ردیف ۱۷۱: آینهٔ گیت‌هاب — فهرست خالیِ منبع اول، فهرست پرِ منبع بعدی را پنهان نمی‌کند ── */
   await test('ردیف ۱۷۱: آینهٔ فهرست — خالیِ دامنه برنده نیست؛ نخستین فهرست غیرخالی (۵ بررسی)',
     async () => {
@@ -6205,6 +6275,15 @@ async function waitFor(fn, ms = 15000) {
       const { spawnSync } = require('child_process');
       const r = spawnSync(process.execPath, [path.join(ROOT, 'tests/web-client-scripts-170.js')], { encoding: 'utf8', cwd: ROOT });
       assert.strictEqual(r.status, 0, 'web-client-scripts-170: ' + (r.stdout || '') + (r.stderr || ''));
+      console.log('    ' + r.stdout.trim().split('\n').pop());
+    });
+
+  /* ── ردیف ۲۱۲: یک کاربر/یک دانش‌آموز در همهٔ بخش‌ها هم‌خوان می‌ماند (نقش، فهرست، پیوند ولی) ── */
+  await test('ردیف ۲۱۲: ویرایش/حذف یک دانش‌آموز یا ولی در یک بخش، در همهٔ بخش‌ها همان است (فهرست فعال‌ها، ادغام حساب تکراری، پیوند ولی)',
+    async () => {
+      const { spawnSync } = require('child_process');
+      const r = spawnSync(process.execPath, [path.join(ROOT, 'tests/xfeature-user-student-consistency.js')], { encoding: 'utf8', cwd: ROOT });
+      assert.strictEqual(r.status, 0, 'xfeature-user-student-consistency: ' + (r.stdout || '') + (r.stderr || ''));
       console.log('    ' + r.stdout.trim().split('\n').pop());
     });
 
@@ -6411,6 +6490,13 @@ async function waitFor(fn, ms = 15000) {
     console.log('    ' + r.stdout.trim().split('\n').pop());
   });
 
+  await test('ایمنی کلید بکاپ: فایل خراب بازنویسی نمی‌شود، خطای ذخیره آپلود را متوقف می‌کند و ساخت هم‌زمان کلید واحد دارد', async () => {
+    const { spawnSync } = require('child_process');
+    const r = spawnSync(process.execPath, [path.join(ROOT, 'tests/replica-key-safety.cjs')], { encoding: 'utf8', cwd: ROOT, timeout: 60000 });
+    assert.strictEqual(r.status, 0, 'replica-key-safety: ' + (r.stdout || '') + (r.stderr || ''));
+    assert.match(r.stdout, /REPLICA-KEY-SAFETY-OK/);
+  });
+
   /* ── «پایشِ پایش»: ضربان قلب ناوگان سمت مدرسه (fleet-report) ────────────── */
   await test('پایشِ پایش: گزارش‌دهندهٔ ناوگان مدرسه — زمان‌بند، payload فقط شمارش (بدون PII)، نگاشت db_state، fail-soft بدون محیط، تحمل مانیتور خاموش/خراب (۶ بررسی)', async () => {
     const { spawnSync } = require('child_process');
@@ -6440,6 +6526,12 @@ async function waitFor(fn, ms = 15000) {
     assert.strictEqual(r.status, 0, 'owner-fleet-dashboard: ' + (r.stdout || '') + (r.stderr || ''));
     console.log('    ' + r.stdout.trim().split('\n').pop());
   });
+  await test('سلامت ناوگان: دادهٔ قدیمی، پاسخ خارج از ترتیب و خروجی کهنه مردود است', async () => {
+    const { spawnSync } = require('child_process');
+    const r = spawnSync(process.execPath, [path.join(ROOT, 'tests/owner-fleet-health-safety.cjs')], { encoding: 'utf8', cwd: ROOT, timeout: 60000 });
+    assert.strictEqual(r.status, 0, 'owner-fleet-health-safety: ' + (r.stdout || '') + (r.stderr || ''));
+    assert.match(r.stdout, /OWNER-FLEET-HEALTH-SAFETY-OK/);
+  });
   await test('مانیتور: هشدار رکوردهای دارای برچسب شبیه‌سازی', async () => {
     const { spawnSync } = require('child_process');
     const r = spawnSync(process.execPath, ['--experimental-sqlite', '--disable-warning=ExperimentalWarning', path.join(ROOT, 'tests/monitor-simulation.cjs')], { encoding: 'utf8', cwd: ROOT, timeout: 60000 });
@@ -6452,6 +6544,17 @@ async function waitFor(fn, ms = 15000) {
     assert.strictEqual(r.status, 0, 'release-build-stability: ' + (r.stdout || '') + (r.stderr || ''));
     console.log('    ' + r.stdout.trim().split('\n').pop());
   });
+  /* ── ردیف ۲۱۳: یک هویت دانش‌آموز/کاربر در همهٔ امکانات — کلاس و «پایه + رشته» ──
+     اسکوپ دبیر/ولی، نوشتن نمره و حضور با هویت درست، فهرست تازه در pull پس از
+     تغییر عضویت، و همان قاعده در Gateway با RLS و جداسازی مستأجر. */
+  await test('ردیف ۲۱۳: دانش‌آموز/کاربر یک هویت در همهٔ امکانات — اسکوپ «پایه + رشته» در سرور محلی و Gateway، نمره/حضور با هویت درست، فهرست تازه و حذف عضویتی در pull (دبیر، ولی، دانش‌آموز حذف‌شده)، جداسازی مستأجر (۱۵ بررسی)',
+    async () => {
+      const { spawnSync } = require('child_process');
+      const r = spawnSync(process.execPath, ['--experimental-sqlite', '--disable-warning=ExperimentalWarning', path.join(ROOT, 'tests/roster-213.js')], { encoding: 'utf8', cwd: ROOT, timeout: 180000 });
+      assert.strictEqual(r.status, 0, 'roster-213: ' + (r.stdout || '').split('\n').filter(l => /^FAIL|^ROSTER-213/.test(l)).join('\n') + (r.stderr || ''));
+      console.log('    ' + r.stdout.trim().split('\n').pop());
+    });
+
   childExited = true;
   child.kill('SIGTERM');
   await new Promise(r => setTimeout(r, 300));

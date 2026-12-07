@@ -14,8 +14,9 @@ const String appRepo = 'rezaa2544/payesh.local';
 /// شمارهٔ ساخت (CI: `--dart-define=PAYESH_APP_BUILD=<run_number>`)؛ ۰ ⇒ ساخت محلی بدون به‌روزرسانی.
 const int appBuild = int.fromEnvironment('PAYESH_APP_BUILD');
 
-/// دو بخش اول نسخه (همان `version:` در pubspec.yaml).
-const String appVersionBase = '0.2';
+/// نسخهٔ یکپارچهٔ همهٔ نصب‌کننده‌ها (همان `version:` در pubspec.yaml و ریشه‌ی package.json).
+/// از ردیف ۱۹۲ («همه چیز یک نسخه»): نسخه هر جا و برای همه همین است؛ به‌روزرسانی با شمارهٔ ساخت CI سنجیده می‌شود.
+const String appVersionBase = '1.3.9';
 
 const UpdateChannel appChannel = UpdateChannel(
   id: 'app',

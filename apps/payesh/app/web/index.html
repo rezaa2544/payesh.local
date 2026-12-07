@@ -39,6 +39,10 @@
           location.replace(location.pathname + '?host-retry=' + (n + 1) + location.hash);
           return;
         }
+        // نبودن پل فایل هرگز نباید به اجرای برنامه با مخزن موقت مرورگر منجر شود.
+        document.getElementById('payesh-loading').textContent =
+          'ارتباط با فایل‌های برنامه برقرار نشد. برنامه را ببندید و دوباره اجرا کنید.';
+        return;
       }
       var s = document.createElement('script');
       s.src = 'flutter_bootstrap.js';

@@ -1,0 +1,20 @@
+{
+  "schema": 1,
+  "workflow": "devops-assurance",
+  "requiredCheck": "DevOps / required",
+  "maxEvidenceAgeHours": 24,
+  "groups": [
+    "guardrails",
+    "node",
+    "security",
+    "offline",
+    "recovery",
+    "postgres"
+  ],
+  "productionActivation": "authorized-after-1.3.7-completion",
+  "releaseOwner": "project-owner",
+  "reservedRelease": "1.3.7",
+  "versionChangesAllowed": false,
+  "authorizedMaintenanceRelease": "1.3.8",
+  "previousConcurrentReleaseCompleted": "1.3.7"
+}

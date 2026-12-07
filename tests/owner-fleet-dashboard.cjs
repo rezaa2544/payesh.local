@@ -11,7 +11,7 @@ const claims = { typ: 'platform', v: 1, sub: '11111111-1111-4111-8111-1111111111
 const session = 'platform.v1.' + Buffer.from(JSON.stringify(claims)).toString('base64url') + '.test';
 const baseKpi = { schools_total: 2, schools_online: 1, fleet_uptime_pct_24h: 45, students_total: 100, users_active_total: 3, infra_ok: 1, infra_total: 1, alerts_open: 1 };
 const tick = () => new Promise(r => setTimeout(r, 15));
-async function setup(dashboard, report) {
+async function setup(dashboard, report, role = 'platform_owner') {
   const dom = new JSDOM(html, { url: 'http://localhost/', runScripts: 'outside-only' });
   const win = dom.window;
   win.OWNER_PANEL_NO_AUTOBOOT = true;
@@ -32,7 +32,8 @@ async function setup(dashboard, report) {
     return { status: 200, headers: { get: () => 'application/json' }, json: async () => body };
   };
   win.eval(js);
-  const app = win.OwnerPanel.createApp({ document: win.document, window: win, fetch, session });
+  const currentSession = 'platform.v1.' + Buffer.from(JSON.stringify({ ...claims, role })).toString('base64url') + '.test';
+  const app = win.OwnerPanel.createApp({ document: win.document, window: win, fetch, session: currentSession });
   await app.start(); await tick();
   return { win, doc: win.document, app, setReport: r => { reportBody = r; }, timer: () => timer, expire: () => { for (const [id, fn] of timeouts) { timeouts.delete(id); fn(); } }, calls: () => calls, rejectOldSession: () => resolveUnauthorized(), close: () => dom.window.close() };
 }
@@ -49,6 +50,16 @@ async function setup(dashboard, report) {
     x.rejectOldSession(); await tick();
     assert.ok(x.app.session, 'new session was cleared by an old request');
     x.close();
+  });
+  await test('اپراتور و پشتیبان در داشبورد به ناوگان اختصاصی مالک دسترسی نمی‌زنند', async () => {
+    for (const role of ['platform_operator', 'platform_support']) {
+      const x = await setup(active, valid(), role);
+      assert.equal(x.calls(), 0); assert.equal(x.doc.querySelector('#dash-fleet'), null);
+      await x.app.show('health'); await tick();
+      assert.equal(x.calls(), 0, 'non-owner health page must not request fleet data');
+      assert.equal(x.doc.querySelector('[data-action="fleet-refresh"]'), null);
+      x.close();
+    }
   });
   await test('داشبورد خالی هم پایش واقعی را نشان می‌دهد', async () => {
     const x = await setup(zero, valid());
@@ -115,5 +126,5 @@ async function setup(dashboard, report) {
     x.timer()(); await tick(); assert.notEqual(x.doc.querySelector('[data-metric="fleet-online"]').textContent, first);
     assert.ok(x.calls() >= 2); await x.app.show('plans'); assert.equal(x.timer(), null); x.close();
   });
-  console.log('TOTAL ' + passed + '/13');
+  console.log('TOTAL ' + passed + '/14');
 })().catch(e => { console.error(e.stack || e); process.exitCode = 1; });

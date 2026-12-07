@@ -64,3 +64,6 @@ payesh-backup.private.key
 
 # row 173: Docker simulation output
 tools/sim/out/
+
+# تصاویر تشخیصی موقت Flutter؛ تصاویر مرجع بازبینی‌شده در goldens باقی می‌مانند
+apps/payesh/**/test/failures/

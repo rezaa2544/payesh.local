@@ -303,7 +303,7 @@ class StatusBadge extends StatelessWidget {
   Widget build(BuildContext context) {
     final tk = context.tokens;
     final (fg, bg) = tk.tone(tone);
-    if (tk.isMinimal) {
+    if (tk.isDesign2) {
       // Row 180 (design 2): an outlined pill — 6px dot in the status colour, ink2 text.
       return Semantics(
         container: true,
@@ -395,7 +395,7 @@ class PayeshSection extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final t = Theme.of(context).textTheme;
-    final minimal = context.tokens.isMinimal;
+    final minimal = context.tokens.isDesign2;
     return Card(
       child: Padding(
         padding: minimal
@@ -462,7 +462,7 @@ class StatTile extends StatelessWidget {
     final tk = context.tokens;
     final (fg, bg) = tk.tone(tone);
     final t = Theme.of(context).textTheme;
-    if (tk.isMinimal) {
+    if (tk.isDesign2) {
       // Row 180 (design 2) KPI: label 12.5 muted, value 26 w700 (tabular), the outlined icon
       // 16 muted in the corner; no coloured icon box.
       return Semantics(
@@ -685,7 +685,7 @@ class NabdHeroCard extends StatelessWidget {
   Widget build(BuildContext context) {
     final tk = context.tokens;
     // Row 179 «مینیمال»: a flat card with a hairline border — no wash, no glow.
-    final flat = tk.isMinimal;
+    final flat = tk.isDesign2;
     return Container(
       constraints: const BoxConstraints(minHeight: 150),
       clipBehavior: Clip.antiAlias,

@@ -122,6 +122,33 @@ void main() {
     expect(tester.takeException(), isNull);
     await tester.pumpWidget(const SizedBox());
   });
+  testWidgets('fresh report expires without waiting for refresh', (
+    tester,
+  ) async {
+    var clock = now;
+    final http = _FakeHttp()..body = _report(now, online: 2, alerts: 0);
+    http.body['generated_at'] = now.millisecondsSinceEpoch - 899500;
+    final api = OwnerApi(
+      origin: Uri.parse('https://example.invalid'),
+      http: http,
+    );
+    await tester.pumpWidget(
+      MaterialApp(
+        home: Scaffold(
+          body: FleetDashboardCard(api: api, now: () => clock),
+        ),
+      ),
+    );
+    await tester.pump();
+    expect(find.byKey(const Key('fleet-dashboard-ok')), findsOneWidget);
+    clock = clock.add(const Duration(milliseconds: 600));
+    await tester.pump(const Duration(milliseconds: 600));
+    await tester.pump();
+    expect(find.byKey(const Key('fleet-dashboard-stale')), findsOneWidget);
+    expect(find.text('بدون هشدار'), findsNothing);
+    expect(http.calls, 1);
+    await tester.pumpWidget(const SizedBox());
+  });
   testWidgets('old timestamp is stale and not green', (tester) async {
     final http = _FakeHttp()
       ..body = _report(

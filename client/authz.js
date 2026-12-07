@@ -116,7 +116,7 @@ function authzDeniedHtml(route) {
 }
 
 const AUTHZ_ROUTE_FA = {
-  home: 'خانه', users: 'کاربران', classes: 'کلاس‌ها', schedule: 'برنامه', reports: 'گزارش‌ها',
+  home: 'خانه', board: 'داشبورد کوییک', users: 'کاربران', classes: 'کلاس‌ها', schedule: 'برنامه', reports: 'گزارش‌ها',
   attendance: 'حضور و غیاب', 'attendance-report': 'حضور و غیاب', grades: 'نمره', students: 'دانش‌آموزان',
   announcements: 'اطلاعیه‌ها', leaves: 'مرخصی', record: 'پرونده', network: 'شبکه',
   cloud: 'حافظهٔ ابری', system: 'سیستم', cqueue: 'صف ارجاع', followup: 'نیازمند پیگیری', health: 'سلامت داده', child: 'فرزند',

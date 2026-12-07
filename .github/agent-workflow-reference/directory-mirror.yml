@@ -34,7 +34,11 @@ jobs:
           # tools/directory-mirror.mjs picks the FIRST NON-EMPTY valid list (row 199 rule):
           # an empty placeholder (e.g. the domain's) must not hide the storage list, or the
           # mirror stays empty forever and phones that only reach GitHub find no server.
-          urls="https://app.payeshschool.ir/payesh/pub/school-servers.json https://payeshschool.ir/payesh/pub/school-servers.json https://s3.ir-central1.arvanstorage.ir/payesh-madrese/payesh/pub/school-servers.json"
+          # The site URL redirects back to this GitHub mirror. Including it here creates a
+          # feedback loop: an old non-empty mirror wins before the fresh storage source.
+          # The app URL returns the SPA, not a directory. If real sources fail, leave the
+          # mirror unchanged rather than re-publishing its own stale contents.
+          urls="https://s3.ir-central1.arvanstorage.ir/payesh-madrese/payesh/pub/school-servers.json"
           if [ -n "$SERV00_DOMAIN" ] || [ -n "$SERV00_USER" ]; then
             D="${SERV00_DOMAIN:-$(echo "$SERV00_USER" | tr 'A-Z' 'a-z').serv00.net}"
             urls="https://$D/payesh/pub/school-servers.json $urls"

@@ -1,0 +1,180 @@
+TAP version 13
+# Subtest: complete synthetic multi-platform stage passes structural gates
+ok 1 - complete synthetic multi-platform stage passes structural gates
+  ---
+  duration_ms: 48.185821
+  ...
+# Subtest: missing owner32 manifest blocks the entire stage
+ok 2 - missing owner32 manifest blocks the entire stage
+  ---
+  duration_ms: 10.696841
+  ...
+# Subtest: missing server installer blocks the entire stage
+ok 3 - missing server installer blocks the entire stage
+  ---
+  duration_ms: 10.645503
+  ...
+# Subtest: missing cloud bundle blocks the entire stage
+ok 4 - missing cloud bundle blocks the entire stage
+  ---
+  duration_ms: 4.676313
+  ...
+# Subtest: missing APK blocks the entire stage
+ok 5 - missing APK blocks the entire stage
+  ---
+  duration_ms: 3.855488
+  ...
+# Subtest: missing web identity blocks the entire stage
+ok 6 - missing web identity blocks the entire stage
+  ---
+  duration_ms: 8.08674
+  ...
+# Subtest: missing checksums blocks the entire stage
+ok 7 - missing checksums blocks the entire stage
+  ---
+  duration_ms: 37.147937
+  ...
+# Subtest: test receipt missing or stale is rejected
+ok 8 - test receipt missing or stale is rejected
+  ---
+  duration_ms: 7.059241
+  ...
+# Subtest: modified tested installer is rejected
+ok 9 - modified tested installer is rejected
+  ---
+  duration_ms: 3.342098
+  ...
+# Subtest: modified test log is rejected
+ok 10 - modified test log is rejected
+  ---
+  duration_ms: 5.235463
+  ...
+# Subtest: missing installed-app gate marker is rejected even when log hash matches
+ok 11 - missing installed-app gate marker is rejected even when log hash matches
+  ---
+  duration_ms: 3.247377
+  ...
+# Subtest: corrupt blob is rejected
+ok 12 - corrupt blob is rejected
+  ---
+  duration_ms: 9.27019
+  ...
+# Subtest: all web assets must be bound to the tested tree
+ok 13 - all web assets must be bound to the tested tree
+  ---
+  duration_ms: 6.082241
+  ...
+# Subtest: low and Android-overflow build numbers are rejected
+ok 14 - low and Android-overflow build numbers are rejected
+  ---
+  duration_ms: 3.721777
+  ...
+# Subtest: symlink and parent escape are rejected
+ok 15 - symlink and parent escape are rejected
+  ---
+  duration_ms: 3.121571
+  ...
+# Subtest: version ordering is numeric, not lexical
+ok 16 - version ordering is numeric, not lexical
+  ---
+  duration_ms: 0.226023
+  ...
+# Subtest: all data before manifests; web deployment required; final read-back
+ok 17 - all data before manifests; web deployment required; final read-back
+  ---
+  duration_ms: 14.3815
+  ...
+# Subtest: non-increasing live build causes ZERO writes
+ok 18 - non-increasing live build causes ZERO writes
+  ---
+  duration_ms: 6.131542
+  ...
+# Subtest: missing web publisher causes ZERO writes
+ok 19 - missing web publisher causes ZERO writes
+  ---
+  duration_ms: 6.92989
+  ...
+# Subtest: failed web publish never advances native manifest pointers
+ok 20 - failed web publish never advances native manifest pointers
+  ---
+  duration_ms: 6.718045
+  ...
+# Subtest: GitHub client refuses Actions endpoint and untrusted credential destination
+ok 21 - GitHub client refuses Actions endpoint and untrusted credential destination
+  ---
+  duration_ms: 0.295913
+  ...
+# Subtest: public read-back mismatch is fatal
+ok 22 - public read-back mismatch is fatal
+  ---
+  duration_ms: 0.34226
+  ...
+# Subtest: version synchronization is clean and no Actions workflow is active
+ok 23 - version synchronization is clean and no Actions workflow is active
+  ---
+  duration_ms: 4.472122
+  ...
+# Subtest: agent publisher covers every current public installer/portable/checksum link
+ok 24 - agent publisher covers every current public installer/portable/checksum link
+  ---
+  duration_ms: 5.877608
+  ...
+# Subtest: sync-version refuses execution in Actions before doing any work
+ok 25 - sync-version refuses execution in Actions before doing any work
+  ---
+  duration_ms: 37.019944
+  ...
+# Subtest: agent-release refuses execution in Actions before doing any work
+ok 26 - agent-release refuses execution in Actions before doing any work
+  ---
+  duration_ms: 42.596241
+  ...
+# Subtest: init-stage refuses execution in Actions before doing any work
+ok 27 - init-stage refuses execution in Actions before doing any work
+  ---
+  duration_ms: 44.027067
+  ...
+# Subtest: build-client refuses execution in Actions before doing any work
+ok 28 - build-client refuses execution in Actions before doing any work
+  ---
+  duration_ms: 42.064529
+  ...
+# Subtest: record-test refuses execution in Actions before doing any work
+ok 29 - record-test refuses execution in Actions before doing any work
+  ---
+  duration_ms: 42.462377
+  ...
+# Subtest: assemble-stage refuses execution in Actions before doing any work
+ok 30 - assemble-stage refuses execution in Actions before doing any work
+  ---
+  duration_ms: 46.730224
+  ...
+# Subtest: publish-pages refuses execution in Actions before doing any work
+ok 31 - publish-pages refuses execution in Actions before doing any work
+  ---
+  duration_ms: 40.223674
+  ...
+# Subtest: Windows tool launch uses encoded PowerShell and literal argument escaping
+ok 32 - Windows tool launch uses encoded PowerShell and literal argument escaping
+  ---
+  duration_ms: 0.503163
+  ...
+# Subtest: direct process wrapper preserves stdout and exit status
+ok 33 - direct process wrapper preserves stdout and exit status
+  ---
+  duration_ms: 29.832465
+  ...
+# Subtest: an interrupted publication can resume only with identical same-build manifests
+ok 34 - an interrupted publication can resume only with identical same-build manifests
+  ---
+  duration_ms: 6.064903
+  ...
+1..34
+# tests 34
+# suites 0
+# pass 34
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 675.80059

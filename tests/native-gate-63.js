@@ -3,7 +3,7 @@
    Run: node tests/native-gate-63.js
    Synthetic packages (built with the gate's own buildDex/buildZip writers) prove each rule fires
    and that a clean bundle passes; the frozen 0.9.2 Windows release (install/legacy-webview-fixtures/) must FAIL (negative control).
-   Real CI build output is checked separately in .github/workflows/native-client.yml. */
+   Real CI build output is checked separately in .github/agent-workflow-reference/native-client.yml. */
 const fs = require('fs');
 const os = require('os');
 const path = require('path');

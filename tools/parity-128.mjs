@@ -32,8 +32,10 @@ export function extract(read) {
   const app = read('client/app.js');
   const sched = read('client/schedule.js');
   for (const m of pages.matchAll(/^PAGES(?:\.([a-z]+)|\['([a-z-]+)'\]) *=/gm)) out.add('page:' + (m[1] || m[2]));
-  // nav routes (navConfig) — a route can be served outside PAGES (health → diag.js)
-  const nav = pages.slice(pages.indexOf('function navConfig'), pages.indexOf('function updateBarHtml'));
+  // nav routes (navConfig) — a route can be served outside PAGES (health → diag.js).
+  // Row UI-QUICK: the grouped nav lives in NAV_GROUPS (defined before navConfig) — include it.
+  const navFrom = pages.includes('const NAV_GROUPS') ? pages.indexOf('const NAV_GROUPS') : pages.indexOf('function navConfig');
+  const nav = pages.slice(navFrom, pages.indexOf('function updateBarHtml'));
   for (const m of nav.matchAll(/\['([a-z-]+)', '[^']*', '[^']*'\]/g)) out.add('page:' + m[1]);
   // routes handled directly by app.js (scan page before sign-in)
   for (const m of app.matchAll(/S\.route === '([a-z-]+)' && typeof window\.render[A-Z]/g)) out.add('page:' + m[1]);

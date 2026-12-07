@@ -605,6 +605,13 @@ async function api(req, res, url, ip) {
         try { const v = s3mem.usingMeta(store).get(); return !!(v.endpoint && v.bucket && v.accessKey && v.secret); }
         catch (e) { return false; }
       })(),
+      /* ردیف ۲۳۹-ج: صف انتشار برون‌مرزی — شمار jobs، سقف و مقصد گیرکرده.
+         destination_changed ⇒ مدیر باید پیکربندی قبلی را برگرداند یا آگاهانه
+         تصمیم بگیرد؛ هیچ حذف خاموشی انجام نمی‌شود (backpressure fail-closed است). */
+      mirror_queue: (() => {
+        try { const st = require('./mirror-delivery').status(store); return st; }
+        catch (e) { return { jobs: null, error: 'status_unavailable' }; }
+      })(),
     });
   }
 
@@ -1138,7 +1145,12 @@ async function api(req, res, url, ip) {
       const keep = (asked.length ? asked : schools.FREE_CORE_READ).filter(x => schools.FREE_CORE_READ.includes(x));
       cols = keep.length ? keep.join(',') : '-';
     }
-    const out = sync.pull(store, actor, { since: q.get('since'), since_seq: q.get('since_seq'), since_id: q.get('since_id'), collections: cols });
+    const out = sync.pull(store, actor, {
+      since: q.get('since'), since_seq: q.get('since_seq'), since_id: q.get('since_id'),
+      collections: cols,
+      /* ردیف ۲۱۳: دستگاه می‌گوید کدام نسخهٔ عضویت را دارد (اختیاری) */
+      scope_version: q.get('scope_version'),
+    });
     /* ردیف ۴۲: درخواست بدون تغییر ⇒ ۳۰۴ با بدنهٔ خالی. مکان‌نمای مرکب
        (since, since_id) بخشی از ETag است، پس ۳۰۴ هرگز دادهٔ جامانده را
        پنهان نمی‌کند. */
@@ -1175,18 +1187,9 @@ async function api(req, res, url, ip) {
     const out = sync.push(store, actor, body, ctx);
     /* قرارداد Sync v1: خطای سطح درخواست همیشه 4xx است، نه 200 با ok:false */
     if (!out || !out.ok) return json(out || { ok: false, error: 'write_failed' }, 400);
-    /* ثبت‌های تازه در صندوقچهٔ ابری آینه می‌شوند تا اگر «مدرسه» دستگاهی
-       دیگر باشد، همان‌ها را هم ببیند. خطای ابر هرگز جلوی ثبت را نمی‌گیرد.
-       ردیف ۲۱۲: یک پاکت امضاشده به ازای هر همگام‌سازی (نه یک فایل به ازای هر ردیف). */
-    if (out && out.ok && (out.applied || []).length) {
-      const okUids = new Set((out.applied || []).map(a => a.uid));
-      const fresh = (Array.isArray(body && body.ops) ? body.ops : []).filter(op => okUids.has(String(op && op.uid || '')));
-      if (fresh.length) {
-        outbox.mirror(store, actor, fresh, ctx)
-          .then(m => { if (m && m.count) console.log('[outbox] ' + m.count + ' ثبت در صندوقچه آینه شد'); })
-          .catch(() => { /* ابر در دسترس نیست — داده روی همین دستگاه محفوظ است */ });
-      }
-    }
+    // The payload was durably queued inside sync.push's data transaction.
+    // A failed PUT or process crash leaves the same signed file queued for retry.
+    require('./mirror-delivery').flush(store).catch(() => {});
     return json(out);
   }
 
@@ -2009,7 +2012,9 @@ async function api(req, res, url, ip) {
   }
   if (p === '/api/admin/replica/key' && m === 'GET') {
     if (actor.role !== 'manager') return json({ ok: false, error: 'forbidden' }, 403);
-    const k = replicaPush.exportKey(DATA_DIR);
+    let k;
+    try { k = replicaPush.exportKey(DATA_DIR); }
+    catch (e) { return json({ ok: false, error: 'replica_key_unavailable' }, 400); }
     store.audit({ role: actor.role, action: 'replica_key_export', collection: 'users', after: { fingerprint: k.fingerprint } });
     return json({ ok: true, v: k.v, key: k.key, created_at: k.created_at, fingerprint: k.fingerprint, note: 'این کلید را در جای امنی (مثل مدیر‌رمز) نگه دارید؛ بدون آن، بازیابی از مقصد برون‌مرزی ممکن نیست. این کلید هرگز به جایی ارسال نمی‌شود.' });
   }
@@ -2822,6 +2827,7 @@ if (process.env.PAYESH_CLOUD_AUTO !== '0') {
 /* ── صندوقچهٔ آفلاین: اولین دستگاهی که روشن شود، ثبت‌های بقیه را اعمال می‌کند ── */
 if (process.env.PAYESH_OUTBOX_AUTO !== '0') {
   outbox.start(store, { everyMs: Number(process.env.PAYESH_OUTBOX_EVERY_MS || 3 * 60_000) });
+  require('./mirror-delivery').start(store);
 }
 
 /* ── راه‌اندازی مجدد خودکار پس از آپدیت ───────────────────────────── */

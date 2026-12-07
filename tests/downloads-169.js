@@ -92,7 +92,7 @@ const RULES = {
   },
   workflow(f) {
     const w = f.page;
-    assert(w, 'no .github/workflows/downloads-page.yml');
+    assert(w, 'no .github/agent-workflow-reference/downloads-page.yml');
     for (const p of ['school-native-publish', 'owner-native-publish', 'build-and-release', 'win32-publish']) assert(new RegExp(`workflows:\\s*\\[[^\\]]*\\b${p}\\b`).test(w), 'not triggered by ' + p);
     assert(/conclusion == 'success'/.test(w), 'must run only after a successful publisher');
     assert(/downloads\.mjs --check/.test(w), 'README block not checked');
@@ -107,13 +107,13 @@ const RULES = {
 };
 
 function files(over = {}) {
-  const page = path.join(ROOT, '.github/workflows/downloads-page.yml');
-  const w32 = path.join(ROOT, '.github/workflows/win32-publish.yml');
+  const page = path.join(ROOT, '.github/agent-workflow-reference/downloads-page.yml');
+  const w32 = path.join(ROOT, '.github/agent-workflow-reference/win32-publish.yml');
   return {
     readme: read('README.md'),
-    school: read('.github/workflows/school-native-publish.yml'),
-    owner: read('.github/workflows/owner-native-publish.yml'),
-    cloud: read('.github/workflows/build.yml'),
+    school: read('.github/agent-workflow-reference/school-native-publish.yml'),
+    owner: read('.github/agent-workflow-reference/owner-native-publish.yml'),
+    cloud: read('.github/agent-workflow-reference/build.yml'),
     win32: fs.existsSync(w32) ? fs.readFileSync(w32, 'utf8') : null,
     page: fs.existsSync(page) ? fs.readFileSync(page, 'utf8') : null,
     ...over,

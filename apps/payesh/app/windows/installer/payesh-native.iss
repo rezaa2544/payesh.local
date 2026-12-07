@@ -8,7 +8,7 @@
 ;  Separate from installer/payesh.iss (legacy school app) and the owner panel:
 ;  own AppId, own folder, per-user install without UAC.
 ;  Build (repo root):
-;    ISCC.exe /DAppVersion=0.1.0 apps\payesh\app\windows\installer\payesh-native.iss
+;    ISCC.exe /DAppVersion=1.2.0 apps\payesh\app\windows\installer\payesh-native.iss
 ;  Output: native-out\payesh-native-setup.exe
 ;  Signing: this script never signs. CI signs with Authenticode ONLY when the
 ;  optional secrets PAYESH_WIN_PFX_B64 / PAYESH_WIN_PFX_PASS exist (owner).

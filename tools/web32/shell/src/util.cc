@@ -105,6 +105,10 @@ void CopyShellLogToDesktop() {
   CopyFileW(ShellLogFilePath().c_str(), dst.c_str(), FALSE);
 }
 
+static bool g_force_single_process = false;
+void PayeshSetForceSingleProcess() { g_force_single_process = true; }
+bool PayeshForceSingleProcess() { return g_force_single_process; }
+
 void ShellLog(const std::wstring& line) {
   const std::wstring& path = ShellLogFilePath();
   WIN32_FILE_ATTRIBUTE_DATA fa;

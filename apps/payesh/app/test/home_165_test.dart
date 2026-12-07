@@ -106,10 +106,13 @@ void main() {
       expect(find.text('کار روزانه'), findsNothing);
       expect(find.byKey(const Key('pulse-page-home')), findsOneWidget);
       expect(find.byKey(const Key('dash-topbar')), findsOneWidget);
-      // row 180 design 2: four pages and «بیشتر» on a phone
+      // The removed board must never return; classes is back in the four main slots.
+      expect(navOf('board'), findsNothing);
       for (final k in ['home', 'users', 'followup', 'classes', 'more']) {
         expect(navOf(k), findsOneWidget, reason: k);
       }
+      await revealNav(tester, 'more');
+      expect(navOf('board'), findsNothing);
       expect(find.text('sync-v1'), findsNothing);
       expect(find.text('نسخهٔ بومی پایش'), findsNothing);
       expect(find.byKey(const Key('home-footer')), findsNothing);

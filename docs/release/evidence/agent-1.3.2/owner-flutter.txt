@@ -1,0 +1,460 @@
+Resolving dependencies in `/home/user/payesh-investigation/apps/payesh`...
+Downloading packages...
+  _fe_analyzer_shared 103.0.0 (111.0.0 available)
+  analyzer 13.3.0 (14.7.0 available)
+  cli_util 0.6.0 (0.6.2 available)
+  coverage 1.16.0 (1.16.2 available)
+  material_color_utilities 0.13.0 (0.13.1 available)
+  package_config 2.2.0 (3.0.0 available)
+  shelf_packages_handler 3.0.2 (3.0.3 available)
+  shelf_static 1.2.0 (1.2.1 available)
+  sqlite3 3.9.1 (3.9.2 available)
+  test 1.31.1 (1.33.0 available)
+  test_api 0.7.12 (0.7.15 available)
+  test_core 0.6.18 (0.6.21 available)
+Got dependencies in `/home/user/payesh-investigation/apps/payesh`!
+12 packages have newer versions incompatible with dependency constraints.
+Try `flutter pub outdated` for more information.
+00:00 +0: loading /home/user/payesh-investigation/apps/payesh/owner/test/fleet_dashboard_card_test.dart
+00:00 +0: /home/user/payesh-investigation/apps/payesh/owner/test/fleet_dashboard_card_test.dart: reachable report and simulation label show true counts
+00:00 +1: /home/user/payesh-investigation/apps/payesh/owner/test/fleet_dashboard_card_test.dart: unconfigured and unreachable never display old data
+00:00 +2: /home/user/payesh-investigation/apps/payesh/owner/test/fleet_dashboard_card_test.dart: missing and contradictory data cannot produce healthy badge
+00:00 +3: /home/user/payesh-investigation/apps/payesh/owner/test/fleet_dashboard_card_test.dart: fresh report expires without waiting for refresh
+00:00 +4: /home/user/payesh-investigation/apps/payesh/owner/test/fleet_dashboard_card_test.dart: old timestamp is stale and not green
+00:00 +5: /home/user/payesh-investigation/apps/payesh/owner/test/fleet_dashboard_card_test.dart: timeout hides last data, later retry recovers, dispose clears timer
+00:00 +6: loading /home/user/payesh-investigation/apps/payesh/owner/test/resilience_test.dart
+00:02 +6: /home/user/payesh-investigation/apps/payesh/owner/test/resilience_test.dart: سیاست تلاش دوباره فاصلهٔ نمایی با لرزش و سقف
+00:02 +7: /home/user/payesh-investigation/apps/payesh/owner/test/resilience_test.dart: سیاست تلاش دوباره خطای گذرا ⇒ دوباره؛ غیرگذرا ⇒ فوری؛ تمام شدن تلاش‌ها ⇒ همان خطا
+00:02 +8: /home/user/payesh-investigation/apps/payesh/owner/test/resilience_test.dart: سیاست تلاش دوباره دسته‌بندی خطاها
+00:02 +9: /home/user/payesh-investigation/apps/payesh/owner/test/resilience_test.dart: آدرس‌های جایگزین آروان: .ir/.com و نام قدیمی/جدید ناحیه؛ بقیه هیچ
+00:02 +10: /home/user/payesh-investigation/apps/payesh/owner/test/resilience_test.dart: آدرس‌های جایگزین ترتیب: آخرین آدرس سالم اول
+00:02 +11: /home/user/payesh-investigation/apps/payesh/owner/test/resilience_test.dart: s3Request پایدار قطع لحظه‌ای ⇒ با اتصال تازه دوباره و موفق
+00:02 +12: /home/user/payesh-investigation/apps/payesh/owner/test/resilience_test.dart: s3Request پایدار ۵۰۳ گذرا ⇒ دوباره؛ ۵۰۳ پیاپی ⇒ پیام فارسی با کد
+00:02 +13: /home/user/payesh-investigation/apps/payesh/owner/test/resilience_test.dart: s3Request پایدار ۴۰۳ ⇒ بدون تلاش دوباره
+00:02 +14: /home/user/payesh-investigation/apps/payesh/owner/test/resilience_test.dart: s3Request پایدار آدرس تنظیم‌شده در دسترس نیست ⇒ جایگزین؛ دفعهٔ بعد اول همان (بدون تغییر دستی آدرس)
+00:02 +15: /home/user/payesh-investigation/apps/payesh/owner/test/resilience_test.dart: s3Request پایدار همه در دسترس نیستند ⇒ پیام خطای شبکه (نه پاسخ یک جایگزین)
+00:02 +16: /home/user/payesh-investigation/apps/payesh/owner/test/resilience_test.dart: s3Request پایدار گواهی نامعتبر ⇒ همان آدرس دوباره امتحان نمی‌شود، جایگزین بله
+00:02 +17: /home/user/payesh-investigation/apps/payesh/owner/test/resilience_test.dart: IoS3Transport (اتصال واقعی) اتصال قطع‌شده ⇒ اتصال تازه و موفق
+00:02 +18: /home/user/payesh-investigation/apps/payesh/owner/test/resilience_test.dart: IoS3Transport (اتصال واقعی) DNS جواب نمی‌دهد ⇒ آخرین IP سالمِ همان میزبان
+00:02 +19: /home/user/payesh-investigation/apps/payesh/owner/test/resilience_test.dart: IoS3Transport (اتصال واقعی) https با IP شناخته‌شده: SNI و بررسی گواهی با همان نام میزبان
+00:02 +20: /home/user/payesh-investigation/apps/payesh/owner/test/resilience_test.dart: سنجش دیتابیس و وصل شدن خودکار LocalPlatform.probe: قطع ⇒ error، وصل ⇒ synced؛ هر سنجش اعلام می‌شود
+00:02 +21: /home/user/payesh-investigation/apps/payesh/owner/test/resilience_test.dart: سنجش دیتابیس و وصل شدن خودکار سنجش کُند صفحه‌ها را منتظر نمی‌گذارد؛ هنگام قطعی، خواندن‌ها فوری از همین دستگاه
+00:02 +22: /home/user/payesh-investigation/apps/payesh/owner/test/resilience_test.dart: سنجش دیتابیس و وصل شدن خودکار DbMonitor: قطع ⇒ تلاش با فاصلهٔ رو به افزایش؛ وصل ⇒ دوره‌ای
+00:03 +23: /home/user/payesh-investigation/apps/payesh/owner/test/resilience_test.dart: سنجش دیتابیس و وصل شدن خودکار DbMonitor بدون start: فقط با لمس (بدون زمان‌سنج)
+00:03 +24: /home/user/payesh-investigation/apps/payesh/owner/test/resilience_test.dart: سنجش دیتابیس و وصل شدن خودکار چراغ دیتابیس: یک چراغ بزرگ با نوشتهٔ «دیتابیس»؛ لمس ⇒ سنجش دوباره
+00:03 +25: /home/user/payesh-investigation/apps/payesh/owner/test/resilience_test.dart: نسخه نسخهٔ نمایشی = نسخهٔ یکپارچهٔ pubspec (سه‌بخشی)
+00:03 +26: /home/user/payesh-investigation/apps/payesh/owner/test/resilience_test.dart: نسخه CI نسخهٔ تکی را از package.json ریشه می‌خواند (build-name + نصب‌کننده)
+00:03 +27: loading /home/user/payesh-investigation/apps/payesh/owner/test/helper_v2_test.dart
+00:04 +27: /home/user/payesh-investigation/apps/payesh/owner/test/helper_v2_test.dart: v2 presence defaults: v1 plain => owner/internal-compatible
+00:04 +28: /home/user/payesh-investigation/apps/payesh/owner/test/helper_v2_test.dart: v2 presence parses cls/caps/school_id (row 210 unified view)
+00:04 +29: /home/user/payesh-investigation/apps/payesh/owner/test/helper_v2_test.dart: queue status counts pending/leased/done/stuck (row 210)
+00:04 +30: /home/user/payesh-investigation/apps/payesh/owner/test/helper_v2_test.dart: revoked marker plain roundtrip (row 209)
+00:04 +31: /home/user/payesh-investigation/apps/payesh/owner/test/helper_v2_test.dart: school token matches Node schoolToken shape and verifies
+00:04 +32: /home/user/payesh-investigation/apps/payesh/owner/test/helper_v2_test.dart: poll_eta vectors: Dart pollEtaAt == Node pollEta
+00:04 +33: /home/user/payesh-investigation/apps/payesh/owner/test/helper_v2_test.dart: presence toPlain advertises poll_ms/accepting; v1 shape kept without them
+00:04 +34: loading /home/user/payesh-investigation/apps/payesh/owner/test/local_mode_test.dart
+00:06 +34: /home/user/payesh-investigation/apps/payesh/owner/test/local_mode_test.dart: (setUpAll)
+00:06 +34: /home/user/payesh-investigation/apps/payesh/owner/test/local_mode_test.dart: PBKDF2 / local account PBKDF2-HMAC-SHA256 matches published vectors
+00:06 +35: /home/user/payesh-investigation/apps/payesh/owner/test/local_mode_test.dart: PBKDF2 / local account record verifies only the exact id + password + code; never stores them
+00:06 +36: /home/user/payesh-investigation/apps/payesh/owner/test/local_mode_test.dart: PBKDF2 / local account form validation (Persian messages)
+00:06 +37: /home/user/payesh-investigation/apps/payesh/owner/test/local_mode_test.dart: PBKDF2 / local account LocalAuth: create, login, lock after 5 failures, unlock after 30 s
+00:06 +38: /home/user/payesh-investigation/apps/payesh/owner/test/local_mode_test.dart: S3 endpoint + SigV4 + connection test endpoint normalization and region
+00:06 +39: /home/user/payesh-investigation/apps/payesh/owner/test/local_mode_test.dart: S3 endpoint + SigV4 + connection test SigV4 matches botocore (official AWS SDK) byte-for-byte
+00:06 +40: /home/user/payesh-investigation/apps/payesh/owner/test/local_mode_test.dart: S3 endpoint + SigV4 + connection test 200 ⇒ bucket list; request is signed for ir-central1
+00:06 +41: /home/user/payesh-investigation/apps/payesh/owner/test/local_mode_test.dart: S3 endpoint + SigV4 + connection test server error codes ⇒ Persian messages
+00:06 +42: /home/user/payesh-investigation/apps/payesh/owner/test/local_mode_test.dart: S3 endpoint + SigV4 + connection test wrong region hint ⇒ one retry with the region the server names
+00:06 +43: /home/user/payesh-investigation/apps/payesh/owner/test/local_mode_test.dart: S3 endpoint + SigV4 + connection test settings round-trip through the secure store; form validation
+00:06 +44: /home/user/payesh-investigation/apps/payesh/owner/test/local_mode_test.dart: S3 endpoint + SigV4 + connection test IoS3Transport talks real HTTP (loopback server)
+00:06 +45: /home/user/payesh-investigation/apps/payesh/owner/test/local_mode_test.dart: platform secure stores ChannelSecureStore uses secureRead/Write/Delete; errors fail closed
+00:06 +46: /home/user/payesh-investigation/apps/payesh/owner/test/local_mode_test.dart: platform secure stores DevFileSecureStore (developer machines only)
+00:06 +47: /home/user/payesh-investigation/apps/payesh/owner/test/local_mode_test.dart: app: offline login ⇒ whole app; settings inside; session until «خروج» first run: one password field, empty code ⇒ whole app opens
+01:11 +48: /home/user/payesh-investigation/apps/payesh/owner/test/local_mode_test.dart: app: offline login ⇒ whole app; settings inside; session until «خروج» top bar: version + update light; one DB light at the far left, always visible; tap ⇒ re-check
+01:15 +49: /home/user/payesh-investigation/apps/payesh/owner/test/local_mode_test.dart: app: offline login ⇒ whole app; settings inside; session until «خروج» no platform server: schools, plans, health work on this device and survive restart
+02:13 +50: /home/user/payesh-investigation/apps/payesh/owner/test/local_mode_test.dart: app: offline login ⇒ whole app; settings inside; session until «خروج» every section opens without a platform server (no database)
+02:14 +51: /home/user/payesh-investigation/apps/payesh/owner/test/local_mode_test.dart: app: offline login ⇒ whole app; settings inside; session until «خروج» every section opens without a platform server (database set but unreachable)
+02:15 +52: /home/user/payesh-investigation/apps/payesh/owner/test/local_mode_test.dart: app: offline login ⇒ whole app; settings inside; session until «خروج» stays signed in after restart until «خروج»
+02:16 +53: /home/user/payesh-investigation/apps/payesh/owner/test/local_mode_test.dart: app: offline login ⇒ whole app; settings inside; session until «خروج» settings: database validate, test+save (buckets), reload, clear
+02:17 +54: /home/user/payesh-investigation/apps/payesh/owner/test/local_mode_test.dart: app: offline login ⇒ whole app; settings inside; session until «خروج» settings: pasted bucket URL, change of database tells the old bucket too, followers list; NEG publish failure and no bucket
+02:18 +55: /home/user/payesh-investigation/apps/payesh/owner/test/local_mode_test.dart: app: offline login ⇒ whole app; settings inside; session until «خروج» settings: followers — none yet; listing error
+02:19 +56: /home/user/payesh-investigation/apps/payesh/owner/test/local_mode_test.dart: app: offline login ⇒ whole app; settings inside; session until «خروج» settings: test only (no save), empty bucket list
+02:19 +57: /home/user/payesh-investigation/apps/payesh/owner/test/local_mode_test.dart: app: offline login ⇒ whole app; settings inside; session until «خروج» settings: platform server origin + server login, kept after restart
+02:21 +58: /home/user/payesh-investigation/apps/payesh/owner/test/local_mode_test.dart: app: offline login ⇒ whole app; settings inside; session until «خروج» lockout after 5 wrong attempts; reset wipes account + database
+02:22 +59: /home/user/payesh-investigation/apps/payesh/owner/test/local_mode_test.dart: app: offline login ⇒ whole app; settings inside; session until «خروج» corrupted account record ⇒ fail closed
+02:22 +60: /home/user/payesh-investigation/apps/payesh/owner/test/local_mode_test.dart: app: offline login ⇒ whole app; settings inside; session until «خروج» unreachable secure store ⇒ fail closed; reset failure reported
+02:22 +61: /home/user/payesh-investigation/apps/payesh/owner/test/local_mode_test.dart: app: offline login ⇒ whole app; settings inside; session until «خروج» secure store failures on setup / save / clear / sign-out
+02:23 +62: /home/user/payesh-investigation/apps/payesh/owner/test/local_mode_test.dart: app: offline login ⇒ whole app; settings inside; session until «خروج» unreadable saved database settings ⇒ asks to re-enter
+02:23 +63: /home/user/payesh-investigation/apps/payesh/owner/test/local_mode_test.dart: (tearDownAll)
+02:23 +63: loading /home/user/payesh-investigation/apps/payesh/owner/test/connection_pool_test.dart
+02:23 +63: /home/user/payesh-investigation/apps/payesh/owner/test/connection_pool_test.dart: ۱۰ کار پشت‌سرهم، هر کدام با انتقال تازه ⇒ فقط یک اتصال
+02:23 +64: /home/user/payesh-investigation/apps/payesh/owner/test/connection_pool_test.dart: انتقال‌های با مهلت متفاوت (پشتیبان‌گیری) همان مخزن را دارند
+02:24 +65: /home/user/payesh-investigation/apps/payesh/owner/test/connection_pool_test.dart: reset پس از خطای شبکه ⇒ اتصال تازه، بدون قطع کار دیگران
+02:24 +66: /home/user/payesh-investigation/apps/payesh/owner/test/connection_pool_test.dart: مهلت بیکاری: کمتر از keep-alive آروان (۶۵ ثانیه) و نه ۵ ثانیه
+02:24 +67: /home/user/payesh-investigation/apps/payesh/owner/test/connection_pool_test.dart: زمینهٔ اعتماد پیش‌فرض یک بار ساخته می‌شود
+02:24 +68: /home/user/payesh-investigation/apps/payesh/owner/test/connection_pool_test.dart: اعتماد سفارشی ⇒ اتصال خصوصی که با close بسته می‌شود
+02:24 +69: loading /home/user/payesh-investigation/apps/payesh/owner/test/real_191_test.dart
+02:24 +69: /home/user/payesh-investigation/apps/payesh/owner/test/real_191_test.dart: مصرف واقعی همین برنامه درصد = زمان CPU فرایند ÷ (زمان دیواری × هسته‌ها)
+02:24 +70: /home/user/payesh-investigation/apps/payesh/owner/test/real_191_test.dart: مصرف واقعی همین برنامه /proc/self/stat ⇒ utime+stime به میکروثانیه
+02:24 +71: /home/user/payesh-investigation/apps/payesh/owner/test/real_191_test.dart: مصرف واقعی همین برنامه سقف قطعی: هر تغییر یک بار به سیستم‌عامل؛ بدون سقف ⇒ hard=false
+02:24 +72: /home/user/payesh-investigation/apps/payesh/owner/test/real_191_test.dart: سرویس پردازش کمکی سقف «مقدار پردازش» همان لحظه سقف قطعی سیستم‌عامل می‌شود
+02:24 +73: /home/user/payesh-investigation/apps/payesh/owner/test/real_191_test.dart: سرویس پردازش کمکی «توقف» همین سیستم ⇒ همهٔ کارهای سنگین پس‌زمینه هم متوقف؛ کمک نمی‌کند
+02:24 +74: /home/user/payesh-investigation/apps/payesh/owner/test/real_191_test.dart: ورود زودتر پردازش کمکی p95 ۴۵۰ میلی‌ثانیه (هنوز سبز تا ۵۰۰) ⇒ سیستم کمکی وارد مدار می‌شود
+02:24 +75: /home/user/payesh-investigation/apps/payesh/owner/test/real_191_test.dart: ورود زودتر پردازش کمکی یک خطا در ده درخواست (۱۰٪) ⇒ پیش از قرمز (۲۰٪) کمک می‌آید
+02:24 +76: /home/user/payesh-investigation/apps/payesh/owner/test/real_191_test.dart: ورود زودتر پردازش کمکی قرارداد سرور مدرسه (آستانه‌های پیش‌فرض) دست نخورده است
+02:24 +77: /home/user/payesh-investigation/apps/payesh/owner/test/real_191_test.dart: مسیر مستقیم دیتابیس داخلی IP جعلی تونل و نام کارت‌های تونلی شناخته می‌شوند
+02:24 +78: /home/user/payesh-investigation/apps/payesh/owner/test/real_191_test.dart: مسیر مستقیم دیتابیس داخلی فقط دیتابیس داخلی (.ir)؛ هیچ سرویس خارجی
+02:24 +79: /home/user/payesh-investigation/apps/payesh/owner/test/real_191_test.dart: مسیر مستقیم دیتابیس داخلی VPN روشن ⇒ IP واقعی از DoH و اتصال با مبدأ کارت واقعی؛ کارت مجازیِ بی‌راه رد می‌شود
+02:24 +80: /home/user/payesh-investigation/apps/payesh/owner/test/real_191_test.dart: مسیر مستقیم دیتابیس داخلی VPN خاموش (IP واقعی از DNS سیستم، بی‌کارت تونلی) ⇒ همان مسیر عادی
+02:24 +81: /home/user/payesh-investigation/apps/payesh/owner/test/real_191_test.dart: مسیر مستقیم دیتابیس داخلی مسیر مستقیم نشد ⇒ از راه VPN و ۲ دقیقه بعد دوباره
+02:24 +82: /home/user/payesh-investigation/apps/payesh/owner/test/real_191_test.dart: مسیر مستقیم دیتابیس داخلی رسیدن IP واقعی ⇒ مخزن اتصال‌ها خبر می‌گیرد (اتصال keep-alive ِ VPN تا ابد نمی‌ماند)
+02:24 +83: /home/user/payesh-investigation/apps/payesh/owner/test/real_191_test.dart: مسیر مستقیم دیتابیس داخلی کارت مجازیِ کند جلوی Wi-Fi را نمی‌گیرد (هم‌زمان امتحان می‌شوند)
+02:24 +84: /home/user/payesh-investigation/apps/payesh/owner/test/real_191_test.dart: مسیر مستقیم دیتابیس داخلی پاسخ dns-json ⇒ نشانی‌های A و کمترین TTL
+02:24 +85: loading /home/user/payesh-investigation/apps/payesh/owner/test/flow_185_test.dart
+02:25 +85: /home/user/payesh-investigation/apps/payesh/owner/test/flow_185_test.dart: O185-01 «اپراتورها و مجوز» on a Windows window: small sections side by side, the users table full width
+02:27 +86: /home/user/payesh-investigation/apps/payesh/owner/test/flow_185_test.dart: O185-02 a phone keeps one column (NEG: no squeeze)
+02:28 +87: /home/user/payesh-investigation/apps/payesh/owner/test/flow_185_test.dart: O185-03 a section with a 4+ column table is wide, a short list is not
+02:28 +88: loading /home/user/payesh-investigation/apps/payesh/owner/test/auth_settings_test.dart
+02:28 +88: /home/user/payesh-investigation/apps/payesh/owner/test/auth_settings_test.dart: AuthSettings (قرارداد مشترک با server/sms.js) بردارهای مشترک auth-vectors.json: همان خروجی settingsOf سرور
+02:28 +89: /home/user/payesh-investigation/apps/payesh/owner/test/auth_settings_test.dart: AuthSettings (قرارداد مشترک با server/sms.js) پیش‌فرض: غیرفعال، صفحهٔ اول نام کاربری/رمز حتی با «شماره»
+02:28 +90: /home/user/payesh-investigation/apps/payesh/owner/test/auth_settings_test.dart: AuthSettings (قرارداد مشترک با server/sms.js) ساخت درخواست: GET با رمزگذاری URL، POST JSON/فرم، سرآیند
+02:28 +91: /home/user/payesh-investigation/apps/payesh/owner/test/auth_settings_test.dart: AuthSettings (قرارداد مشترک با server/sms.js) ذخیره‌شدنی نیست: پیوند نامعتبر، روشن بی‌پیوند، بی {code}
+02:28 +92: /home/user/payesh-investigation/apps/payesh/owner/test/auth_settings_test.dart: AuthSettings (قرارداد مشترک با server/sms.js) پیامک آزمایشی: شمارهٔ فارسی، ok_match، خطای پنل
+02:28 +93: /home/user/payesh-investigation/apps/payesh/owner/test/auth_settings_test.dart: AuthSettings (قرارداد مشترک با server/sms.js) ارسال واقعی با HttpClient: GET/POST به سرور محلی
+02:28 +94: /home/user/payesh-investigation/apps/payesh/owner/test/auth_settings_test.dart: کارت تنظیمات «ورود کاربران و پنل پیامک» (setUpAll)
+02:28 +94: /home/user/payesh-investigation/apps/payesh/owner/test/auth_settings_test.dart: کارت تنظیمات «ورود کاربران و پنل پیامک» پیش‌فرض غیرفعال؛ روش اول، پیوند POST، ذخیره در plain.auth؛ آزمایشی
+02:32 +95: /home/user/payesh-investigation/apps/payesh/owner/test/auth_settings_test.dart: کارت تنظیمات «ورود کاربران و پنل پیامک» پیوند نامعتبر و فقط مشاهده
+02:33 +96: /home/user/payesh-investigation/apps/payesh/owner/test/auth_settings_test.dart: کارت تنظیمات «ورود کاربران و پنل پیامک» saveAuth بی دیتابیس ⇒ خطای روشن
+02:33 +97: /home/user/payesh-investigation/apps/payesh/owner/test/auth_settings_test.dart: کارت تنظیمات «ورود کاربران و پنل پیامک» (tearDownAll)
+02:34 +97: loading /home/user/payesh-investigation/apps/payesh/owner/test/owner_app_test.dart
+02:34 +97: /home/user/payesh-investigation/apps/payesh/owner/test/owner_app_test.dart: first start + login asks for the server origin, rejects unsafe ones, remembers a valid one
+02:36 +98: /home/user/payesh-investigation/apps/payesh/owner/test/owner_app_test.dart: first start + login password + wrong TOTP ⇒ refused; password + TOTP ⇒ panel; token never persisted
+02:36 +99: /home/user/payesh-investigation/apps/payesh/owner/test/owner_app_test.dart: first start + login server 401 ⇒ session dropped ⇒ login screen with notice
+02:37 +100: /home/user/payesh-investigation/apps/payesh/owner/test/owner_app_test.dart: first start + login logout returns to login; change server keeps the old one until saved
+02:38 +101: /home/user/payesh-investigation/apps/payesh/owner/test/owner_app_test.dart: first start + login theme choice cycles and is remembered
+02:38 +102: /home/user/payesh-investigation/apps/payesh/owner/test/owner_app_test.dart: row 179/191: the owner panel wears «قالب کوییک» (the owner panel look) light + dark: quicklook tokens, school green / warm orange primary, radius 22, stadium nav pill
+02:39 +103: /home/user/payesh-investigation/apps/payesh/owner/test/owner_app_test.dart: all nine pages owner: every page of the web panel renders its data natively
+02:40 +104: /home/user/payesh-investigation/apps/payesh/owner/test/owner_app_test.dart: all nine pages health expires infrastructure and snapshot without refresh
+02:41 +105: /home/user/payesh-investigation/apps/payesh/owner/test/owner_app_test.dart: all nine pages school heartbeat expires independently of a fresh snapshot
+02:41 +106: /home/user/payesh-investigation/apps/payesh/owner/test/owner_app_test.dart: all nine pages phone layout uses a drawer
+02:42 +107: /home/user/payesh-investigation/apps/payesh/owner/test/owner_app_test.dart: CAPS matrix (buttons hidden by role; server still decides) role platform_owner
+02:43 +108: /home/user/payesh-investigation/apps/payesh/owner/test/owner_app_test.dart: CAPS matrix (buttons hidden by role; server still decides) role platform_operator
+02:44 +109: /home/user/payesh-investigation/apps/payesh/owner/test/owner_app_test.dart: CAPS matrix (buttons hidden by role; server still decides) role platform_support
+02:44 +110: /home/user/payesh-investigation/apps/payesh/owner/test/owner_app_test.dart: mutations: reason ≥ 10, retype, server verdict suspend: short reason refused locally; valid ⇒ POST + reload
+02:45 +111: /home/user/payesh-investigation/apps/payesh/owner/test/owner_app_test.dart: mutations: reason ≥ 10, retype, server verdict deletion request needs the tenant id retyped; self-approve hidden; second owner approves
+02:46 +112: /home/user/payesh-investigation/apps/payesh/owner/test/owner_app_test.dart: mutations: reason ≥ 10, retype, server verdict server refusal is shown with the Persian error text
+02:47 +113: /home/user/payesh-investigation/apps/payesh/owner/test/owner_app_test.dart: mutations: reason ≥ 10, retype, server verdict create school: activation code shown once, never stored
+02:47 +114: /home/user/payesh-investigation/apps/payesh/owner/test/owner_app_test.dart: mutations: reason ≥ 10, retype, server verdict renew: days 1..366 validated; plan created
+02:48 +115: /home/user/payesh-investigation/apps/payesh/owner/test/owner_app_test.dart: mutations: reason ≥ 10, retype, server verdict operators: create user; support grant request validated
+02:49 +116: /home/user/payesh-investigation/apps/payesh/owner/test/owner_app_test.dart: mutations: reason ≥ 10, retype, server verdict infra: credential refs only; change request ⇒ owner approve with short id retype
+02:50 +117: /home/user/payesh-investigation/apps/payesh/owner/test/owner_app_test.dart: mutations: reason ≥ 10, retype, server verdict limits page switches tenant; empty tenant shows the empty state
+02:50 +118: /home/user/payesh-investigation/apps/payesh/owner/test/owner_app_test.dart: mutations: reason ≥ 10, retype, server verdict audit chain indicator
+02:51 +119: /home/user/payesh-investigation/apps/payesh/owner/test/owner_app_test.dart: FileSettingsStore round-trips in a private directory
+02:51 +120: loading /home/user/payesh-investigation/apps/payesh/owner/test/load_198_test.dart
+02:52 +120: /home/user/payesh-investigation/apps/payesh/owner/test/load_198_test.dart: U4 response time = server latency, not transfer time L198-01 backup upload of 6 MB taking 17.6 s: p95 is the 180 ms server latency; upload speed is kept as throughput
+02:52 +121: /home/user/payesh-investigation/apps/payesh/owner/test/load_198_test.dart: U4 response time = server latency, not transfer time L198-02 without transport latency (fakes) a big upload is excluded like a big download; small requests still count
+02:52 +122: /home/user/payesh-investigation/apps/payesh/owner/test/load_198_test.dart: U4 response time = server latency, not transfer time L198-03 path classes carry no ids/keys; diag file is written at most once a minute with p95, slow list, loop lag and extra metrics
+02:52 +123: /home/user/payesh-investigation/apps/payesh/owner/test/load_198_test.dart: U4 CPU numbers = Task Manager L198-04 utility reader wins (Task Manager), scale = utility/time; the app figure is scaled the same way and never exceeds the system
+02:52 +124: /home/user/payesh-investigation/apps/payesh/owner/test/load_198_test.dart: U4 CPU numbers = Task Manager L198-05 no utility counter (Windows 7 / Linux / Android) ⇒ time-based, scale 1
+02:52 +125: /home/user/payesh-investigation/apps/payesh/owner/test/load_198_test.dart: U4 «پردازش کمکی» really works L198-06 background work runs as a job of this system: «انجام‌شده» rises and the job is listed; «توقف» ⇒ not run; failures counted
+02:52 +126: /home/user/payesh-investigation/apps/payesh/owner/test/load_198_test.dart: U4 «پردازش کمکی» really works L198-07 a submitted job executed locally counts in «انجام‌شده»
+02:52 +127: loading /home/user/payesh-investigation/apps/payesh/owner/test/acct_connect_198_test.dart
+02:52 +127: /home/user/payesh-investigation/apps/payesh/owner/test/acct_connect_198_test.dart: (setUpAll)
+02:52 +127: /home/user/payesh-investigation/apps/payesh/owner/test/acct_connect_198_test.dart: AC-01 PC with database settings publishes a-… (public, no-cache) without the password; a second run writes nothing (no version churn, lesson of U1)
+02:53 +128: /home/user/payesh-investigation/apps/payesh/owner/test/acct_connect_198_test.dart: AC-02 fresh phone: login id + password + code ⇒ settings saved, record re-salted; next start connects with the record alone
+02:53 +129: /home/user/payesh-investigation/apps/payesh/owner/test/acct_connect_198_test.dart: AC-03 NEG: wrong password/code opens nothing; another salt asks for one password login; no bundle ⇒ none
+02:53 +130: /home/user/payesh-investigation/apps/payesh/owner/test/acct_connect_198_test.dart: AC-04 phone already has another local account: the PC id + password + code fail locally ⇒ the account bundle is tried, adopted, signed in and the database connected; a wrong password still fails
+02:55 +131: /home/user/payesh-investigation/apps/payesh/owner/test/acct_connect_198_test.dart: (tearDownAll)
+02:55 +131: loading /home/user/payesh-investigation/apps/payesh/owner/test/guard_test.dart
+02:55 +131: /home/user/payesh-investigation/apps/payesh/owner/test/guard_test.dart: تراکنش مشکوک اشتراک پرداخت سالم ⇒ هیچ یافته‌ای
+02:55 +132: /home/user/payesh-investigation/apps/payesh/owner/test/guard_test.dart: تراکنش مشکوک اشتراک کد پیگیری تکراری (با فاصله و خط تیره) در دو مدرسه ⇒ شدید
+02:55 +133: /home/user/payesh-investigation/apps/payesh/owner/test/guard_test.dart: تراکنش مشکوک اشتراک مبلغ کم/زیاد/صفر، پلن عرضه‌نشده، نقش رایگان، زمان آینده
+02:55 +134: /home/user/payesh-investigation/apps/payesh/owner/test/guard_test.dart: تراکنش مشکوک اشتراک کد تراکنش درگاه تکراری و پرداخت درگاهی بدون کد
+02:55 +135: /home/user/payesh-investigation/apps/payesh/owner/test/guard_test.dart: تراکنش مشکوک اشتراک تصمیم مالک بر وضعیت سرور مقدم است
+02:55 +136: /home/user/payesh-investigation/apps/payesh/owner/test/guard_test.dart: تراکنش مشکوک اشتراک پرداخت‌های پی‌درپی یک کاربر و ناموفق‌های پی‌درپی یک مدرسه
+02:55 +137: /home/user/payesh-investigation/apps/payesh/owner/test/guard_test.dart: صف دستورهای مالک (هیچ دستوری گم نمی‌شود) (setUpAll)
+02:55 +137: /home/user/payesh-investigation/apps/payesh/owner/test/guard_test.dart: صف دستورهای مالک (هیچ دستوری گم نمی‌شود) دیتابیس قطع ⇒ صف؛ وصل ⇒ به همان ترتیب و با زمان اصلی ثبت
+02:56 +138: /home/user/payesh-investigation/apps/payesh/owner/test/guard_test.dart: صف دستورهای مالک (هیچ دستوری گم نمی‌شود) دستور تازه پیش از اجرا صف قدیمی را خالی می‌کند (ترتیب حفظ)
+02:56 +139: /home/user/payesh-investigation/apps/payesh/owner/test/guard_test.dart: صف دستورهای مالک (هیچ دستوری گم نمی‌شود) موتور: صف را خالی می‌کند، گزارش می‌دهد و رفع را ثبت می‌کند
+02:56 +140: /home/user/payesh-investigation/apps/payesh/owner/test/guard_test.dart: صف دستورهای مالک (هیچ دستوری گم نمی‌شود) (tearDownAll)
+02:56 +140: /home/user/payesh-investigation/apps/payesh/owner/test/guard_test.dart: موتور هوشمند + سرور کمکی (setUpAll)
+02:56 +140: /home/user/payesh-investigation/apps/payesh/owner/test/guard_test.dart: موتور هوشمند + سرور کمکی سیاست ثبت‌نشده ⇒ ثبت دوباره؛ قطع ⇒ هشدار
+02:56 +141: /home/user/payesh-investigation/apps/payesh/owner/test/guard_test.dart: موتور هوشمند + سرور کمکی خطای بالای دیتابیس ⇒ بازبینی اتصال؛ کندی ⇒ هشدار
+02:56 +142: /home/user/payesh-investigation/apps/payesh/owner/test/guard_test.dart: موتور هوشمند + سرور کمکی کار ماندهٔ صندوقچه ⇒ پاک‌سازی خودکار (bucket.gc)
+02:56 +143: /home/user/payesh-investigation/apps/payesh/owner/test/guard_test.dart: موتور هوشمند + سرور کمکی (tearDownAll)
+02:56 +143: /home/user/payesh-investigation/apps/payesh/owner/test/guard_test.dart: موتور هوشمند میزبان خاموش، تراکنش مشکوک، «بررسی شد» ماندگار
+02:56 +144: /home/user/payesh-investigation/apps/payesh/owner/test/guard_test.dart: موتور هوشمند خطای یک بررسی بقیه را متوقف نمی‌کند
+02:56 +145: /home/user/payesh-investigation/apps/payesh/owner/test/guard_test.dart: موتور هوشمند منوی کناری: «نگهبان هوشمند» در گروه «کسب‌وکار» و فقط وقتی هست
+02:56 +146: /home/user/payesh-investigation/apps/payesh/owner/test/guard_test.dart: موتور هوشمند صفحهٔ نگهبان: یافته‌ها، «بررسی شد»، بررسی اکنون
+02:57 +147: loading /home/user/payesh-investigation/apps/payesh/owner/test/dashboard_d2_test.dart
+02:57 +147: /home/user/payesh-investigation/apps/payesh/owner/test/dashboard_d2_test.dart: OwnerOverview.of: states, counts and revenue from host reports
+02:58 +148: /home/user/payesh-investigation/apps/payesh/owner/test/dashboard_d2_test.dart: OwnerOverview.of: an empty registry gives calm zeroes
+02:58 +149: /home/user/payesh-investigation/apps/payesh/owner/test/dashboard_d2_test.dart: KPI cards: big number, small sub line and delta tone
+02:58 +150: /home/user/payesh-investigation/apps/payesh/owner/test/dashboard_d2_test.dart: لمس «سلامت سرورها»: فهرست همهٔ سرورها با علت قطعی
+02:59 +151: /home/user/payesh-investigation/apps/payesh/owner/test/dashboard_d2_test.dart: فهرست سلامت: همهٔ مدارس با وضعیت و علت
+02:59 +152: /home/user/payesh-investigation/apps/payesh/owner/test/dashboard_d2_test.dart: KPI cards with no reports say so instead of zero health
+02:59 +153: /home/user/payesh-investigation/apps/payesh/owner/test/dashboard_d2_test.dart: «مدارس» card: tabs filter, «مشاهدهٔ همه» opens the list
+02:59 +154: /home/user/payesh-investigation/apps/payesh/owner/test/dashboard_d2_test.dart: «مدارس» card: empty registry and empty tab
+02:59 +155: /home/user/payesh-investigation/apps/payesh/owner/test/dashboard_d2_test.dart: DbLight.compact: dot + «دیتابیس» + state word; tap re-checks
+02:59 +156: loading /home/user/payesh-investigation/apps/payesh/owner/test/smooth_196_test.dart
+03:00 +156: /home/user/payesh-investigation/apps/payesh/owner/test/smooth_196_test.dart: R196-01 سقف پیش‌فرض هرگز به سیستم‌عامل نمی‌رسد (hard=false)
+03:00 +157: /home/user/payesh-investigation/apps/payesh/owner/test/smooth_196_test.dart: R196-02 «مقدار پردازش» ۱۰٪ ⇒ کارهای پس‌زمینه کمتر و با استراحت؛ خود برنامه بی‌سقف
+03:00 +158: /home/user/payesh-investigation/apps/payesh/owner/test/smooth_196_test.dart: R196-03 NEG هیچ کدی در پنل مالک Job Object نمی‌سازد یا به آن نمی‌پیوندد
+03:00 +159: /home/user/payesh-investigation/apps/payesh/owner/test/smooth_196_test.dart: R196-04 نسخهٔ تازه درون Job سقف‌دارِ قدیمی ⇒ پیش از ساختن پنجره از راه Explorer بیرون می‌آید
+03:00 +160: loading /home/user/payesh-investigation/apps/payesh/owner/test/nabd_menu_test.dart
+03:00 +160: /home/user/payesh-investigation/apps/payesh/owner/test/nabd_menu_test.dart: ownerMenu هر صفحه دقیقاً یک بار و گروه‌ها به ترتیب کارکرد
+03:00 +161: /home/user/payesh-investigation/apps/payesh/owner/test/nabd_menu_test.dart: ownerMenu صفحه‌های محلی فقط وقتی در دسترس‌اند دیده می‌شوند
+03:00 +162: /home/user/payesh-investigation/apps/payesh/owner/test/nabd_menu_test.dart: NabdSideNav: عنوان گروه‌ها + مورد فعال با گرادیان
+03:01 +163: /home/user/payesh-investigation/apps/payesh/owner/test/nabd_menu_test.dart: NabdCapsuleBar: خانه‌های cap-* و «همهٔ بخش‌ها»
+03:01 +164: /home/user/payesh-investigation/apps/payesh/owner/test/nabd_menu_test.dart: NabdHeroCard: مقدار و جزئیات
+03:01 +165: loading /home/user/payesh-investigation/apps/payesh/owner/test/cloud_control_test.dart
+03:02 +165: /home/user/payesh-investigation/apps/payesh/owner/test/cloud_control_test.dart: (setUpAll)
+03:02 +165: /home/user/payesh-investigation/apps/payesh/owner/test/cloud_control_test.dart: shared vector (Node server/cloud-control.js = Dart) HKDF key, byte-exact envelope, open
+03:02 +166: /home/user/payesh-investigation/apps/payesh/owner/test/cloud_control_test.dart: shared vector (Node server/cloud-control.js = Dart) object name per access key (same kid as the server)
+03:02 +167: /home/user/payesh-investigation/apps/payesh/owner/test/cloud_control_test.dart: shared vector (Node server/cloud-control.js = Dart) the panel writes exactly the plaintext the server expects
+03:02 +168: /home/user/payesh-investigation/apps/payesh/owner/test/cloud_control_test.dart: shared vector (Node server/cloud-control.js = Dart) NEG: changed rev, wrong secret, bad envelope never open
+03:02 +169: /home/user/payesh-investigation/apps/payesh/owner/test/cloud_control_test.dart: signed requests (same signatures as botocore) ListObjectsV2 with query
+03:02 +170: /home/user/payesh-investigation/apps/payesh/owner/test/cloud_control_test.dart: signed requests (same signatures as botocore) PUT JSON with body hash and content-type
+03:02 +171: /home/user/payesh-investigation/apps/payesh/owner/test/cloud_control_test.dart: signed requests (same signatures as botocore) GET: 404 ⇒ null; NoSuchBucket / errors ⇒ S3Failure
+03:02 +172: /home/user/payesh-investigation/apps/payesh/owner/test/cloud_control_test.dart: bucket helpers pasted bucket URL, pick rule = school server rule, validation
+03:02 +173: /home/user/payesh-investigation/apps/payesh/owner/test/cloud_control_test.dart: publish + followers writes the new bucket and the old one (each sealed with its own key)
+03:02 +174: /home/user/payesh-investigation/apps/payesh/owner/test/cloud_control_test.dart: publish + followers only the keys changed (same bucket) ⇒ two objects, neither overwrites the other
+03:02 +175: /home/user/payesh-investigation/apps/payesh/owner/test/cloud_control_test.dart: publish + followers same target ⇒ one write; old bucket refused ⇒ warning only
+03:02 +176: /home/user/payesh-investigation/apps/payesh/owner/test/cloud_control_test.dart: publish + followers followers: parsed, newest first, junk skipped
+03:02 +177: /home/user/payesh-investigation/apps/payesh/owner/test/cloud_control_test.dart: (tearDownAll)
+03:02 +177: loading /home/user/payesh-investigation/apps/payesh/owner/test/schools_ui_test.dart
+03:03 +177: /home/user/payesh-investigation/apps/payesh/owner/test/schools_ui_test.dart: (setUpAll)
+03:03 +177: /home/user/payesh-investigation/apps/payesh/owner/test/schools_ui_test.dart: نوع ۱: ساخت دستی با فرم p2؛ خطاها؛ ویرایش، رمز، تعلیق، هدیه، حذف
+03:16 +178: /home/user/payesh-investigation/apps/payesh/owner/test/schools_ui_test.dart: نوع ۲: درخواست ثبت‌نام ← تأیید با فرم p2 یا رد
+03:18 +179: /home/user/payesh-investigation/apps/payesh/owner/test/schools_ui_test.dart: اشتراک: سیاست نقش‌ها، آزمایشی، درگاه، دامنه، تأیید پرداخت، هدیه
+03:28 +180: /home/user/payesh-investigation/apps/payesh/owner/test/schools_ui_test.dart: بدون دیتابیس: هشدار، نه خطای صفحه؛ تغییر با پیام روشن
+03:29 +181: /home/user/payesh-investigation/apps/payesh/owner/test/schools_ui_test.dart: فقط مشاهده: دکمه‌های تغییر نیست
+03:29 +182: /home/user/payesh-investigation/apps/payesh/owner/test/schools_ui_test.dart: (tearDownAll)
+03:29 +182: loading /home/user/payesh-investigation/apps/payesh/owner/test/support_inbox_test.dart
+03:30 +182: /home/user/payesh-investigation/apps/payesh/owner/test/support_inbox_test.dart: قرارداد support v1 (همان بایت‌های Node) پاکت ticket
+03:30 +183: /home/user/payesh-investigation/apps/payesh/owner/test/support_inbox_test.dart: قرارداد support v1 (همان بایت‌های Node) پاکت reply
+03:30 +184: /home/user/payesh-investigation/apps/payesh/owner/test/support_inbox_test.dart: قرارداد support v1 (همان بایت‌های Node) ثابت‌ها: نوع‌ها، پوشه‌ها، دسته‌ها، وضعیت‌ها، شناسه
+03:30 +185: /home/user/payesh-investigation/apps/payesh/owner/test/support_inbox_test.dart: قرارداد support v1 (همان بایت‌های Node) ادغام بردار تیکت + پاسخ
+03:30 +186: /home/user/payesh-investigation/apps/payesh/owner/test/support_inbox_test.dart: قاعدهٔ ادغام (همان server/support.js) پیام تازهٔ کاربر پس از پاسخ ⇒ دوباره «باز»
+03:30 +187: /home/user/payesh-investigation/apps/payesh/owner/test/support_inbox_test.dart: قاعدهٔ ادغام (همان server/support.js) بستن به‌دست کاربر پس از پاسخ ⇒ بسته؛ پاسخِ تیکتی دیگر نادیده
+03:30 +188: /home/user/payesh-investigation/apps/payesh/owner/test/support_inbox_test.dart: قاعدهٔ ادغام (همان server/support.js) پاکت پاسخ تازه پیام‌های قبلی مالک را نگه می‌دارد
+03:30 +189: /home/user/payesh-investigation/apps/payesh/owner/test/support_inbox_test.dart: SchoolRegistry + صفحهٔ «پشتیبانی» در برابر صندوقچهٔ جعلی (setUpAll)
+03:30 +189: /home/user/payesh-investigation/apps/payesh/owner/test/support_inbox_test.dart: SchoolRegistry + صفحهٔ «پشتیبانی» در برابر صندوقچهٔ جعلی فهرست، پاسخ، بستن؛ پاکت پاسخ با کلید صندوقچه؛ خطاها
+03:30 +190: /home/user/payesh-investigation/apps/payesh/owner/test/support_inbox_test.dart: SchoolRegistry + صفحهٔ «پشتیبانی» در برابر صندوقچهٔ جعلی صفحهٔ «پشتیبانی»: شمارش، پالایه، جست‌وجو، پاسخ، بستن
+03:34 +191: /home/user/payesh-investigation/apps/payesh/owner/test/support_inbox_test.dart: SchoolRegistry + صفحهٔ «پشتیبانی» در برابر صندوقچهٔ جعلی (tearDownAll)
+03:34 +191: loading /home/user/payesh-investigation/apps/payesh/owner/test/live_monitor_test.dart
+03:34 +191: /home/user/payesh-investigation/apps/payesh/owner/test/live_monitor_test.dart: شمارش ترافیک واقعی هر درخواست S3: بایت ارسال/دریافت، تأخیر (کوچک) و سرعت دانلود (بزرگ)
+03:34 +192: /home/user/payesh-investigation/apps/payesh/owner/test/live_monitor_test.dart: شمارش ترافیک واقعی خطای شبکه شمرده می‌شود
+03:34 +193: /home/user/payesh-investigation/apps/payesh/owner/test/live_monitor_test.dart: شمارش ترافیک واقعی سرآیند درخواست اندازهٔ معقول دارد
+03:34 +194: /home/user/payesh-investigation/apps/payesh/owner/test/live_monitor_test.dart: Prometheus جمع روی برچسب‌ها؛ توضیح و خط خراب نادیده
+03:34 +195: /home/user/payesh-investigation/apps/payesh/owner/test/live_monitor_test.dart: پایش دیتابیس ترافیک لحظه‌ای از اختلاف شمارنده‌ها در هر ثانیه
+03:34 +196: /home/user/payesh-investigation/apps/payesh/owner/test/live_monitor_test.dart: پایش دیتابیس سنجش: وصل ⇒ سبز با تأخیر؛ قطع ⇒ قرمز با پیام فارسی
+03:34 +197: /home/user/payesh-investigation/apps/payesh/owner/test/live_monitor_test.dart: پایش دیتابیس پایش پیش‌فرض خاموش است؛ سنجش خودکار نه، دستی بله
+03:34 +198: /home/user/payesh-investigation/apps/payesh/owner/test/live_monitor_test.dart: پایش دیتابیس تنظیم نشده ⇒ خاکستری بدون سنجش
+03:34 +199: /home/user/payesh-investigation/apps/payesh/owner/test/live_monitor_test.dart: پایش دیتابیس درصد استفاده از ظرفیت = مجموع فایل‌ها / ظرفیت مالک (ماندگار)
+03:34 +200: /home/user/payesh-investigation/apps/payesh/owner/test/live_monitor_test.dart: پایش دیتابیس بیش از سقف صفحه‌ها ⇒ «≥» (کمینه)
+03:35 +201: /home/user/payesh-investigation/apps/payesh/owner/test/live_monitor_test.dart: پایش سرورها /metrics ⇒ ترافیک و درخواست در ثانیه + CPU/حافظه/دیسک واقعی
+03:35 +202: /home/user/payesh-investigation/apps/payesh/owner/test/live_monitor_test.dart: پایش سرورها سرور دوباره روشن شد (شمارنده صفر شد) ⇒ نرخ منفی نمی‌شود
+03:35 +203: /home/user/payesh-investigation/apps/payesh/owner/test/live_monitor_test.dart: پایش سرورها بدون /metrics ⇒ ترافیک نامعلوم؛ ظرفیت از عددهای دستی [M]/[E]
+03:35 +204: /home/user/payesh-investigation/apps/payesh/owner/test/live_monitor_test.dart: پایش سرورها یک Endpoint از دو قطع ⇒ وضعیت نامعلوم با پیام؛ همه قطع ⇒ قرمز
+03:35 +205: /home/user/payesh-investigation/apps/payesh/owner/test/live_monitor_test.dart: پایش سرورها سرویس حذف‌شده از فهرست حذف می‌شود؛ Endpoint غیرفعال سنجیده نمی‌شود
+03:35 +206: /home/user/payesh-investigation/apps/payesh/owner/test/live_monitor_test.dart: قالب اندازه و سرعت
+03:35 +207: /home/user/payesh-investigation/apps/payesh/owner/test/live_monitor_test.dart: داشبورد: کارت زنده با سرعت، ترافیک، نمودار و درصد ظرفیت؛ لمس ⇒ تعیین ظرفیت
+03:36 +208: loading /home/user/payesh-investigation/apps/payesh/owner/test/web32_registry_170_test.dart
+03:37 +208: /home/user/payesh-investigation/apps/payesh/owner/test/web32_registry_170_test.dart: (setUpAll)
+03:37 +208: /home/user/payesh-investigation/apps/payesh/owner/test/web32_registry_170_test.dart: W170-01 pbkdf2 hash + verify (no isolate on web)
+03:37 +209: /home/user/payesh-investigation/apps/payesh/owner/test/web32_registry_170_test.dart: W170-02 create, edit and reset password reach the database
+03:37 +210: /home/user/payesh-investigation/apps/payesh/owner/test/web32_registry_170_test.dart: (tearDownAll)
+03:37 +210: loading /home/user/payesh-investigation/apps/payesh/owner/test/helper_ui_test.dart
+03:38 +210: /home/user/payesh-investigation/apps/payesh/owner/test/helper_ui_test.dart: سرور کمکی و به‌روزرسانی در تنظیمات
+03:44 +211: loading /home/user/payesh-investigation/apps/payesh/owner/test/connect_modes_165_test.dart
+03:45 +211: /home/user/payesh-investigation/apps/payesh/owner/test/connect_modes_165_test.dart: list C165-01 connect mode + every public address parsed (https only)
+03:45 +212: /home/user/payesh-investigation/apps/payesh/owner/test/connect_modes_165_test.dart: list C165-02 publishConnectMode writes connect publicly, keeps servers + central
+03:45 +213: /home/user/payesh-investigation/apps/payesh/owner/test/connect_modes_165_test.dart: ConnectModesCard C165-03 five modes, the saved one selected; addresses with live state
+03:45 +214: /home/user/payesh-investigation/apps/payesh/owner/test/connect_modes_165_test.dart: ConnectModesCard C165-04 a tap saves the mode for every server
+03:46 +215: /home/user/payesh-investigation/apps/payesh/owner/test/connect_modes_165_test.dart: ConnectModesCard C165-05 NEG no database ⇒ says so, nothing selectable
+03:46 +216: /home/user/payesh-investigation/apps/payesh/owner/test/connect_modes_165_test.dart: ConnectModesCard C165-06 no public address yet ⇒ warns (not a false «connected»)
+03:46 +217: /home/user/payesh-investigation/apps/payesh/owner/test/connect_modes_165_test.dart: live helper (this computer) C165-07 CPU percent from two samples (/proc/stat shape)
+03:46 +218: /home/user/payesh-investigation/apps/payesh/owner/test/connect_modes_165_test.dart: live helper (this computer) C165-08 activity log: repeats fold (×n), newest first, max 50
+03:46 +219: loading /home/user/payesh-investigation/apps/payesh/owner/test/local_platform_test.dart
+03:46 +219: /home/user/payesh-investigation/apps/payesh/owner/test/local_platform_test.dart: local platform: every section works without a platform server fresh install: seeded plan + this owner; dashboard counts
+03:46 +220: /home/user/payesh-investigation/apps/payesh/owner/test/local_platform_test.dart: local platform: every section works without a platform server schools: create (idempotent), limits, suspend, renew
+03:46 +221: /home/user/payesh-investigation/apps/payesh/owner/test/local_platform_test.dart: local platform: every section works without a platform server plans + operators
+03:46 +222: /home/user/payesh-investigation/apps/payesh/owner/test/local_platform_test.dart: local platform: every section works without a platform server audit: same hash chain as the server, newest first
+03:46 +223: /home/user/payesh-investigation/apps/payesh/owner/test/local_platform_test.dart: local platform: every section works without a platform server kept on this device across restarts (no database)
+03:46 +224: /home/user/payesh-investigation/apps/payesh/owner/test/local_platform_test.dart: local platform: every section works without a platform server tokens: none / foreign / expired ⇒ 401; login route is not a backdoor
+03:46 +225: /home/user/payesh-investigation/apps/payesh/owner/test/local_platform_test.dart: deletion: four eyes + 24 h, across two owner devices requester cannot approve; second owner approves; delay; execute
+03:47 +226: /home/user/payesh-investigation/apps/payesh/owner/test/local_platform_test.dart: deletion: four eyes + 24 h, across two owner devices cancel needs a reason; closed request cannot be approved
+03:47 +227: /home/user/payesh-investigation/apps/payesh/owner/test/local_platform_test.dart: infrastructure register, refuse raw credentials, metrics, change + approve, checks + alerts
+03:47 +228: /home/user/payesh-investigation/apps/payesh/owner/test/local_platform_test.dart: database (Arvan bucket): everything is kept there, sealed write sealed, second device reads the same, health shows synced
+03:47 +229: /home/user/payesh-investigation/apps/payesh/owner/test/local_platform_test.dart: database (Arvan bucket): everything is kept there, sealed database connected later: existing data is uploaded
+03:47 +230: /home/user/payesh-investigation/apps/payesh/owner/test/local_platform_test.dart: database (Arvan bucket): everything is kept there, sealed wrong key / unreachable: error is shown, data still works locally, nothing overwritten
+03:47 +231: /home/user/payesh-investigation/apps/payesh/owner/test/local_platform_test.dart: envelope sealed with an earlier secret of the same key is replaced
+03:47 +232: /home/user/payesh-investigation/apps/payesh/owner/test/local_platform_test.dart: owner id is stable per login id (same on every device)
+03:47 +233: /home/user/payesh-investigation/apps/payesh/owner/test/local_platform_test.dart: local fleet monitor proxy (read-only, owner-only, fail-soft) no token yet: configured=false with guidance, panel never breaks
+03:47 +234: /home/user/payesh-investigation/apps/payesh/owner/test/local_platform_test.dart: local fleet monitor proxy (read-only, owner-only, fail-soft) saved token: live fleet data passes through with owner header
+03:47 +235: /home/user/payesh-investigation/apps/payesh/owner/test/local_platform_test.dart: local fleet monitor proxy (read-only, owner-only, fail-soft) monitor down/unreachable: reachable=false with empty body (fail-soft)
+03:47 +236: /home/user/payesh-investigation/apps/payesh/owner/test/local_platform_test.dart: local fleet monitor proxy (read-only, owner-only, fail-soft) bad token (401): still 200 + reachable=false, error surfaced
+03:47 +237: /home/user/payesh-investigation/apps/payesh/owner/test/local_platform_test.dart: local fleet monitor proxy (read-only, owner-only, fail-soft) query params forwarded (history/events)
+03:47 +238: /home/user/payesh-investigation/apps/payesh/owner/test/local_platform_test.dart: local fleet monitor proxy (read-only, owner-only, fail-soft) blank stored token decodes to null (configured=false)
+03:47 +239: loading /home/user/payesh-investigation/apps/payesh/owner/test/owner_update_test.dart
+03:47 +239: /home/user/payesh-investigation/apps/payesh/owner/test/owner_update_test.dart: مانیفست معتبر
+03:47 +240: /home/user/payesh-investigation/apps/payesh/owner/test/owner_update_test.dart: مانیفست رد: schema
+03:47 +241: /home/user/payesh-investigation/apps/payesh/owner/test/owner_update_test.dart: مانیفست رد: build
+03:47 +242: /home/user/payesh-investigation/apps/payesh/owner/test/owner_update_test.dart: مانیفست رد: commit
+03:47 +243: /home/user/payesh-investigation/apps/payesh/owner/test/owner_update_test.dart: مانیفست رد: files empty
+03:47 +244: /home/user/payesh-investigation/apps/payesh/owner/test/owner_update_test.dart: مانیفست رد: path ..
+03:47 +245: /home/user/payesh-investigation/apps/payesh/owner/test/owner_update_test.dart: مانیفست رد: absolute path
+03:47 +246: /home/user/payesh-investigation/apps/payesh/owner/test/owner_update_test.dart: مانیفست رد: duplicate (case-insensitive)
+03:47 +247: /home/user/payesh-investigation/apps/payesh/owner/test/owner_update_test.dart: مانیفست رد: sha
+03:47 +248: /home/user/payesh-investigation/apps/payesh/owner/test/owner_update_test.dart: مانیفست رد: android
+03:47 +249: /home/user/payesh-investigation/apps/payesh/owner/test/owner_update_test.dart: مانیفست رد: JSON خراب
+03:47 +250: /home/user/payesh-investigation/apps/payesh/owner/test/owner_update_test.dart: فقط تغییرات طرح: فقط app.so و فایل تازه؛ exe دانلود نمی‌شود
+03:47 +251: /home/user/payesh-investigation/apps/payesh/owner/test/owner_update_test.dart: فقط تغییرات دریافت از GitHub، پر کردن آینهٔ آروان، بار دوم از آینه
+03:47 +252: /home/user/payesh-investigation/apps/payesh/owner/test/owner_update_test.dart: فقط تغییرات آینهٔ دستکاری‌شده نادیده گرفته می‌شود؛ GitHub دستکاری‌شده ⇒ هیچ تغییری
+03:47 +253: /home/user/payesh-investigation/apps/payesh/owner/test/owner_update_test.dart: فقط تغییرات آینهٔ صندوقچهٔ آروان (S3)
+03:47 +254: /home/user/payesh-investigation/apps/payesh/owner/test/owner_update_test.dart: فقط تغییرات اسکریپت اعمال: پشتیبان، بررسی هش، بازگشت خودکار
+03:47 +255: /home/user/payesh-investigation/apps/payesh/owner/test/owner_update_test.dart: فقط تغییرات اجرا: برنامه فقط با دیدن نشانهٔ شروع بسته می‌شود؛ روش دوم؛ شکست ⇐ launch
+03:48 +256: /home/user/payesh-investigation/apps/payesh/owner/test/owner_update_test.dart: فقط تغییرات نتیجهٔ اعمال قبلی خوانده و پاک می‌شود
+03:48 +257: /home/user/payesh-investigation/apps/payesh/owner/test/owner_update_test.dart: چراغ به‌روزرسانی (نوار بالا) فقط نسخه + نقطه؛ لمس ⇒ بررسی؛ لمس دوباره ⇒ دریافت، نصب و راه‌اندازی خودکار
+03:49 +258: /home/user/payesh-investigation/apps/payesh/owner/test/owner_update_test.dart: چراغ به‌روزرسانی (نوار بالا) به‌روز ⇒ سبز؛ اندروید با نسخهٔ تازه ⇒ لمس، دانلود APK
+03:49 +259: /home/user/payesh-investigation/apps/payesh/owner/test/owner_update_test.dart: OwnerUpdater بررسی ⇐ دریافت ⇐ اعمال (ویندوز)
+03:49 +260: /home/user/payesh-investigation/apps/payesh/owner/test/owner_update_test.dart: OwnerUpdater به‌روز ⇒ upToDate؛ شبکه قطع ⇒ پیام فارسی
+03:49 +261: loading /home/user/payesh-investigation/apps/payesh/owner/test/school_registry_test.dart
+03:50 +261: /home/user/payesh-investigation/apps/payesh/owner/test/school_registry_test.dart: قرارداد schools v1 (همان بایت‌های Node) پاکت registry
+03:50 +262: /home/user/payesh-investigation/apps/payesh/owner/test/school_registry_test.dart: قرارداد schools v1 (همان بایت‌های Node) پاکت request
+03:50 +263: /home/user/payesh-investigation/apps/payesh/owner/test/school_registry_test.dart: قرارداد schools v1 (همان بایت‌های Node) پاکت payment
+03:50 +264: /home/user/payesh-investigation/apps/payesh/owner/test/school_registry_test.dart: قرارداد schools v1 (همان بایت‌های Node) پاکت ack
+03:50 +265: /home/user/payesh-investigation/apps/payesh/owner/test/school_registry_test.dart: قرارداد schools v1 (همان بایت‌های Node) پاکت trial
+03:50 +266: /home/user/payesh-investigation/apps/payesh/owner/test/school_registry_test.dart: قرارداد schools v1 (همان بایت‌های Node) ثابت‌ها: نمک، پوشه‌ها، پلن‌ها، نقش‌ها، مقطع‌ها، نام کاربری
+03:50 +267: /home/user/payesh-investigation/apps/payesh/owner/test/school_registry_test.dart: قرارداد schools v1 (همان بایت‌های Node) pbkdf2 همان سرور (۱۵۰۰۰۰ دور، نمک = رشتهٔ hex)
+03:51 +268: /home/user/payesh-investigation/apps/payesh/owner/test/school_registry_test.dart: قرارداد schools v1 (همان بایت‌های Node) کد ملی و ارقام فارسی
+03:51 +269: /home/user/payesh-investigation/apps/payesh/owner/test/school_registry_test.dart: فهرست مدارس در صندوقچه (setUpAll)
+03:51 +269: /home/user/payesh-investigation/apps/payesh/owner/test/school_registry_test.dart: فهرست مدارس در صندوقچه نوع ۱: ساخت دستی + اعتبارسنجی p2 + رمز مدیر هش‌شده
+03:52 +270: /home/user/payesh-investigation/apps/payesh/owner/test/school_registry_test.dart: فهرست مدارس در صندوقچه ویرایش، تغییر رمز (rev مدیر)، فعال/غیرفعال، حذف
+03:52 +271: /home/user/payesh-investigation/apps/payesh/owner/test/school_registry_test.dart: فهرست مدارس در صندوقچه ردیف ۲۱۸: رمز تازهٔ مدیر از رسید مدرسه وارد فهرست مالک می‌شود
+03:52 +272: /home/user/payesh-investigation/apps/payesh/owner/test/school_registry_test.dart: فهرست مدارس در صندوقچه نوع ۲: درخواست سرور ← فهرست مالک ← تأیید با همان هش، یا رد
+03:52 +273: /home/user/payesh-investigation/apps/payesh/owner/test/school_registry_test.dart: فهرست مدارس در صندوقچه سیاست اشتراک، دامنه، هدیه/بازنشانی، تصمیم پرداخت، گزارش سرور
+03:52 +274: /home/user/payesh-investigation/apps/payesh/owner/test/school_registry_test.dart: فهرست مدارس در صندوقچه بدون دیتابیس: خواندن از نسخهٔ همین دستگاه، تغییر ممنوع با پیام روشن
+03:52 +275: /home/user/payesh-investigation/apps/payesh/owner/test/school_registry_test.dart: فهرست مدارس در صندوقچه (tearDownAll)
+03:52 +275: loading /home/user/payesh-investigation/apps/payesh/owner/test/server_panel_164_test.dart
+03:53 +275: /home/user/payesh-investigation/apps/payesh/owner/test/server_panel_164_test.dart: normalizeCentral S164-01 only plain https origins
+03:53 +276: /home/user/payesh-investigation/apps/payesh/owner/test/server_panel_164_test.dart: publishCentral S164-02 writes `central` publicly, keeps the servers rows, removes on null
+03:53 +277: /home/user/payesh-investigation/apps/payesh/owner/test/server_panel_164_test.dart: publishCentral S164-03 no list yet ⇒ a fresh, valid list with only central
+03:53 +278: /home/user/payesh-investigation/apps/payesh/owner/test/server_panel_164_test.dart: Follower (server ack) S164-04 public address and the Tailscale approval link only
+03:53 +279: /home/user/payesh-investigation/apps/payesh/owner/test/server_panel_164_test.dart: ServerDefinitionPanel S164-05 LAN only ⇒ says so (red), offers the one-time tunnel approval
+03:54 +280: /home/user/payesh-investigation/apps/payesh/owner/test/server_panel_164_test.dart: ServerDefinitionPanel S164-06 bad address refused; good address saved, announced, tested, cleared
+03:54 +281: /home/user/payesh-investigation/apps/payesh/owner/test/server_panel_164_test.dart: ServerDefinitionPanel S164-07 no database yet ⇒ asks for «تعریف دیتابیس» first
+03:54 +282: /home/user/payesh-investigation/apps/payesh/owner/test/server_panel_164_test.dart: ServerDefinitionPanel S164-08 server does not answer ⇒ red message with the reason
+03:54 +283: loading /home/user/payesh-investigation/apps/payesh/owner/test/infra_card_test.dart
+03:55 +283: /home/user/payesh-investigation/apps/payesh/owner/test/infra_card_test.dart: (setUpAll)
+03:55 +283: /home/user/payesh-investigation/apps/payesh/owner/test/infra_card_test.dart: هر زیرساخت: کلید + چراغ؛ تغییر برای همه در دیتابیس
+03:56 +284: /home/user/payesh-investigation/apps/payesh/owner/test/infra_card_test.dart: خطای فهرست زیرساخت و بدون سرویس کمکی
+03:56 +285: /home/user/payesh-investigation/apps/payesh/owner/test/infra_card_test.dart: ردیف ۱۵۳: هر سیستم کمکی کلید جدا دارد (برای همهٔ پنل‌ها)
+03:56 +286: /home/user/payesh-investigation/apps/payesh/owner/test/infra_card_test.dart: (tearDownAll)
+03:56 +286: loading /home/user/payesh-investigation/apps/payesh/owner/test/backup_test.dart
+03:57 +286: /home/user/payesh-investigation/apps/payesh/owner/test/backup_test.dart: قالب یک فایل جامع (ZIP) CRC-32 و ZIP: رفت‌وبرگشت، نام فارسی، فشرده/بی‌فشرده، خرابی رد
+03:57 +287: /home/user/payesh-investigation/apps/payesh/owner/test/backup_test.dart: قالب یک فایل جامع (ZIP) ZIP64: بیش از ۶۵۵۳۵ فایل
+03:59 +288: /home/user/payesh-investigation/apps/payesh/owner/test/backup_test.dart: قالب یک فایل جامع (ZIP) فایل پشتیبان: فهرست + محتوا با بازبینی sha256؛ فایل غیرپشتیبان رد
+03:59 +289: /home/user/payesh-investigation/apps/payesh/owner/test/backup_test.dart: موتور پشتیبان در برابر صندوقچهٔ جعلی (setUpAll)
+03:59 +289: /home/user/payesh-investigation/apps/payesh/owner/test/backup_test.dart: موتور پشتیبان در برابر صندوقچهٔ جعلی ردیف ۱۶۶: همیشه یک فایل جامع؛ هر تغییر در همان فایل ادغام می‌شود؛ دیسک + دیتابیس
+03:59 +290: /home/user/payesh-investigation/apps/payesh/owner/test/backup_test.dart: موتور پشتیبان در برابر صندوقچهٔ جعلی ردیف ۱۹۸: updates/ و پرونده‌های گذرا در پشتیبان نیستند؛ دیتابیس روزی یک بار؛ بی‌دانلود دوباره
+04:00 +291: /home/user/payesh-investigation/apps/payesh/owner/test/backup_test.dart: موتور پشتیبان در برابر صندوقچهٔ جعلی ردیف ۱۶۶: قالب قدیمی (blobs/ و snaps/) پس از نخستین فایل جامع پاک می‌شود
+04:00 +292: /home/user/payesh-investigation/apps/payesh/owner/test/backup_test.dart: موتور پشتیبان در برابر صندوقچهٔ جعلی ردیف ۱۶۶: حذف پشتیبان روی دیسک و روی دیتابیس؛ دور بعد از نو ساخته می‌شود
+04:00 +293: /home/user/payesh-investigation/apps/payesh/owner/test/backup_test.dart: موتور پشتیبان در برابر صندوقچهٔ جعلی بازیابی یک‌کلیکی از فایل جامع؛ فایل تازه‌تر دست نمی‌خورد؛ محتوای خراب از نسخهٔ دیگر
+04:00 +294: /home/user/payesh-investigation/apps/payesh/owner/test/backup_test.dart: موتور پشتیبان در برابر صندوقچهٔ جعلی انتقال به دیتابیس تازه: صندوقچهٔ خالی جای پشتیبان را نمی‌گیرد؛ پس از بازیابی همان فایل ادامه می‌یابد
+04:00 +295: /home/user/payesh-investigation/apps/payesh/owner/test/backup_test.dart: موتور پشتیبان در برابر صندوقچهٔ جعلی دیتابیسِ دیگرِ پُر: پشتیبان خودکار بازنویسی نمی‌شود؛ «اکنون» (force) جایگزین می‌کند
+04:00 +296: /home/user/payesh-investigation/apps/payesh/owner/test/backup_test.dart: موتور پشتیبان در برابر صندوقچهٔ جعلی دیتابیس قطع ⇒ خطا و هشدار نگهبان؛ بدون دیتابیس ⇒ پیام روشن
+04:00 +297: /home/user/payesh-investigation/apps/payesh/owner/test/backup_test.dart: موتور پشتیبان در برابر صندوقچهٔ جعلی ۲۰۰ دور با تغییر: باز هم فقط یک فایل روی هر مقصد
+04:00 +298: /home/user/payesh-investigation/apps/payesh/owner/test/backup_test.dart: موتور پشتیبان در برابر صندوقچهٔ جعلی ردیف ۱۶۶ (رایانهٔ مدرسه): قطع لحظه‌ای اینترنت ⇒ تلاش دوباره، دور ادامه می‌یابد
+04:00 +299: /home/user/payesh-investigation/apps/payesh/owner/test/backup_test.dart: موتور پشتیبان در برابر صندوقچهٔ جعلی ردیف ۱۶۶ (رایانهٔ مدرسه): دور ناتمام ⇒ دور بعد فایل‌های دانلودشده را دوباره نمی‌گیرد
+04:00 +300: /home/user/payesh-investigation/apps/payesh/owner/test/backup_test.dart: موتور پشتیبان در برابر صندوقچهٔ جعلی ردیف ۱۶۶ (رایانهٔ مدرسه): نخستین فایل جامع از قالب قدیمی همین دیسک، بی‌دانلود دوباره
+04:00 +301: /home/user/payesh-investigation/apps/payesh/owner/test/backup_test.dart: موتور پشتیبان در برابر صندوقچهٔ جعلی ردیف ۱۶۶ (رایانهٔ مدرسه): فایل بزرگ روی دیتابیس تکه‌ای (۸ مگابایتی) نوشته می‌شود؛ تکهٔ قطع‌شده دوباره
+04:03 +302: /home/user/payesh-investigation/apps/payesh/owner/test/backup_test.dart: موتور پشتیبان در برابر صندوقچهٔ جعلی ردیف ۱۶۶ (رایانهٔ مدرسه): تکه‌ها نرسید ⇒ بارگذاری لغو، فایل قبلی دیتابیس دست‌نخورده
+04:05 +303: /home/user/payesh-investigation/apps/payesh/owner/test/backup_test.dart: موتور پشتیبان در برابر صندوقچهٔ جعلی زمان‌بندی: start فقط وقتی کلید خودکار روشن است اجرا می‌کند
+04:05 +304: /home/user/payesh-investigation/apps/payesh/owner/test/backup_test.dart: موتور پشتیبان در برابر صندوقچهٔ جعلی منو: «پشتیبان دیتابیس» در گروه سیستم و فقط وقتی هست
+04:05 +305: /home/user/payesh-investigation/apps/payesh/owner/test/backup_test.dart: موتور پشتیبان در برابر صندوقچهٔ جعلی صفحه: یک فایل روی هر مقصد، پشتیبان‌گیری اکنون، بازیابی و حذف با تأیید
+04:07 +306: /home/user/payesh-investigation/apps/payesh/owner/test/backup_test.dart: موتور پشتیبان در برابر صندوقچهٔ جعلی (tearDownAll)
+04:07 +306: loading /home/user/payesh-investigation/apps/payesh/owner/test/helper_test.dart
+04:08 +306: /home/user/payesh-investigation/apps/payesh/owner/test/helper_test.dart: قرارداد (همان بایت‌های Node) پاکت presence
+04:08 +307: /home/user/payesh-investigation/apps/payesh/owner/test/helper_test.dart: قرارداد (همان بایت‌های Node) پاکت request
+04:08 +308: /home/user/payesh-investigation/apps/payesh/owner/test/helper_test.dart: قرارداد (همان بایت‌های Node) پاکت lease
+04:08 +309: /home/user/payesh-investigation/apps/payesh/owner/test/helper_test.dart: قرارداد (همان بایت‌های Node) پاکت result
+04:08 +310: /home/user/payesh-investigation/apps/payesh/owner/test/helper_test.dart: قرارداد (همان بایت‌های Node) پاکت policy
+04:08 +311: /home/user/payesh-investigation/apps/payesh/owner/test/helper_test.dart: قرارداد (همان بایت‌های Node) ثابت‌ها و مسیرها
+04:08 +312: /home/user/payesh-investigation/apps/payesh/owner/test/helper_test.dart: قرارداد (همان بایت‌های Node) فقط نشانی عمومی (همان جدول سرور)
+04:08 +313: /home/user/payesh-investigation/apps/payesh/owner/test/helper_test.dart: قرارداد (همان بایت‌های Node) پارامترهای نامعتبر
+04:08 +314: /home/user/payesh-investigation/apps/payesh/owner/test/helper_test.dart: صف کارها با چند سرور کمکی بدون سرور کمکی ⇒ همین دستگاه انجام می‌دهد (پردازش متوقف نمی‌شود)
+04:08 +315: /home/user/payesh-investigation/apps/payesh/owner/test/helper_test.dart: صف کارها با چند سرور کمکی سرور کمکیِ روشن کار را برمی‌دارد و نتیجه را می‌گذارد
+04:08 +316: /home/user/payesh-investigation/apps/payesh/owner/test/helper_test.dart: صف کارها با چند سرور کمکی دو سرور کمکی هم‌زمان: فقط یکی کار را انجام می‌دهد
+04:08 +317: /home/user/payesh-investigation/apps/payesh/owner/test/helper_test.dart: صف کارها با چند سرور کمکی row 178: «توقف پردازش» مالک ⇒ صف خوانده نمی‌شود؛ ادامه ⇒ کار برداشته می‌شود
+04:08 +318: /home/user/payesh-investigation/apps/payesh/owner/test/helper_test.dart: صف کارها با چند سرور کمکی row 178: سقف CPU ⇒ پس از هر کار استراحت؛ تا پایانش صف خوانده نمی‌شود
+04:08 +319: /home/user/payesh-investigation/apps/payesh/owner/test/helper_test.dart: صف کارها با چند سرور کمکی سرور کمکیِ متوقف (موقت) کاری نمی‌گیرد ⇒ محلی
+04:08 +320: /home/user/payesh-investigation/apps/payesh/owner/test/helper_test.dart: صف کارها با چند سرور کمکی سرور کمکیِ ثبت‌شده که کار را برنمی‌دارد ⇒ ۲۰ ثانیه بعد محلی
+04:08 +321: /home/user/payesh-investigation/apps/payesh/owner/test/helper_test.dart: صف کارها با چند سرور کمکی row 213: idle loop caps at 15 s and presence advertises poll_ms
+04:08 +322: /home/user/payesh-investigation/apps/payesh/owner/test/helper_test.dart: صف کارها با چند سرور کمکی row 213: switching processing off rewrites presence at once (accepting:false)
+04:08 +323: /home/user/payesh-investigation/apps/payesh/owner/test/helper_test.dart: صف کارها با چند سرور کمکی row 213: legacy presence (no poll_ms, 30 s idle) => local at once, no wait
+04:08 +324: /home/user/payesh-investigation/apps/payesh/owner/test/helper_test.dart: صف کارها با چند سرور کمکی row 213: slow helper path => learn local once, then local_faster (no queue)
+04:08 +325: /home/user/payesh-investigation/apps/payesh/owner/test/helper_test.dart: صف کارها با چند سرور کمکی row 213: WaitEstimator — fast helper path never gated; slow-but-faster helper still used
+04:08 +326: /home/user/payesh-investigation/apps/payesh/owner/test/helper_test.dart: صف کارها با چند سرور کمکی سرور کمکی وسط کار خاموش شد (رزرو منقضی) ⇒ محلی
+04:08 +327: /home/user/payesh-investigation/apps/payesh/owner/test/helper_test.dart: صف کارها با چند سرور کمکی نتیجهٔ دستکاری‌شده یا با کلید دیگر پذیرفته نمی‌شود
+04:08 +328: /home/user/payesh-investigation/apps/payesh/owner/test/helper_test.dart: صف کارها با چند سرور کمکی دیتابیس در دسترس نیست ⇒ کار مستقل از دیتابیس روی همین دستگاه
+04:09 +329: /home/user/payesh-investigation/apps/payesh/owner/test/helper_test.dart: صف کارها با چند سرور کمکی پاکسازی: کارهای کهنه، حضورهای قدیمی، آینهٔ کهنهٔ به‌روزرسانی
+04:09 +330: /home/user/payesh-investigation/apps/payesh/owner/test/helper_test.dart: صف کارها با چند سرور کمکی بررسی یکپارچگی فایل (object.verify)
+04:10 +331: /home/user/payesh-investigation/apps/payesh/owner/test/helper_test.dart: بررسی Endpoint (فقط نشانی عمومی، بدون redirect، اتصال به همان IP) نشانی خصوصی و DNS ناموفق رد می‌شوند
+04:10 +332: /home/user/payesh-investigation/apps/payesh/owner/test/helper_test.dart: بررسی Endpoint (فقط نشانی عمومی، بدون redirect، اتصال به همان IP) اتصال به IP بررسی‌شده و redirect دنبال نمی‌شود
+04:10 +333: /home/user/payesh-investigation/apps/payesh/owner/test/helper_test.dart: سرویس سرور کمکی در برنامه پیش‌فرض روشن، شناسهٔ پایدار، توقف موقت ماندگار
+04:10 +334: /home/user/payesh-investigation/apps/payesh/owner/test/helper_test.dart: فقط هنگام نیاز + سیاست زیرساخت (ردیف ۱۳۱) helperNeed همان قاعدهٔ Node
+04:10 +335: /home/user/payesh-investigation/apps/payesh/owner/test/helper_test.dart: فقط هنگام نیاز + سیاست زیرساخت (ردیف ۱۳۱) دستگاه جا دارد ⇒ همین دستگاه، بدون صف و بدون انتظار
+04:10 +336: /home/user/payesh-investigation/apps/payesh/owner/test/helper_test.dart: فقط هنگام نیاز + سیاست زیرساخت (ردیف ۱۳۱) سیاست: ذخیره، خواندن از دستگاه دیگر، بدون اینترنت
+04:11 +337: /home/user/payesh-investigation/apps/payesh/owner/test/helper_test.dart: فقط هنگام نیاز + سیاست زیرساخت (ردیف ۱۳۱) پردازش کمکی خاموش ⇒ این دستگاه کار دیگران را برنمی‌دارد
+04:11 +338: loading /home/user/payesh-investigation/apps/payesh/owner/test/trust_test.dart
+04:12 +338: /home/user/payesh-investigation/apps/payesh/owner/test/trust_test.dart: bundle: 21 official certificates, PEM shaped, no private keys
+04:12 +339: /home/user/payesh-investigation/apps/payesh/owner/test/trust_test.dart: server that omits the intermediate: fails with roots only, works once the bundle has it
+04:12 +340: /home/user/payesh-investigation/apps/payesh/owner/test/trust_test.dart: real Let's Encrypt Gen Y test sites (YR/YE) with ONLY the bundle as trust
+  Skip: network test: set PAYESH_NET_IT=1
+04:12 +340 ~1: loading /home/user/payesh-investigation/apps/payesh/owner/test/connect_bundle_170_test.dart
+04:13 +340 ~1: /home/user/payesh-investigation/apps/payesh/owner/test/connect_bundle_170_test.dart: (setUpAll)
+04:13 +340 ~1: /home/user/payesh-investigation/apps/payesh/owner/test/connect_bundle_170_test.dart: CB-01 the shared vectors: path, PBKDF2 secret and envelope equal the server
+04:15 +341 ~1: /home/user/payesh-investigation/apps/payesh/owner/test/connect_bundle_170_test.dart: CB-02 createSchool / resetManagerPassword publish the school bundle (public, no-cache); only the right password opens it
+04:22 +342 ~1: /home/user/payesh-investigation/apps/payesh/owner/test/connect_bundle_170_test.dart: CB-03 owner on a fresh device: discovered through the domain index (moved base) with login id + password + code only
+04:24 +343 ~1: /home/user/payesh-investigation/apps/payesh/owner/test/connect_bundle_170_test.dart: (tearDownAll)
+04:24 +343 ~1: loading /home/user/payesh-investigation/apps/payesh/owner/test/monitor_settings_test.dart
+04:25 +343 ~1: /home/user/payesh-investigation/apps/payesh/owner/test/monitor_settings_test.dart: prefills default URL, empty token, no clear button yet
+04:25 +344 ~1: /home/user/payesh-investigation/apps/payesh/owner/test/monitor_settings_test.dart: non-https URL is rejected with guidance (no fetch, no save)
+04:26 +345 ~1: /home/user/payesh-investigation/apps/payesh/owner/test/monitor_settings_test.dart: empty token is rejected
+04:26 +346 ~1: /home/user/payesh-investigation/apps/payesh/owner/test/monitor_settings_test.dart: test connection succeeds against fake monitor
+04:26 +347 ~1: /home/user/payesh-investigation/apps/payesh/owner/test/monitor_settings_test.dart: bad token shows a clear, non-crashing message
+04:26 +348 ~1: /home/user/payesh-investigation/apps/payesh/owner/test/monitor_settings_test.dart: save persists to secure store, reloads, and clear removes it
+04:26 +349 ~1: loading /home/user/payesh-investigation/apps/payesh/owner/test/load_route_test.dart
+04:27 +349 ~1: /home/user/payesh-investigation/apps/payesh/owner/test/load_route_test.dart: قرارداد load-route v1 (همان نتیجهٔ Node) آستانه‌ها
+04:27 +350 ~1: /home/user/payesh-investigation/apps/payesh/owner/test/load_route_test.dart: قرارداد load-route v1 (همان نتیجهٔ Node) سناریو db_only_never_escalates
+04:27 +351 ~1: /home/user/payesh-investigation/apps/payesh/owner/test/load_route_test.dart: قرارداد load-route v1 (همان نتیجهٔ Node) سناریو helpers_join_on_db_latency_and_leave_after_hold
+04:27 +352 ~1: /home/user/payesh-investigation/apps/payesh/owner/test/load_route_test.dart: قرارداد load-route v1 (همان نتیجهٔ Node) سناریو calm_interrupted_restarts_hold
+04:27 +353 ~1: /home/user/payesh-investigation/apps/payesh/owner/test/load_route_test.dart: قرارداد load-route v1 (همان نتیجهٔ Node) سناریو errors_and_busy_escalate_few_samples_do_not
+04:27 +354 ~1: /home/user/payesh-investigation/apps/payesh/owner/test/load_route_test.dart: قرارداد load-route v1 (همان نتیجهٔ Node) سناریو no_helpers_online_stays
+04:27 +355 ~1: /home/user/payesh-investigation/apps/payesh/owner/test/load_route_test.dart: قرارداد load-route v1 (همان نتیجهٔ Node) سناریو external_chain_escalates_then_returns
+04:27 +356 ~1: /home/user/payesh-investigation/apps/payesh/owner/test/load_route_test.dart: قرارداد load-route v1 (همان نتیجهٔ Node) سناریو external_down_falls_back_to_db_chain
+04:27 +357 ~1: /home/user/payesh-investigation/apps/payesh/owner/test/load_route_test.dart: قرارداد load-route v1 (همان نتیجهٔ Node) سناریو no_helpers_clears_when_calm
+04:27 +358 ~1: /home/user/payesh-investigation/apps/payesh/owner/test/load_route_test.dart: قرارداد load-route v1 (همان نتیجهٔ Node) p95 و حالت هر سیاست
+04:27 +359 ~1: /home/user/payesh-investigation/apps/payesh/owner/test/load_route_test.dart: پنجرهٔ لغزان: p95 فقط موفق‌ها، خطا، در دقیقه، کهنه‌ها، سقف
+04:27 +360 ~1: /home/user/payesh-investigation/apps/payesh/owner/test/load_route_test.dart: NetMeter: درخواست‌های کوچک و خطاها در پنجره، انتقال بزرگ نه
+04:27 +361 ~1: /home/user/payesh-investigation/apps/payesh/owner/test/load_route_test.dart: سیاست زیرساخت: حالت، سرور بیرونی، کلید هر سیستم کمکی fromPlain / toPlain و سازگاری با سیاست قدیمی
+04:27 +362 ~1: /home/user/payesh-investigation/apps/payesh/owner/test/load_route_test.dart: سیاست زیرساخت: حالت، سرور بیرونی، کلید هر سیستم کمکی ذخیره در دیتابیس و خواندن سرور مدرسه (helpers همیشه هم‌خوان)
+04:27 +363 ~1: /home/user/payesh-investigation/apps/payesh/owner/test/load_route_test.dart: LoadRouter (مسیر بار همین پنل) دیتابیس کند ⇒ سیستم‌های کمکی؛ «فقط دیتابیس» ⇒ هرگز
+04:27 +364 ~1: /home/user/payesh-investigation/apps/payesh/owner/test/load_route_test.dart: LoadRouter (مسیر بار همین پنل) سرور بیرونی: در دسترس ⇒ اصلی؛ قطع ⇒ زنجیرهٔ دیتابیس
+04:27 +365 ~1: /home/user/payesh-investigation/apps/payesh/owner/test/load_route_test.dart: رابط کارت «حالت معماری»: تعویض حالت، نشانی بیرونی، مسیر زنده
+04:28 +366 ~1: /home/user/payesh-investigation/apps/payesh/owner/test/load_route_test.dart: رابط کارت «بار لحظه‌ای»: عددهای واقعی و زنجیره
+04:28 +367 ~1: /home/user/payesh-investigation/apps/payesh/owner/test/load_route_test.dart: رابط کارت «مسیر اتصال کاربران»: چهار جزء شبکه با وضعیت و علت
+04:28 +368 ~1: /home/user/payesh-investigation/apps/payesh/owner/test/load_route_test.dart: رابط «بار لحظه‌ای» پیش‌فرض خاموش است و با کلید روشن می‌شود
+04:28 +369 ~1: loading /home/user/payesh-investigation/apps/payesh/owner/test/power_177_test.dart
+04:29 +369 ~1: /home/user/payesh-investigation/apps/payesh/owner/test/power_177_test.dart: OwnerActivity + PacedTimer active → normal pace; idle → idleEvery; touch → immediate refresh
+04:29 +370 ~1: /home/user/payesh-investigation/apps/payesh/owner/test/power_177_test.dart: OwnerActivity + PacedTimer hidden ⇒ no timer at all; shown ⇒ re-armed + one catch-up run
+04:29 +371 ~1: /home/user/payesh-investigation/apps/payesh/owner/test/power_177_test.dart: OwnerActivity + PacedTimer background timer keeps going hidden, at the idle pace
+04:29 +372 ~1: /home/user/payesh-investigation/apps/payesh/owner/test/power_177_test.dart: OwnerActivity + PacedTimer heavy work does not run while processing is paused
+04:30 +373 ~1: /home/user/payesh-investigation/apps/payesh/owner/test/power_177_test.dart: row 178: restForCpu / minCpu (same formula as server processing.js restMs)
+04:30 +374 ~1: /home/user/payesh-investigation/apps/payesh/owner/test/power_177_test.dart: slotsForCpu: unset ⇒ old default; % of cores within 1..cores
+04:30 +375 ~1: /home/user/payesh-investigation/apps/payesh/owner/test/power_177_test.dart: InfraPolicy.proc default is not written (old envelopes unchanged)
+04:30 +376 ~1: /home/user/payesh-investigation/apps/payesh/owner/test/power_177_test.dart: InfraPolicy.proc round trip + validation
+04:30 +377 ~1: /home/user/payesh-investigation/apps/payesh/owner/test/power_177_test.dart: InfraPolicy.proc store: setProcessing seals it for every system; no-op when unchanged
+04:30 +378 ~1: /home/user/payesh-investigation/apps/payesh/owner/test/power_177_test.dart: DbMonitor: hidden ⇒ no probe scheduled; shown ⇒ probes at once
+04:30 +379 ~1: /home/user/payesh-investigation/apps/payesh/owner/test/power_177_test.dart: ProcessingCard: pause switch and CPU slider write the policy
+04:31 +380 ~1: All tests passed!

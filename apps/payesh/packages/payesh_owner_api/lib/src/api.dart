@@ -146,7 +146,10 @@ class OwnerApi {
         res.status < 300 &&
         map != null &&
         map['ok'] != false;
-    if (res.status == 401 && s != null && path != '/auth/login') {
+    if (res.status == 401 &&
+        s != null &&
+        identical(_session, s) &&
+        path != '/auth/login') {
       _session = null;
       onUnauthorized?.call();
     }

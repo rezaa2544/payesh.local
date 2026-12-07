@@ -26,6 +26,7 @@ import 'records.dart';
 import 'reports.dart';
 import 'outbox.dart';
 import 'school_access.dart' show permRole;
+import 'users.dart' show fullName;
 
 /// Review state of a leave request (web badge «تأییدشده / رد شده / در انتظار»).
 enum LeaveState {
@@ -350,7 +351,7 @@ final class FamilyBook {
     final present = att.where((a) => a.data['status'] == 'present').length;
     return ChildSummary(
       id: kid.id,
-      name: '${kid.data['name'] ?? ''}',
+      name: fullName(kid.data),
       className: await _className(kid),
       average: approved.isEmpty
           ? null
@@ -483,7 +484,7 @@ final class FamilyBook {
           LeaveRequest(
             id: l.id,
             studentId: k.id,
-            studentName: '${k.data['name'] ?? ''}',
+            studentName: fullName(k.data),
             date: '${l.data['date'] ?? ''}',
             reason: '${l.data['reason'] ?? ''}',
             state: LeaveState.fromWire(l.data['status']),

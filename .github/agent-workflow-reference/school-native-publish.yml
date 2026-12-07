@@ -1,0 +1,284 @@
+name: school-native-publish
+
+# ═══════════════════════════════════════════════════════════════════
+#  Row 129 · the native school app — the ONLY writer of the native-continuous prerelease, which
+#  is what the download page (site/index.html) links to. It replaces the WebView builds that
+#  build.yml used to put on `continuous` (payesh-local.apk, payesh-setup.exe,
+#  payesh-local-windows.zip); those are now CI-only negative controls.
+#
+#  Fail-closed rules:
+#   · Runs only after a SUCCESSFUL native-client run for a push to main (native-gate green:
+#     widget + real-server ITs, Windows silent install → gate on the INSTALLED app → uninstall).
+#   · Only files that passed the native gate are published. The optional LAN data service
+#     bundles node.exe (server runtime, no UI), cannot pass the gate, and is NOT published here.
+#   · Publishes only the artifacts of THAT run, after re-checking: install evidence markers,
+#     artifact checksums, and the native-independence gate on the very files that are uploaded.
+#   · Android: the school APK is published ONLY when it is release-signed with the owner key
+#     (row 61). A debug-signed rehearsal APK is never published; the status file then says
+#     android=BLOCKED and the page has no APK link.
+#   · The release ends with exactly the allowed native set; any other asset is deleted, and a
+#     mismatch turns this job red.
+#   · Published files are downloaded back, checksum-verified and gated again.
+#   · An older run never overwrites a newer one (run_number in school-native-status.json).
+#   · Lives in its own workflow because release-gate.yml calls native-client.yml with
+#     contents: read — a nested write job there would break the release gate.
+# ═══════════════════════════════════════════════════════════════════
+
+on:
+  workflow_run: # zizmor: ignore[dangerous-triggers] -- publish chain only runs on successful main-branch runs (guarded by conclusion/event/head_branch checks in the job if:); see docs/security/CI-HARDENING.md
+    workflows: [native-client]
+    types: [completed]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: native-continuous-publish
+  cancel-in-progress: false
+
+jobs:
+  publish:
+    name: Publish the NATIVE school app to native-continuous (gated on the same files)
+    if: >-
+      github.event.workflow_run.conclusion == 'success' &&
+      github.event.workflow_run.event == 'push' &&
+      github.event.workflow_run.head_branch == 'main'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+      actions: read
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+          ref: ${{ github.event.workflow_run.head_sha }}
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version: '22'
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: native-windows
+          path: in/windows
+          run-id: ${{ github.event.workflow_run.id }}
+          github-token: ${{ github.token }}
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: native-android
+          path: in/android
+          run-id: ${{ github.event.workflow_run.id }}
+          github-token: ${{ github.token }}
+      - name: Re-verify the native artifacts of that run (fail-closed)
+        id: verify
+        env:
+          RUN_NUMBER: ${{ github.event.workflow_run.run_number }}
+          SRC_SHA: ${{ github.event.workflow_run.head_sha }}
+        run: |
+          set -euo pipefail
+          A=in/android; W=in/windows
+          ls -la "$A" "$W"
+          # Windows app: silent install → gate on the INSTALLED app → uninstall happened in that run
+          tr -d '\r' < "$W/installer-77.txt" > installer-77.txt
+          grep -q 'NATIVE-GATE-OK' installer-77.txt
+          grep -q 'INSTALLER-77-OK install+gate+uninstall' installer-77.txt
+          # ردیف ۱۴۸: برنامهٔ واقعی نصب‌شده خودش به‌روز شد و خودش با پنجره دوباره باز شد
+          grep -q '^UPDATE-RELAUNCH-OK name=app ' installer-77.txt
+          (cd "$W" && tr -d '\r' < SHA256SUMS-windows | sha256sum -c -)
+          (cd "$W" && tr -d '\r' < SHA256SUMS-installer | sha256sum -c -)
+          mkdir -p pub
+          cp "$W/payesh-native-setup.exe" "$W/payesh-native-windows.zip" pub/
+          # Android: only a release-signed APK (owner key, row 61) is ever published.
+          # ردیف ۱۶۱: APK بخشی اجباری از انتشار است — پیوند دانلود مستقیم payesh-native.apk در README،
+          # صفحهٔ دانلود و سرور مدرسه هرگز نباید به ۴۰۴ برسد؛ بدون APK امضاشده، انتشار قرمز می‌شود (شکست بسته).
+          ANDROID=blocked
+          (cd "$A" && sha256sum -c SHA256SUMS-android)
+          if grep -q '^ANDROID-RELEASE-76-OK mode=release' "$A/android-release-76.txt" && ! grep -q 'CN=Android Debug' "$A/apksigner.txt"; then
+            ANDROID=release
+            cp "$A/payesh-native.apk" pub/
+          else
+            echo "::error title=School APK not release-signed::no owner signing key (row 61) — the debug-signed rehearsal APK is never published, and the direct APK link must not break (row 161)"
+            exit 1
+          fi
+          echo "android=$ANDROID" >> "$GITHUB_OUTPUT"
+          # the native gate on the very files that will be uploaded
+          if [ "$ANDROID" = release ]; then
+            node tools/native-independence-gate.mjs --android pub/payesh-native.apk --windows pub/payesh-native-windows.zip | tee gate-publish.txt
+          else
+            node tools/native-independence-gate.mjs --windows pub/payesh-native-windows.zip | tee gate-publish.txt
+          fi
+          grep -q '^NATIVE-GATE-OK' gate-publish.txt
+          # ردیف ۱۴۸: مانیفست «فقط تغییرات» برنامهٔ مدرسه — هر blob باز و هش می‌شود؛ ساخت و کامیت همین اجرا
+          node tools/owner-update-manifest.mjs --name app --check "$W/app-update.json" --blobs "$W/app-files" | tee -a gate-publish.txt
+          grep -q '^OWNER-UPDATE-MANIFEST-OK' gate-publish.txt
+          APK=""; if [ "$ANDROID" = release ]; then APK=pub/payesh-native.apk; fi
+          RUN_NUMBER="$RUN_NUMBER" SRC_SHA="$SRC_SHA" APK="$APK" node -e '
+            const fs = require("fs"), crypto = require("crypto");
+            const m = JSON.parse(fs.readFileSync(process.argv[1], "utf8"));
+            if (m.schema !== "payesh-app-update/1") throw new Error("schema " + m.schema);
+            if (m.build !== 10000 + Number(process.env.RUN_NUMBER)) throw new Error("manifest build " + m.build + " != run " + process.env.RUN_NUMBER);
+            if (m.commit !== process.env.SRC_SHA) throw new Error("manifest commit != head_sha");
+            if (!m.files.some(f => f.path === "payesh_app.exe") || !m.files.some(f => f.path === "data/app.so")) throw new Error("app files missing");
+            if (process.env.APK) { const a = fs.readFileSync(process.env.APK); m.android = { sha256: crypto.createHash("sha256").update(a).digest("hex"), size: a.length }; }
+            fs.writeFileSync("pub/app-update.json", JSON.stringify(m, null, 1) + "\n");
+            console.log("APP-UPDATE-MANIFEST-OK build=" + m.build + " files=" + m.files.length + " android=" + !!m.android);
+          ' "$W/app-update.json" | tee -a gate-publish.txt
+          node tools/owner-update-manifest.mjs --name app --check pub/app-update.json --blobs "$W/app-files"
+          (cd pub && sha256sum * > ../SHA256SUMS && mv ../SHA256SUMS . && cat SHA256SUMS)
+      - name: Publish — exactly the native set on native-continuous
+        env:
+          GH_TOKEN: ${{ github.token }}
+          RUN_NUMBER: ${{ github.event.workflow_run.run_number }}
+          RUN_URL: ${{ github.event.workflow_run.html_url }}
+          SRC_SHA: ${{ github.event.workflow_run.head_sha }}
+          ANDROID: ${{ steps.verify.outputs.android }}
+        run: |
+          set -euo pipefail
+          TAG=native-continuous
+          R="$GITHUB_REPOSITORY"
+          prev=0
+          livever=""
+          if gh release download "$TAG" -R "$R" -p school-native-status.json -D prev 2>/dev/null; then
+            prev=$(node -p "Number(require('./prev/school-native-status.json').run_number)||0")
+            livever=$(node -p "JSON.parse(require('fs').readFileSync('./prev/school-native-status.json','utf8')).version||''")
+          fi
+          newver=$(node -p "JSON.parse(require('fs').readFileSync('pub/app-update.json','utf8')).version||''")
+          # گارد «قبلاً منتشر شده» فقط برای همان نسخه است؛ نسخهٔ تازه همیشه منتشر می‌شود (شمارهٔ ساخت ایجنتی ۱۰۰۰۰ نباید ساخت Actions را کور کند)
+          if [ -n "$livever" ] && [ "$livever" = "$newver" ] && [ "$prev" -ge "$RUN_NUMBER" ]; then echo "native-client run #$prev (same version $livever) is already published (>= #$RUN_NUMBER) — nothing to do"; exit 0; fi
+          node -e '
+            const fs = require("fs");
+            const files = {};
+            for (const l of fs.readFileSync("pub/SHA256SUMS", "utf8").trim().split("\n")) { const [h, n] = l.split(/\s+/); files[n] = h; }
+            const release = process.env.ANDROID === "release";
+            fs.writeFileSync("pub/school-native-status.json", JSON.stringify({
+              kind: "native-flutter", webview: false, row: 129,
+              version: JSON.parse(fs.readFileSync("pub/app-update.json", "utf8")).version,
+              run_number: Number(process.env.RUN_NUMBER), run_url: process.env.RUN_URL, commit: process.env.SRC_SHA,
+              gate: "NATIVE-GATE-OK (tools/native-independence-gate.mjs, docs/cloud/43-native-independence.json) on the published files",
+              windows: "payesh_app.exe + Inno Setup; CI: silent install → gate on the installed app → uninstall; Authenticode: BLOCKED unless PAYESH_WIN_PFX_* secrets exist",
+              data_service: "school-server-continuous/payesh-data-service-setup.exe — the school database server (bundles node.exe, so never on this native-only channel); CI: silent install → headless → LAN IT → uninstall (rows 127/163)",
+              android: release ? "payesh-native.apk — release-signed with the owner key (row 61)" : "BLOCKED — no owner signing key (row 61); the debug-signed rehearsal APK is never published",
+              files
+            }, null, 2) + "\n");'
+          NOTES="فهرست دسته‌بندی‌شدهٔ همهٔ دانلودها (ویندوز ۶۴ و ۳۲ بیتی، اندروید، سرور): https://github.com/rezaa2544/payesh.local/releases/tag/downloads
+          اپ مدرسه **بومی** (Flutter) — بدون WebView، بدون WebView2، بدون مرورگر پنهان و بدون Node.js برای رابط. ردیف ۱۲۹.
+          payesh-native-setup.exe: نصب‌کنندهٔ ویندوز اپ مدرسه/کاربر. امضای کد (Authenticode) هنوز نیست، پس Windows SmartScreen هشدار می‌دهد: پیش از اجرا SHA256 را با SHA256SUMS مقایسه کنید (Get-FileHash payesh-native-setup.exe)، سپس More info ← Run anyway.
+          نصب بدون هشدار SmartScreen (ردیف ۱۷۵): در PowerShell بزنید  irm https://raw.githubusercontent.com/rezaa2544/payesh.local/main/install/windows/get-payesh.ps1 | iex  — همین فایل را می‌گیرد، با SHA256SUMS می‌سنجد و بی‌صدا نصب می‌کند.
+          payesh-native-windows.zip: همان برنامهٔ ویندوز به‌صورت قابل‌حمل.
+          payesh-native.apk: اپ اندروید، امضاشده با کلید مالک (ردیف ۶۱)؛ روی نسخهٔ قبلی درجا ارتقا می‌یابد.
+          هر فایل در CI از دروازهٔ استقلال بومی گذشته و روی ویندوز نصب، آزموده و حذف شده است: $RUN_URL
+          commit: $SRC_SHA"
+          TITLE="اپ مدرسه — محل انتشار (برای دانلود، انتشار «⬇️ دانلودها» را ببینید)"
+          if ! gh release view "$TAG" -R "$R" >/dev/null 2>&1; then
+            gh release create "$TAG" -R "$R" --prerelease --target "$SRC_SHA" --title "$TITLE" --notes "$NOTES"
+          else
+            gh release edit "$TAG" -R "$R" --prerelease --title "$TITLE" --notes "$NOTES"
+          fi
+          # ── ردیف ۱۴۸: فایل‌های «فقط تغییرات» در app-files (هر هش یک بار)، پیش از مانیفست ──
+          FT=app-files
+          if ! gh release view "$FT" -R "$R" >/dev/null 2>&1; then
+            gh release create "$FT" -R "$R" --prerelease --target "$SRC_SHA" --title "⚙️ فنی — تکه‌های به‌روزرسانی خودکار اپ مدرسه (دستی دانلود نکنید)" \
+              --notes "هر فایل برنامهٔ ویندوزِ اپ مدرسه یک بار و فشرده (gzip) با نام هش SHA-256 محتوای اصلی. برنامه فقط فایل‌هایی را می‌گیرد که هششان با app-update.json (native-continuous) فرق دارد. دستی دانلود نکنید."
+          fi
+          FID=$(gh api "repos/$R/releases/tags/$FT" --jq .id)
+          gh api --paginate "repos/$R/releases/$FID/assets?per_page=100" --jq '.[] | [.name, .created_at, (.id|tostring)] | @tsv' > files-have.tsv
+          need=()
+          for f in in/windows/app-files/*.gz; do
+            n=$(basename "$f")
+            cut -f1 files-have.tsv | grep -qx "$n" || need+=("$f")
+          done
+          echo "app-files: ${#need[@]} new of $(ls in/windows/app-files | wc -l)"
+          if [ ${#need[@]} -gt 0 ]; then gh release upload "$FT" -R "$R" "${need[@]}"; fi
+          gh api --paginate "repos/$R/releases/$FID/assets?per_page=100" --jq '.[] | [.name, .created_at, (.id|tostring)] | @tsv' > files-have.tsv
+          node -e '
+            const fs = require("fs");
+            const have = new Set(fs.readFileSync("files-have.tsv", "utf8").trim().split("\n").map(l => l.split("\t")[0]));
+            const m = JSON.parse(fs.readFileSync("pub/app-update.json", "utf8"));
+            const miss = m.files.filter(f => !have.has(f.sha256 + ".gz"));
+            if (miss.length) throw new Error("app-files missing: " + miss.map(f => f.path).join(", "));
+            const ref = new Set(m.files.map(f => f.sha256 + ".gz"));
+            const cutoff = Date.now() - 14 * 24 * 3600 * 1000;
+            const prune = fs.readFileSync("files-have.tsv", "utf8").trim().split("\n").map(l => l.split("\t"))
+              .filter(([n, at]) => !ref.has(n) && Date.parse(at) < cutoff).map(x => x[2]);
+            fs.writeFileSync("files-prune.txt", prune.join("\n"));
+            console.log("app-files: all " + m.files.length + " referenced blobs present; prune " + prune.length);'
+          while read -r id; do [ -n "$id" ] && gh api -X DELETE "repos/$R/releases/assets/$id" >/dev/null; done < files-prune.txt
+          ALLOWED="SHA256SUMS app-update.json payesh-native-setup.exe payesh-native-windows.zip payesh-native.apk school-native-status.json"
+          if [ "$ANDROID" != release ]; then echo "::error::android=$ANDROID — refusing to publish without payesh-native.apk (row 161)"; exit 1; fi
+          for a in $(gh release view "$TAG" -R "$R" --json assets --jq '.assets[].name'); do
+            case " $ALLOWED " in
+              *" $a "*) ;;
+              *) echo "removing asset outside the native set: $a"; gh release delete-asset "$TAG" "$a" -R "$R" -y ;;
+            esac
+          done
+          # مانیفست آخر از همه (پس از همهٔ فایل‌ها): برنامه هرگز مانیفستی بی‌فایل نمی‌بیند
+          gh release upload "$TAG" -R "$R" $(ls pub/* | grep -v '/app-update.json$') --clobber
+          gh release upload "$TAG" -R "$R" pub/app-update.json --clobber
+          got=$(gh release view "$TAG" -R "$R" --json assets --jq '[.assets[].name] | sort | join(" ")')
+          if [ "$got" != "$ALLOWED" ]; then echo "::error::native-continuous assets [$got] != native set [$ALLOWED]"; exit 1; fi
+      # ── ردیف ۱۶۳: سرور دیتابیس مدرسه (سرویس دادهٔ پایش) — نصب‌کنندهٔ رایانهٔ سرور مدرسه ──
+      # اپ بومی (ورود بدون نشانی سرور) این سرویس را روی همان رایانه خودش روشن می‌کند و دستگاه‌های دیگر
+      # آن را از فهرست نشانی‌ها در دیتابیس مالک پیدا می‌کنند. node.exe دارد، پس هرگز روی کانال بومی
+      # native-continuous نمی‌رود؛ کانال جدا: school-server-continuous. فقط پس از نصب/آزمون/حذف در CI.
+      - name: Publish the school database server (payesh-data-service-setup.exe) — row 163
+        env:
+          GH_TOKEN: ${{ github.token }}
+          RUN_URL: ${{ github.event.workflow_run.html_url }}
+          SRC_SHA: ${{ github.event.workflow_run.head_sha }}
+        run: |
+          set -euo pipefail
+          W=in/windows; T=school-server-continuous; R="$GITHUB_REPOSITORY"
+          SERVER_ALLOWED="SHA256SUMS payesh-data-service-setup.exe"
+          tr -d '\r' < "$W/data-service-127.txt" > data-service-127.txt
+          grep -q '^DATA-SERVICE-127-OK install+headless+lan-it+uninstall' data-service-127.txt
+          grep -q '^NATIVE-LAN-INSTALLED-IT-OK' data-service-127.txt
+          (cd "$W" && tr -d '\r' < SHA256SUMS-data-service | sha256sum -c -)
+          mkdir -p srv && cp "$W/payesh-data-service-setup.exe" srv/
+          (cd srv && sha256sum payesh-data-service-setup.exe > SHA256SUMS && cat SHA256SUMS)
+          NOTES="فهرست دسته‌بندی‌شدهٔ همهٔ دانلودها (ویندوز ۶۴ و ۳۲ بیتی، اندروید، سرور): https://github.com/rezaa2544/payesh.local/releases/tag/downloads
+          سرور دیتابیس مدرسه (سرویس دادهٔ پایش) — فقط روی رایانه‌ای که سرور مدرسه است نصب شود.
+          با روشن شدن ویندوز خودش اجرا می‌شود (بدون پنجره)، دیتابیس مدرسه را از دیتابیس مالک همگام می‌کند و اپ پایش روی همهٔ دستگاه‌های مدرسه بدون واردکردن نشانی به آن وصل می‌شود.
+          امضای کد هنوز نیست: پیش از اجرا SHA256 را با SHA256SUMS مقایسه کنید.
+          در CI نصب، آزموده و حذف شده است: $RUN_URL
+          commit: $SRC_SHA"
+          TITLE="سرور دیتابیس مدرسه — محل انتشار (برای دانلود، انتشار «⬇️ دانلودها» را ببینید)"
+          if ! gh release view "$T" -R "$R" >/dev/null 2>&1; then
+            gh release create "$T" -R "$R" --prerelease --target "$SRC_SHA" --title "$TITLE" --notes "$NOTES"
+          else
+            gh release edit "$T" -R "$R" --prerelease --title "$TITLE" --notes "$NOTES"
+          fi
+          gh release upload "$T" -R "$R" srv/payesh-data-service-setup.exe srv/SHA256SUMS --clobber
+          for a in $(gh release view "$T" -R "$R" --json assets --jq '.assets[].name'); do
+            case " $SERVER_ALLOWED " in *" $a "*) ;; *) gh release delete-asset "$T" "$a" -R "$R" -y ;; esac
+          done
+          got=$(gh release view "$T" -R "$R" --json assets --jq '[.assets[].name] | sort | join(" ")')
+          if [ "$got" != "$SERVER_ALLOWED" ]; then echo "::error::$T assets [$got] != [$SERVER_ALLOWED]"; exit 1; fi
+          mkdir -p srv-back && gh release download "$T" -R "$R" -D srv-back -p payesh-data-service-setup.exe -p SHA256SUMS
+          (cd srv-back && sha256sum -c SHA256SUMS)
+          echo "SCHOOL-SERVER-PUBLISH-OK $T" | tee -a gate-publish.txt
+      - name: Download back → checksums + native gate on the PUBLISHED files
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          mkdir -p back
+          gh release download native-continuous -R "$GITHUB_REPOSITORY" -D back
+          ls -la back
+          (cd back && sha256sum -c SHA256SUMS)
+          if [ -f back/payesh-native.apk ]; then
+            node tools/native-independence-gate.mjs --android back/payesh-native.apk --windows back/payesh-native-windows.zip | tee -a gate-publish.txt
+          else
+            node tools/native-independence-gate.mjs --windows back/payesh-native-windows.zip | tee -a gate-publish.txt
+          fi
+          grep -q "\"webview\": false" back/school-native-status.json
+          # ردیف ۱۴۸: همهٔ فایل‌های مانیفستِ منتشرشده از app-files دانلود، باز و هش می‌شوند
+          mkdir -p back-files
+          node -p 'require("./back/app-update.json").files.map(f => f.sha256 + ".gz").join("\n")' | sort -u > back-need.txt
+          args=(); while read -r n; do args+=(-p "$n"); done < back-need.txt
+          gh release download app-files -R "$GITHUB_REPOSITORY" -D back-files "${args[@]}"
+          node tools/owner-update-manifest.mjs --name app --check back/app-update.json --blobs back-files | tee -a gate-publish.txt
+          echo "SCHOOL-NATIVE-PUBLISH-OK $(node -p "require('./back/school-native-status.json').run_number") android=$(node -p "require('./back/school-native-status.json').android.split(' ')[0]")" | tee -a gate-publish.txt
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        if: always()
+        with:
+          name: school-native-publish
+          path: gate-publish.txt
+          if-no-files-found: ignore

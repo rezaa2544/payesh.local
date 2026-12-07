@@ -1459,6 +1459,12 @@ void main() {
   }, skip: skip);
 
   test('W11-IT-02 reports and the dashboard are computed from the pulled copy and match the server rows', () async {
+    // The previous tests deliberately leave unassigned grade/branch students.
+    // structure-repair.install schedules their synthetic classes after 3000 ms.
+    // Compare one quiescent server snapshot with its pulled copy, not a pre-repair
+    // device with a post-repair server. No count or equality assertion is relaxed.
+    await Future<void>.delayed(const Duration(seconds: 4));
+    final classSnapshot = await serverRows('classes');
     final other = Device(server, managerLogin, seed: 12);
     await other.pull();
     final r = SchoolReports(other.db);
@@ -1469,7 +1475,12 @@ void main() {
       users.where((u) => u['role'] == 'student' && u['active'] != false).length,
     );
     expect(d.teachers, users.where((u) => u['role'] == 'teacher').length);
-    expect(d.classes, (await serverRows('classes')).length);
+    expect(
+      (await serverRows('classes')).map((c) => c['id']).toSet(),
+      classSnapshot.map((c) => c['id']).toSet(),
+      reason: 'the server fixture must remain stable during the report pull',
+    );
+    expect(d.classes, classSnapshot.length);
     final week = await r.weekly();
     expect(week.length, d.classes);
     final card = await r.card(5);

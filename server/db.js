@@ -57,6 +57,37 @@ class Store {
     this.closed = false;
     /* ردیف ۱۷۷: شنوندگانِ «نوشتن» (هاب رویداد server/events.js) */
     this._writeHooks = new Set();
+    /* ردیف ۲۲۷: تراکنش نوشتن کران‌دار — خبرهای نوشتنِ درون تراکنش به‌تعویق
+       می‌افتند و فقط پس از COMMIT موفق منتشر می‌شوند (تغییرِ rollback‌شده
+       هرگز اعلان نمی‌شود). */
+    this._txDeferWrites = false;
+    this._txPendingWrites = null;
+    /* ردیف ۲۲۸ (بازبینی عملکرد §۷): کشِ گزاره‌های آماده — هر prepare یک
+       شیء StatementSync تازه می‌سازد؛ مسیرهای داغ همین چند دستور را
+       میلیون‌ها بار می‌سازند. کلید = متن SQL؛ سقف کران‌دار؛ close تخلیه می‌کند. */
+    this._stmtCache = new Map();
+    this._stmtCacheMiss = 0;
+    this._stmtCacheHit = 0;
+    /* ردیف ۲۳۹-ب (بازبینی مستقل): رهگیری تراکنشِ خام در سطح Store —
+       `DatabaseSync.isTransaction` در برخی Nodeهای ۲۲.x (اثبات: ۲۲.۵.۰)
+       وجود ندارد و گارد «کش را درون تراکنش نخوان» در آن‌ها هرگز فعال
+       نمی‌شد. exec برای BEGIN/COMMIT/ROLLBACK/END شمارندهٔ عمق نگه می‌دارد؛
+       باWriteTx (که خودش از db.exec می‌گذرد) و exec خام هر دو پوشش دارند.
+       سیاست نقطهٔ واحد: buildScope از `_rawTxDepth>0` استفاده می‌کند. */
+    this._rawTxDepth = 0;
+    const rawExec = this.db.exec.bind(this.db);
+    this.db.exec = (sql, ...a) => {
+      const s = String(sql == null ? '' : sql).trim().toUpperCase();
+      if (s === 'BEGIN' || s.startsWith('BEGIN ') || s === 'SAVEPOINT' || s.startsWith('SAVEPOINT ')) rawExec(sql, ...a);
+      else {
+        const out = rawExec(sql, ...a);
+        if (s === 'COMMIT' || s.startsWith('COMMIT ') || s === 'END' || s.startsWith('END ') || s.startsWith('RELEASE ')) this._rawTxDepth = Math.max(0, this._rawTxDepth - 1);
+        else if (s === 'ROLLBACK' || s.startsWith('ROLLBACK ')) this._rawTxDepth = Math.max(0, this._rawTxDepth - 1);
+        return out;
+      }
+      this._rawTxDepth++;
+      return undefined;
+    };
     this.db.exec(`
       PRAGMA journal_mode = WAL;
       PRAGMA synchronous = FULL;
@@ -81,6 +112,10 @@ class Store {
       CREATE INDEX IF NOT EXISTS ix_records_sync ON records(collection, updated_at);
       /* قرارداد Sync v1: مکان‌نمای مرکب (updated_at, id) */
       CREATE INDEX IF NOT EXISTS ix_records_sync_id ON records(collection, updated_at, id);
+      /* ردیف ۲۲۸ (بازبینی عملکرد §۷): MAX(updated_at) سراسری هر ثانیه در حلقهٔ
+         زنده خوانده می‌شود؛ بدون ایندکسی که با updated_at آغاز شود، اسکن کامل
+         جدول است — ایندکس یک‌ستونی آن را به جست‌وجوی لبهٔ B-tree تبدیل می‌کند. */
+      CREATE INDEX IF NOT EXISTS ix_records_updated ON records(updated_at);
       CREATE INDEX IF NOT EXISTS ix_records_ref1 ON records(collection, ref1, updated_at);
       CREATE INDEX IF NOT EXISTS ix_records_ref2 ON records(collection, ref2, updated_at);
       CREATE INDEX IF NOT EXISTS ix_records_day  ON records(collection, day);
@@ -146,6 +181,25 @@ class Store {
       );
       CREATE INDEX IF NOT EXISTS ix_audit_at ON audit(at);
 
+      CREATE TABLE IF NOT EXISTS permission_revision (id INTEGER PRIMARY KEY CHECK(id=1), version INTEGER NOT NULL);
+      INSERT OR IGNORE INTO permission_revision VALUES(1,0);
+      CREATE TRIGGER IF NOT EXISTS permission_insert AFTER INSERT ON records
+        WHEN NEW.collection IN ('users','classes','schedule','parent_links','counselor_refs')
+        BEGIN UPDATE permission_revision SET version=version+1 WHERE id=1; END;
+      CREATE TRIGGER IF NOT EXISTS permission_update AFTER UPDATE ON records
+        WHEN OLD.collection IN ('users','classes','schedule','parent_links','counselor_refs')
+          OR NEW.collection IN ('users','classes','schedule','parent_links','counselor_refs')
+        BEGIN UPDATE permission_revision SET version=version+1 WHERE id=1; END;
+      CREATE TRIGGER IF NOT EXISTS permission_delete AFTER DELETE ON records
+        WHEN OLD.collection IN ('users','classes','schedule','parent_links','counselor_refs')
+        BEGIN UPDATE permission_revision SET version=version+1 WHERE id=1; END;
+
+      CREATE TABLE IF NOT EXISTS mirror_delivery (
+        name TEXT PRIMARY KEY,
+        destination TEXT NOT NULL,
+        payload TEXT NOT NULL
+      );
+
       CREATE TABLE IF NOT EXISTS sync_log (
         uid TEXT PRIMARY KEY,
         at TEXT NOT NULL,
@@ -210,12 +264,92 @@ class Store {
     return out;
   }
 
-  /* آخرین زمان تغییر در همهٔ داده‌ها — برای «همگام‌سازی زندهٔ» هر ثانیه */
+  /* ردیف ۲۲۷: تراکنش نوشتن کران‌دار برای بسته‌های عملیات (push).
+     چرا: بیرون از تراکنش، هر نوشتن (seq، records، audit، sync_log) commit
+     جدا و با WAL/synchronous=FULL یک fsync جدا است — بستهٔ ۳۰ عملیاتی یعنی
+     ~۱۲۰ fsync. با یک تراکنش، پایدارسازی یک‌بار در بسته می‌شود و رکورد،
+     audit و نشان UID اتمی ثبت می‌شوند: پنجرهٔ crash میان «ثبت رکورد» و
+     «ثبت نشانِ همان عملیات» بسته می‌شود و retry پس از crash هرگز اثر
+     دوباره نمی‌سازد.
+     قاعده‌ها:
+       · سقف بسته همان MAX_OPS سرور است ⇒ تراکنش کران‌دار است.
+       · خطای فرار داخل fn ⇒ ROLLBACK کامل بسته و پرتاب خطا (پاسخ ۵۰۰؛
+         هیچ نوشتن جزئی روی دیسک نمی‌ماند؛ کلاینت با همان uid دوباره می‌فرستد).
+       · خبرِ نوشتن فقط پس از COMMIT منتشر می‌شود؛ با ROLLBACK دور می‌ریزد.
+       · BEGIN IMMEDIATE: قفل نوشتن از همان ابتدا گرفته می‌شود؛ طول نهایی
+         تراکنش کوتاه است (فقط کار CPU بسته + یک fsync) و با
+         busy_timeout=۵۰۰۰ منتظر مانده‌ها منصفانه جا می‌دهیم.
+       · تو در تو: فراخوانی درونِ تراکنش فعال، فقط fn را اجرا می‌کند. */
+  withWriteTx(fn) {
+    if (typeof fn !== 'function') throw new Error('bad_fn');
+    if (this._txDeferWrites) return fn(); /* همان تراکنش بیرونی */
+    if (this.closed) return fn(); /* fail-soft همان رفتار قبل: گزاره‌ها خطا می‌دهند */
+    let out, err = null;
+    this._txDeferWrites = true;
+    this._txPendingWrites = new Set();
+    try {
+      /* BEGIN هم داخل try است: اگر پرتاب کند (busy بعد از timeout، دیسک پر،
+         قفل گذرای سینک فایل)، پرچم‌ها در پایان همین catch ریست می‌شوند و
+         نه push بی‌تراکنش می‌ماند و نه هاب رویداد خاموش می‌شود. */
+      this.db.exec('BEGIN IMMEDIATE');
+      out = fn();
+      /* ردیف ۲۲۷ (بازبینی مستقل): fn باید همگام باشد؛ اگر Promise برگرداند،
+         COMMIT بلافاصله اجرا می‌شود و اتمی‌بودن بی‌صدا می‌شکند. اینجا بلند
+         می‌شویم — ROLLBACK اثرهای همگامِ fn را هم پس می‌گیرد. */
+      if (out && typeof out.then === 'function') throw new Error('withWriteTx: async fn is not supported');
+      this.db.exec('COMMIT');
+    } catch (e) {
+      err = e;
+      try { this.db.exec('ROLLBACK'); } catch (e2) { /* بدون تراکنش فعال */ }
+    }
+    this._txDeferWrites = false;
+    const pending = this._txPendingWrites;
+    this._txPendingWrites = null;
+    if (err) throw err; /* هیچ خبری برای تغییر برنگشته */
+    for (const c of pending) this._wrote(c);
+    return out;
+  }
+
+  /* ردیف ۲۲۸: prepare با کش — کلید همان متن SQL است. گزاره‌ها وابسته به
+     اتصال‌اند و در این معماری یک اتصال مالک Store است؛ پس کش معتبر می‌ماند
+     تا close. با سقف کراندار (بیشتر از نیاز واقعیِ همهٔ مسیرها نیست). */
+  _p(sql) {
+    if (this.closed) return this.db.prepare(sql); /* fail-soft: مثل قبل خطا می‌دهد */
+    let st = this._stmtCache.get(sql);
+    if (st) { this._stmtCacheHit++; return st; }
+    if (this._stmtCache.size >= 512) this._stmtCache.clear();
+    st = this.db.prepare(sql);
+    this._stmtCache.set(sql, st);
+    this._stmtCacheMiss++;
+    return st;
+  }
+  /* آمار کش — برای آزمون و پایش */
+  stmtCacheStats() { return { size: this._stmtCache.size, hit: this._stmtCacheHit, miss: this._stmtCacheMiss }; }
+
+  /* آخرین زمان تغییر در همهٔ داده‌ها — برای «همگام‌سازی زندهٔ» هر ثانیه.
+     ردیف ۲۲۸: با ix_records_updated یک جست‌وجوی لبهٔ B-tree است نه اسکن کامل. */
   maxUpdatedAt() {
     try {
-      const r = this.db.prepare('SELECT MAX(updated_at) AS m FROM records').get();
+      const r = this._p('SELECT MAX(updated_at) AS m FROM records').get();
       return (r && r.m) || '';
     } catch (e) { return ''; }
+  }
+
+  /* ردیف ۲۲۸ (بازبینی عملکرد §۶): «آیا در هیچ‌یک از این مجموعه‌ها ردیفی —
+     زنده یا tombstone — پس از مکان‌نما هست؟» — یک کوئری EXISTS به‌جای N
+     خواندن changedSince؛ برای مسیر ۳۰۴ِ بی‌تغییرِ pull. */
+  hasChangesBeyond(collections, since, sinceId) {
+    if (!Array.isArray(collections) || !collections.length) return false;
+    const ph = collections.map(() => '?').join(',');
+    const row = this._oneOrNull(this._p(
+      `SELECT 1 AS x FROM records WHERE collection IN (${ph})
+       AND (updated_at > ? OR (updated_at = ? AND id > ?)) LIMIT 1`
+    ).get(...collections, since, since, sinceId == null ? 0 : Number(sinceId)));
+    return !!row;
+  }
+
+  permissionRevision() {
+    return Number(this._p('SELECT version FROM permission_revision WHERE id=1').get().version);
   }
 
   /* ── meta ── */
@@ -225,7 +359,7 @@ class Store {
   getMeta(key, fallback = null) {
     if (this.closed) return fallback;
     try {
-      const r = this.db.prepare('SELECT value FROM meta WHERE key=?').get(key);
+      const r = this._oneOrNull(this._p('SELECT value FROM meta WHERE key=?').get(key)); /* ردیف ۲۲۹: داغ — عکس اسکوپ در هر pull */
       if (!r) return fallback;
       try { return JSON.parse(r.value); } catch (e) { return fallback; }
     } catch (e) { return fallback; }
@@ -233,27 +367,27 @@ class Store {
   setMeta(key, value) {
     if (this.closed) return;
     try {
-      this.db.prepare('INSERT INTO meta(key,value) VALUES(?,?) ON CONFLICT(key) DO UPDATE SET value=excluded.value')
+      this._p('INSERT INTO meta(key,value) VALUES(?,?) ON CONFLICT(key) DO UPDATE SET value=excluded.value')
         .run(key, JSON.stringify(value));
     } catch (e) { /* دیتابیس بسته: نادیده می‌گیریم */ }
   }
 
   /* ── شناسه‌های یکتا به ازای هر مجموعه ── */
   nextId(collection) {
-    const row = this.db.prepare('SELECT n FROM seq WHERE collection=?').get(collection);
+    const row = this._oneOrNull(this._p('SELECT n FROM seq WHERE collection=?').get(collection));
     let n = row ? row.n : 0;
     /* اگر داده‌ای از قبل با شناسهٔ بزرگ‌تر آمده باشد (import)، از آن جلوتر برو */
-    const maxRow = this.db.prepare('SELECT MAX(id) AS m FROM records WHERE collection=?').get(collection);
+    const maxRow = this._oneOrNull(this._p('SELECT MAX(id) AS m FROM records WHERE collection=?').get(collection));
     if (maxRow && maxRow.m != null && maxRow.m >= n) n = maxRow.m;
     n += 1;
-    this.db.prepare('INSERT INTO seq(collection,n) VALUES(?,?) ON CONFLICT(collection) DO UPDATE SET n=excluded.n')
+    this._p('INSERT INTO seq(collection,n) VALUES(?,?) ON CONFLICT(collection) DO UPDATE SET n=excluded.n')
       .run(collection, n);
     return n;
   }
 
   /* ── خواندن ── */
   getRow(collection, id) {
-    return this.db.prepare('SELECT * FROM records WHERE collection=? AND id=?').get(collection, Number(id)) || null;
+    return this._oneOrNull(this._p('SELECT * FROM records WHERE collection=? AND id=?').get(collection, Number(id)));
   }
   get(collection, id) {
     const r = this.getRow(collection, id);
@@ -271,23 +405,29 @@ class Store {
   }
   _changedSinceRaw(collection, sinceISO, limit, sinceId) {
     if (sinceId != null && Number.isFinite(Number(sinceId))) {
-      return this.db.prepare(
+      return this._p(
         `SELECT * FROM records WHERE collection=? AND (updated_at > ? OR (updated_at = ? AND id > ?))
          ORDER BY updated_at ASC, id ASC LIMIT ?`
       ).all(collection, sinceISO, sinceISO, Number(sinceId), limit);
     }
-    return this.db.prepare(
+    return this._p(
       `SELECT * FROM records WHERE collection=? AND updated_at > ? ORDER BY updated_at ASC, id ASC LIMIT ?`
     ).all(collection, sinceISO, limit);
   }
   all(collection) {
-    return this.db.prepare('SELECT * FROM records WHERE collection=? AND deleted_at IS NULL ORDER BY id').all(collection)
+    return this._p('SELECT * FROM records WHERE collection=? AND deleted_at IS NULL ORDER BY id').all(collection)
       .map(r => Object.assign(this._open(collection, r), { _version: r.version }));
   }
-  byRef(collection, column, value) {
+  byRef(collection, column, value, opts = {}) {
     if (column !== 'ref1' && column !== 'ref2') throw new Error('bad column');
-    return this.db.prepare(`SELECT * FROM records WHERE collection=? AND ${column}=? AND deleted_at IS NULL ORDER BY id`)
-      .all(collection, Number(value))
+    /* ردیف ۲۲۷: با ordered=false بدون ORDER BY — بهینه‌ساز ایندکس دوقیدی
+       (collection, ref) را برمی‌گزیند؛ با ORDER BY، به‌خاطر پرهیز از sort،
+       اسکنِ کل مجموعه روی ایندکس PK می‌شود. برای مصرف‌های «مجموعه/شمارش»
+       که ترتیب بی‌معناست همین کافی است. پیش‌فرض همان رفتار قبل. */
+    const sql = opts.ordered === false
+      ? `SELECT * FROM records WHERE collection=? AND ${column}=? AND deleted_at IS NULL`
+      : `SELECT * FROM records WHERE collection=? AND ${column}=? AND deleted_at IS NULL ORDER BY id`;
+    return this._p(sql).all(collection, Number(value))
       .map(r => Object.assign(this._open(collection, r), { _version: r.version }));
   }
   count(collection, where = '', params = []) {
@@ -304,6 +444,11 @@ class Store {
     return () => this._writeHooks.delete(fn);
   }
   _wrote(collection) {
+    /* ردیف ۲۲۷: درون تراکنش، خبر جمع می‌شود و پس از COMMIT منتشر می‌شود */
+    if (this._txDeferWrites) {
+      if (this._txPendingWrites) this._txPendingWrites.add(String(collection));
+      return;
+    }
     for (const fn of this._writeHooks) {
       try { fn(String(collection)); } catch (e) { /* شنونده نباید نوشتن را بشکند */ }
     }
@@ -314,7 +459,7 @@ class Store {
     const id = opts.id != null ? Number(opts.id) : this.nextId(collection);
     const ts = opts.at || nowISO();
     const idx = (INDEXERS[collection] || (() => ({})))(Object.assign({ id }, data));
-    this.db.prepare(
+    this._p(
       `INSERT INTO records(collection,id,data,version,ref1,ref2,day,created_at,updated_at)
        VALUES(?,?,?,1,?,?,?,?,?)`
     ).run(collection, id, JSON.stringify(fc.sealRecord(collection, id, Object.assign({}, data, { id }))),
@@ -331,7 +476,7 @@ class Store {
     const merged = Object.assign(this._open(collection, row), patch, { id: Number(id) });
     const idx = (INDEXERS[collection] || (() => ({})))(merged);
     const ts = nowISO();
-    this.db.prepare(
+    this._p(
       `UPDATE records SET data=?, version=version+1, ref1=?, ref2=?, day=?, updated_at=?, deleted_at=NULL
        WHERE collection=? AND id=?`
     ).run(JSON.stringify(fc.sealRecord(collection, Number(id), merged)),
@@ -363,7 +508,7 @@ class Store {
 
   remove(collection, id) {
     const ts = nowISO();
-    this.db.prepare('UPDATE records SET deleted_at=?, updated_at=?, version=version+1 WHERE collection=? AND id=?')
+    this._p('UPDATE records SET deleted_at=?, updated_at=?, version=version+1 WHERE collection=? AND id=?')
       .run(ts, ts, collection, Number(id));
     this._wrote(collection);
     return true;
@@ -406,7 +551,7 @@ class Store {
     /* ردیف ۸۷: فیلدهای حساس در لاگ حسابرسی هم مهر می‌شوند (نه متن ساده) */
     const seal = (v) => (v && typeof v === 'object' && entry.collection) ? fc.sealRecord(entry.collection, entry.record_id || 0, v) : v;
     entry = Object.assign({}, entry, { before: seal(clean(entry.before)), after: seal(clean(entry.after)) });
-    this.db.prepare(
+    this._p(
       `INSERT INTO audit(at,user_id,role,device_id,collection,record_id,action,before,after,ip)
        VALUES(?,?,?,?,?,?,?,?,?,?)`
     ).run(nowISO(), entry.user_id || null, entry.role || null, entry.device_id || null,
@@ -417,13 +562,32 @@ class Store {
       entry.ip || null);
   }
   recentAudit(limit = 100) {
-    return this.db.prepare('SELECT * FROM audit ORDER BY id DESC LIMIT ?').all(Math.min(limit, 500));
+    return this._p('SELECT * FROM audit ORDER BY id DESC LIMIT ?').all(Math.min(limit, 500));
   }
 
   /* ── idempotency ── */
-  syncSeen(uid) { return !!this.db.prepare('SELECT uid FROM sync_log WHERE uid=?').get(uid); }
+  /* ردیف ۲۳۹-ب: «بدون ردیف» در node:sqlite بین نسخه‌های Node دو رفتار دارد —
+     ‎≥۲۲.۲۳.۵/۲۴: undefined؛ برخی ۲۲.x قدیمی (اثبات‌شده روی ۲۲.۵.۰): آبجکتِ
+     همه‌ستون-nullِ «راست» — که `if (!row)` را می‌شکند (رسید جعلی ⇒
+     uid_owner_mismatch برای همه). نقطهٔ واحدِ نرمال‌سازی: ردیفِ همه-null
+     «بدون ردیف» شمرده می‌شود. */
+  _oneOrNull(row) {
+    if (row == null) return null;
+    const vals = Object.values(row);
+    return vals.length && vals.every(v => v === null) ? null : row;
+  }
+  syncSeen(uid) { return !!this._oneOrNull(this._p('SELECT uid FROM sync_log WHERE uid=?').get(uid)); }
+  syncReceipt(uid) {
+    const row = this._oneOrNull(this._p('SELECT user_id,result FROM sync_log WHERE uid=?').get(uid));
+    if (!row) return null;
+    /* رسیدِ قدیمی ممکن است result غیر-JSON باشد (مثل «ok» خام) — بازپخشِ
+       بدون شناسهٔ ساخت: duplicate=true بی‌id؛ رکورد دوباره اعمال نمی‌شود. */
+    let result = null;
+    try { result = JSON.parse(row.result || 'null'); } catch (e) { result = { legacy: true }; }
+    return { user_id: row.user_id, result: result && typeof result === 'object' ? result : { legacy: true } };
+  }
   syncMark(uid, userId, result) {
-    this.db.prepare('INSERT OR IGNORE INTO sync_log(uid,at,user_id,result) VALUES(?,?,?,?)')
+    this._p('INSERT OR IGNORE INTO sync_log(uid,at,user_id,result) VALUES(?,?,?,?)')
       .run(uid, nowISO(), userId || null, JSON.stringify(result).slice(0, 500));
   }
 
@@ -449,7 +613,7 @@ class Store {
     };
   }
 
-  close() { this.closed = true; try { this.db.close(); } catch (e) { /* noop */ } }
+  close() { require('./mirror-delivery').stop(this); this.closed = true; try { this._stmtCache && this._stmtCache.clear(); } catch (e) { /* noop */ } try { this.db.close(); } catch (e) { /* noop */ } }
 }
 
 function openStore(file) { return new Store(file); }

@@ -8,7 +8,7 @@ import 'package:flutter/material.dart';
 
 import 'web.dart';
 
-/// `.card` of design 2: surface, hairline, radius 10, padding 16/18.
+/// `.card` of design 2: surface, hairline; radius follows the look (10 «مینیمال» · 22 «کوییک»).
 class D2Card extends StatelessWidget {
   const D2Card({super.key, required this.child, this.padding});
   final Widget child;
@@ -22,7 +22,7 @@ class D2Card extends StatelessWidget {
       color: Web.card,
       // row 190: a stronger frame and a faint lift so the blocks stand apart
       border: Border.all(color: Web.frame),
-      borderRadius: BorderRadius.circular(10),
+      borderRadius: BorderRadius.circular(Web.roundnessForCard()),
       boxShadow: Web.shadow,
     ),
     child: child,
@@ -184,7 +184,7 @@ class _RingPainter extends CustomPainter {
       old.value != value || old.color != color || old.track != track;
 }
 
-/// `.chip` of design 2: outlined, radius 6, 12px w500; the status chips keep their colour text.
+/// `.chip`: outlined, 12px w500; «مینیمال» radius 6, «کوییک» full pill (quicklook.css .chip).
 class D2Chip extends StatelessWidget {
   const D2Chip(this.text, {super.key, this.color});
   final String text;
@@ -195,7 +195,7 @@ class D2Chip extends StatelessWidget {
     padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 4),
     decoration: BoxDecoration(
       border: Border.all(color: Web.line),
-      borderRadius: BorderRadius.circular(6),
+      borderRadius: BorderRadius.circular(Web.roundnessForChip()),
     ),
     child: Text(
       text,
@@ -447,9 +447,11 @@ class D2IconButton extends StatelessWidget {
   );
 }
 
-/// Two columns `1.25fr 1fr` with a 14px gap above 900px; stacked below.
+/// Shared dashboard geometry: equal columns, 14px gaps, stacked below 760px.
 class D2Grid extends StatelessWidget {
   const D2Grid({super.key, required this.rows});
+
+  static const breakpoint = 760.0;
 
   /// Pairs of (start, end) cells, top to bottom.
   final List<(Widget, Widget)> rows;
@@ -457,7 +459,7 @@ class D2Grid extends StatelessWidget {
   @override
   Widget build(BuildContext context) => LayoutBuilder(
     builder: (context, c) {
-      if (c.maxWidth < 760) {
+      if (c.maxWidth < breakpoint) {
         return Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
@@ -475,16 +477,7 @@ class D2Grid extends StatelessWidget {
         children: [
           for (final (i, (a, b)) in rows.indexed) ...[
             if (i > 0) const SizedBox(height: 14),
-            IntrinsicHeight(
-              child: Row(
-                crossAxisAlignment: CrossAxisAlignment.stretch,
-                children: [
-                  Expanded(flex: 125, child: a),
-                  const SizedBox(width: 14),
-                  Expanded(flex: 100, child: b),
-                ],
-              ),
-            ),
+            WebEqualRow(gap: 14, children: [a, b]),
           ],
         ],
       );

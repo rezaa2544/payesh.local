@@ -115,7 +115,7 @@ class _DashboardPageState extends OwnerPageState<DashboardPage> {
       if (_ov == null && _items.every((i) => n(i.$1) == 0)) {
         content = const StateBox.empty('هنوز داده‌ای برای خلاصه وجود ندارد.');
       } else {
-        final d2 = context.tokens.isMinimal;
+        final d2 = context.tokens.isDesign2;
         // ردیف ۱۵۱: کارت قهرمان «نبض» مثل داشبورد پنل کاربران؛ بالای صفحه
         // ردیف ۱۸۰ (طرح ۲): کارت قهرمان نیست — چهار کارت KPI در یک ردیف، بعد بار و پایش زنده
         hero = d2
@@ -191,7 +191,7 @@ class _DashboardPageState extends OwnerPageState<DashboardPage> {
       }
     }
     final monitor = scope.monitor;
-    final d2 = context.tokens.isMinimal;
+    final d2 = context.tokens.isDesign2;
     final ov = _ov;
     final side = scope.dashSide;
     // ردیف ۱۸۰ (طرح ۲، مو به مو): زیر KPIها «مدارس» (راست) و «پردازش کمکی» فشرده (چپ)
@@ -241,11 +241,12 @@ class _DashboardPageState extends OwnerPageState<DashboardPage> {
       children: [
         // ردیف ۱۸۰ (طرح ۲): کارت‌های KPI اول صفحه
         if (d2) content,
-        FleetDashboardCard(
-          api: api,
-          now: scope.now,
-          openHealth: scope.open == null ? null : () => scope.open!('health'),
-        ),
+        if (api.session?.claims.role == OwnerRole.owner)
+          FleetDashboardCard(
+            api: api,
+            now: scope.now,
+            openHealth: scope.open == null ? null : () => scope.open!('health'),
+          ),
         ?pair,
         // ردیف ۱۵۳: بار لحظه‌ای و مسیر بار (پیش‌نیاز حالت‌های معماری)
         // خواستهٔ مالک: دو ستون — راست «بار لحظه‌ای»، چپ «مسیر دیتابیس» (در باریک زیر هم)

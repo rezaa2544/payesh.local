@@ -444,6 +444,67 @@ class _LookupStudentsState extends State<LookupStudents> {
   }
 }
 
+/// ردیف ۲۳۶ — the one roster sheet every part of the app opens the student list with
+/// («پوشش حضور»، «پوشش محل‌های برگزاری»، «پایه و رشته»، کارنامه): the same
+/// [LookupStudents] table the classes page shows, in a dialog.
+Future<void> showRosterDialog(
+  BuildContext context, {
+  required String title,
+  required LookupDetail detail,
+  required bool field,
+}) => showDialog<void>(
+  context: context,
+  builder: (ctx) => Dialog(
+    key: const Key('roster-dialog'),
+    insetPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 24),
+    shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
+    child: ConstrainedBox(
+      constraints: const BoxConstraints(maxWidth: 780, maxHeight: 580),
+      child: Container(
+        padding: const EdgeInsets.fromLTRB(14, 10, 10, 14),
+        color: Web.card,
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            Row(
+              children: [
+                Expanded(
+                  child: Text(
+                    title,
+                    key: const Key('roster-title'),
+                    style: const TextStyle(
+                      fontSize: 15,
+                      fontWeight: FontWeight.w900,
+                    ),
+                  ),
+                ),
+                IconButton(
+                  key: const Key('roster-close'),
+                  tooltip: 'بستن',
+                  onPressed: () => Navigator.of(ctx).pop(),
+                  icon: const Icon(Icons.close, size: 20),
+                ),
+              ],
+            ),
+            const SizedBox(height: 4),
+            Flexible(
+              child: SingleChildScrollView(
+                child: LookupStudents(
+                  kind: 'grade',
+                  field: field,
+                  detail: detail,
+                  filters: false,
+                ),
+              ),
+            ),
+          ],
+        ),
+      ),
+    ),
+  ),
+);
+
 /// Asks before a merge; true = confirmed.
 Future<bool> confirmMerge(
   BuildContext context,

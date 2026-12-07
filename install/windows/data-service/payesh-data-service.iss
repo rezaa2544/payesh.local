@@ -66,6 +66,44 @@ VersionInfoDescription=Payesh school data service (API only, for the native app)
 VersionInfoVersion={#AppVersion}
 VersionInfoProductVersion={#AppVersion}
 
+; Upgrade cleanup for obsolete UI files previously downloaded by the updater.
+; Only product-owned paths are removed; client/lib and ProgramData are untouched.
+; PrepareToInstall stops the service before these entries run.
+[InstallDelete]
+Type: files; Name: "{app}\client\app.js"
+Type: files; Name: "{app}\client\authz.js"
+Type: files; Name: "{app}\client\cloud-baked.js"
+Type: files; Name: "{app}\client\diag.js"
+Type: files; Name: "{app}\client\formkit.js"
+Type: files; Name: "{app}\client\discipline-rules.js"
+Type: files; Name: "{app}\client\engine-web.js"
+Type: files; Name: "{app}\client\import.js"
+Type: files; Name: "{app}\client\index.html"
+Type: files; Name: "{app}\client\insights.js"
+Type: files; Name: "{app}\client\install.html"
+Type: files; Name: "{app}\client\manifest.webmanifest"
+Type: files; Name: "{app}\client\outbox-web.js"
+Type: files; Name: "{app}\client\pages.js"
+Type: files; Name: "{app}\client\provider-postgrest.js"
+Type: files; Name: "{app}\client\pulse.css"
+Type: files; Name: "{app}\client\pulse.js"
+Type: files; Name: "{app}\client\quicklook.css"
+Type: files; Name: "{app}\client\scan.js"
+Type: files; Name: "{app}\client\schedule.js"
+Type: files; Name: "{app}\client\secure-web.js"
+Type: files; Name: "{app}\client\styles.css"
+Type: files; Name: "{app}\client\sw.js"
+Type: files; Name: "{app}\client\sync-schedule.js"
+Type: files; Name: "{app}\client\telemetry.js"
+Type: files; Name: "{app}\client\transport.js"
+Type: files; Name: "{app}\client\icons\apple-touch-icon.png"
+Type: files; Name: "{app}\client\icons\favicon-32.png"
+Type: files; Name: "{app}\client\icons\favicon-64.png"
+Type: files; Name: "{app}\client\icons\icon-192.png"
+Type: files; Name: "{app}\client\icons\icon-512.png"
+Type: files; Name: "{app}\client\icons\logo-mark.png"
+Type: files; Name: "{app}\client\icons\logo.png"
+
 [Files]
 Source: "{#StageDir}\node.exe"; DestDir: "{app}"; Flags: ignoreversion; Check: Is64BitInstallMode
 Source: "{#StageDir}\pw7.dll"; DestDir: "{app}"; Flags: ignoreversion; Check: Is64BitInstallMode

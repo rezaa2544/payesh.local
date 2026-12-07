@@ -1,0 +1,6 @@
+PASS  SV-01  app.js: env file + central defaults  → env 2 keys, defaults 6
+PASS  SV-02  setup.sh for real (scripted devil): release, keys, website, REAL central answers  → release 9.9.171, env 600, health central+setup_done, list 1 rows, update idempotent
+PASS  SV-03  workflows: keep-alive, weekly login, secrets skip, stdin keys, mirror branch  → serv00-central + directory-mirror
+PASS  SV-04  hosted school servers are not central  → PAYESH_CENTRAL removed from the child env
+
+SERV00-171 OK 4/4

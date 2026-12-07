@@ -27,6 +27,7 @@ class FleetDashboardCard extends StatefulWidget {
 
 class _FleetDashboardCardState extends State<FleetDashboardCard> {
   Timer? _timer;
+  Timer? _expiryTimer;
   bool _busy = false;
   ApiResult? _report;
 
@@ -45,8 +46,11 @@ class _FleetDashboardCardState extends State<FleetDashboardCard> {
       _timer = Timer.periodic(widget.interval, (_) => unawaited(_refresh()));
     }
     if (oldWidget.api != widget.api) {
+      _expiryTimer?.cancel();
       _report = null;
       unawaited(_refresh());
+    } else if (oldWidget.now != widget.now) {
+      _scheduleExpiry();
     }
   }
 
@@ -71,11 +75,33 @@ class _FleetDashboardCardState extends State<FleetDashboardCard> {
       return;
     }
     setState(() => _report = result);
+    _scheduleExpiry();
+  }
+
+  void _scheduleExpiry() {
+    _expiryTimer?.cancel();
+    final body = _report?.body;
+    final timestamp = body?['generated_at'];
+    final staleMs = body?['stale_ms'];
+    if (timestamp is! num || !timestamp.isFinite) return;
+    final maxAge = staleMs is num && staleMs.isFinite && staleMs > 0
+        ? staleMs
+        : 900000;
+    final now = (widget.now?.call() ?? DateTime.now()).millisecondsSinceEpoch;
+    final age = now - timestamp;
+    if (age < -60000 || age > maxAge) return;
+    final delay = (maxAge - age).ceil().clamp(0, 2147483646) + 1;
+    _expiryTimer = Timer(Duration(milliseconds: delay), () {
+      if (!mounted) return;
+      setState(() {});
+      _scheduleExpiry();
+    });
   }
 
   @override
   void dispose() {
     _timer?.cancel();
+    _expiryTimer?.cancel();
     super.dispose();
   }
 

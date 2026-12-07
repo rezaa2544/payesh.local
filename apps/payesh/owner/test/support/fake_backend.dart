@@ -48,6 +48,7 @@ final class FakeBackend implements OwnerHttp {
   bool expireNext = false;
   Object? fleetRelayCheckedAt = 1730000000000;
   Object? fleetReportsCheckedAt = 1730000000000;
+  Object? fleetSchoolSeenAt = 1730000000000;
 
   /// Next mutation is refused with this server error code (server keeps the last word).
   String? failNext;
@@ -291,6 +292,7 @@ final class FakeBackend implements OwnerHttp {
                 'relay_state': 'connected',
                 'latency_ms': 12,
                 'online': true,
+                'seen_at': fleetSchoolSeenAt,
                 'stale_ms': 60000,
               },
               {

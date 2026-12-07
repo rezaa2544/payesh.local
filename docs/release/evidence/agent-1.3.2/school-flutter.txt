@@ -1,0 +1,502 @@
+Resolving dependencies in `/home/user/payesh-investigation/apps/payesh`...
+Downloading packages...
+  _fe_analyzer_shared 103.0.0 (111.0.0 available)
+  analyzer 13.3.0 (14.7.0 available)
+  cli_util 0.6.0 (0.6.2 available)
+  coverage 1.16.0 (1.16.2 available)
+  material_color_utilities 0.13.0 (0.13.1 available)
+  package_config 2.2.0 (3.0.0 available)
+  shelf_packages_handler 3.0.2 (3.0.3 available)
+  shelf_static 1.2.0 (1.2.1 available)
+  sqlite3 3.9.1 (3.9.2 available)
+  test 1.31.1 (1.33.0 available)
+  test_api 0.7.12 (0.7.15 available)
+  test_core 0.6.18 (0.6.21 available)
+Got dependencies in `/home/user/payesh-investigation/apps/payesh`!
+12 packages have newer versions incompatible with dependency constraints.
+Try `flutter pub outdated` for more information.
+00:00 +0: loading /home/user/payesh-investigation/apps/payesh/app/test/family_wave5_test.dart
+00:00 +0: /home/user/payesh-investigation/apps/payesh/app/test/family_wave5_test.dart: W5-W01 parent: entry → one card per linked child, class, approved average and attendance
+00:01 +1: /home/user/payesh-investigation/apps/payesh/app/test/family_wave5_test.dart: W5-W02 child page: grades with review state, attendance states, internship
+00:02 +2: /home/user/payesh-investigation/apps/payesh/app/test/family_wave5_test.dart: W5-W03 child without grades or attendance: explicit empty rows
+00:03 +3: /home/user/payesh-investigation/apps/payesh/app/test/family_wave5_test.dart: W5-W04 leave request: today by default, pending, queued badge, AutoSync nudged
+00:04 +4: /home/user/payesh-investigation/apps/payesh/app/test/family_wave5_test.dart: W5-W05 a day that does not exist (۱۴۰۵/۰۷/۳۱) or junk: refused in the form, nothing queued (negative)
+00:06 +5: /home/user/payesh-investigation/apps/payesh/app/test/family_wave5_test.dart: W5-W06 full queue: the form says so and nothing is written (negative)
+00:07 +6: /home/user/payesh-investigation/apps/payesh/app/test/family_wave5_test.dart: W5-W07 flag / source / role gates: no native «فرزندان» — never a dead button (negative)
+00:07 +7: /home/user/payesh-investigation/apps/payesh/app/test/family_wave5_test.dart: W5-W08 leaving the form with a typed reason asks; «ماندن» keeps it (negative)
+00:09 +8: /home/user/payesh-investigation/apps/payesh/app/test/family_wave5_test.dart: W5-W09 no linked child: the web message, and no request can be started (negative)
+00:10 +9: /home/user/payesh-investigation/apps/payesh/app/test/family_wave5_test.dart: W5-W10 a pull that brings the school's decision refreshes the open pages
+00:11 +10: /home/user/payesh-investigation/apps/payesh/app/test/family_wave5_test.dart: W5-W11 the local book is not ready or fails: an error, no empty-family claim (negative)
+00:11 +11: /home/user/payesh-investigation/apps/payesh/app/test/family_wave5_test.dart: W5-U jalaliToIso: real days only
+00:11 +12: /home/user/payesh-investigation/apps/payesh/app/test/family_wave5_test.dart: GatewayAttendanceSource serves the parents pages (production wiring, network-free) W5-S01 signed in → parents book on the shared database and outbox; none after sign-out
+00:11 +13: /home/user/payesh-investigation/apps/payesh/app/test/family_wave5_test.dart: GatewayAttendanceSource serves the parents pages (production wiring, network-free) W5-S02 NEG another user's unsent writes block the parents book
+00:11 +14: /home/user/payesh-investigation/apps/payesh/app/test/family_wave5_test.dart: W5-197a مرخصی ساعتی با نوع و پیوست گواهی: همه در صف می‌رود و کارت «ساعت … تا …» نشان می‌دهد
+00:12 +15: /home/user/payesh-investigation/apps/payesh/app/test/family_wave5_test.dart: W5-197b مرخصی چندروزه: «تا تاریخ» ⇒ date_to و «(۳ روز)»؛ NEG پایان پیش از شروع و ساعت وارونه رد می‌شوند و چیزی در صف نمی‌رود
+00:14 +16: /home/user/payesh-investigation/apps/payesh/app/test/family_wave5_test.dart: W5-197c دکمهٔ «+ درخواست» در درخت دسترسی (F25) با برچسب خودش دیده می‌شود
+00:14 +17: loading /home/user/payesh-investigation/apps/payesh/app/test/gate_197_test.dart
+00:15 +17: /home/user/payesh-investigation/apps/payesh/app/test/gate_197_test.dart: G197-W01 guard, no ticks: «درِ مدرسه» — exits of today, a visitor in and out
+00:18 +18: /home/user/payesh-investigation/apps/payesh/app/test/gate_197_test.dart: G197-W02 «هیچ»: the guide says why and where access is opened
+00:18 +19: /home/user/payesh-investigation/apps/payesh/app/test/gate_197_test.dart: G197-W03 کارمند, no ticks: the real default pages, no guide
+00:18 +20: loading /home/user/payesh-investigation/apps/payesh/app/test/users_wave6_test.dart
+00:19 +20: /home/user/payesh-investigation/apps/payesh/app/test/users_wave6_test.dart: W6-W01 manager: users + students entries; list, count, role filter, search
+00:22 +21: /home/user/payesh-investigation/apps/payesh/app/test/users_wave6_test.dart: W6-W02 add a student with a parent while offline → queued, rows marked
+00:24 +22: /home/user/payesh-investigation/apps/payesh/app/test/users_wave6_test.dart: W6-W03 NEG bad national id / used mobile: the form stays, nothing queued
+00:26 +23: /home/user/payesh-investigation/apps/payesh/app/test/users_wave6_test.dart: W6-W04 same name + birth date: warned first, saved only after confirming
+00:28 +24: /home/user/payesh-investigation/apps/payesh/app/test/users_wave6_test.dart: W6-W05 edit: a used mobile is refused (NEG), a valid edit is queued
+00:30 +25: /home/user/payesh-investigation/apps/payesh/app/test/users_wave6_test.dart: U177-01 Windows window (1568×880): «مشخصات کامل» is a centred dialog about half the window wide, fields in two readable columns, «بستن»/«انصراف» keep the list; save closes it
+00:32 +26: /home/user/payesh-investigation/apps/payesh/app/test/users_wave6_test.dart: U177-02 phone (412 wide): «مشخصات کامل» stays a full page (no dialog)
+00:33 +27: /home/user/payesh-investigation/apps/payesh/app/test/users_wave6_test.dart: W6-W06 full profile: the mother's mobile follows to the linked parent
+00:34 +28: /home/user/payesh-investigation/apps/payesh/app/test/users_wave6_test.dart: W6-W07 delete a student: confirm names the parent; cancel keeps everything (NEG)
+00:35 +29: /home/user/payesh-investigation/apps/payesh/app/test/users_wave6_test.dart: W6-W08 multi-select: clear, then bulk delete; never your own account (NEG)
+00:38 +30: /home/user/payesh-investigation/apps/payesh/app/test/users_wave6_test.dart: W6-W09 teacher: only «students» (NEG no users page), only the taught class
+00:38 +31: /home/user/payesh-investigation/apps/payesh/app/test/users_wave6_test.dart: W6-W10 student: own record — attendance %, grades, profile
+00:38 +32: /home/user/payesh-investigation/apps/payesh/app/test/users_wave6_test.dart: W6-W11 NEG wave off or no data path → no entry (never a dead button)
+00:39 +33: /home/user/payesh-investigation/apps/payesh/app/test/users_wave6_test.dart: W6-W12 NEG full queue: add refused with the queue message, nothing written
+00:40 +34: loading /home/user/payesh-investigation/apps/payesh/app/test/creds_username_160_test.dart
+00:41 +34: /home/user/payesh-investigation/apps/payesh/app/test/creds_username_160_test.dart: L160-W06 user name: NEG bad shape (no call), set Latin, set a code, clear = mobile
+00:45 +35: /home/user/payesh-investigation/apps/payesh/app/test/creds_username_160_test.dart: L183-W01 «کاربری — نام» on a Windows window: a small panel whose boxes are standard-width — the mobile as wide as its digits, user name and password a normal size
+00:46 +36: loading /home/user/payesh-investigation/apps/payesh/app/test/schools_145_test.dart
+00:47 +36: /home/user/payesh-investigation/apps/payesh/app/test/schools_145_test.dart: S145-W01 registration request next to the login: validation, send, status, approved ⇒ login with the user name
+01:50 +37: /home/user/payesh-investigation/apps/payesh/app/test/schools_145_test.dart: S170-W01 the reached server is not connected ⇒ a connected server relays the request (it reaches the owner panel)
+01:52 +38: /home/user/payesh-investigation/apps/payesh/app/test/schools_145_test.dart: S145-W02 rejected request shows the reason; a new request starts over
+01:52 +39: /home/user/payesh-investigation/apps/payesh/app/test/schools_145_test.dart: S145-W03 fresh server: «with the manager user name» instead of setup (owner-created school)
+01:52 +40: /home/user/payesh-investigation/apps/payesh/app/test/schools_145_test.dart: S145-W04 paywall: trial once per device (NEG used on this device), gateway opens the browser, receipt pending
+01:53 +41: /home/user/payesh-investigation/apps/payesh/app/test/schools_145_test.dart: S177-01 with the app updater (release builds) «🎁 تست رایگان — N روز» sits in the top-left corner next to the version pill, not above the page; a free user has no badge there
+01:53 +42: /home/user/payesh-investigation/apps/payesh/app/test/schools_145_test.dart: S149-W01 manager renewal warning from 1 Tir ⇒ «تمدید» opens the plans
+01:53 +43: /home/user/payesh-investigation/apps/payesh/app/test/schools_145_test.dart: S192-U01 /api/sub/history parses payments (reason, period) and periods
+01:53 +44: /home/user/payesh-investigation/apps/payesh/app/test/schools_145_test.dart: S192-W01 an active manager opens «اشتراک» from the badge: status, renew plans, every payment (rejected with the reason, paid with its period) and every subscription
+01:54 +45: /home/user/payesh-investigation/apps/payesh/app/test/schools_145_test.dart: S192-W02 behind the paywall the payment report shows why access is closed (rejected + reason); offline keeps the last report and says so
+01:54 +46: /home/user/payesh-investigation/apps/payesh/app/test/schools_145_test.dart: S192-W03 a running trial is called «تست رایگان», not «فعال»; a free role has no «اشتراک» page
+01:54 +47: /home/user/payesh-investigation/apps/payesh/app/test/schools_145_test.dart: S149-U01 plan descriptions follow the 31 Shahrivar rule
+01:54 +48: /home/user/payesh-investigation/apps/payesh/app/test/schools_145_test.dart: S145-W05 trial starts ⇒ app opens with the trial badge
+01:55 +49: /home/user/payesh-investigation/apps/payesh/app/test/schools_145_test.dart: S145-W06 NEG no device id ⇒ no trial request; inactive school ⇒ closed
+01:55 +50: /home/user/payesh-investigation/apps/payesh/app/test/schools_145_test.dart: S167-W07 trial on ⇒ a never-subscribed user gets the trial at once (no tap); failure stays quiet
+01:55 +51: /home/user/payesh-investigation/apps/payesh/app/test/schools_145_test.dart: S167-W08 NEG trial off ⇒ no automatic request; the paywall stays
+01:55 +52: /home/user/payesh-investigation/apps/payesh/app/test/schools_145_test.dart: S145-U01 device identity helpers
+01:55 +53: loading /home/user/payesh-investigation/apps/payesh/app/test/accounts_wave7_test.dart
+01:56 +53: /home/user/payesh-investigation/apps/payesh/app/test/accounts_wave7_test.dart: W7-W01 the credentials page shows the server's username + password; NEG not offered when the build does not ship W7
+01:58 +54: /home/user/payesh-investigation/apps/payesh/app/test/accounts_wave7_test.dart: W7-W01b row 172 «کارت پیوند» (web pairCardHtml): code, link, «چاپ کارت» writes one HTML file, «کد تازه»; NEG without the school server the row has no pair button
+02:00 +55: /home/user/payesh-investigation/apps/payesh/app/test/accounts_wave7_test.dart: W7-W02 a new password goes to the school server, never into the queue; NEG a short one is refused locally
+02:01 +56: /home/user/payesh-investigation/apps/payesh/app/test/accounts_wave7_test.dart: W7-W03 offline: the username change is queued; NEG the password is refused with the "needs the school server" message and nothing of it is stored
+02:02 +57: /home/user/payesh-investigation/apps/payesh/app/test/accounts_wave7_test.dart: W7-W04 «رمز = کد ملی» asks the server and shows it; «رمز تصادفی» fills 8 characters locally
+02:04 +58: /home/user/payesh-investigation/apps/payesh/app/test/accounts_wave7_test.dart: W7-W05 delete from the credentials page: NEG cancel keeps it; confirm removes the student and the lone parent (queued)
+02:05 +59: /home/user/payesh-investigation/apps/payesh/app/test/accounts_wave7_test.dart: W7-W06 own password: NEG mismatch (no call) and wrong current (server), then changed
+02:06 +60: /home/user/payesh-investigation/apps/payesh/app/test/accounts_wave7_test.dart: W7-W07 NEG on a cloud session (no school server): the page says so, a password is refused, the username still queues
+02:07 +61: /home/user/payesh-investigation/apps/payesh/app/test/accounts_wave7_test.dart: W7-W08 lock: survives a restart; NEG wrong password stays locked; the right one opens without a new login
+02:08 +62: /home/user/payesh-investigation/apps/payesh/app/test/accounts_wave7_test.dart: W7-W09 NEG lock is not offered without W7 or on a cloud session
+02:09 +63: /home/user/payesh-investigation/apps/payesh/app/test/accounts_wave7_test.dart: W7-W10 claim on the server computer: NEG not offered for another address, NEG bad mobile (no request), then signed in as manager
+02:09 +64: loading /home/user/payesh-investigation/apps/payesh/app/test/login_162_test.dart
+02:10 +64: /home/user/payesh-investigation/apps/payesh/app/test/login_162_test.dart: L162-01 fresh device: the first screen is username + password (no school code, no server address), one press finds the server, signs in and remembers it
+02:11 +65: /home/user/payesh-investigation/apps/payesh/app/test/login_162_test.dart: L162-02 remembered server + owner chose «mobile»: the app opens on the mobile + code form and signs in with the SMS code
+02:11 +66: /home/user/payesh-investigation/apps/payesh/app/test/login_162_test.dart: L162-03 owner chose «mobile» but no SMS panel yet: the mobile form shows (owner setting wins) with «به‌زودی» and the password link under it
+02:12 +67: /home/user/payesh-investigation/apps/payesh/app/test/login_162_test.dart: L162-04 server not reachable at start: the same login form (no address); mobile login searches again and asks for the code in one press
+02:12 +68: /home/user/payesh-investigation/apps/payesh/app/test/login_162_test.dart: L162-05 «خروج» returns straight to the same server login form (no address, no school code)
+02:12 +69: loading /home/user/payesh-investigation/apps/payesh/app/test/structure_195_test.dart
+02:13 +69: /home/user/payesh-investigation/apps/payesh/app/test/structure_195_test.dart: S195-W01 دبستان (کلاس‌محور): خط ساختار، جدول کلاس‌های ثابت با اتاق/دبیر پایه/پرشدگی؛ NEG بدون کارت «رشته‌ها» و بدون انتخاب رشته در فرم
+02:16 +70: /home/user/payesh-investigation/apps/payesh/app/test/structure_195_test.dart: S195-W02 برنامهٔ دبستان: انتخابگر کلاس (نه پایه/رشته)، زنگ هر کلاس جدا؛ NEG «سوم ب» برنامهٔ «سوم الف» را ندارد
+02:18 +71: /home/user/payesh-investigation/apps/payesh/app/test/structure_195_test.dart: Q04-W01 هنرستان: اتاق «نقشه کشی» کلاس شمرده نمی‌شود، پایهٔ تکراری یک بار، رشته‌ها با شمار دانش‌آموز
+02:18 +72: /home/user/payesh-investigation/apps/payesh/app/test/structure_195_test.dart: S195-W03 دبیرستان (رشته‌محور): خط ساختار، کارت «رشته‌ها»؛ NEG بدون «+ کلاس جدید»؛ برنامه با پایه و رشته و محل الزامی
+02:21 +73: /home/user/payesh-investigation/apps/payesh/app/test/structure_195_test.dart: S195-W04 فرم کاربر در دبستان: دانش‌آموز پایه و کلاس دارد؛ NEG کادر «رشته» نیست
+02:22 +74: loading /home/user/payesh-investigation/apps/payesh/app/test/free_core_197_test.dart
+02:22 +74: /home/user/payesh-investigation/apps/payesh/app/test/free_core_197_test.dart: free core UI (row 197-Q03) Q03-W01 parent without a subscription keeps the free core; the trial opens the rest at once
+02:24 +75: /home/user/payesh-investigation/apps/payesh/app/test/free_core_197_test.dart: free core UI (row 197-Q03) Q03-W02 NEG a role without a free core keeps the paywall; a blocked school stays closed
+02:25 +76: /home/user/payesh-investigation/apps/payesh/app/test/free_core_197_test.dart: Q03-U01 free_core parsing and wording
+02:25 +77: /home/user/payesh-investigation/apps/payesh/app/test/free_core_197_test.dart: data path unlock (row 197-Q03) Q03-D01 trial ⇒ cursor forgotten, full pull at once, the refused feed connects again
+02:27 +78: loading /home/user/payesh-investigation/apps/payesh/app/test/lan_mode_127_test.dart
+02:27 +78: /home/user/payesh-investigation/apps/payesh/app/test/lan_mode_127_test.dart: LAN login screens (real controller, scripted server) L127-W01 step 1 offers the school-LAN login; NEG not in a build without LAN
+02:28 +79: /home/user/payesh-investigation/apps/payesh/app/test/lan_mode_127_test.dart: LAN login screens (real controller, scripted server) L127-W02 address → server name → phone + password → signed in on the LAN server
+02:29 +80: /home/user/payesh-investigation/apps/payesh/app/test/lan_mode_127_test.dart: LAN login screens (real controller, scripted server) L127-W03 restart: refresh rotates the device token and saves the new one
+02:29 +81: /home/user/payesh-investigation/apps/payesh/app/test/lan_mode_127_test.dart: LAN login screens (real controller, scripted server) L127-W04 offline at start: still signed in (offline-first), token kept
+02:29 +82: /home/user/payesh-investigation/apps/payesh/app/test/lan_mode_127_test.dart: LAN login screens (real controller, scripted server) L127-W05 NEG revoked/reused device token → signed out to the LAN form, token wiped
+02:29 +83: /home/user/payesh-investigation/apps/payesh/app/test/lan_mode_127_test.dart: LAN login screens (real controller, scripted server) L127-W06 fresh server: first setup form → manager signed in
+02:30 +84: /home/user/payesh-investigation/apps/payesh/app/test/lan_mode_127_test.dart: LAN login screens (real controller, scripted server) L127-W07 setup refused off the server computer → the one clear message
+02:30 +85: /home/user/payesh-investigation/apps/payesh/app/test/lan_mode_127_test.dart: LAN login screens (real controller, scripted server) L127-W08 sign-out forgets the LAN account and tells the server
+02:30 +86: /home/user/payesh-investigation/apps/payesh/app/test/lan_mode_127_test.dart: LAN login screens (real controller, scripted server) L127-W09 NEG not a Payesh server / server off → message, nothing saved
+02:30 +87: /home/user/payesh-investigation/apps/payesh/app/test/lan_mode_127_test.dart: LAN data path (real LanAccessClient + GatewayAttendanceSource, local Sync v1 server) L127-D01 LAN login → pull into SQLite → attendance queued → AutoSync push over /api/sync
+02:31 +88: loading /home/user/payesh-investigation/apps/payesh/app/test/fees_sms_222_225_test.dart
+02:31 +88: /home/user/payesh-investigation/apps/payesh/app/test/fees_sms_222_225_test.dart: F222-T01 the fees page: empty state → define (invalid amount refused) → assign to the class → pay → waive; the debt follows; NEG a non-manager never sees the page
+02:35 +89: /home/user/payesh-investigation/apps/payesh/app/test/fees_sms_222_225_test.dart: F225-T01 the SMS page: panel OFF by default (badge + every send refused politely); validation blocks a missing message; when the panel is on, test SMS and send work and land in the history
+02:37 +90: loading /home/user/payesh-investigation/apps/payesh/app/test/a11y_197_test.dart
+02:38 +90: /home/user/payesh-investigation/apps/payesh/app/test/a11y_197_test.dart: A11Y-197-00 the audit itself: WebField / FieldBox(label) / labelText / hint are named; NEG a bare field is reported
+02:38 +91: /home/user/payesh-investigation/apps/payesh/app/test/a11y_197_test.dart: A11Y-197-01 F5 every page of the manager navigation and the main add/edit forms: no text field without a label
+02:44 +92: loading /home/user/payesh-investigation/apps/payesh/app/test/followup_wave10_test.dart
+02:44 +92: /home/user/payesh-investigation/apps/payesh/app/test/followup_wave10_test.dart: W10-W197 row 197 F2: on a phone each student is a stacked card — reason, پایه/رشته and the buttons stay on screen (no clipped table)
+02:47 +93: /home/user/payesh-investigation/apps/payesh/app/test/followup_wave10_test.dart: W10-W01 the list: incomplete students and open import rows; NEG a teacher has no follow-up page and a complete student is not listed
+02:47 +94: /home/user/payesh-investigation/apps/payesh/app/test/followup_wave10_test.dart: W10-W02 followup-assign: NEG no grade refused (nothing queued); a 7th grade gets its class
+02:48 +95: /home/user/payesh-investigation/apps/payesh/app/test/followup_wave10_test.dart: W10-W03 followup-ack keeps the student without a class and leaves the list
+02:49 +96: /home/user/payesh-investigation/apps/payesh/app/test/followup_wave10_test.dart: W10-W04 issue-done and issues-clear close the import rows (queued)
+02:50 +97: /home/user/payesh-investigation/apps/payesh/app/test/followup_wave10_test.dart: W10-W05 issue-fix: the user form opens with the row's values; NEG a bad national id keeps the row open; saving creates the user and closes the row
+02:52 +98: /home/user/payesh-investigation/apps/payesh/app/test/followup_wave10_test.dart: W10-W06 import wizard: NEG no grade blocks the file step; map → check → fix a short mobile → branch question → apply (users + open rows queued); a refused row stays in follow-up
+02:55 +99: /home/user/payesh-investigation/apps/payesh/app/test/followup_wave10_test.dart: W10-W07 «انتخاب فایل» opens the system dialog and goes straight to the columns; import-back; NEG an unreadable file is reported and the wizard stays on step 1; a cancelled dialog changes nothing
+02:57 +100: /home/user/payesh-investigation/apps/payesh/app/test/followup_wave10_test.dart: W10-W08 imp-branch-no: a look-alike branch stays separate and is added to the list on «ثبت»; NEG nothing is merged by itself
+02:58 +101: loading /home/user/payesh-investigation/apps/payesh/app/test/user_form_194_test.dart
+02:59 +101: /home/user/payesh-investigation/apps/payesh/app/test/user_form_194_test.dart: U194-01 the role comes first: no fields until a role is picked; the role filter has only the five groups
+03:02 +102: /home/user/payesh-investigation/apps/payesh/app/test/user_form_194_test.dart: U194-02 student: پایه/رشته from the school's definitions, the class list follows them; father + mother accounts are made and linked
+03:04 +103: /home/user/payesh-investigation/apps/payesh/app/test/user_form_194_test.dart: U194-03 teacher: subjects from «دروس» with پایه/رشته; a new subject is saved into «دروس» without leaving the form
+03:08 +104: /home/user/payesh-investigation/apps/payesh/app/test/user_form_194_test.dart: U194-04 staff: the post, personnel data and «سطح دسترسی» ticks; معاون has everything (no ticks)
+03:10 +105: /home/user/payesh-investigation/apps/payesh/app/test/user_form_194_test.dart: U194-05 NEG parent mobile equal to the student's own: refused, nothing queued
+03:11 +106: loading /home/user/payesh-investigation/apps/payesh/app/test/layout_185_test.dart
+03:11 +106: /home/user/payesh-investigation/apps/payesh/app/test/layout_185_test.dart: L185-01 «کلاس‌ها» on a Windows window: پایه‌ها right, رشته‌ها middle, کلاس/محل left, one row
+03:13 +107: /home/user/payesh-investigation/apps/payesh/app/test/layout_185_test.dart: L185-02 «کلاس‌ها» on a phone: one column, cards stacked
+03:13 +108: /home/user/payesh-investigation/apps/payesh/app/test/layout_185_test.dart: L185-03 «کاربران» → «دانش‌آموز»: split by پایه and رشته (all · one · none set)
+03:15 +109: /home/user/payesh-investigation/apps/payesh/app/test/layout_185_test.dart: L185-04 «کاربران»: the search box is short (240) and the table only as wide as its columns
+03:16 +110: loading /home/user/payesh-investigation/apps/payesh/app/test/offline_188_test.dart
+03:16 +110: /home/user/payesh-investigation/apps/payesh/app/test/offline_188_test.dart: offline bar on a connected phone (row 188) R188-01 the address stops answering ⇒ the failed pull itself finds the same server at its other address, and the data path pulls there
+03:17 +111: /home/user/payesh-investigation/apps/payesh/app/test/offline_188_test.dart: offline bar on a connected phone (row 188) R188-02 the session moves by itself (token refresh, row 165) ⇒ the data path is rebuilt on the new address — never left on the old one
+03:17 +112: /home/user/payesh-investigation/apps/payesh/app/test/offline_188_test.dart: offline bar on a connected phone (row 188) R188-03 NEG nothing answers ⇒ offline (honest), the session stays on its own server, and AutoSync keeps a retry scheduled
+03:17 +113: /home/user/payesh-investigation/apps/payesh/app/test/offline_188_test.dart: offline bar on a connected phone (row 188) R188-04 only "the address does not answer" starts the search
+03:17 +114: loading /home/user/payesh-investigation/apps/payesh/app/test/row203_test.dart
+03:17 +114: /home/user/payesh-investigation/apps/payesh/app/test/row203_test.dart: R203-01 a fix is kept as it is typed; the row stays until «ذخیره»
+03:22 +115: /home/user/payesh-investigation/apps/payesh/app/test/row203_test.dart: R203-02 «ثبت موقت در لیست»: in the class now, still on the follow-up list
+03:24 +116: /home/user/payesh-investigation/apps/payesh/app/test/row203_test.dart: R203-03 «مشخصات کامل»: «نام» without the last name; پایه، رشته and every other field; the name is made of both
+03:25 +117: loading /home/user/payesh-investigation/apps/payesh/app/test/login_160_test.dart
+03:26 +117: /home/user/payesh-investigation/apps/payesh/app/test/login_160_test.dart: L160-W01 SMS not linked: password first, «ورود با شماره» under it says «به‌زودی», nothing sent
+03:27 +118: /home/user/payesh-investigation/apps/payesh/app/test/login_160_test.dart: L160-W02 user code the manager set (4–9 digits) signs in
+03:28 +119: /home/user/payesh-investigation/apps/payesh/app/test/login_160_test.dart: L160-W03 owner chose mobile first + SMS linked: code → signed in; wrong code stays
+03:28 +120: /home/user/payesh-investigation/apps/payesh/app/test/login_160_test.dart: L160-W04 «فراموشی رمز» by SMS: code + new password; expired code → back to the number
+03:29 +121: /home/user/payesh-investigation/apps/payesh/app/test/login_160_test.dart: L160-W05 code step: back and resend
+03:29 +122: loading /home/user/payesh-investigation/apps/payesh/app/test/finance_197_test.dart
+03:30 +122: /home/user/payesh-investigation/apps/payesh/app/test/finance_197_test.dart: F197-W01 public school: board + voluntary contributions, no tuition
+03:33 +123: /home/user/payesh-investigation/apps/payesh/app/test/finance_197_test.dart: F197-W02 غیرانتفاعی: tuition on, no board; switching the type flips the tiles
+03:34 +124: /home/user/payesh-investigation/apps/payesh/app/test/finance_197_test.dart: F197-W03 teacher: neither tile
+03:34 +125: loading /home/user/payesh-investigation/apps/payesh/app/test/row204_test.dart
+03:35 +125: /home/user/payesh-investigation/apps/payesh/app/test/row204_test.dart: R204-01 the figures: «پایه دهم», «۱۰», a class's grade all count in «دهم»; the inactive one does not; «بدون پایه» closes the sum; a field school's page names no «کلاس»
+03:37 +126: /home/user/payesh-investigation/apps/payesh/app/test/row204_test.dart: R204-02 a branch: a sorted table with پایه filters (one per grade, any spelling); the stats say «پایه», never «کلاس»; a student opens its edit form
+03:38 +127: /home/user/payesh-investigation/apps/payesh/app/test/row204_test.dart: R204-03 «بدون پایه» lists the students no grade counts, to fix them in place
+03:38 +128: /home/user/payesh-investigation/apps/payesh/app/test/row204_test.dart: R204-04 users: the grade filter has «دهم» once (not «پایه دهم» / «۱۰» too) and it takes every spelling; the home and the nav say «پایه و رشته»
+03:40 +129: loading /home/user/payesh-investigation/apps/payesh/app/test/login_wave1_test.dart
+03:40 +129: /home/user/payesh-investigation/apps/payesh/app/test/login_wave1_test.dart: feature flag — old vs new client parse: fail-safe defaults and wave order
+03:40 +130: /home/user/payesh-investigation/apps/payesh/app/test/login_wave1_test.dart: feature flag — old vs new client build flag legacy → old-client screen, no login, no request
+03:41 +131: /home/user/payesh-investigation/apps/payesh/app/test/login_wave1_test.dart: feature flag — old vs new client device switch to old client persists; back to native when shipped
+03:42 +132: /home/user/payesh-investigation/apps/payesh/app/test/login_wave1_test.dart: feature flag — old vs new client NEGATIVE: build without the login wave offers no native switch
+03:42 +133: /home/user/payesh-investigation/apps/payesh/app/test/login_wave1_test.dart: school select → activation → signed in happy path: RTL Persian screens, secret saved, token not
+03:42 +134: /home/user/payesh-investigation/apps/payesh/app/test/login_wave1_test.dart: school select → activation → signed in NEGATIVE: malformed school code → Persian error, nothing sent
+03:43 +135: /home/user/payesh-investigation/apps/payesh/app/test/login_wave1_test.dart: school select → activation → signed in NEGATIVE: unknown school → «پیدا نشد», stays on step 1
+03:43 +136: /home/user/payesh-investigation/apps/payesh/app/test/login_wave1_test.dart: school select → activation → signed in NEGATIVE: no internet at step 1 → offline message
+03:43 +137: /home/user/payesh-investigation/apps/payesh/app/test/login_wave1_test.dart: school select → activation → signed in NEGATIVE: wrong/used activation code → rejected; bad shape → nothing sent
+03:43 +138: /home/user/payesh-investigation/apps/payesh/app/test/login_wave1_test.dart: school select → activation → signed in migrating school shows a notice on step 2
+03:43 +139: /home/user/payesh-investigation/apps/payesh/app/test/login_wave1_test.dart: school select → activation → signed in NEGATIVE: 429 → cooldown; no request until it ends, then allowed
+03:44 +140: /home/user/payesh-investigation/apps/payesh/app/test/login_wave1_test.dart: school select → activation → signed in busy: button disabled and spinner while a request runs
+03:44 +141: /home/user/payesh-investigation/apps/payesh/app/test/login_wave1_test.dart: offline-first restart, refresh, sign-out saved school + no internet → home opens, badge shows offline
+03:44 +142: /home/user/payesh-investigation/apps/payesh/app/test/login_wave1_test.dart: offline-first restart, refresh, sign-out tap the badge retries; success → همگام, role re-read
+03:44 +143: /home/user/payesh-investigation/apps/payesh/app/test/login_wave1_test.dart: offline-first restart, refresh, sign-out NEGATIVE: revoked device on refresh → back to step 1, secret erased
+03:44 +144: /home/user/payesh-investigation/apps/payesh/app/test/login_wave1_test.dart: offline-first restart, refresh, sign-out NEGATIVE: tampered saved cell URL → treated as signed out
+03:44 +145: /home/user/payesh-investigation/apps/payesh/app/test/login_wave1_test.dart: offline-first restart, refresh, sign-out expired token → validToken refreshes once
+03:44 +146: /home/user/payesh-investigation/apps/payesh/app/test/login_wave1_test.dart: offline-first restart, refresh, sign-out sign-out is two-step; cancel keeps the session
+03:45 +147: /home/user/payesh-investigation/apps/payesh/app/test/login_wave1_test.dart: offline-first restart, refresh, sign-out menu → old client from the signed-in screen
+03:45 +148: /home/user/payesh-investigation/apps/payesh/app/test/login_wave1_test.dart: offline-first restart, refresh, sign-out NEGATIVE: unexpected error type → Persian message, no crash
+03:45 +149: /home/user/payesh-investigation/apps/payesh/app/test/login_wave1_test.dart: offline-first restart, refresh, sign-out NEGATIVE: secure store fails → Persian error, no crash
+03:45 +150: /home/user/payesh-investigation/apps/payesh/app/test/login_wave1_test.dart: sync badge + wiring every phase has text, icon and a semantics label
+03:45 +151: /home/user/payesh-investigation/apps/payesh/app/test/login_wave1_test.dart: sync badge + wiring NEGATIVE: no / invalid Gateway config → not configured, never a guess
+03:45 +152: loading /home/user/payesh-investigation/apps/payesh/app/test/anywhere_171_test.dart
+03:46 +152: /home/user/payesh-investigation/apps/payesh/app/test/anywhere_171_test.dart: row 171 — the right school server, from anywhere A171-01 fresh install: this computer's EMPTY server is skipped — the central server from the list opens its login (no setup form) and signs in
+03:47 +153: /home/user/payesh-investigation/apps/payesh/app/test/anywhere_171_test.dart: row 171 — the right school server, from anywhere A171-02 two schools: the server that answered first does not know the user ⇒ the other school server of the list signs them in (and is remembered)
+03:47 +154: /home/user/payesh-investigation/apps/payesh/app/test/anywhere_171_test.dart: row 171 — the right school server, from anywhere A171-03 «school hosted elsewhere» (409 + host instance/addresses) ⇒ the app goes to THAT host first, by itself
+03:48 +155: /home/user/payesh-investigation/apps/payesh/app/test/anywhere_171_test.dart: row 171 — the right school server, from anywhere A171-04 NEG a wrong password on the server this device already signs in on stays «wrong password» — no other server is tried
+03:48 +156: /home/user/payesh-investigation/apps/payesh/app/test/anywhere_171_test.dart: row 171 — the right school server, from anywhere A171-05 another server KNOWS the user (school inactive) ⇒ its answer is shown, on that server
+03:48 +157: /home/user/payesh-investigation/apps/payesh/app/test/anywhere_171_test.dart: row 171 — the right school server, from anywhere A171-06 NEG an EMPTY server of the list is never logged into (it would make the user its manager)
+03:48 +158: loading /home/user/payesh-investigation/apps/payesh/app/test/separation_190_test.dart
+03:49 +158: /home/user/payesh-investigation/apps/payesh/app/test/separation_190_test.dart: S190-01 tokens: a stronger card frame, darker hairlines, grey page
+03:49 +159: /home/user/payesh-investigation/apps/payesh/app/test/separation_190_test.dart: S190-02 cards (D2Card / WebCard) carry the frame and the lift
+03:49 +160: /home/user/payesh-investigation/apps/payesh/app/test/separation_190_test.dart: S190-03 Windows sidebar: bold ink items, the chosen one framed with a violet bar
+03:50 +161: /home/user/payesh-investigation/apps/payesh/app/test/separation_190_test.dart: S190-04 phone: bolder bottom bar and «بیشتر» sheet, no overflow at 360
+03:50 +162: loading /home/user/payesh-investigation/apps/payesh/app/test/app_update_148_test.dart
+03:51 +162: /home/user/payesh-investigation/apps/payesh/app/test/app_update_148_test.dart: کانال اپ مدرسه: native-continuous/app-update.json + app-files، exe و نسخهٔ pubspec
+03:51 +163: /home/user/payesh-investigation/apps/payesh/app/test/app_update_148_test.dart: نسخه + چراغ بالای صفحهٔ ورود؛ اندروید: لمس ⇒ بستهٔ کامل در مرورگر
+03:52 +164: /home/user/payesh-investigation/apps/payesh/app/test/app_update_148_test.dart: بدون updater (ساخت محلی/آزمون‌ها): چراغی نیست
+03:52 +165: loading /home/user/payesh-investigation/apps/payesh/app/test/offlan_165_test.dart
+03:53 +165: /home/user/payesh-investigation/apps/payesh/app/test/offlan_165_test.dart: off the school network (row 165) O165-01 LAN address gone ⇒ the same server at its public tunnel address is found, saved, and the sync goes on there
+03:55 +166: /home/user/payesh-investigation/apps/payesh/app/test/offlan_165_test.dart: off the school network (row 165) O165-02 NEG another server answers at that address ⇒ never used; the session stays on its own server (offline)
+03:55 +167: /home/user/payesh-investigation/apps/payesh/app/test/offlan_165_test.dart: off the school network (row 165) O165-03 NEG the list does not name the server / nothing answers ⇒ offline, and the list is not asked again within 20 s
+03:55 +168: /home/user/payesh-investigation/apps/payesh/app/test/offlan_165_test.dart: off the school network (row 165) O165-04 list rows: every public address (https only, no path) after the LAN ones
+03:55 +169: loading /home/user/payesh-investigation/apps/payesh/app/test/row205_test.dart
+03:56 +169: /home/user/payesh-investigation/apps/payesh/app/test/row205_test.dart: R205-01 «ذخیره» پایه و رشته: the reason is emptied on the row sent, the student leaves the list for good; a stale reason does not keep a complete student; no «کلاس» in a field school
+03:58 +170: /home/user/payesh-investigation/apps/payesh/app/test/row205_test.dart: R205-02 «📋 ثبت موقت در لیست» on the row itself: in the users list now, the row stays marked «ثبت موقت»; the wrong father id is left out
+03:59 +171: /home/user/payesh-investigation/apps/payesh/app/test/row205_test.dart: R205-03 «انتخاب همه» + «ثبت موقت انتخاب‌شده‌ها»: every open row at once, each once
+04:00 +172: /home/user/payesh-investigation/apps/payesh/app/test/row205_test.dart: R205-04 a single tick enables the bulk button for that row only
+04:01 +173: loading /home/user/payesh-investigation/apps/payesh/app/test/attendance_wave2_test.dart
+04:01 +173: /home/user/payesh-investigation/apps/payesh/app/test/attendance_wave2_test.dart: W2-W01 teacher: entry → own classes with «ثبت نشده» → roster, default حاضر
+04:03 +174: /home/user/payesh-investigation/apps/payesh/app/test/attendance_wave2_test.dart: W2-W02 mark + save offline: written locally, queued, نوتیس like the web toast
+04:04 +175: /home/user/payesh-investigation/apps/payesh/app/test/attendance_wave2_test.dart: W2-W03 NEG saving with nothing changed → «تغییری نبود», nothing queued
+04:05 +176: /home/user/payesh-investigation/apps/payesh/app/test/attendance_wave2_test.dart: W2-W04 a pulled record is preselected and only real changes are sent
+04:05 +177: /home/user/payesh-investigation/apps/payesh/app/test/attendance_wave2_test.dart: W2-W05 NEG parent / student: no attendance entry at all
+04:06 +178: /home/user/payesh-investigation/apps/payesh/app/test/attendance_wave2_test.dart: W2-W06 NEG wave flag off: the old (web) client keeps attendance
+04:06 +179: /home/user/payesh-investigation/apps/payesh/app/test/attendance_wave2_test.dart: W2-W07 NEG offline before the first refresh and no saved user id: no dead button
+04:06 +180: /home/user/payesh-investigation/apps/payesh/app/test/attendance_wave2_test.dart: W2-W08 offline with a saved user id: attendance still works (offline-first)
+04:06 +181: /home/user/payesh-investigation/apps/payesh/app/test/attendance_wave2_test.dart: W2-W09 row 172: web offline bar (server out of reach + queued count); NEG nothing while merely queued online; refused writes get a warn line
+04:07 +182: /home/user/payesh-investigation/apps/payesh/app/test/attendance_wave2_test.dart: W2-W10 NEG back with unsaved marks asks first; «ماندن» keeps them
+04:08 +183: /home/user/payesh-investigation/apps/payesh/app/test/attendance_wave2_test.dart: W2-W11 NEG full outbox: clear message, nothing half-saved
+04:09 +184: /home/user/payesh-investigation/apps/payesh/app/test/attendance_wave2_test.dart: W2-W12 a finished pull re-reads the page (new class appears)
+04:09 +185: /home/user/payesh-investigation/apps/payesh/app/test/attendance_wave2_test.dart: W2-W13 sign-out warns when writes are still unsent (and not otherwise)
+04:10 +186: /home/user/payesh-investigation/apps/payesh/app/test/attendance_wave2_test.dart: W2-W14 a11y: chips carry the student name + status; status is text, not colour
+04:10 +187: /home/user/payesh-investigation/apps/payesh/app/test/attendance_wave2_test.dart: GatewayAttendanceSource (production wiring, network-free) W2-S01 signed in → device claimed for school/uid, book available
+04:10 +188: /home/user/payesh-investigation/apps/payesh/app/test/attendance_wave2_test.dart: GatewayAttendanceSource (production wiring, network-free) W2-S02 NEG unsent writes of another user: sync blocked, badge needs review, no wipe
+04:10 +189: /home/user/payesh-investigation/apps/payesh/app/test/attendance_wave2_test.dart: GatewayAttendanceSource (production wiring, network-free) W2-S03 user switch with nothing unsent: old rows wiped before the new pull
+04:10 +190: /home/user/payesh-investigation/apps/payesh/app/test/attendance_wave2_test.dart: GatewayAttendanceSource (production wiring, network-free) W2-S04 the Gateway unreachable: the outbox status reaches the session badge
+04:10 +191: /home/user/payesh-investigation/apps/payesh/app/test/attendance_wave2_test.dart: W2-197 ردیف ۱۹۷: مرخصی تأییدشده در فهرست حضور — تمام‌روز ⇒ «موجه» و برچسب، ساعتی ⇒ حاضر با برچسب؛ NEG مرخصی «در انتظار» اثری ندارد
+04:11 +192: loading /home/user/payesh-investigation/apps/payesh/app/test/login_163_test.dart
+04:11 +192: /home/user/payesh-investigation/apps/payesh/app/test/login_163_test.dart: login without a server address L163-01 nothing remembered, nothing here: the owner database list gives the school server; the card says «وصل به دیتابیس» (row 164: no school name) and one press signs in
+04:13 +193: /home/user/payesh-investigation/apps/payesh/app/test/login_163_test.dart: login without a server address L163-02 school server installed on this computer but off: the app starts it and connects to it (the list is not needed)
+04:13 +194: /home/user/payesh-investigation/apps/payesh/app/test/login_163_test.dart: login without a server address L163-03 NEG nothing answers: red line + «تلاش دوباره»; a press says why (nothing sent); retry finds the server, then login works
+04:13 +195: /home/user/payesh-investigation/apps/payesh/app/test/login_163_test.dart: login without a server address L163-04 the login card on a phone and on a wide screen: brand, method tabs, no address
+04:14 +196: /home/user/payesh-investigation/apps/payesh/app/test/login_163_test.dart: LocalSchoolServer LS-01 not Windows / nothing installed ⇒ nothing started
+04:14 +197: /home/user/payesh-investigation/apps/payesh/app/test/login_163_test.dart: LocalSchoolServer LS-02 Payesh Data Service installed ⇒ its boot task is run
+04:14 +198: /home/user/payesh-investigation/apps/payesh/app/test/login_163_test.dart: LocalSchoolServer LS-03 school system of payesh.iss ⇒ its own node runs server\start.js on 8080 with the window's data folder
+04:14 +199: /home/user/payesh-investigation/apps/payesh/app/test/login_163_test.dart: LocalSchoolServer LS-04 data service task fails ⇒ its node is started headless
+04:14 +200: /home/user/payesh-investigation/apps/payesh/app/test/login_163_test.dart: LocalSchoolServer LS-05 data folder: PAYESH_DATA, then ProgramData, then per-user
+04:14 +201: /home/user/payesh-investigation/apps/payesh/app/test/login_163_test.dart: LocalSchoolServer LS-06 NEG no node next to the server ⇒ false, spawn errors ⇒ false
+04:14 +202: loading /home/user/payesh-investigation/apps/payesh/app/test/first_login_146_test.dart
+04:14 +202: /home/user/payesh-investigation/apps/payesh/app/test/first_login_146_test.dart: F146-W01 fresh server setup = web renderSetup: type, year, mobile 11 digits, password twice
+04:17 +203: /home/user/payesh-investigation/apps/payesh/app/test/first_login_146_test.dart: F146-W02 first manager sign-in on a fresh server: user name / mobile / national id shapes
+04:18 +204: /home/user/payesh-investigation/apps/payesh/app/test/first_login_146_test.dart: F146-W03 national id (10 digits, Arabic digits too) is a valid login
+04:18 +205: loading /home/user/payesh-investigation/apps/payesh/app/test/family_counsel_197_test.dart
+04:19 +205: /home/user/payesh-investigation/apps/payesh/app/test/family_counsel_197_test.dart: FC197-W01 parent child page: absence banner, report card, homework, exams, discipline, threads, contributions
+04:21 +206: /home/user/payesh-investigation/apps/payesh/app/test/family_counsel_197_test.dart: FC197-W02 parent writes to a teacher (shown as «دبیرِ <درس>», never by name) — queued with fixed fields
+04:23 +207: /home/user/payesh-investigation/apps/payesh/app/test/family_counsel_197_test.dart: FC197-W03 navigation mirrors client/pages.js navConfig
+04:23 +208: /home/user/payesh-investigation/apps/payesh/app/test/family_counsel_197_test.dart: FC197-W04 counselor inbox: only «to counselor»; schedules an appointment with day and hour
+04:24 +209: /home/user/payesh-investigation/apps/payesh/app/test/family_counsel_197_test.dart: FC197-W05 teacher inbox: only threads addressed to them; no «scheduled»
+04:24 +210: /home/user/payesh-investigation/apps/payesh/app/test/family_counsel_197_test.dart: FC197-W06 counselor desk: every student, read-only record, a guidance note with a track
+04:27 +211: loading /home/user/payesh-investigation/apps/payesh/app/test/discipline_sms_224_test.dart
+04:27 +211: /home/user/payesh-investigation/apps/payesh/app/test/discipline_sms_224_test.dart: W224-T01 «پیام به ولی» — از هشدار انضباطی پنل پیامک با متنِ بیرونیِ بی‌جزئیات باز می‌شود
+04:29 +212: loading /home/user/payesh-investigation/apps/payesh/app/test/teacher_tools_197_test.dart
+04:30 +212: /home/user/payesh-investigation/apps/payesh/app/test/teacher_tools_197_test.dart: TT197-A01 homework: add for own class, delete only own rows
+04:33 +213: /home/user/payesh-investigation/apps/payesh/app/test/teacher_tools_197_test.dart: TT197-A02 discipline and referral only for own students
+04:34 +214: /home/user/payesh-investigation/apps/payesh/app/test/teacher_tools_197_test.dart: TT197-A03 no timetable yet: the empty page says why (not «یافت نشد»)
+04:34 +215: /home/user/payesh-investigation/apps/payesh/app/test/teacher_tools_197_test.dart: TT197-A04 class notice: teacher picks own class; no day-off card
+04:35 +216: loading /home/user/payesh-investigation/apps/payesh/app/test/row202_test.dart
+04:36 +216: /home/user/payesh-investigation/apps/payesh/app/test/row202_test.dart: R202-01 «اصلاح»: every student field, the file value and a red frame on the wrong one; typing clears it; saving closes the row
+04:39 +217: /home/user/payesh-investigation/apps/payesh/app/test/row202_test.dart: R202-02 an old row: the wrong field comes from its reason, with the quoted value
+04:40 +218: /home/user/payesh-investigation/apps/payesh/app/test/row202_test.dart: R202-03 a file without titles: columns found from values (🤖), then «ثبت» with the progress window
+04:42 +219: /home/user/payesh-investigation/apps/payesh/app/test/row202_test.dart: R202-04 «ثبت» of a long file: the progress window shows n of m while the rows are saved, then closes on the result
+04:44 +220: loading /home/user/payesh-investigation/apps/payesh/app/test/system_wave12_test.dart
+04:44 +220: /home/user/payesh-investigation/apps/payesh/app/test/system_wave12_test.dart: W12-W01 system page: status, sync now, connection diagnosis; a teacher sees only that; NEG no server-management section for a teacher
+04:46 +221: /home/user/payesh-investigation/apps/payesh/app/test/system_wave12_test.dart: W12-W02 manager: mirror refresh, backup now + list, restore a backup file (asks first); NEG a file that is not a Payesh backup, an empty path
+04:49 +222: /home/user/payesh-investigation/apps/payesh/app/test/system_wave12_test.dart: W12-W03 devices (revoke asks first, owner name from the local copy), school name saved, stats + audit; NEG without the school server nothing is half-done
+04:52 +223: /home/user/payesh-investigation/apps/payesh/app/test/system_wave12_test.dart: W12-W04 cloud: state, test and CORS steps, edit + save (key write-only, CORS set too), reset to default, phone check; NEG no school server
+04:54 +224: /home/user/payesh-investigation/apps/payesh/app/test/system_wave12_test.dart: W12-W04b cloud set by the owner panel: says so, shows bucket, no manual/built-in text
+04:54 +225: /home/user/payesh-investigation/apps/payesh/app/test/system_wave12_test.dart: W12-W04c network = web PAGES.network: address card, tunnel card, LAN card, outbox; save (NEG http), enable the tunnel, turn it off (asks), outbox check
+04:56 +226: /home/user/payesh-investigation/apps/payesh/app/test/system_wave12_test.dart: W12-W04d network: Tailscale missing → install steps; enable fails with the server reason; NEG offline → calm empty card, no dead buttons
+04:57 +227: /home/user/payesh-investigation/apps/payesh/app/test/system_wave12_test.dart: W12-W04e row 197 Q13 F14: «تنظیمات پیشرفته» hides tunnel/outbox (network) and CORS (cloud); open stays open across a refresh; closes again; NEG everyday cards stay outside
+04:59 +228: /home/user/payesh-investigation/apps/payesh/app/test/system_wave12_test.dart: W12-W05 data health: findings by severity, safe fix (asks first) queued, details, merge two accounts into one; rerun
+05:01 +229: /home/user/payesh-investigation/apps/payesh/app/test/system_wave12_test.dart: W12-W06 system links open cloud; NEG an unknown wave hides all three
+05:02 +230: /home/user/payesh-investigation/apps/payesh/app/test/system_wave12_test.dart: W12-W08 row 150: «مشخصات مدرسه» in the manager settings — owner part read-only, dependencies (type ⇒ caps, شب ⇒ evening, متوسطه دوم ⇒ branch, students ≤ capacity), saved to the school server; NEG invalid never sent, offline says so
+05:13 +231: loading /home/user/payesh-investigation/apps/payesh/app/test/roles_187_test.dart
+05:14 +231: /home/user/payesh-investigation/apps/payesh/app/test/roles_187_test.dart: R187-A01 the vice navigation is the manager navigation
+05:14 +232: /home/user/payesh-investigation/apps/payesh/app/test/roles_187_test.dart: R187-A02 SignedIn: permission role manager, label معاون
+05:14 +233: /home/user/payesh-investigation/apps/payesh/app/test/roles_187_test.dart: R187-A03 a vice opens the manager pages (users) — no refusal
+05:16 +234: /home/user/payesh-investigation/apps/payesh/app/test/roles_187_test.dart: R187-A04 counselor: the referral queue, handled with a note
+05:17 +235: /home/user/payesh-investigation/apps/payesh/app/test/roles_187_test.dart: R187-A05 the manager refers a student to the counselor
+05:18 +236: loading /home/user/payesh-investigation/apps/payesh/app/test/exams_195_test.dart
+05:18 +236: /home/user/payesh-investigation/apps/payesh/app/test/exams_195_test.dart: X195-W01 manager: term, time, venue, proctor, makeup for one absentee → one exams row; NEG a national exam for grade 10 and a makeup without students are refused in the form
+05:23 +237: /home/user/payesh-investigation/apps/payesh/app/test/exams_195_test.dart: X195-W02 the proctor sees «مراقبت‌های امتحان من»; NEG another teacher does not
+05:24 +238: loading /home/user/payesh-investigation/apps/payesh/app/test/edit_197_test.dart
+05:24 +238: /home/user/payesh-investigation/apps/payesh/app/test/edit_197_test.dart: E197-01 کارمند: فرم ویرایش سمت و تیک‌های دسترسی را با مقدار فعلی دارد؛ تیک تازه و سمت تازه (مشاور) ذخیره می‌شود؛ فیلدهای خانوادهٔ دانش‌آموز در آن نیست
+05:28 +239: /home/user/payesh-investigation/apps/payesh/app/test/edit_197_test.dart: E197-02 دبیر: درس‌های فعلی در فرم ویرایش هست؛ حذف یکی و افزودن «فیزیک — یازدهم» هم teaches و هم subject را عوض می‌کند
+05:30 +240: /home/user/payesh-investigation/apps/payesh/app/test/edit_197_test.dart: E197-03 دانش‌آموز: پایه/رشته/کلاس فعلی در فرم است؛ بردن به «یازدهم ب» ذخیره می‌شود؛ تیک «حساب پدر ساخته شود» در ویرایش نیست و نام پدر می‌ماند
+05:32 +241: /home/user/payesh-investigation/apps/payesh/app/test/edit_197_test.dart: E197-04 ولی: نسبت «مادر» در کاربر و در پیوند فرزند ثبت می‌شود و فرزند دوم وصل می‌شود
+05:34 +242: /home/user/payesh-investigation/apps/payesh/app/test/edit_197_test.dart: E197-05 (NEG) کد ملی تکراری رد می‌شود و هیچ چیز در صف نمی‌رود؛ غیرفعال کردن کار می‌کند
+05:36 +243: /home/user/payesh-investigation/apps/payesh/app/test/edit_197_test.dart: E197-06 گوشی (۴۱۱×۹۱۴): دکمه‌های ردیف کاربر روی هم نمی‌افتند و هر لمس همان کار را باز می‌کند
+05:36 +244: /home/user/payesh-investigation/apps/payesh/app/test/edit_197_test.dart: E197-07 لایهٔ داده (NEG) دانش‌آموز را نمی‌شود دبیر کرد
+05:36 +245: /home/user/payesh-investigation/apps/payesh/app/test/edit_197_test.dart: E197-07 لایهٔ داده (NEG) تنها مدیر مدرسه را نمی‌شود به معاون برد
+05:36 +246: /home/user/payesh-investigation/apps/payesh/app/test/edit_197_test.dart: E197-07 لایهٔ داده (NEG) بی‌تغییر = «تغییری نبود» و صف خالی
+05:36 +247: loading /home/user/payesh-investigation/apps/payesh/app/test/secure_storage_test.dart
+05:37 +247: /home/user/payesh-investigation/apps/payesh/app/test/secure_storage_test.dart: AndroidKeystoreStore (Dart side of the Keystore channel) read/write/delete/dataDir go through the channel
+05:37 +248: /home/user/payesh-investigation/apps/payesh/app/test/secure_storage_test.dart: AndroidKeystoreStore (Dart side of the Keystore channel) platform errors become SecureStoreException; bad keys never reach native
+05:37 +249: /home/user/payesh-investigation/apps/payesh/app/test/secure_storage_test.dart: AndroidKeystoreStore (Dart side of the Keystore channel) missing channel or empty data dir fails closed
+05:37 +250: /home/user/payesh-investigation/apps/payesh/app/test/secure_storage_test.dart: openLocalStorage first run: random key in the secure store, encrypted file on disk
+05:37 +251: /home/user/payesh-investigation/apps/payesh/app/test/secure_storage_test.dart: openLocalStorage existing plaintext database is encrypted in place
+05:37 +252: /home/user/payesh-investigation/apps/payesh/app/test/secure_storage_test.dart: openLocalStorage pending rotation key is used when the current one fails
+05:38 +253: /home/user/payesh-investigation/apps/payesh/app/test/secure_storage_test.dart: openLocalStorage lost platform key: old file is quarantined (kept), fresh encrypted cache
+05:38 +254: /home/user/payesh-investigation/apps/payesh/app/test/secure_storage_test.dart: openLocalStorage secure store failure → nothing is opened
+05:38 +255: /home/user/payesh-investigation/apps/payesh/app/test/secure_storage_test.dart: openLocalStorage openPlatformStorage refuses non-target hosts
+05:38 +256: /home/user/payesh-investigation/apps/payesh/app/test/secure_storage_test.dart: StorageStatus widget shows ok / quarantine / error states
+05:39 +257: loading /home/user/payesh-investigation/apps/payesh/app/test/import_194_test.dart
+05:39 +257: /home/user/payesh-investigation/apps/payesh/app/test/import_194_test.dart: I194-01 the پایه list is the manager's (not 1–12); the steps are joined by arrows and only a finished step is green
+05:42 +258: /home/user/payesh-investigation/apps/payesh/app/test/import_194_test.dart: I194-02 automatic placement fills the least-filled section with room; when every section is full the row waits for a manual decision; an explicit capacity raise places it
+05:46 +259: /home/user/payesh-investigation/apps/payesh/app/test/import_194_test.dart: I194-03 «⚙️ قواعد کلاس‌بندی خودکار»: saved on the school; with «توزیع خودکار» off nobody is placed by the system
+05:48 +260: /home/user/payesh-investigation/apps/payesh/app/test/import_194_test.dart: I194-04 NEG no پایه defined: the wizard says so and «انتخاب فایل» stays off
+05:49 +261: loading /home/user/payesh-investigation/apps/payesh/app/test/first_login_197_test.dart
+05:50 +261: /home/user/payesh-investigation/apps/payesh/app/test/first_login_197_test.dart: F16-W01 first password → only «رمز تازه»; NEG the national id again is refused (no call); a new one opens the panel
+05:52 +262: /home/user/payesh-investigation/apps/payesh/app/test/first_login_197_test.dart: F16-W02 NEG a changed password: straight to the panel, nothing kept
+05:53 +263: /home/user/payesh-investigation/apps/payesh/app/test/first_login_197_test.dart: F16-W03 restart with the first password still set: the refresh says so, the form asks for the current password; a wrong one is the server's message
+05:53 +264: /home/user/payesh-investigation/apps/payesh/app/test/first_login_197_test.dart: F16-L01 LanSession reads must_change; AccountError wires
+05:53 +265: loading /home/user/payesh-investigation/apps/payesh/app/test/support_152_test.dart
+05:54 +265: /home/user/payesh-investigation/apps/payesh/app/test/support_152_test.dart: S152-W01 paywalled manager still reaches support: NEG validation (no call), send queued (school server not on the database), list shows «در صف ارسال»
+05:57 +266: /home/user/payesh-investigation/apps/payesh/app/test/support_152_test.dart: S152-W02 thread: owner answer shown; reply; close; NEG server error message in Persian
+05:58 +267: /home/user/payesh-investigation/apps/payesh/app/test/support_152_test.dart: S152-W03 NEG: no support API in this build ⇒ no entry
+05:58 +268: /home/user/payesh-investigation/apps/payesh/app/test/support_152_test.dart: S152-W04 NEG: list fails ⇒ error shown, refresh retries
+05:59 +269: loading /home/user/payesh-investigation/apps/payesh/app/test/home_165_golden_test.dart
+Warning: A tag was used that wasn't specified in dart_test.yaml.
+  golden was used in the suite itself
+
+05:59 +269: /home/user/payesh-investigation/apps/payesh/app/test/home_165_golden_test.dart: (setUpAll)
+05:59 +269: /home/user/payesh-investigation/apps/payesh/app/test/home_165_golden_test.dart: golden home_165_dark
+06:01 +270: /home/user/payesh-investigation/apps/payesh/app/test/home_165_golden_test.dart: golden home_165_light
+06:01 +271: /home/user/payesh-investigation/apps/payesh/app/test/home_165_golden_test.dart: golden cloud_165_offline_dark
+06:02 +272: /home/user/payesh-investigation/apps/payesh/app/test/home_165_golden_test.dart: golden cloud_165_dark
+06:02 +273: /home/user/payesh-investigation/apps/payesh/app/test/home_165_golden_test.dart: (tearDownAll)
+06:02 +273: loading /home/user/payesh-investigation/apps/payesh/app/test/grades_scheme_197_test.dart
+06:03 +273: /home/user/payesh-investigation/apps/payesh/app/test/grades_scheme_197_test.dart: G197-W01 هنرستان: workshop subject → «پودمان ۱..۵», شایستگی + مستمر, module score and course result
+06:06 +274: /home/user/payesh-investigation/apps/payesh/app/test/grades_scheme_197_test.dart: G197-W02 ابتدایی: descriptive select, «ثبت ارزشیابی», level stored without a number
+06:07 +275: loading /home/user/payesh-investigation/apps/payesh/app/test/row201_test.dart
+06:07 +275: /home/user/payesh-investigation/apps/payesh/app/test/row201_test.dart: R201-01 follow-up rows: two actions on one line; «اصلاح» = the user form with the row; NEG no «ساخته نشده» chip, «حذف» asks first
+06:11 +276: /home/user/payesh-investigation/apps/payesh/app/test/row201_test.dart: R201-02 import: a word written twice / a synonym are fixed and listed; a new branch is asked; NEG «ثبت» waits for the answer
+06:13 +277: /home/user/payesh-investigation/apps/payesh/app/test/row201_test.dart: R201-03 classes: a branch opens its details; the duplicate offers «ادغام» and its students move; a class and a subject open their details too
+06:15 +278: /home/user/payesh-investigation/apps/payesh/app/test/row201_test.dart: R201-04 users search filters in memory: ي/ك and Persian digits match
+06:16 +279: loading /home/user/payesh-investigation/apps/payesh/app/test/users_perf_200_test.dart
+06:16 +279: /home/user/payesh-investigation/apps/payesh/app/test/users_perf_200_test.dart: P200-01 a 1177-user school: 50 rows a page, the pager walks them
+P200 t=0 ms seed start
+P200 t=234 ms students seeded
+P200 t=311 ms all users seeded
+P200 t=2648 ms users page open: 1039 ms
+P200 t=3215 ms next page: 522 ms
+06:28 +280: /home/user/payesh-investigation/apps/payesh/app/test/users_perf_200_test.dart: P200-02 search waits for the typing to stop, then reads once
+P200 t=11842 ms seed start
+P200 t=11946 ms students seeded
+P200 t=12006 ms all users seeded
+P200 t=12585 ms users page open: 432 ms
+P200 t=13006 ms search: 248 ms
+06:30 +281: /home/user/payesh-investigation/apps/payesh/app/test/users_perf_200_test.dart: P200-03 pick-all picks every filtered user; one tick redraws one page
+P200 t=13043 ms seed start
+P200 t=13179 ms students seeded
+P200 t=13239 ms all users seeded
+P200 t=13898 ms users page open: 487 ms
+P200 t=14185 ms one checkbox: 285 ms
+P200 t=14308 ms pick all: 116 ms
+06:31 +282: /home/user/payesh-investigation/apps/payesh/app/test/users_perf_200_test.dart: P200-04 synced changes fold into one quiet reload; the follow-up count holds
+P200 t=14380 ms seed start
+P200 t=14460 ms students seeded
+P200 t=14503 ms all users seeded
+P200 t=15180 ms users page open: 525 ms
+06:32 +283: /home/user/payesh-investigation/apps/payesh/app/test/users_perf_200_test.dart: P200-05 the parents' «ولیِ چه دانش‌آموزی» column still names each child
+P200 t=15631 ms seed start
+P200 t=15693 ms students seeded
+P200 t=15736 ms all users seeded
+P200 t=16280 ms users page open: 431 ms
+06:33 +284: loading /home/user/payesh-investigation/apps/payesh/app/test/users_revisit_perf_test.dart
+06:34 +284: /home/user/payesh-investigation/apps/payesh/app/test/users_revisit_perf_test.dart: revisit reads nothing; a write is seen on the next visit
+06:35 +285: /home/user/payesh-investigation/apps/payesh/app/test/users_revisit_perf_test.dart: engine cache: a second full read serves memory, writes refresh it
+06:35 +286: loading /home/user/payesh-investigation/apps/payesh/app/test/year_195_test.dart
+06:35 +286: /home/user/payesh-investigation/apps/payesh/app/test/year_195_test.dart: Y195-W01 year card, pre-registration form, accept, close the year (one repeat), graduation and enrollment land in the local copy and the outbox
+06:41 +287: /home/user/payesh-investigation/apps/payesh/app/test/year_195_test.dart: Y195-W02 NEG the card is the manager's only (a teacher has no classes page card)
+06:41 +288: loading /home/user/payesh-investigation/apps/payesh/app/test/notices_wave4_test.dart
+06:42 +288: /home/user/payesh-investigation/apps/payesh/app/test/notices_wave4_test.dart: W4-W01 teacher: entry → notices newest first, severity labels; no write controls (negative)
+06:43 +289: /home/user/payesh-investigation/apps/payesh/app/test/notices_wave4_test.dart: W4-W02 manager publish: local first, queued badge, AutoSync nudged, newest on top
+06:45 +290: /home/user/payesh-investigation/apps/payesh/app/test/notices_wave4_test.dart: W4-W03 empty title / body: refused in the editor, text kept, nothing queued (negative)
+06:45 +291: /home/user/payesh-investigation/apps/payesh/app/test/notices_wave4_test.dart: W4-W04 manager edit: prefilled, date kept, base = version; unchanged → «تغییری نبود»
+06:47 +292: /home/user/payesh-investigation/apps/payesh/app/test/notices_wave4_test.dart: W4-W05 delete asks first: cancel keeps it (negative), confirm queues a tombstone
+06:47 +293: /home/user/payesh-investigation/apps/payesh/app/test/notices_wave4_test.dart: W4-W06 flag / source / role gates: no native «اطلاعیه‌ها» — never a dead button (negative)
+06:48 +294: /home/user/payesh-investigation/apps/payesh/app/test/notices_wave4_test.dart: W4-W07 parent reads the notices (read: all) with no write controls
+06:48 +295: /home/user/payesh-investigation/apps/payesh/app/test/notices_wave4_test.dart: W4-W08 leaving the editor with unsaved text asks; «ماندن» keeps it (negative)
+06:49 +296: /home/user/payesh-investigation/apps/payesh/app/test/notices_wave4_test.dart: W4-W09 full queue: the editor says so and nothing is written (negative)
+06:50 +297: /home/user/payesh-investigation/apps/payesh/app/test/notices_wave4_test.dart: W4-W10 a pull that brings a new notice refreshes the open page
+06:51 +298: /home/user/payesh-investigation/apps/payesh/app/test/notices_wave4_test.dart: W4-W11 the local board is not ready or fails: an error, no empty-list claim (negative)
+06:51 +299: /home/user/payesh-investigation/apps/payesh/app/test/notices_wave4_test.dart: W4-W12 no notices: an explicit empty state; system back in the editor still asks
+06:52 +300: /home/user/payesh-investigation/apps/payesh/app/test/notices_wave4_test.dart: W4-W13 delete with a full queue: page error, the notice stays (negative)
+06:53 +301: /home/user/payesh-investigation/apps/payesh/app/test/notices_wave4_test.dart: GatewayAttendanceSource serves notices (production wiring, network-free) W4-S01 signed in → notice board on the shared database and outbox; none after sign-out
+06:53 +302: /home/user/payesh-investigation/apps/payesh/app/test/notices_wave4_test.dart: GatewayAttendanceSource serves notices (production wiring, network-free) W4-S02 NEG another user's unsent writes block the notice board
+06:53 +303: loading /home/user/payesh-investigation/apps/payesh/app/test/classes_wave8_test.dart
+06:54 +303: /home/user/payesh-investigation/apps/payesh/app/test/classes_wave8_test.dart: W8-W01 the web page (row 172): rooms table, grades, branches and subjects with usage (classes themselves are not listed, like the web); NEG not on a teacher's home
+06:56 +304: /home/user/payesh-investigation/apps/payesh/app/test/classes_wave8_test.dart: W8-W02 a school without field classes: «+ کلاس جدید» creates a class offline
+06:58 +305: /home/user/payesh-investigation/apps/payesh/app/test/classes_wave8_test.dart: W8-W03 rooms: add, NEG duplicate name refused, edit
+06:59 +306: /home/user/payesh-investigation/apps/payesh/app/test/classes_wave8_test.dart: W8-W04 delete a room (web «حذف» = class-delete): NEG cancel keeps it; confirm removes it, queued
+07:00 +307: /home/user/payesh-investigation/apps/payesh/app/test/classes_wave8_test.dart: W8-W05 NEG like the web page: no class list, no merge
+07:01 +308: /home/user/payesh-investigation/apps/payesh/app/test/classes_wave8_test.dart: W8-W06 definitions: add branch, NEG duplicate, unused delete with a simple confirm
+07:02 +309: /home/user/payesh-investigation/apps/payesh/app/test/classes_wave8_test.dart: W8-W07 a grade in use: the three choices; NEG cancel; "only" keeps the classes; "cascade" sends students to follow-up
+07:04 +310: /home/user/payesh-investigation/apps/payesh/app/test/classes_wave8_test.dart: W8-W08 a grade with its students: second confirmation (NEG cancel keeps all), then students, classes and the grade are gone
+07:05 +311: /home/user/payesh-investigation/apps/payesh/app/test/classes_wave8_test.dart: W8-W09 subjects: add workshop subject, edit, delete removes its slot
+07:07 +312: /home/user/payesh-investigation/apps/payesh/app/test/classes_wave8_test.dart: W8-W197 row 197 Q08: «ارزشیابی پودمانی» toggle on a subject — stored, badge, details row
+07:08 +313: /home/user/payesh-investigation/apps/payesh/app/test/classes_wave8_test.dart: W8-W197b row 197 Q09: an ابتدایی school shows «توصیفی» and no پودمانی toggle
+07:09 +314: /home/user/payesh-investigation/apps/payesh/app/test/classes_wave8_test.dart: W8-W10 NEG full queue: a multi-row delete is refused with the queue message and nothing changes
+07:09 +315: loading /home/user/payesh-investigation/apps/payesh/app/test/day_off_197_test.dart
+07:10 +315: /home/user/payesh-investigation/apps/payesh/app/test/day_off_197_test.dart: DO197-01 manager: «اعلام تعطیلی» → calendar row + important notice, listed, «لغو» removes it
+07:13 +316: /home/user/payesh-investigation/apps/payesh/app/test/day_off_197_test.dart: DO197-02 teacher: banners on اطلاعیه‌ها / حضور; a closed day cannot be saved
+07:13 +317: /home/user/payesh-investigation/apps/payesh/app/test/day_off_197_test.dart: DO197-03 home: «فردا غیرحضوری است» on the teacher's and the parent's home
+07:14 +318: loading /home/user/payesh-investigation/apps/payesh/app/test/exam_197_test.dart
+07:14 +318: /home/user/payesh-investigation/apps/payesh/app/test/exam_197_test.dart: EX197-01 manager: «افزودن امتحان» → exams row, listed; NEG no subject/title refused; «حذف»
+07:17 +319: /home/user/payesh-investigation/apps/payesh/app/test/exam_197_test.dart: EX197-02 student: home = open homework + own exams + latest discipline; «پروندهٔ من» = average, report card, own discipline; NEG classmate/other class absent
+07:18 +320: /home/user/payesh-investigation/apps/payesh/app/test/exam_197_test.dart: EX197-03 NEG a student with no grade: average «—», empty report card
+07:18 +321: loading /home/user/payesh-investigation/apps/payesh/app/test/fields_184_test.dart
+07:18 +321: /home/user/payesh-investigation/apps/payesh/app/test/fields_184_test.dart: F184-01 school app: no one-line field spans the page — each is in a standard FieldBox
+07:19 +322: /home/user/payesh-investigation/apps/payesh/app/test/fields_184_test.dart: F184-02 owner app: the same for the owner panel (logins, dialogs, searches)
+07:19 +323: /home/user/payesh-investigation/apps/payesh/app/test/fields_184_test.dart: F184-03 NEG: the guard catches a bare field
+07:19 +324: /home/user/payesh-investigation/apps/payesh/app/test/fields_184_test.dart: F184-04 «کاربران» on a Windows window: the search box is the standard search width (row 185: 240), not the page width
+07:20 +325: loading /home/user/payesh-investigation/apps/payesh/app/test/pulse_170_test.dart
+07:21 +325: /home/user/payesh-investigation/apps/payesh/app/test/pulse_170_test.dart: S170-P01 wide window: the web sidebar on the right in the web order (row 172: exactly `navConfig`), hero on «داشبورد», pages inside the shell
+07:23 +326: /home/user/payesh-investigation/apps/payesh/app/test/pulse_170_test.dart: S170-P02 phone: the web `.bottomnav` (row 172) — same pages inside the shell, hero on the home, no drawer and no overflow at 400 px
+07:24 +327: /home/user/payesh-investigation/apps/payesh/app/test/pulse_170_test.dart: S170-P03 NEG a student: no hero, no manager pages in the sidebar
+07:25 +328: loading /home/user/payesh-investigation/apps/payesh/app/test/reports_wave11_test.dart
+07:25 +328: /home/user/payesh-investigation/apps/payesh/app/test/reports_wave11_test.dart: W11-W01 manager home: counts, cohort coverage, the room in use now, latest notice; NEG a teacher has no reports, day view or leave list
+07:28 +329: /home/user/payesh-investigation/apps/payesh/app/test/reports_wave11_test.dart: W11-W02 teacher and student home: today's lessons, the current bell, attendance recorded or not
+07:29 +330: /home/user/payesh-investigation/apps/payesh/app/test/reports_wave11_test.dart: W11-W03 reports: weekly share per class, class report card, another class; print writes one HTML file; NEG a failed write is reported
+07:30 +331: /home/user/payesh-investigation/apps/payesh/app/test/reports_wave11_test.dart: W11-W04 attendance report: today per class, everyone not present; other days
+07:31 +332: /home/user/payesh-investigation/apps/payesh/app/test/reports_wave11_test.dart: W11-W05 leaves: approve and reject (queued with who decided); delete asks first (NEG cancel keeps it)
+07:32 +333: /home/user/payesh-investigation/apps/payesh/app/test/reports_wave11_test.dart: W11-197a داشبورد مدیر: کارت «۲ درخواست مرخصی در انتظار تأیید» → صفحهٔ مرخصی‌ها
+07:33 +334: /home/user/payesh-investigation/apps/payesh/app/test/reports_wave11_test.dart: W11-197b ثبت مرخصی به‌دست مدیر: NEG بی‌دانش‌آموز رد؛ چندروزه + تأیید فوری ⇒ approved با decided_by و پیوست؛ «مشاهدهٔ گواهی» تصویر را باز می‌کند
+07:35 +335: /home/user/payesh-investigation/apps/payesh/app/test/reports_wave11_test.dart: W11-197c ثبت مرخصی ساعتی بدون تأیید فوری ⇒ pending و در صدر فهرست
+07:36 +336: loading /home/user/payesh-investigation/apps/payesh/app/test/pulse_170_golden_test.dart
+Warning: A tag was used that wasn't specified in dart_test.yaml.
+  golden was used in the suite itself
+
+07:37 +336: /home/user/payesh-investigation/apps/payesh/app/test/pulse_170_golden_test.dart: (setUpAll)
+07:37 +336: /home/user/payesh-investigation/apps/payesh/app/test/pulse_170_golden_test.dart: golden pulse_170_wide
+07:39 +337: /home/user/payesh-investigation/apps/payesh/app/test/pulse_170_golden_test.dart: golden pulse_170_phone
+07:40 +338: /home/user/payesh-investigation/apps/payesh/app/test/pulse_170_golden_test.dart: (tearDownAll)
+07:40 +338: loading /home/user/payesh-investigation/apps/payesh/app/test/connect_186_test.dart
+07:40 +338: /home/user/payesh-investigation/apps/payesh/app/test/connect_186_test.dart: row 186 — connection on a phone with a VPN C186-01 a VPN is up and no school server answers: the line says so and the hint says what to do
+07:42 +339: /home/user/payesh-investigation/apps/payesh/app/test/connect_186_test.dart: row 186 — connection on a phone with a VPN C186-02 NEG no VPN: the usual red line, no VPN hint
+07:42 +340: /home/user/payesh-investigation/apps/payesh/app/test/connect_186_test.dart: row 186 — connection on a phone with a VPN C186-03 the search runs again by itself: once the server answers (VPN off) the app connects with no press, and the local server is started only once
+07:42 +341: /home/user/payesh-investigation/apps/payesh/app/test/connect_186_test.dart: row 186 — connection on a phone with a VPN C186-04 what the user typed survives the automatic searches; the last delay repeats
+07:42 +342: /home/user/payesh-investigation/apps/payesh/app/test/connect_186_test.dart: row 186 — connection on a phone with a VPN C186-05 VPN interface names (Android)
+07:42 +343: loading /home/user/payesh-investigation/apps/payesh/app/test/web_app_199_test.dart
+07:43 +343: /home/user/payesh-investigation/apps/payesh/app/test/web_app_199_test.dart: W199-01 sheet filters → .xlsx,.csv (the first filter; «همهٔ فایل‌ها» adds nothing)
+07:43 +344: /home/user/payesh-investigation/apps/payesh/app/test/web_app_199_test.dart: W199-02 image filters → .jpg,.jpeg,.png
+07:43 +345: /home/user/payesh-investigation/apps/payesh/app/test/web_app_199_test.dart: W199-03 only «*.*» → no restriction
+07:43 +346: /home/user/payesh-investigation/apps/payesh/app/test/web_app_199_test.dart: W199-04 browser reaches only https addresses (no mixed content, no local-network prompt)
+07:43 +347: loading /home/user/payesh-investigation/apps/payesh/app/test/widget_test.dart
+07:44 +347: /home/user/payesh-investigation/apps/payesh/app/test/widget_test.dart: app starts in Persian, right-to-left
+07:44 +348: /home/user/payesh-investigation/apps/payesh/app/test/widget_test.dart: design system: Vazirmatn theme, today in Jalali, dark mode follows system
+07:45 +349: loading /home/user/payesh-investigation/apps/payesh/app/test/schedule_wave9_test.dart
+07:45 +349: /home/user/payesh-investigation/apps/payesh/app/test/schedule_wave9_test.dart: W9-W01 manager grid: cohort, cell with subject + teacher, only work days, no clash; NEG a student sees the same week read-only
+07:47 +350: /home/user/payesh-investigation/apps/payesh/app/test/schedule_wave9_test.dart: W9-W02 teacher: own teaching, home-class view; no edit tools
+07:48 +351: /home/user/payesh-investigation/apps/payesh/app/test/schedule_wave9_test.dart: W9-W03 add a slot: NEG no subject refused (form stays); teacher marked free/busy; saved offline
+07:51 +352: /home/user/payesh-investigation/apps/payesh/app/test/schedule_wave9_test.dart: W9-W04 NEG teacher clash: another cohort at the same bell → busy mark + refused, nothing queued
+07:53 +353: /home/user/payesh-investigation/apps/payesh/app/test/schedule_wave9_test.dart: W9-W05 edit and delete a slot (NEG cancel keeps it)
+07:55 +354: /home/user/payesh-investigation/apps/payesh/app/test/schedule_wave9_test.dart: W9-W06 substitution: NEG wrong weekday / same teacher; saved; listed; deleted from the list
+08:00 +355: /home/user/payesh-investigation/apps/payesh/app/test/schedule_wave9_test.dart: W9-W07 clashes in the data: listed, suggestion → move; the clash is gone
+08:01 +356: /home/user/payesh-investigation/apps/payesh/app/test/schedule_wave9_test.dart: W9-W08 bells: NEG empty row refused; rows removed/added; the grid shows the new bells
+08:04 +357: /home/user/payesh-investigation/apps/payesh/app/test/schedule_wave9_test.dart: R166-W01 rotating shift: morning + afternoon bells, first week, this week shown above the grid
+08:08 +358: /home/user/payesh-investigation/apps/payesh/app/test/schedule_wave9_test.dart: W9-W09 work days: NEG none refused; Thursday added → its column appears
+08:10 +359: /home/user/payesh-investigation/apps/payesh/app/test/schedule_wave9_test.dart: W9-W10 generator preview → apply fills empty cells; inline teacher/room/subject from the slot form; NEG full queue refuses a multi-row delete
+08:15 +360: /home/user/payesh-investigation/apps/payesh/app/test/schedule_wave9_test.dart: W9-W11 parent: one tab per child (web sched-class), each child's class week; NEG no edit tools
+08:16 +361: /home/user/payesh-investigation/apps/payesh/app/test/schedule_wave9_test.dart: W9-W12 phone grid (F9/F18): fixed bell column, day arrows + range; NEG first day: no «روز قبل»; back at the start the Saturday cell is tappable
+08:16 +362: /home/user/payesh-investigation/apps/payesh/app/test/schedule_wave9_test.dart: W9-W14 تک‌زنگ: دو درس در یک زنگ (هر نیمه درس/دبیر/محل خودش)؛ خانه هر دو نیمه را نشان می‌دهد
+08:19 +363: /home/user/payesh-investigation/apps/payesh/app/test/schedule_wave9_test.dart: W9-W15 چرخش هفته‌ای: امروز (۱۲ نوامبر ۲۰۲۶) هفتهٔ زوج ⇒ درس «هفتهٔ زوج» دیده می‌شود و هفتهٔ بعد دیگری؛ دو درس به‌تناوب ذخیره می‌شوند
+08:22 +364: /home/user/payesh-investigation/apps/payesh/app/test/schedule_wave9_test.dart: W9-W16 بیکار: خانه «بیکار» می‌شود، درسی ثبت نمی‌شود و همهٔ نقش‌ها همان را می‌بینند
+08:23 +365: /home/user/payesh-investigation/apps/payesh/app/test/schedule_wave9_test.dart: W9-W17 تک‌زنگ بین‌کلاسی: دبیر در همان نیمهٔ زنگ در کلاس دیگر مشغول ⇒ رد؛ در نیمهٔ دیگر آزاد ⇒ قبول
+08:29 +366: /home/user/payesh-investigation/apps/payesh/app/test/schedule_wave9_test.dart: W9-W13 add-slot title (F10) follows «روز» and «زنگ»; NEG editing keeps «ویرایش زنگ»
+08:31 +367: loading /home/user/payesh-investigation/apps/payesh/app/test/grades_wave3_test.dart
+08:31 +367: /home/user/payesh-investigation/apps/payesh/app/test/grades_wave3_test.dart: W3-W01 teacher: «نمره» page = web: own classes in «پایه / رشته», the scheduled subject, all «جدید»
+08:33 +368: /home/user/payesh-investigation/apps/payesh/app/test/grades_wave3_test.dart: W3-W02 save: local first, queued, «در انتظار», AutoSync nudged; Persian digits ok
+08:34 +369: /home/user/payesh-investigation/apps/payesh/app/test/grades_wave3_test.dart: W3-W03 NEG invalid score: named error, field marked, nothing queued
+08:35 +370: /home/user/payesh-investigation/apps/payesh/app/test/grades_wave3_test.dart: W3-W04 manager: no «نمره» page (web: «دسترسی ندارید»); the book still approves manager grades
+08:35 +371: /home/user/payesh-investigation/apps/payesh/app/test/grades_wave3_test.dart: W3-W05 NEG parent / student: no grade entry at all
+08:35 +372: /home/user/payesh-investigation/apps/payesh/app/test/grades_wave3_test.dart: W3-W06 NEG wave off or no data path → no native «نمره», never a dead button
+08:35 +373: /home/user/payesh-investigation/apps/payesh/app/test/grades_wave3_test.dart: W3-W07 NEG user id unknown on this device (never online) → no «نمره»
+08:35 +374: /home/user/payesh-investigation/apps/payesh/app/test/grades_wave3_test.dart: W3-W08 workshop subject = practical; «نمایش» with unsaved scores asks first
+08:37 +375: /home/user/payesh-investigation/apps/payesh/app/test/grades_wave3_test.dart: W3-W09 term change reads another sheet; switching back with unsaved asks
+08:38 +376: /home/user/payesh-investigation/apps/payesh/app/test/grades_wave3_test.dart: W3-W10 NEG full outbox: clear message, nothing half-saved
+08:38 +377: /home/user/payesh-investigation/apps/payesh/app/test/grades_wave3_test.dart: W3-W11 a finished pull re-reads the open sheet
+08:38 +378: /home/user/payesh-investigation/apps/payesh/app/test/grades_wave3_test.dart: W3-W12 a11y: each field is announced «نمره»; the review state is text, not colour
+08:39 +379: /home/user/payesh-investigation/apps/payesh/app/test/grades_wave3_test.dart: GatewayAttendanceSource serves grades (production wiring, network-free) W3-S01 signed in → grade book on the same database; none after sign-out
+08:39 +380: /home/user/payesh-investigation/apps/payesh/app/test/grades_wave3_test.dart: GatewayAttendanceSource serves grades (production wiring, network-free) W3-S02 NEG another user's unsent writes block the grade book too
+08:39 +381: /home/user/payesh-investigation/apps/payesh/app/test/grades_wave3_test.dart: G3-F17 phone: the selects stack full width — «ریاضی» and «نوبت اول» fit; «نمایش» still opens the pick
+08:39 +382: /home/user/payesh-investigation/apps/payesh/app/test/grades_wave3_test.dart: G3-F40 teacher: «غ» / «م», a national score is read only, «شهریور» lists the retake students
+08:40 +383: /home/user/payesh-investigation/apps/payesh/app/test/grades_wave3_test.dart: G3-F40 manager: the «نهایی کشوری» mark of a «پایانی» sheet
+08:40 +384: loading /home/user/payesh-investigation/apps/payesh/app/test/home_165_test.dart
+08:41 +384: /home/user/payesh-investigation/apps/payesh/app/test/home_165_test.dart: H165-01 home (row 172): a phone gets the web panel itself — the dashboard page, the web `.bottomnav`, no tile grid, no native header and no debug footer
+08:42 +385: /home/user/payesh-investigation/apps/payesh/app/test/home_165_test.dart: H165-02 the version strip is reserved: the pill never covers the AppBar title
+08:42 +386: /home/user/payesh-investigation/apps/payesh/app/test/home_165_test.dart: H165-03 new version ⇒ the web version bar (row 172) says so with «دانلود و نصب»; tap ⇒ APK downloaded, hash-checked and handed to the system installer (no browser)
+08:43 +387: /home/user/payesh-investigation/apps/payesh/app/test/home_165_test.dart: H177-01 after the update (the app runs the published build) the bar is gone — no «برنامه به‌روز است»; the version pill sits in the top-left corner of the window
+08:43 +388: /home/user/payesh-investigation/apps/payesh/app/test/home_165_test.dart: H165-04 NEG «حافظهٔ ابری» with the school server out of reach: calm sentence + «دوباره», no red bar, not stuck on «در حال خواندن…»; back online ⇒ the card
+08:44 +389: All tests passed!

@@ -193,7 +193,12 @@ function webCtx() {
   vm.createContext(ctx);
   vm.runInContext(fn, ctx);
   const pages = read('client/pages.js');
-  vm.runInContext('function isPhoneMode(){return false}\n' + pages.match(/function navConfig\(role\) \{[\s\S]*?\n\}/)[0], ctx);
+  const navBlock = [
+    pages.match(/const NAV_GROUPS = \{[\s\S]*?\n\};/)[0],
+    pages.match(/function navGroups\(role\) \{[\s\S]*?\n\}/)[0],
+    pages.match(/function navConfig\(role\) \{[\s\S]*?\n\}/)[0],
+  ].join('\n');
+  vm.runInContext('function isPhoneMode(){return false}\n' + navBlock, ctx);
   vm.runInContext(read('client/authz.js').replace(/^'use strict';/, ''), ctx);
   return ctx;
 }
@@ -227,7 +232,7 @@ check('RL-12', 'web authz: vice = manager everywhere; counselor only its queue',
 
 check('RL-13', 'counselor queue on the web and the phone', () => {
   const pages = read('client/pages.js');
-  assert(/role === 'counselor'[\s\S]{0,200}\['cqueue', '📨', 'صف ارجاع'\]/.test(pages), 'web nav');
+  assert(/counselor: \[[\s\S]{0,400}?\['cqueue', '📨', 'صف ارجاع'\]/.test(pages), 'web nav');
   assert(/PAGES\.cqueue = /.test(pages) && /data-form="cref"/.test(pages), 'web page + form');
   const app = read('client/app.js');
   assert(/case 'cref-done'/.test(app) && /kind === 'cref'/.test(app), 'web actions');

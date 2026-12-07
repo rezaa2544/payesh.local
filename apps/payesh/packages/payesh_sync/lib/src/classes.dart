@@ -85,6 +85,33 @@ String gradeKey(Object? g) {
 bool rosterStudent(Map<String, Object?> u) =>
     u['role'] == 'student' && u['active'] != false && u['active'] != 0;
 
+/// Row 212: the ONE membership rule of every page — attendance, the grade sheet, the class
+/// report and the students list used to disagree (grades and the class report read only
+/// `class_id`, so a student of a field school — placed by پایه/رشته, no «کلاس» — showed up in
+/// attendance but was missing from the marks and the report card of the very same group).
+/// [cls] is the class row data, [classId] its id.
+bool classMember(
+  Map<String, Object?> cls,
+  int classId,
+  Map<String, Object?> u,
+) {
+  if (!rosterStudent(u)) return false;
+  if (u['deleted'] == true) return false;
+  final own = SchoolRecords.asInt(u['class_id']) ?? 0;
+  if (own != 0) return own == classId;
+  return fieldGroupMember(cls, u);
+}
+
+/// Row 212: [classMember] over every row of `users` (the one roster every page builds from).
+List<EngineRow> classRoster(
+  List<EngineRow> users,
+  Map<String, Object?> cls,
+  int classId,
+) => [
+  for (final u in users)
+    if (classMember(cls, classId, u.data)) u,
+];
+
 /// Row 204: the grade of a student as every page shows it — the grade of its own class first
 /// (the users list did this, the classes page read only the student's own field, so the two
 /// disagreed), then its own `grade`. [cls] = the student's class row data, if any.
@@ -1223,16 +1250,31 @@ final class ClassBook {
     return (out, inactive);
   }
 
+  /// ردیف ۲۳۶ — the students of one «پایه × رشته» cohort («پوشش حضور امروز»): the same
+  /// members [lookupDetail] gathers, matched by both grade and branch keys. Grade-only and
+  /// branch-only cohorts work too (the other side may be empty).
+  Future<LookupDetail> cohortDetail(String grade, String branch) async {
+    db.requireRead('classes');
+    final gk = gradeKey(grade), bk = groupKey(branch);
+    final (students, inactive) = await _members(
+      (g, b) => gradeKey(g) == gk && groupKey(b) == bk,
+    );
+    return LookupDetail(
+      students: students,
+      classes: const [],
+      inactive: inactive,
+    );
+  }
+
   /// Row 201: the detail panel of a class / room.
   Future<ClassDetail> classDetail(int id) async {
     db.requireRead('classes');
     final c = await db.existing('classes', id, 'این کلاس');
-    // row 204: the same roster as the page's figure, with each student's details
+    // row 204/212: the same roster as the page's figure — [classMember] is the one rule
+    // attendance, grades and the report card use.
     final members = <LookupStudent>[
       for (final u in await db.allOrEmpty('users'))
-        if (rosterStudent(u.data) &&
-            (_int(u.data['class_id']) == id ||
-                fieldGroupMember(c.data, u.data)))
+        if (classMember(c.data, id, u.data))
           LookupStudent(
             id: u.id,
             name: fullName(u.data),

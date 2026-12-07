@@ -28,9 +28,13 @@ class _HealthPageState extends OwnerPageState<HealthPage> {
 
   @override
   Future<void> load() async {
-    final rs = await Future.wait([api.healthSummary(), api.fleetSummary()]);
+    final owner = api.session?.claims.role == OwnerRole.owner;
+    final rs = await Future.wait([
+      api.healthSummary(),
+      if (owner) api.fleetSummary(),
+    ]);
     _platform = rs[0];
-    _fleet = rs[1];
+    _fleet = owner ? rs[1] : null;
     if (mounted) _scheduleExpiry();
   }
 
@@ -53,6 +57,9 @@ class _HealthPageState extends OwnerPageState<HealthPage> {
     }
 
     consider(body['generated_at']);
+    for (final row in _fleet!.list('schools')) {
+      if (row['online'] == true) consider(row['seen_at']);
+    }
     for (final row in _fleet!.list('infra')) {
       if (row['fresh'] == true) consider(row['checked_at']);
     }
@@ -77,7 +84,8 @@ class _HealthPageState extends OwnerPageState<HealthPage> {
     return PageList(
       onRefresh: reload,
       children: [
-        PayeshSection(title: 'وضعیت زندهٔ ناوگان', child: _fleetSection()),
+        if (api.session?.claims.role == OwnerRole.owner)
+          PayeshSection(title: 'وضعیت زندهٔ ناوگان', child: _fleetSection()),
         PayeshSection(
           title: 'سلامت API پلتفرم (فقط فراداده)',
           child: _platformSection(),
@@ -151,7 +159,7 @@ class _HealthPageState extends OwnerPageState<HealthPage> {
         columns: const ['شاخص', 'مقدار'],
         rows: [
           [
-            'مدارس',
+            'مدارس در زمان گزارش',
             '${faNumber(_int(summary['schools_online']))} آنلاین از ${faNumber(_int(summary['schools_total']))}',
           ],
           ['دانش‌آموزان', faNumber(_int(summary['students_total']))],
@@ -188,17 +196,17 @@ class _HealthPageState extends OwnerPageState<HealthPage> {
                 faNumber(_int(s['users_active'])),
                 Pill(
                   '${s['relay_state'] ?? '—'}',
-                  tone: fresh
+                  tone: fresh && checkedFresh(s['seen_at'])
                       ? _relayTone('${s['relay_state']}')
                       : PayeshTone.warning,
                 ),
                 Pill(
                   _dbLabel('${s['db_state']}'),
-                  tone: fresh
+                  tone: fresh && checkedFresh(s['seen_at'])
                       ? _dbTone('${s['db_state']}')
                       : PayeshTone.warning,
                 ),
-                !fresh
+                !fresh || (s['online'] == true && !checkedFresh(s['seen_at']))
                     ? const Pill('نامعلوم', tone: PayeshTone.warning)
                     : s['online'] == true
                     ? const Pill('آنلاین', tone: PayeshTone.success)

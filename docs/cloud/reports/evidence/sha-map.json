@@ -182,6 +182,573 @@
       "files": [
         "docs/cloud/reports/evidence/tests-run-45df4d9-20261201T165337Z.log"
       ]
+    },
+    {
+      "old": "dc80664d752b757819bc370b11cb4bd4cfcab910",
+      "new": "42ec7ba646935e84c6515d44658ee69ea990121c",
+      "kind": "rebased-or-local",
+      "source": "commit that first added the evidence file citing the old SHA",
+      "files": [
+        "docs/cloud/reports/evidence/tests-run-dc80664-20261112T052441Z.log"
+      ]
+    },
+    {
+      "old": "ddd739bdd309aad77bd3c9ebda415be1c05d4cc4",
+      "new": "42ec7ba646935e84c6515d44658ee69ea990121c",
+      "kind": "rebased-or-local",
+      "source": "commit that first added the evidence file citing the old SHA",
+      "files": [
+        "docs/cloud/reports/evidence/tests-run-ddd739b-20261112T045134Z.log"
+      ]
+    },
+    {
+      "old": "03d9047f7f041dce07472f8f37da8450dbba4244",
+      "new": "62fb1292f7d20d94ba1e027a6d79ab497df76004",
+      "kind": "rebased-or-local",
+      "source": "commit that first added the evidence file citing the old SHA",
+      "files": [
+        "docs/cloud/reports/evidence/tests-run-03d9047-20261111T223224Z.log"
+      ]
+    },
+    {
+      "old": "12c4fed02ca74ea9b4f16d30de53a107f03e1feb",
+      "new": "572852c059a74ca2d2f8e7d2531a5ab714a9bedb",
+      "kind": "rebased-or-local",
+      "source": "commit that first added the evidence file citing the old SHA",
+      "files": [
+        "docs/cloud/reports/evidence/tests-run-12c4fed-20261112T062059Z.log"
+      ]
+    },
+    {
+      "old": "13693c868dde162f7d30cbbb16a27d3e85bd3ebd",
+      "new": "c053f2fb2f282c3050b70a4e092440115c32623b",
+      "kind": "rebased-or-local",
+      "source": "commit that first added the evidence file citing the old SHA",
+      "files": [
+        "docs/cloud/reports/evidence/tests-run-13693c8-20261109T185708Z.log"
+      ]
+    },
+    {
+      "old": "17d5fc3481d246dee15f5ca910e015eb691fdec1",
+      "new": "adab4f1413fee4422cb0a3de2571f2aaaa010dfd",
+      "kind": "rebased-or-local",
+      "source": "commit that first added the evidence file citing the old SHA",
+      "files": [
+        "docs/cloud/reports/evidence/tests-run-17d5fc3-20261112T075609Z.log"
+      ]
+    },
+    {
+      "old": "1d9bc3d044e950f9822c0c651e0c106ce9c8649c",
+      "new": "4cc72febaee06983dd8ce4ffa99ba9cbbebecd3b",
+      "kind": "rebased-or-local",
+      "source": "commit that first added the evidence file citing the old SHA",
+      "files": [
+        "docs/cloud/reports/evidence/tests-run-1d9bc3d-20261111T210941Z.log"
+      ]
+    },
+    {
+      "old": "1e964e4f2b1c9a73c1767c55b4d71554bea753c8",
+      "new": "19c2627033ba953c73ea862a45cb4b03eb9c0bf0",
+      "kind": "rebased-or-local",
+      "source": "commit that first added the evidence file citing the old SHA",
+      "files": [
+        "docs/cloud/reports/evidence/tests-run-1e964e4-20261112T023356Z.log"
+      ]
+    },
+    {
+      "old": "298d5e89a02ba199677a011da312752b8db9e883",
+      "new": "4cc72febaee06983dd8ce4ffa99ba9cbbebecd3b",
+      "kind": "rebased-or-local",
+      "source": "commit that first added the evidence file citing the old SHA",
+      "files": [
+        "docs/cloud/reports/evidence/tests-run-298d5e8-20261111T205826Z.log"
+      ]
+    },
+    {
+      "old": "2a4583310b86a7d2554c45c59e16bfa5f82b4cb1",
+      "new": "c10303960d0a27726819746a984992fe88ee88e4",
+      "kind": "rebased-or-local",
+      "source": "commit that first added the evidence file citing the old SHA",
+      "files": [
+        "docs/cloud/reports/evidence/tests-run-2a45833-20261112T020846Z.log"
+      ]
+    },
+    {
+      "old": "2c7b228ee16ff3209571b39ce25deeba277288ac",
+      "new": "1d34add728223f3c1da84fe618eada8505b11827",
+      "kind": "rebased-or-local",
+      "source": "commit that first added the evidence file citing the old SHA",
+      "files": [
+        "docs/cloud/reports/evidence/tests-run-2c7b228-20261112T091807Z.log"
+      ]
+    },
+    {
+      "old": "3ca85fcd0d13e4debd6097c15ef2480722b17a41",
+      "new": "9ed2459b517323e11b34037c7ce9c45dc8dd0f50",
+      "kind": "rebased-or-local",
+      "source": "commit that first added the evidence file citing the old SHA",
+      "files": [
+        "docs/cloud/reports/evidence/tests-run-3ca85fc-20261107T183320Z.log"
+      ]
+    },
+    {
+      "old": "3cdf28d9b353508c53a929d550176d4a1a55a887",
+      "new": "6a6eea0465e7e63f49ac77cad0d3467c430290ad",
+      "kind": "rebased-or-local",
+      "source": "commit that first added the evidence file citing the old SHA",
+      "files": [
+        "docs/cloud/reports/evidence/tests-run-3cdf28d-20261112T093102Z.log"
+      ]
+    },
+    {
+      "old": "3fd2d65a6aa9e56c1cbfc6b90441fa6b66b6dfc7",
+      "new": "19c2627033ba953c73ea862a45cb4b03eb9c0bf0",
+      "kind": "rebased-or-local",
+      "source": "commit that first added the evidence file citing the old SHA",
+      "files": [
+        "docs/cloud/reports/evidence/tests-run-3fd2d65-20261112T040102Z.log"
+      ]
+    },
+    {
+      "old": "413719bdaa47314f0b2285ce12c33f0cadd4b0de",
+      "new": "1e2cdcfcacd9183c7ca97d2dccaebdd3dac2184e",
+      "kind": "rebased-or-local",
+      "source": "commit that first added the evidence file citing the old SHA",
+      "files": [
+        "docs/cloud/reports/evidence/tests-run-413719b-20261111T214024Z.log"
+      ]
+    },
+    {
+      "old": "424c792d105b13235495a7fe631f2a3ba360d054",
+      "new": "832ecff5f1f761c6343af159743aa6f20516edef",
+      "kind": "rebased-or-local",
+      "source": "commit that first added the evidence file citing the old SHA",
+      "files": [
+        "docs/cloud/reports/evidence/tests-run-424c792-20261111T220835Z.log"
+      ]
+    },
+    {
+      "old": "443b043b763edabddcfec5e1ec9675b59c0f4c29",
+      "new": "bc5876648db4aa3358eeb28b392780f206aca390",
+      "kind": "rebased-or-local",
+      "source": "commit that first added the evidence file citing the old SHA",
+      "files": [
+        "docs/cloud/reports/evidence/tests-run-443b043-20261107T172323Z.log"
+      ]
+    },
+    {
+      "old": "45bfe728401f0eafeb0724db61bb82e351369432",
+      "new": "40d797570f9c84a285102260854b6af1a78b119d",
+      "kind": "rebased-or-local",
+      "source": "commit that first added the evidence file citing the old SHA",
+      "files": [
+        "docs/cloud/reports/evidence/tests-run-45bfe72-20261112T055451Z.log"
+      ]
+    },
+    {
+      "old": "46c12b2274d96319343af623ab13ef691edac283",
+      "new": "8582925cf41d4f70d6ed77979cb7ba1d9185932a",
+      "kind": "rebased-or-local",
+      "source": "commit that first added the evidence file citing the old SHA",
+      "files": [
+        "docs/cloud/reports/evidence/tests-run-46c12b2-20261112T073443Z.log"
+      ]
+    },
+    {
+      "old": "47a9625b94793cfe7fe8124fdb5fef5a02e0f06c",
+      "new": "e1ef50af27a87fdc7b00856cbda33cc7da7ccdd8",
+      "kind": "rebased-or-local",
+      "source": "commit that first added the evidence file citing the old SHA",
+      "files": [
+        "docs/cloud/reports/evidence/tests-run-47a9625-20261111T234801Z.log"
+      ]
+    },
+    {
+      "old": "4abe3259239a819f81cb41e355ee7d878ec85acc",
+      "new": "d4983d80733ffa871a8e20bf080c1ecd3ff51df4",
+      "kind": "rebased-or-local",
+      "source": "commit that first added the evidence file citing the old SHA",
+      "files": [
+        "docs/cloud/reports/evidence/tests-run-4abe325-20261112T043611Z.log"
+      ]
+    },
+    {
+      "old": "4bfe1d52eba619a9d9bdb569072d255a62101f8f",
+      "new": "9ee28618bf33dc0cc61d0722f3060a581a3f1d8c",
+      "kind": "rebased-or-local",
+      "source": "commit that first added the evidence file citing the old SHA",
+      "files": [
+        "docs/cloud/reports/evidence/tests-run-4bfe1d5-20261107T212902Z.log"
+      ]
+    },
+    {
+      "old": "4e37649bc73d071452cd84d839173e5f5c362675",
+      "new": "995405ffb7ab18b2db6dd7ec9b51c94101f4840a",
+      "kind": "rebased-or-local",
+      "source": "commit that first added the evidence file citing the old SHA",
+      "files": [
+        "docs/cloud/reports/evidence/tests-run-4e37649-20261109T192859Z.log"
+      ]
+    },
+    {
+      "old": "4ec8aee39f94cc7d5ccfc398c429466381282ea3",
+      "new": "adab4f1413fee4422cb0a3de2571f2aaaa010dfd",
+      "kind": "rebased-or-local",
+      "source": "commit that first added the evidence file citing the old SHA",
+      "files": [
+        "docs/cloud/reports/evidence/tests-run-4ec8aee-20261112T072243Z.log"
+      ]
+    },
+    {
+      "old": "508191ef3d0b594f787ba8721c755edf15a2c961",
+      "new": "9ee28618bf33dc0cc61d0722f3060a581a3f1d8c",
+      "kind": "rebased-or-local",
+      "source": "commit that first added the evidence file citing the old SHA",
+      "files": [
+        "docs/cloud/reports/evidence/tests-run-508191e-20261107T213424Z.log"
+      ]
+    },
+    {
+      "old": "51233d47ebcdfe41475680879f0cdac1d3c0df9c",
+      "new": "40d797570f9c84a285102260854b6af1a78b119d",
+      "kind": "rebased-or-local",
+      "source": "commit that first added the evidence file citing the old SHA",
+      "files": [
+        "docs/cloud/reports/evidence/tests-run-51233d4-20261112T053115Z.log"
+      ]
+    },
+    {
+      "old": "518fd6c1ce92de7e34bf81d2c6c2145b9120b3c2",
+      "new": "d5a4a1ae9c3022488f844b312ecb3e7f6cc7d808",
+      "kind": "rebased-or-local",
+      "source": "commit that first added the evidence file citing the old SHA",
+      "files": [
+        "docs/cloud/reports/evidence/tests-run-518fd6c-20261107T162417Z.log"
+      ]
+    },
+    {
+      "old": "5eb2430305811ddcc94e2214fca1e7fbcd124628",
+      "new": "56ffb978f6e6cc9a7debf3fd65b91e82d5281852",
+      "kind": "rebased-or-local",
+      "source": "commit that first added the evidence file citing the old SHA",
+      "files": [
+        "docs/cloud/reports/evidence/tests-run-5eb2430-20261112T065701Z.log"
+      ]
+    },
+    {
+      "old": "6637436b26ceb53ee16eba783a095a7db9548b6f",
+      "new": "b96d4241a0d99e61155c58e80bb8ae6dd8fb1cd2",
+      "kind": "rebased-or-local",
+      "source": "commit that first added the evidence file citing the old SHA",
+      "files": [
+        "docs/cloud/reports/evidence/tests-run-6637436-20261112T000913Z.log"
+      ]
+    },
+    {
+      "old": "683e222438d981cc4d1d16477762ad27c5c7510b",
+      "new": "8c83a13c9ffd852af3ad861debad5e3d1be8dc80",
+      "kind": "rebased-or-local",
+      "source": "commit that first added the evidence file citing the old SHA",
+      "files": [
+        "docs/cloud/reports/evidence/tests-run-683e222-20261112T002221Z.log"
+      ]
+    },
+    {
+      "old": "696d1a1d18379f1ff7c36e41af9f83873f2b3d58",
+      "new": "5ec873f136d793add210594e9ef56a2b996a254b",
+      "kind": "rebased-or-local",
+      "source": "commit that first added the evidence file citing the old SHA",
+      "files": [
+        "docs/cloud/reports/evidence/tests-run-696d1a1-20261112T050341Z.log"
+      ]
+    },
+    {
+      "old": "6a637e9a6e2e59e6464b2726f7b256300353ff04",
+      "new": "09e2ab4d44992cf897a238b881b793cbaf6c4748",
+      "kind": "rebased-or-local",
+      "source": "commit that first added the evidence file citing the old SHA",
+      "files": [
+        "docs/cloud/reports/evidence/tests-run-6a637e9-20261111T204731Z.log"
+      ]
+    },
+    {
+      "old": "6ef4ab9536742ea237ecb45d9a04a08537ac60d8",
+      "new": "56ffb978f6e6cc9a7debf3fd65b91e82d5281852",
+      "kind": "rebased-or-local",
+      "source": "commit that first added the evidence file citing the old SHA",
+      "files": [
+        "docs/cloud/reports/evidence/tests-run-6ef4ab9-20261112T065542Z.log"
+      ]
+    },
+    {
+      "old": "747e6eb744620305f28d008c0addc5fafcdfc44b",
+      "new": "d5a4a1ae9c3022488f844b312ecb3e7f6cc7d808",
+      "kind": "rebased-or-local",
+      "source": "commit that first added the evidence file citing the old SHA",
+      "files": [
+        "docs/cloud/reports/evidence/tests-run-747e6eb-20261107T163432Z.log"
+      ]
+    },
+    {
+      "old": "773f4b292f0fc566bd16d86abc9c7ecc81dc013d",
+      "new": "56996c4a040597986025f4908b0a1854fbc795ac",
+      "kind": "rebased-or-local",
+      "source": "commit that first added the evidence file citing the old SHA",
+      "files": [
+        "docs/cloud/reports/evidence/tests-run-773f4b2-20261107T193455Z.log"
+      ]
+    },
+    {
+      "old": "7c7a681e3a5d0390cd7aa4ff76f5a7191d730f49",
+      "new": "b6a70bf3cc03d006f87f3e405a693542a030f478",
+      "kind": "rebased-or-local",
+      "source": "commit that first added the evidence file citing the old SHA",
+      "files": [
+        "docs/cloud/reports/evidence/tests-run-7c7a681-20261112T061036Z.log"
+      ]
+    },
+    {
+      "old": "7dabef4218b9852a3321b203bf767a441f78234c",
+      "new": "d798e5848095144542dd88181b84be0abc485c87",
+      "kind": "rebased-or-local",
+      "source": "commit that first added the evidence file citing the old SHA",
+      "files": [
+        "docs/cloud/reports/evidence/tests-run-7dabef4-20261107T201825Z.log"
+      ]
+    },
+    {
+      "old": "7f1253eab12f90331a0f41be408898d173d71a10",
+      "new": "60e92121fd476d2111d395ea03ab3df4469d9f9e",
+      "kind": "rebased-or-local",
+      "source": "commit that first added the evidence file citing the old SHA",
+      "files": [
+        "docs/cloud/reports/evidence/tests-run-7f1253e-20261112T080851Z.log"
+      ]
+    },
+    {
+      "old": "84783c943f88616ba2b486c0e8b6498c3e2d6fd1",
+      "new": "1e2cdcfcacd9183c7ca97d2dccaebdd3dac2184e",
+      "kind": "rebased-or-local",
+      "source": "commit that first added the evidence file citing the old SHA",
+      "files": [
+        "docs/cloud/reports/evidence/tests-run-84783c9-20261111T225642Z.log"
+      ]
+    },
+    {
+      "old": "86f5b58f3c8d6c937dbb5cfd4e9bb3cdbce84faf",
+      "new": "a6ffec859abc0d1d259f9c0af679046d97536cbd",
+      "kind": "rebased-or-local",
+      "source": "commit that first added the evidence file citing the old SHA",
+      "files": [
+        "docs/cloud/reports/evidence/tests-run-86f5b58-20261107T210708Z.log"
+      ]
+    },
+    {
+      "old": "87bcb8017c42b3a4d57e8fbfcdf84fc7dd1057f7",
+      "new": "f04e980381300885645d392adc54a620b2c17f6b",
+      "kind": "rebased-or-local",
+      "source": "commit that first added the evidence file citing the old SHA",
+      "files": [
+        "docs/cloud/reports/evidence/tests-run-87bcb80-20261112T041221Z.log"
+      ]
+    },
+    {
+      "old": "a547977c1c489460d0075339d806091c0cc86e9f",
+      "new": "d798e5848095144542dd88181b84be0abc485c87",
+      "kind": "rebased-or-local",
+      "source": "commit that first added the evidence file citing the old SHA",
+      "files": [
+        "docs/cloud/reports/evidence/tests-run-a547977-20261107T202135Z.log"
+      ]
+    },
+    {
+      "old": "a62f2edb6ee11e68a769ddf9af1e95aebb38a419",
+      "new": "09e2ab4d44992cf897a238b881b793cbaf6c4748",
+      "kind": "rebased-or-local",
+      "source": "commit that first added the evidence file citing the old SHA",
+      "files": [
+        "docs/cloud/reports/evidence/tests-run-a62f2ed-20261111T220950Z.log"
+      ]
+    },
+    {
+      "old": "af495ef53ca8adaa3758e38b039395658fa6895d",
+      "new": "572852c059a74ca2d2f8e7d2531a5ab714a9bedb",
+      "kind": "rebased-or-local",
+      "source": "commit that first added the evidence file citing the old SHA",
+      "files": [
+        "docs/cloud/reports/evidence/tests-run-af495ef-20261112T060912Z.log"
+      ]
+    },
+    {
+      "old": "b07b88f3aae96f2720fcce914325d8692f816e86",
+      "new": "c10303960d0a27726819746a984992fe88ee88e4",
+      "kind": "rebased-or-local",
+      "source": "commit that first added the evidence file citing the old SHA",
+      "files": [
+        "docs/cloud/reports/evidence/tests-run-b07b88f-20261112T020952Z.log"
+      ]
+    },
+    {
+      "old": "b367b00c28196777051c5d61b33245ace6d19585",
+      "new": "dd82bb85df403b7625dd345ee3c30c854df0e871",
+      "kind": "rebased-or-local",
+      "source": "commit that first added the evidence file citing the old SHA",
+      "files": [
+        "docs/cloud/reports/evidence/tests-run-b367b00-20261112T023020Z.log"
+      ]
+    },
+    {
+      "old": "b9da424772dec76ff0adff7478b76e8e983a3e23",
+      "new": "56ffb978f6e6cc9a7debf3fd65b91e82d5281852",
+      "kind": "rebased-or-local",
+      "source": "commit that first added the evidence file citing the old SHA",
+      "files": [
+        "docs/cloud/reports/evidence/tests-run-b9da424-20261112T065443Z.log"
+      ]
+    },
+    {
+      "old": "bdd7f6bc3e17859c0e625d1b5919011edad34f2e",
+      "new": "2a37662fd8d1e534d2f566d4131266fdc60239d3",
+      "kind": "rebased-or-local",
+      "source": "commit that first added the evidence file citing the old SHA",
+      "files": [
+        "docs/cloud/reports/evidence/tests-run-bdd7f6b-20261107T190724Z.log"
+      ]
+    },
+    {
+      "old": "c0da7fdbbc5766f9791a21e95c25c830a8863484",
+      "new": "aeaecdbd6540d6548370fcd48da02890f6aba8a9",
+      "kind": "rebased-or-local",
+      "source": "commit that first added the evidence file citing the old SHA",
+      "files": [
+        "docs/cloud/reports/evidence/tests-run-c0da7fd-20261107T164817Z.log"
+      ]
+    },
+    {
+      "old": "c6817bd438ac1eea7590e30c0320dc9a6e9154fd",
+      "new": "5ec873f136d793add210594e9ef56a2b996a254b",
+      "kind": "rebased-or-local",
+      "source": "commit that first added the evidence file citing the old SHA",
+      "files": [
+        "docs/cloud/reports/evidence/tests-run-c6817bd-20261112T051817Z.log"
+      ]
+    },
+    {
+      "old": "c81fc8f056af1d22406d94234e3cf1180078cbe0",
+      "new": "572852c059a74ca2d2f8e7d2531a5ab714a9bedb",
+      "kind": "rebased-or-local",
+      "source": "commit that first added the evidence file citing the old SHA",
+      "files": [
+        "docs/cloud/reports/evidence/tests-run-c81fc8f-20261112T060024Z.log"
+      ]
+    },
+    {
+      "old": "c9df5857290e4a43feb9a41b667229ba732b1cf3",
+      "new": "9ed2459b517323e11b34037c7ce9c45dc8dd0f50",
+      "kind": "rebased-or-local",
+      "source": "commit that first added the evidence file citing the old SHA",
+      "files": [
+        "docs/cloud/reports/evidence/tests-run-c9df585-20261107T183629Z.log"
+      ]
+    },
+    {
+      "old": "cdc1b5ef87eb1a2b0c551993c55d29418dfee06c",
+      "new": "8582925cf41d4f70d6ed77979cb7ba1d9185932a",
+      "kind": "rebased-or-local",
+      "source": "commit that first added the evidence file citing the old SHA",
+      "files": [
+        "docs/cloud/reports/evidence/tests-run-cdc1b5e-20261112T074541Z.log"
+      ]
+    },
+    {
+      "old": "ce090b47017868aab88d5a5d3525d31fb94bd635",
+      "new": "6a6eea0465e7e63f49ac77cad0d3467c430290ad",
+      "kind": "rebased-or-local",
+      "source": "commit that first added the evidence file citing the old SHA",
+      "files": [
+        "docs/cloud/reports/evidence/tests-run-ce090b4-20261112T094323Z.log"
+      ]
+    },
+    {
+      "old": "d0d58fb811bd00ac16b4f797b9a7cd9c0fd9f8fc",
+      "new": "62fb1292f7d20d94ba1e027a6d79ab497df76004",
+      "kind": "rebased-or-local",
+      "source": "commit that first added the evidence file citing the old SHA",
+      "files": [
+        "docs/cloud/reports/evidence/tests-run-d0d58fb-20261111T210807Z.log"
+      ]
+    },
+    {
+      "old": "d2a782425816cef3756bfc37f63b6a3fa477c735",
+      "new": "56ffb978f6e6cc9a7debf3fd65b91e82d5281852",
+      "kind": "rebased-or-local",
+      "source": "commit that first added the evidence file citing the old SHA",
+      "files": [
+        "docs/cloud/reports/evidence/tests-run-d2a7824-20261112T072133Z.log"
+      ]
+    },
+    {
+      "old": "d5c36c0dc836cbc593076c3587d32dbc2d174567",
+      "new": "b6a70bf3cc03d006f87f3e405a693542a030f478",
+      "kind": "rebased-or-local",
+      "source": "commit that first added the evidence file citing the old SHA",
+      "files": [
+        "docs/cloud/reports/evidence/tests-run-d5c36c0-20261112T064530Z.log"
+      ]
+    },
+    {
+      "old": "d739868f8662e87414195099c751d8b61575f15b",
+      "new": "8c83a13c9ffd852af3ad861debad5e3d1be8dc80",
+      "kind": "rebased-or-local",
+      "source": "commit that first added the evidence file citing the old SHA",
+      "files": [
+        "docs/cloud/reports/evidence/tests-run-d739868-20261112T002941Z.log"
+      ]
+    },
+    {
+      "old": "dee83827abe04e0d88d0ec84559817f453f9eaa3",
+      "new": "0f8ba946dabff8d8a0553f72b1713191ee5acb0c",
+      "kind": "rebased-or-local",
+      "source": "commit that first added the evidence file citing the old SHA",
+      "files": [
+        "docs/cloud/reports/evidence/tests-run-dee8382-20261107T180408Z.log"
+      ]
+    },
+    {
+      "old": "e30f5ea701f82110bb781e0d8ec79bb908e44d34",
+      "new": "832ecff5f1f761c6343af159743aa6f20516edef",
+      "kind": "rebased-or-local",
+      "source": "commit that first added the evidence file citing the old SHA",
+      "files": [
+        "docs/cloud/reports/evidence/tests-run-e30f5ea-20261111T231935Z.log"
+      ]
+    },
+    {
+      "old": "ebab6cc93f2fbb33315ac93e67903d7af00a8a63",
+      "new": "aeaecdbd6540d6548370fcd48da02890f6aba8a9",
+      "kind": "rebased-or-local",
+      "source": "commit that first added the evidence file citing the old SHA",
+      "files": [
+        "docs/cloud/reports/evidence/tests-run-ebab6cc-20261107T170149Z.log"
+      ]
+    },
+    {
+      "old": "ec17c7647e0ccc698475ac110afd8b3aca3ca394",
+      "new": "9ed2459b517323e11b34037c7ce9c45dc8dd0f50",
+      "kind": "rebased-or-local",
+      "source": "commit that first added the evidence file citing the old SHA",
+      "files": [
+        "docs/cloud/reports/evidence/tests-run-ec17c76-20261107T183821Z.log"
+      ]
+    },
+    {
+      "old": "ffe836df5ad0e924dd9d1be7918f64d320963e02",
+      "new": "b29ec021512100f779c69ffd49721d26ca06f3cf",
+      "kind": "rebased-or-local",
+      "source": "commit that first added the evidence file citing the old SHA",
+      "files": [
+        "docs/cloud/reports/evidence/tests-run-ffe836d-20261112T004522Z.log"
+      ]
     }
   ]
 }

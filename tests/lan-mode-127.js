@@ -39,7 +39,7 @@ const F = {
   startsh: 'start.sh',
   manifest: 'apps/payesh/app/android/app/src/main/AndroidManifest.xml',
   nsc: 'apps/payesh/app/android/app/src/main/res/xml/network_security_config.xml',
-  wf: '.github/workflows/native-client.yml',
+  wf: '.github/agent-workflow-reference/native-client.yml',
 };
 
 let failures = 0;

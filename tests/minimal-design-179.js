@@ -7,7 +7,7 @@
  *   MD-05 کلید پوسته در وب: سیستم → روشن → تاریک → سیستم، localStorage «payesh.theme»، <html data-theme>
  *   MD-06 دکمهٔ پوسته در «سیستم» و نوار کناری وب + کنش theme-cycle در app.js + ماتریس برابری
  *   MD-07 پنل وب مالک: theme.css از همین pulse.css ساخته شده، app.css بی‌گرادیان، رنگ مانیفست‌ها
- *   MD-08 اپ‌های بومی: مالک و مدرسه look: minimal، اپ مدرسه انتخاب را در prefs «theme» نگه می‌دارد
+ *   MD-08 اپ‌های بومی: مالک و مدرسه look: quicklook (ردیف ۱۹۱، انتشار ۱.۲.۰؛ پیش‌تر minimal ردیف ۱۷۹)، اپ مدرسه انتخاب را در prefs «theme» نگه می‌دارد
  *   MD-09 جهش‌ها: هر بررسی ورودی خراب را رد می‌کند
  */
 const fs = require('fs');
@@ -198,12 +198,12 @@ check('MD-07 owner web panel: theme.css generated from this pulse.css, flat app.
   assert.strictEqual(man.background_color, '#fafafa');
   assert.ok(/data-action': 'theme'/.test(read('apps/owner-panel/web/app.js')), 'owner panel keeps its روشن/تاریک/سیستم button');
 });
-check('MD-08 native apps: minimal look + persisted روشن/تاریک/سیستم in both apps', () => {
+check('MD-08 native apps: quicklook look (row 191) + persisted روشن/تاریک/سیستم in both apps', () => {
   const owner = read('apps/payesh/owner/lib/src/app.dart');
-  assert.ok(/look: PayeshLook\.minimal/.test(owner) && !/look: PayeshLook\.nabd/.test(owner));
+  assert.ok(/look: PayeshLook\.quicklook/.test(owner) && !/look: PayeshLook\.nabd/.test(owner));
   assert.ok(/PayeshThemeMode\.next\(_theme\)/.test(owner) && /'theme',/.test(owner));
   const app = read('apps/payesh/app/lib/src/app.dart');
-  assert.ok(/static const look = PayeshLook\.minimal;/.test(app));
+  assert.ok(/static const look = PayeshLook\.quicklook;/.test(app));
   assert.ok(/themeController: themeMode/.test(app) && /onTheme: syncPalette/.test(app));
   assert.ok(/PayeshThemeButton\(compact: true\)/.test(app), 'button in the top strip');
   const main = read('apps/payesh/app/lib/main.dart');

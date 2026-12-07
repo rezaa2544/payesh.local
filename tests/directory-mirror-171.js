@@ -11,7 +11,7 @@ let passed = 0, failed = 0;
 const assert = (c, m) => { if (!c) throw new Error(m); };
 
 (async () => {
-  const { pickMirrorDoc, normalizeMirrorDoc } = await import(pathToFileURL(path.join(ROOT, 'tools/directory-mirror.mjs')).href);
+  const { pickMirrorDoc, normalizeMirrorDoc, readMirrorSources } = await import(pathToFileURL(path.join(ROOT, 'tools/directory-mirror.mjs')).href);
   const row = { instance: 'srv-1', school: 'مدرسه', lan: ['http://192.168.1.10:8080'], public_url: 'https://x.trycloudflare.com', public_urls: ['https://x.trycloudflare.com'], at: '2026-11-29T00:00:00.000Z' };
   const empty = { v: 1, kind: 'payesh-school-servers', at: '2026-11-27T00:00:00.000Z', servers: [] };
   const full = { v: 1, kind: 'payesh-school-servers', at: '2026-11-29T00:00:00.000Z', servers: [row] };
@@ -31,7 +31,7 @@ const assert = (c, m) => { if (!c) throw new Error(m); };
   });
   t('DM-04 workflow uses the picker (no first-hit break)', () => {
     const fs = require('fs');
-    const yml = fs.readFileSync(path.join(ROOT, '.github/workflows/directory-mirror.yml'), 'utf8');
+    const yml = fs.readFileSync(path.join(ROOT, '.github/agent-workflow-reference/directory-mirror.yml'), 'utf8');
     assert(yml.includes('tools/directory-mirror.mjs'), 'workflow does not call the picker');
   });
   t('DM-05 CLI exits 1 when nothing reachable', () => {
@@ -39,6 +39,28 @@ const assert = (c, m) => { if (!c) throw new Error(m); };
     assert(r.status === 1, 'exit=' + r.status);
   });
 
+  t('DM-06 mirror is never used as its own authoritative source', () => {
+    const fs = require('fs');
+    const yml = fs.readFileSync(path.join(ROOT, '.github/agent-workflow-reference/directory-mirror.yml'), 'utf8');
+    const line = yml.split('\n').find(s => /^\s*urls="https:/.test(s));
+    assert(line && line.includes('s3.ir-central1.arvanstorage.ir'), 'bucket source missing');
+    assert(!line.includes('https://payeshschool.ir/payesh/pub/school-servers.json'), 'mirror alias is a source');
+    assert(!line.includes('https://app.payeshschool.ir/payesh/pub/school-servers.json'), 'SPA fallback is a source');
+  });
+  try {
+    const self = 'https://raw.githubusercontent.com/rezaa2544/payesh.local/directory/school-servers.json';
+    const seen = [];
+    const fake = async (url) => {
+      seen.push(url);
+      if (url === 'https://central.example/path') return {ok: true, url: self, json: async () => full};
+      if (url === 'https://storage.example/path') return {ok: true, url, json: async () => ({...full, at:'2026-12-01T00:00:00Z'})};
+      throw new Error('unexpected request');
+    };
+    const docs = await readMirrorSources([self, 'https://central.example/path', 'https://storage.example/path'], fake);
+    assert(seen.length === 2 && !seen.includes(self), 'must not request mirror itself');
+    assert(docs.length === 1 && docs[0].at === '2026-12-01T00:00:00Z', 'redirect to mirror hid fresh authoritative source');
+    passed++; console.log('PASS  DM-07 reject direct and redirected self mirror');
+  } catch (e) { failed++; console.log('FAIL  DM-07  ' + e.message); }
   console.log(`# passed=${passed} failures=${failed}`);
   if (failed) process.exit(1);
   console.log('DIRECTORY-MIRROR-171-OK');

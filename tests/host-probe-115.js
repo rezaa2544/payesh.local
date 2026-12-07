@@ -110,6 +110,9 @@ function fakePg(mode, cert) {
     sock.once('data', buf => {
       seen.pre.push(Buffer.from(buf));
       if (mode === 'N') { sock.write('N'); sock.end(); return; }
+      /* بدون openssl گواهی‌ای نیست؛ جریان باید نرم ببندد — پرتاب در callback
+         ناهمگام کل باتری را می‌کشد (نه قرمزِ کنترل‌شدهٔ جهش). */
+      if (!cert || !cert.key || !cert.cert) { sock.end(); return; }
       sock.write('S');
       const ts = new tls.TLSSocket(sock, { isServer: true, key: cert.key, cert: cert.cert });
       ts.on('data', b => { seen.tlsBytes += b.length; });

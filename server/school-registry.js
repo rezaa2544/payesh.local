@@ -52,6 +52,67 @@ const K = {
 };
 const DIR = { registry: 'schools/registry.json', req: 'schools/req/', pay: 'schools/pay/', ack: 'schools/ack/', trial: 'schools/trial/' };
 
+/* ── ردیف/FE-01: idempotency سمت سرور برای ثبت‌نام و پرداخت ─────────────────
+   ثبت‌نام «از دکمهٔ ثبت» دوباره فشردن آن، دو درخواست یکسان در صندوقچهٔ مالک
+   می‌ساخت؛ پرداختِ درگاهی، دو ردیف pending با دو SUB-متفاوت می‌ساخت و کاربر
+   می‌توانست دو بار از درگاه پول بدهد. حالا:
+   • اگر کلاینت `idempotency_key` بفرستد، پاسخِ موفق ۲۴ ساعت نگه‌داری و همان
+     برگردانده می‌شود (replay) — بدون نیاز به دیتابیس ابری در لحظهٔ replay.
+   • پرداخت درگاهیِ pending برای همان (کاربر، پلن) تا ۱۵ دقیقه بازاستفاده
+     می‌شود؛ کلیکِ دوباره ردیف تازه نمی‌سازد.
+   • اجرای هم‌زمان (double-tap در همان لحظه) با «یک اجرای مشترک» (inflight)
+     بسته می‌شود: هر دو فراخواننده همان پاسخ را می‌گیرند. */
+const IDEM_KEY_RE = /^[A-Za-z0-9._:-]{8,120}$/;
+const REG_IDEM_TTL_MS = 24 * 3600 * 1000;
+const REG_IDEM_KEEP = 200;
+
+/* کلید نامعتبر ⇒ null؛ غایب ⇒ ''؛ معتبر ⇒ خودش */
+function idemKeyOf(v) {
+  if (v == null || v === '') return '';
+  const k = String(v).trim();
+  return IDEM_KEY_RE.test(k) ? k : null;
+}
+const idemHash = (k) => crypto.createHash('sha256').update(String(k)).digest('hex');
+
+function idemLookup(store, key) {
+  if (!key) return null;
+  try {
+    const rec = store.getMeta('regidem:' + idemHash(key), null);
+    if (!rec || typeof rec !== 'object') return null;
+    const at = Date.parse(rec.at || '');
+    if (!Number.isFinite(at) || Date.now() - at > REG_IDEM_TTL_MS) return null;
+    return rec.response && rec.response.ok ? rec.response : null;
+  } catch (e) { return null; }
+}
+function idemRemember(store, key, response) {
+  if (!key || !response || !response.ok) return;
+  const h = idemHash(key);
+  try {
+    store.setMeta('regidem:' + h, { at: new Date().toISOString(), response });
+    const list = store.getMeta('regidem:index', []);
+    const next = (Array.isArray(list) ? list : []).filter(e => e && e.h !== h);
+    next.push({ h, at: new Date().toISOString() });
+    while (next.length > REG_IDEM_KEEP) {
+      const drop = next.shift();
+      try { store.db.prepare('DELETE FROM meta WHERE key=?').run('regidem:' + drop.h); } catch (e) { /* noop */ }
+    }
+    store.setMeta('regidem:index', next);
+  } catch (e) { /* حافظهٔ کلید نباید نوشتن را بشکند */ }
+}
+
+/* یک اجرای مشترک به‌ازای هر کلید در حافظهٔ همین فرایند (double-tap هم‌زمان) */
+const inflightOps = new Map();
+function inflightOnce(key, fn) {
+  if (!key) return fn();
+  const hit = inflightOps.get(key);
+  if (hit) return hit;
+  const p = (async () => fn())();
+  inflightOps.set(key, p);
+  const done = () => inflightOps.delete(key);
+  p.then(done, done);
+  return p;
+}
+
 /* p2 — SUB_PLANS / PLAN_DEFS / SUB_DEFAULTS */
 const PLANS = [
   { key: 'monthly', title: 'ماهانه', months: 1, price: 250000 },
@@ -384,6 +445,10 @@ function history(store, user, { now = Date.now() } = {}) {
 const trialKey = (deviceHash) => crypto.createHash('sha256').update('payesh-trial/v1:' + deviceHash).digest('hex');
 
 async function startTrial(store, user, deviceHash, { now = Date.now() } = {}) {
+  /* FE-01: double-tap شروع آزمایشی ⇒ یک اجرای مشترک برای هر کاربر */
+  return inflightOnce('trial:' + Number(user.id), () => startTrialInner(store, user, deviceHash, { now }));
+}
+async function startTrialInner(store, user, deviceHash, { now = Date.now() } = {}) {
   const g = gate(store, user, { now });
   if (!g.managed || g.policy !== 'required' || g.status === 'free') return { ok: false, error: 'not_required' };
   if (g.access) return { ok: false, error: 'already_active' };
@@ -452,6 +517,20 @@ const normRef = (r) => String(r == null ? '' : r)
   .replace(/[۰-۹]/g, c => String(c.charCodeAt(0) - 0x06F0)).replace(/[٠-٩]/g, c => String(c.charCodeAt(0) - 0x0660))
   .replace(/[\s\-_/.]/g, '').toLowerCase();
 
+/* پنجرهٔ «در جریان»: پرداخت درگاهیِ pending همین کاربر برای همین پلن
+   (تا ۱۵ دقیقهٔ پیش) دوباره به‌کار می‌رود — کلیکِ دوباره ردیف تازه نمی‌سازد
+   و درگاه دو بار پول نمی‌گیرد. پس از پایان پنجره یا پس از failure، ردیف تازه. */
+const OPEN_PAYMENT_WINDOW_MS = 15 * 60 * 1000;
+function findOpenGatewayPayment(store, uid, planKey, now = Date.now()) {
+  const state = subsState(store);
+  const cutoff = now - OPEN_PAYMENT_WINDOW_MS;
+  return state.payments.find(p =>
+    p && Number(p.uid) === Number(uid) && String(p.plan) === String(planKey) &&
+    p.method === 'gateway' && p.status === 'pending' && !p.gateway_ref &&
+    p.created_at && !Number.isNaN(Date.parse(p.created_at)) && Date.parse(p.created_at) >= cutoff,
+  ) || null;
+}
+
 function newPayment(store, user, plan, method, extra = {}) {
   const state = subsState(store);
   const p = Object.assign({
@@ -479,14 +558,27 @@ async function startPayment(store, user, planKey, { callbackBase } = {}) {
   if (!st.gateway.pay_url) return { ok: false, error: 'gateway_not_configured' };
   const base = String(callbackBase || st.domain || '').replace(/\/+$/, '');
   if (!/^https?:\/\//.test(base)) return { ok: false, error: 'no_callback_address' };
-  const p = newPayment(store, user, plan, 'gateway');
-  const callback = base + '/api/sub/callback?payment=' + p.id;
-  const url = fill(st.gateway.pay_url, {
-    amount: plan.price, amount_toman: Math.round(plan.price / 10), payment_id: p.id, callback,
-    description: 'اشتراک ' + plan.title + ' پایش — ' + (g.school || ''), mobile: normDigits(user.phone || ''),
+  /* FE-01: اجرای هم‌زمان (double-tap) ⇒ همان یک پرداخت؛ و در پنجرهٔ ۱۵دقیقه‌ای
+     هم ردیف pendingِ باز موجود دوباره به‌کار می‌رود (درگاه دو بار پول نمی‌گیرد). */
+  return inflightOnce('pay:' + Number(user.id) + ':' + plan.key, async () => {
+    const open = findOpenGatewayPayment(store, user.id, plan.key);
+    if (open) {
+      const url = fill(st.gateway.pay_url, {
+        amount: plan.price, amount_toman: Math.round(plan.price / 10), payment_id: open.id,
+        callback: base + '/api/sub/callback?payment=' + open.id,
+        description: 'اشتراک ' + plan.title + ' پایش — ' + (g.school || ''), mobile: normDigits(user.phone || ''),
+      });
+      return { ok: true, pay_url: url, payment: publicPayment(open), reused: true };
+    }
+    const p = newPayment(store, user, plan, 'gateway');
+    const callback = base + '/api/sub/callback?payment=' + p.id;
+    const url = fill(st.gateway.pay_url, {
+      amount: plan.price, amount_toman: Math.round(plan.price / 10), payment_id: p.id, callback,
+      description: 'اشتراک ' + plan.title + ' پایش — ' + (g.school || ''), mobile: normDigits(user.phone || ''),
+    });
+    await reportPayment(store, p);
+    return { ok: true, pay_url: url, payment: publicPayment(p) };
   });
-  await reportPayment(store, p);
-  return { ok: true, pay_url: url, payment: publicPayment(p) };
 }
 
 /* ثبت رسید (کارت‌به‌کارت و…) — تا تأیید مالک «در انتظار» */
@@ -1041,27 +1133,35 @@ function validRequest(b) {
 }
 
 async function register(store, body, { now = Date.now(), instance, publicUrl, hash } = {}) {
-  const v = validRequest(body || {});
-  if (v.error) return { ok: false, error: v.error };
-  const cfg = cloud(store);
-  if (!cfg) return { ok: false, error: 'not_connected' };
-  let reg = null;
-  try { reg = await pullRegistry(store, cfg); } catch (e) { reg = registry(store); }
-  if (reg && findManager(reg.plain, v.value.username)) return { ok: false, error: 'username_taken' };
-  const id = newReqId(now);
-  const token = crypto.randomBytes(16).toString('hex');
-  const dh = String(body.device_hash || '').toLowerCase();
-  const plain = Object.assign({ v: 1, id, at: new Date(now).toISOString() }, v.value, {
-    password_hash: hash(String(body.password)),
-    device: DEV_RE.test(dh) ? trialKey(dh) : null,
-    server: { instance: instance || null, public_url: publicUrl || null },
+  const idem = idemKeyOf(body && body.idempotency_key);
+  if (idem === null) return { ok: false, error: 'bad_idempotency_key' };
+  return inflightOnce(idem ? 'reg:' + idemHash(idem) : '', async () => {
+    const hit = idemLookup(store, idem);
+    if (hit) return Object.assign({}, hit, { replayed: true, idempotency_key: idem });
+    const v = validRequest(body || {});
+    if (v.error) return { ok: false, error: v.error };
+    const cfg = cloud(store);
+    if (!cfg) return { ok: false, error: 'not_connected' };
+    let reg = null;
+    try { reg = await pullRegistry(store, cfg); } catch (e) { reg = registry(store); }
+    if (reg && findManager(reg.plain, v.value.username)) return { ok: false, error: 'username_taken' };
+    const id = newReqId(now);
+    const token = crypto.randomBytes(16).toString('hex');
+    const dh = String(body.device_hash || '').toLowerCase();
+    const plain = Object.assign({ v: 1, id, at: new Date(now).toISOString() }, v.value, {
+      password_hash: hash(String(body.password)),
+      device: DEV_RE.test(dh) ? trialKey(dh) : null,
+      server: { instance: instance || null, public_url: publicUrl || null },
+    });
+    try { await writeEnv(cfg, cfg.prefix + DIR.req + id + '.json', K.request, now, plain); } catch (e) { return { ok: false, error: 'registry_unreachable' }; }
+    const mine = store.getMeta(META.mine, {}) || {};
+    mine[id] = crypto.createHash('sha256').update(token).digest('hex');
+    store.setMeta(META.mine, mine);
+    store.audit({ role: 'system', action: 'school_register_request', collection: 'schools', after: { id, school: v.value.school_name } });
+    const out = { ok: true, id, token, status: 'pending' };
+    idemRemember(store, idem, out);
+    return out;
   });
-  try { await writeEnv(cfg, cfg.prefix + DIR.req + id + '.json', K.request, now, plain); } catch (e) { return { ok: false, error: 'registry_unreachable' }; }
-  const mine = store.getMeta(META.mine, {}) || {};
-  mine[id] = crypto.createHash('sha256').update(token).digest('hex');
-  store.setMeta(META.mine, mine);
-  store.audit({ role: 'system', action: 'school_register_request', collection: 'schools', after: { id, school: v.value.school_name } });
-  return { ok: true, id, token, status: 'pending' };
 }
 
 /* ── ردیف ۲۲۸: درخواست «از سایت» (فرم عمومی؛ بدون نام کاربری/رمز) ────────────
@@ -1104,20 +1204,28 @@ async function registerPublic(store, body, { now = Date.now(), instance, publicU
   if (body && String(body.website || '').trim()) {
     return { ok: true, id: null, status: 'pending', ignored: true };   /* ردیف ۲۲۸: تلهٔ ربات */
   }
-  const v = validPublicRequest(body || {});
-  if (v.error) return { ok: false, error: v.error };
-  const cfg = cloud(store);
-  if (!cfg) return { ok: false, error: 'not_connected' };
-  const id = newReqId(now);
-  const plain = Object.assign({ v: 1, id, at: new Date(now).toISOString() }, v.value, {
-    from: 'website',
-    needs_credentials: true,
-    server: { instance: instance || null, public_url: publicUrl || null },
+  const idem = idemKeyOf(body && body.idempotency_key);
+  if (idem === null) return { ok: false, error: 'bad_idempotency_key' };
+  return inflightOnce(idem ? 'regp:' + idemHash(idem) : '', async () => {
+    const hit = idemLookup(store, idem);
+    if (hit) return Object.assign({}, hit, { replayed: true, idempotency_key: idem });
+    const v = validPublicRequest(body || {});
+    if (v.error) return { ok: false, error: v.error };
+    const cfg = cloud(store);
+    if (!cfg) return { ok: false, error: 'not_connected' };
+    const id = newReqId(now);
+    const plain = Object.assign({ v: 1, id, at: new Date(now).toISOString() }, v.value, {
+      from: 'website',
+      needs_credentials: true,
+      server: { instance: instance || null, public_url: publicUrl || null },
+    });
+    try { await writeEnv(cfg, cfg.prefix + DIR.req + id + '.json', K.request, now, plain); } catch (e) { return { ok: false, error: 'registry_unreachable' }; }
+    store.audit({ role: 'system', action: 'school_register_public_request', collection: 'schools', after: { id, school: v.value.school_name, from: 'website' } });
+    /* بی‌رمز: هیچ توکنی هم بیرون نمی‌رود؛ نتیجه را مالک پس از بررسی با مدرسه هماهنگ می‌کند */
+    const out = { ok: true, id, status: 'pending' };
+    idemRemember(store, idem, out);
+    return out;
   });
-  try { await writeEnv(cfg, cfg.prefix + DIR.req + id + '.json', K.request, now, plain); } catch (e) { return { ok: false, error: 'registry_unreachable' }; }
-  store.audit({ role: 'system', action: 'school_register_public_request', collection: 'schools', after: { id, school: v.value.school_name, from: 'website' } });
-  /* بی‌رمز: هیچ توکنی هم بیرون نمی‌رود؛ نتیجه را مالک پس از بررسی با مدرسه هماهنگ می‌کند */
-  return { ok: true, id, status: 'pending' };
 }
 
 async function requestStatus(store, id, token) {

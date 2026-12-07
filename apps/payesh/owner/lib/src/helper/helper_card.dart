@@ -749,7 +749,7 @@ class _HelperCardState extends State<HelperCard> {
   Widget build(BuildContext context) {
     final node = widget.service.node;
     final tk = context.tokens;
-    if (widget.compact && tk.isMinimal) return _compactCard(context, node);
+    if (widget.compact && tk.isDesign2) return _compactCard(context, node);
     final String status;
     var ok = true;
     if (node == null) {

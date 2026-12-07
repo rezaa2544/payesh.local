@@ -5,7 +5,7 @@
 ;  32-bit Chromium 109 (CEF) program — tools/web32/shell. Per-user, no UAC, own AppId and
 ;  own folder (never touches the 64-bit installation). Runs on 64-bit Windows too.
 ;  Build (repo root, after .github/workflows/win32-edition.yml assembled the bundle):
-;    ISCC.exe /DEdition=app /DAppVersion=0.2.1 /DBundle=web32-out\app tools\web32\installer\payesh-web32.iss
+;    ISCC.exe /DEdition=app /DAppVersion=1.2.0 /DBundle=web32-out\app tools\web32\installer\payesh-web32.iss
 ;  Output: web32-out\payesh-native32-setup.exe | web32-out\payesh-owner32-setup.exe
 ; ═══════════════════════════════════════════════════════════════════
 #ifndef AppVersion

@@ -1,7 +1,22 @@
+import 'dart:async';
+
 import 'package:payesh_owner_api/payesh_owner_api.dart';
 import 'package:test/test.dart';
 
 import 'support/fake_http.dart';
+
+final class DeferredOwnerHttp implements OwnerHttp {
+  final Completer<OwnerHttpResponse> response = Completer<OwnerHttpResponse>();
+  @override
+  Future<OwnerHttpResponse> send(
+    String method,
+    Uri url,
+    Map<String, String> headers,
+    String? body,
+  ) => response.future;
+  @override
+  void close() {}
+}
 
 void main() {
   group('normalizeOrigin (same policy as the retired WebView shells)', () {
@@ -360,6 +375,31 @@ void main() {
       await api.audit();
       expect(calls, 1, reason: 'no session ⇒ no second sign-out');
     });
+
+    test(
+      'late 401 cannot sign out a newer session, even with the same token',
+      () async {
+        var callbacks = 0;
+        final http = DeferredOwnerHttp();
+        final api = OwnerApi(
+          origin: origin,
+          http: http,
+          onUnauthorized: () => callbacks++,
+        );
+        final token = fakeToken();
+        expect(api.restoreSession(token), isTrue);
+        final pending = api.fleetReport();
+        api.signOut();
+        expect(api.restoreSession(token), isTrue);
+        final replacement = api.session;
+        http.response.complete(
+          jsonRes(401, {'ok': false, 'error': 'unauthorized'}),
+        );
+        expect((await pending).status, 401);
+        expect(identical(api.session, replacement), isTrue);
+        expect(callbacks, 0);
+      },
+    );
 
     test('expired session is dropped locally', () async {
       var now = DateTime.now();

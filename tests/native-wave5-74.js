@@ -42,7 +42,7 @@ const F = {
   unit: 'apps/payesh/packages/payesh_sync/test/family_test.dart',
   widget: 'apps/payesh/app/test/family_wave5_test.dart',
   it: 'apps/payesh/packages/payesh_sync/test/family_it_test.dart',
-  ci: '.github/workflows/native-client.yml',
+  ci: '.github/agent-workflow-reference/native-client.yml',
   doc: 'docs/cloud/74-native-wave5-parents.md',
 };
 

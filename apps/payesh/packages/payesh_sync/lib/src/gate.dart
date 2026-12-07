@@ -8,6 +8,7 @@
 import 'package:payesh_data/payesh_data.dart';
 
 import 'records.dart';
+import 'users.dart' show fullName;
 
 /// One row of `visitors`.
 final class VisitorRow {
@@ -111,9 +112,7 @@ final class GateBook {
   Future<List<EarlyExit>> earlyExits() async {
     final day = db.today();
     final users = await db.allOrEmpty('users');
-    final names = {
-      for (final u in users) u.id: SchoolRecords.str(u.data['name']),
-    };
+    final names = {for (final u in users) u.id: fullName(u.data)};
     final classOf = {
       for (final u in users) u.id: SchoolRecords.asInt(u.data['class_id']),
     };

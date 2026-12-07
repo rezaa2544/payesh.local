@@ -7,6 +7,7 @@
 const crypto = require('node:crypto');
 const { nowISO, normalizeMobile } = require('./util');
 const policy = require('./policy');
+const roster = require('./roster');
 const tenantCtx = require('./tenant-context');
 const auth = require('./auth');
 const convergence = require('./convergence');
@@ -47,6 +48,142 @@ function normalizePhone(v) {
     .replace(/\D/g, '');
 }
 
+/* ── ردیف ۲۱۳: اسکوپ عضویت‌محور و تغییر فهرست ─────────────────────────
+   چرا: pull فقط ردیف‌های «تغییرکرده» را می‌فرستد. وقتی عضویت عوض می‌شود
+   (دبیر تازه به گروهی منصوب می‌شود، دانش‌آموز از گروهی می‌رود)، ردیف
+   دانش‌آموزان ممکن است قدیمی‌تر از مکان‌نمای همان دستگاه باشد و هرگز نرسد
+   (فهرست خالی می‌ماند)؛ برعکسش هم ردیفِ کسی که دیگر در اسکوپ نیست در نسخهٔ
+   محلی می‌ماند. پس:
+     ۱) هر pull بلوک `scope` را می‌آورد: کلاس‌ها/دانش‌آموزان/«پایه + رشته»ها
+        با یک نسخهٔ کوتاه. تغییر نسخه = عضویت عوض شده.
+     ۲) ردیف‌های users و classes درون اسکوپ همیشه (و برای دستگاهِ شناخته‌شده
+        با `scope_version` متفاوت، برنامه هم) دوباره فرستاده می‌شوند —
+        idempotent و کران‌دار به اندازهٔ فهرست همان کاربر.
+   مجوز تغییر نمی‌کند: هر ردیف پیش از فرستادن از همان `rowInScope` می‌گذرد و
+   `users` همان allowlist همیشگی را دارد؛ مدیر (`all`) هیچ ردیف اضافه‌ای
+   نمی‌گیرد (دلتا برایش کامل است). */
+const scopeInfo = (scope) => roster.scopeSummary(scope);
+
+/* ردیف‌هایی که به‌خاطر عضویت (نه تغییر) هم فرستاده می‌شوند */
+const ROSTER_COLLECTIONS = ['users', 'classes'];
+const SCOPE_CHANGE_COLLECTIONS = ['schedule'];
+/* کالکشن‌هایی که ردیفشان به یک دانش‌آموز بسته است (ایندکس ref2 = student_id) */
+const STUDENT_REF_COLLECTIONS = ['attendance', 'grades', 'leaves', 'internships', 'parent_links'];
+/* ترتیب پیمایش برای حذف‌های عضویتی (کالکشن‌های بی‌ایندکس، آخر) */
+const SCOPE_PRUNE_SCAN = ['discipline'];
+
+function appendScopeRows(store, actor, scope, list, collections, names) {
+  const grantedUsers = !!(scope.grantRead && scope.grantRead.has('users'));
+  for (const name of names) {
+    if (!list.includes(name)) continue;
+    if (name === 'users' && grantedUsers) continue;   /* نواحی تمام‌مدرسه‌ای: دلتا کامل است */
+    if (scope.grantRead && scope.grantRead.has(name)) continue; /* تیک «کل مدرسه»: دلتا کامل است */
+    if (!policy.collectionAllowed(name)) continue;
+    if (!policy.canReadFor(Object.assign({}, actor.user, { role: actor.role }), name)) continue;
+    const out = collections[name] || [];
+    if (out.length >= ROW_LIMIT) continue;
+    const have = new Set(out.map(r => Number(r.id)));
+    const extra = [];
+    for (const row of store.all(name)) {
+      const id = Number(row.id);
+      if (have.has(id)) continue;
+      if (!policy.rowInScope(scope, name, row)) continue;
+      /* همان قاعدهٔ دلتا: users غیرمدیر فقط allowlist (هویتی فقط ردیف خودش) */
+      const data = name === 'users' && actor.role !== 'manager'
+        ? policy.scrubUserFor({ id: scope.selfId }, Object.assign({}, row))
+        : Object.assign({}, row);
+      extra.push(data);
+      if (out.length + extra.length >= ROW_LIMIT) break;
+    }
+    if (extra.length) collections[name] = out.concat(extra);
+  }
+}
+
+/* ── ردیف ۲۱۳: برداشتن ردیف‌هایی که از اسکوپ بیرون رفتند ───────────────
+   وقتی دانش‌آموزی از کلاس/گروه یک دبیر بیرون می‌رود (یا پیوند ولی حذف
+   می‌شود)، هیچ ردیفی «تغییر» نکرده تا به دستگاه برسد؛ نسخهٔ محلی فهرست
+   کهنه را نگه می‌داشت. سرور اسکوپِ همان دستگاه را در متادیتا نگه می‌دارد و
+   در اولین pull پس از تغییر، ردیف‌های بیرون‌رفته را در همان `deleted`
+   قرارداد می‌فرستد (کلاینت فقط از نسخهٔ محلی برمی‌دارد؛ حذف سمت سرور
+   نیست). فقط ردیف‌هایی که دیگر واقعاً در اسکوپ نیستند و نقش حق خواندنشان
+   را دارد. */
+const SCOPE_SNAP_PREFIX = 'scope:snap:';
+function scopeSnapshotOf(store, deviceId) {
+  if (!deviceId) return null;
+  const v = store.getMeta(SCOPE_SNAP_PREFIX + String(deviceId), null);
+  return v && typeof v === 'object' && v.version ? v : null;
+}
+function saveScopeSnapshot(store, deviceId, info) {
+  if (!deviceId) return;
+  store.setMeta(SCOPE_SNAP_PREFIX + String(deviceId), {
+    version: info.version,
+    student_ids: info.student_ids,
+    class_ids: info.class_ids,
+    at: nowISO(),
+  });
+}
+function scopeRemovals(store, actor, scope, info, prev, existing) {
+  const out = [];
+  if (!prev || prev.version === info.version) return out;
+  const canRead = (name) => policy.collectionAllowed(name) &&
+    policy.canReadFor(Object.assign({}, actor.user, { role: actor.role }), name);
+  const seen = new Set((existing || []).map(d => String(d.collection) + ':' + Number(d.id)));
+  const push = (collection, id) => {
+    const key = collection + ':' + Number(id);
+    if (seen.has(key)) return;
+    seen.add(key);
+    out.push({ collection, id: Number(id), at: nowISO() });
+  };
+  const curStudents = new Set((info.student_ids || []).map(Number));
+  const curClasses = new Set((info.class_ids || []).map(Number));
+  const goneStudents = (prev.student_ids || []).map(Number).filter(id => id > 0 && !curStudents.has(id));
+  const goneClasses = (prev.class_ids || []).map(Number).filter(id => id > 0 && !curClasses.has(id));
+
+  if (goneStudents.length) {
+    if (canRead('users')) {
+      for (const sid of goneStudents) {
+        /* ردیف حذف‌شده هم برداشته می‌شود: نسخهٔ محلی دستگاه آن را دارد
+           (tombstone حذف‌شده برای اسکوپِ تنگ‌شده دیگر نمی‌رسد). */
+        const row = store.get('users', sid);
+        if (!row || !policy.rowInScope(scope, 'users', row)) push('users', sid);
+      }
+    }
+    for (const name of STUDENT_REF_COLLECTIONS) {
+      if (!canRead(name)) continue;
+      for (const sid of goneStudents) {
+        for (const row of store.byRef(name, 'ref2', sid)) {
+          if (!policy.rowInScope(scope, name, row)) push(name, row.id);
+        }
+      }
+    }
+    for (const name of SCOPE_PRUNE_SCAN) {
+      if (!canRead(name)) continue;
+      const gone = new Set(goneStudents);
+      for (const row of store.all(name)) {
+        if (gone.has(Number(row.student_id)) && !policy.rowInScope(scope, name, row)) push(name, row.id);
+      }
+    }
+  }
+  if (goneClasses.length) {
+    if (canRead('classes')) {
+      for (const cid of goneClasses) {
+        const row = store.get('classes', cid);
+        if (!row || !policy.rowInScope(scope, 'classes', row)) push('classes', cid);
+      }
+    }
+    for (const name of ['schedule', 'attendance', 'grades']) {
+      if (!canRead(name)) continue;
+      for (const cid of goneClasses) {
+        for (const row of store.byRef(name, 'ref1', cid)) {
+          if (!policy.rowInScope(scope, name, row)) push(name, row.id);
+        }
+      }
+    }
+  }
+  return out;
+}
+
+
 function pull(store, actor, params) {
   /* قرارداد Sync v1: نامِ رسمی AC «since_seq» است؛ «since» هم نام قدیمی و
      سازگار است. مقدار ISO-8601 پذیرفته می‌شود؛ مقدار نامعتبر ⇒ از ابتدا. */
@@ -63,6 +200,52 @@ function pull(store, actor, params) {
   let more = false;
   let nextSince = null;
   let nextId = null;
+  const info = scopeInfo(scope);
+  const deviceId = actor.device ? actor.device.id : null;
+  const prev = scope.all ? null : scopeSnapshotOf(store, deviceId);
+
+  /* ردیف ۲۲۸ (بازبینی عملکرد §۶): میان‌بُر ایمنِ پاسخِ بی‌تغییر — پیش از
+     حلقهٔ مجموعه‌ها. وقتی
+     (۱) در هیچ‌یک از مجموعه‌های مجازِ این درخواست، ردیف زنده یا tombstone
+     پس از مکان‌نما نیست (یک کوئری EXISTS به‌جای N خواندن changedSince)،
+     (۲) اسکوپ پایدار است — برای غیرمدیر یعنی دستگاه «نسخهٔ اسکوپ» فرستاده و
+     با نسخهٔ جاری برابر است و (برای عکسِ موجود) عکس هم همان نسخه است —
+     پاسخ دقیقاً همان پاسخِ خالیِ قطعیِ مسیر کامل است: همان seed ETag، همان
+     ساختار. پس همان پاسخ بدون کار ردیف‌به‌ردیف ساخته می‌شود — ETag برابر
+     می‌ماند و ۳۰۴ سمت کلاینت دست‌نخورده است.
+     (اصلاح بازبینی مستقل: پایداریِ بدون پارامتر حذف شد — دستگاهی که عکسِ
+     هم‌نسخه دارد ولی scope_version نمی‌فرستد باید مسیر کامل برود تا
+     ارسال دوبارهٔ رُسترِ خود-ترمیمِ مسیر کند از دست نرود؛ درخواست‌های با
+     نام تکراری هم با Set یکسان‌سازی شدند تا کش گزاره آلوده نشود.) */
+  const permitted = [];
+  const seenReq = new Set();
+  for (const name of list) {
+    if (seenReq.has(name)) continue;
+    seenReq.add(name);
+    if (policy.collectionAllowed(name) && policy.canReadFor(Object.assign({}, actor.user, { role: actor.role }), name)) permitted.push(name);
+  }
+  const scopeStable = scope.all || (params.scope_version != null && String(params.scope_version) === info.version && (!prev || prev.version === info.version));
+  if (!permitted.length || (scopeStable && !store.hasChangesBeyond(permitted, since, sinceId))) {
+    /* عکسِ قبلیِ نبودِ اسکوپ فقط برای ذخیره لازم است؛ در مسیر سریع هم ذخیره می‌شود */
+    if (!scope.all && !prev) saveScopeSnapshot(store, deviceId, info);
+    const etagSeedEmpty = JSON.stringify({ s: since, i: sinceId, m: false, ns: null, ni: null, c: {}, d: [], sv: info.version });
+    const etagEmpty = 'W/"' + crypto.createHash('sha1').update(etagSeedEmpty).digest('base64url').slice(0, 22) + '"';
+    return {
+      ok: true,
+      schema_version: SCHEMA_VERSION,
+      server_time: nowISO(),
+      etag: etagEmpty,
+      since,
+      since_id: sinceId,
+      next_since: null,
+      next_id: null,
+      more: false,
+      limits: { row_limit: ROW_LIMIT, max_ops: MAX_OPS },
+      scope: info,
+      collections: {},
+      deleted: [],
+    };
+  }
 
   for (const name of list) {
     /* ردیف ۱۹۴: نقش + تیک‌های دسترسیِ خودِ کاربر */
@@ -103,9 +286,26 @@ function pull(store, actor, params) {
     }
   }
 
+  /* ردیف ۲۱۳: عضویت فهرست (نه فقط تغییر ردیف) — بلوک scope، فرستادن دوبارهٔ
+     ردیف‌های users/classes درون اسکوپ (و در تغییر اسکوپ، برنامه)، و برداشتن
+     ردیف‌هایی که از اسکوپ بیرون رفتند (همان `deleted` قرارداد).
+     (info/deviceId/prev پیش از میان‌بُر ردیف ۲۲۸ محاسبه شده‌اند.) */
+  if (!scope.all) {
+    const known = params.scope_version == null ? null : String(params.scope_version);
+    const changed = known !== null && known !== info.version;
+    if (prev && prev.version !== info.version) {
+      for (const row of scopeRemovals(store, actor, scope, info, prev, deleted)) deleted.push(row);
+    }
+    /* دستگاهِ ناشناخته (نسخه نمی‌فرستد) یا نسخهٔ کهنه ⇒ فهرست کامل؛ نسخهٔ برابر ⇒
+       ردیف تکراری نمی‌فرستیم (همان چیزی که دستگاه دارد). */
+    if (known === null || changed) appendScopeRows(store, actor, scope, list, collections, ROSTER_COLLECTIONS);
+    if (changed) appendScopeRows(store, actor, scope, list, collections, SCOPE_CHANGE_COLLECTIONS);
+    if (!prev || prev.version !== info.version) saveScopeSnapshot(store, deviceId, info);
+  }
+
   /* ردیف ۴۲ — ETag: اثر انگشت پایدارِ همین پاسخ. درخواست تکراری با همان
      مکان‌نما و همان If-None-Match ⇒ 304 بدون بدنه (صفر بایت داده). */
-  const etagSeed = JSON.stringify({ s: since, i: sinceId, m: more, ns: nextSince, ni: nextId, c: collections, d: deleted });
+  const etagSeed = JSON.stringify({ s: since, i: sinceId, m: more, ns: nextSince, ni: nextId, c: collections, d: deleted, sv: info.version });
   const etag = 'W/"' + crypto.createHash('sha1').update(etagSeed).digest('base64url').slice(0, 22) + '"';
 
   return {
@@ -119,6 +319,8 @@ function pull(store, actor, params) {
     next_id: more ? nextId : null,
     more,
     limits: { row_limit: ROW_LIMIT, max_ops: MAX_OPS },
+    /* ردیف ۲۱۳: عضویت مؤثر همین کاربر (کلاس‌ها/دانش‌آموزان/پایه+رشته) + نسخه */
+    scope: info,
     collections,
     deleted,
   };
@@ -147,6 +349,9 @@ function openConflict(store, actor, ctx, info) {
 
 /* D‑28: حل تعارض فقط با نقش مجاز و با ثبت هویت تصمیم‌گیرنده. */
 function resolveConflict(store, actor, id, decision, ctx = {}) {
+  return store.withWriteTx(() => resolveConflictTx(store, actor, id, decision, ctx));
+}
+function resolveConflictTx(store, actor, id, decision, ctx) {
   const rec = store.get('conflicts', id);
   if (!rec) return { ok: false, error: 'not_found' };
   if (rec.status !== 'needs_review') return { ok: false, error: 'already_resolved' };
@@ -203,16 +408,23 @@ function idemIndex(store) {
   const l = store.getMeta('idem:index', []);
   return Array.isArray(l) ? l : [];
 }
-function idemRemember(store, key, response) {
-  store.setMeta('idem:' + key, { at: nowISO(), response });
+function idemRemember(store, key, response, fingerprint) {
+  store.setMeta('idem:' + key, { at: nowISO(), fingerprint, permission_revision: store.permissionRevision(), response });
   const list = idemIndex(store).filter(e => e && e.k !== key);
   list.push({ k: key, at: nowISO() });
   while (list.length > IDEM_KEEP) {
     const drop = list.shift();
-    try { const raw = store.db.prepare('DELETE FROM meta WHERE key=?').run('idem:' + drop.k); } catch (e) { /* noop */ }
+    store._p('DELETE FROM meta WHERE key=?').run('idem:' + drop.k);
   }
   store.setMeta('idem:index', list);
 }
+
+function stableJSON(value) {
+  if (Array.isArray(value)) return '[' + value.map(v => stableJSON(v) || 'null').join(',') + ']';
+  if (value && typeof value === 'object') return '{' + Object.keys(value).sort().filter(k => value[k] !== undefined).map(k => JSON.stringify(k) + ':' + stableJSON(value[k])).join(',') + '}';
+  return JSON.stringify(value);
+}
+function fingerprint(value) { return crypto.createHash('sha256').update(stableJSON(value)).digest('hex'); }
 
 function push(store, actor, body, ctx = {}) {
   const ops = Array.isArray(body && body.ops) ? body.ops : [];
@@ -221,18 +433,52 @@ function push(store, actor, body, ctx = {}) {
   if (idemKey && idemKey.length > IDEM_MAX) {
     return { ok: false, schema_version: SCHEMA_VERSION, error: 'bad_idempotency_key', limit: IDEM_MAX };
   }
+  // Never reuse another principal/device's response, or accept a different payload.
+  // Legacy unbound response caches are intentionally not replayed; sync_log still prevents reapplication.
+  const boundKey = 'v2:' + fingerprint({ tenant: tenantCtx.tenantOf(actor), user: actor.user.id, role: actor.role,
+    device: actor.device?.id || ctx.device_id || null, key: idemKey });
+  const requestHash = fingerprint(ops);
   if (idemKey) {
-    const hit = store.getMeta('idem:' + idemKey, null);
+    const hit = store.getMeta('idem:' + boundKey, null);
     if (hit && hit.response && hit.response.ok) {
-      return Object.assign({}, hit.response, { replayed: true, idempotency_key: idemKey });
+      if (hit.fingerprint !== requestHash) return { ok: false, schema_version: SCHEMA_VERSION, error: 'idempotency_payload_mismatch' };
+      // A receipt containing private conflict data cannot outlive permission or row changes.
+      const current = hit.permission_revision === store.permissionRevision() && (hit.response.conflicts || []).every(c => {
+        const row = c.id == null ? null : store.get(c.collection, c.id);
+        return c.server ? row && row._version === c.server._version : !row;
+      });
+      if (current) return Object.assign({}, hit.response, { replayed: true, idempotency_key: idemKey });
     }
   }
 
   const role = actor.role;
+  /* ردیف ۲۱۳: گروه‌های دبیر در همین بسته یک بار حساب می‌شود (نه برای هر ردیف
+     از یک push؛ ۲۰۰ ردیف حضور نباید ۲۰۰ بار کل کاربران را بخواند). */
+  const writeOpts = role === 'teacher' ? { groups: roster.teacherGroups(store, actor.user) } : undefined;
+  const authUser = Object.assign({}, actor.user, { role });
+  let operationScope = null, operationScopeRevision = null;
+  const scopeForWrite = () => {
+    const revision = store.permissionRevision();
+    if (!operationScope || operationScopeRevision !== revision) {
+      operationScope = policy.buildScope(store, authUser); operationScopeRevision = revision;
+    }
+    return operationScope;
+  };
+
+  /* ردیف ۲۲۷: همهٔ نوشتن‌های این بسته در «یک» تراکنش کران‌دار (سقف MAX_OPS):
+     رکورد، audit، نشان UID و شناسهٔ تازه هماهنگ commit می‌شوند (پنجرهٔ
+     crash میان رکورد و نشان بسته می‌شود)، هزینهٔ fsync یک‌بار در بسته است
+     و خبرِ تغییر (SSE) فقط پس از COMMIT موفق پخش می‌شود. خطای فرار ⇒
+     ROLLBACK کامل و پرتاب (پاسخ ۵۰۰؛ هیچ ثبت جزئی روی دیسک نمی‌ماند و
+     کلاینت با همان uid دوباره می‌فرستد). رد جزئیِ عملیات‌ها (rejected/
+     conflicts) همان قرارداد قبل است: داخل تراکنش ثبت و با بسته commit
+     می‌شود. کلید idempotency هم درون همان تراکنش ثبت می‌شود تا پاسخ و
+     داده با هم پایدار شوند. */
+  return store.withWriteTx(() => {
   const applied = [];
   const conflicts = [];
   const rejected = [];
-
+  const mirrorAccepted = [];
   for (const op of ops) {
     const uid = String(op && op.uid || '');
     if (!uid || uid.length > 80) { rejected.push({ uid, error: 'bad_uid' }); continue; }
@@ -240,7 +486,16 @@ function push(store, actor, body, ctx = {}) {
     if (!policy.collectionAllowed(collection)) { rejected.push({ uid, error: 'unknown_collection' }); continue; }
 
     /* idempotency */
-    if (store.syncSeen(uid)) { applied.push({ uid, duplicate: true }); continue; }
+    const prior = store.syncReceipt(uid);
+    if (prior) {
+      if (Number(prior.user_id) !== Number(actor.user.id)) { rejected.push({ uid, error: 'uid_owner_mismatch' }); continue; }
+      applied.push(Object.assign({ uid, duplicate: true }, prior.result?.ack || {})); continue;
+    }
+    const markApplied = ack => {
+      store.syncMark(uid, actor.user.id, { fingerprint: fingerprint(op), ack });
+      applied.push(Object.assign({ uid }, ack));
+      mirrorAccepted.push({ op, ack });
+    };
 
     const type = op.type === 'del' ? 'del' : 'put';
     let incoming = Object.assign({}, op.data || {});
@@ -252,6 +507,12 @@ function push(store, actor, body, ctx = {}) {
           !policy.teacherCanDelete(store, actor.user, role, collection, existing)) {
         const c = noteRejected(store, actor, ctx, { collection, record_id: op.id, local: incoming, server: existing, reason: 'role_denied' });
         rejected.push({ uid, error: 'role_denied', conflict_id: c.id }); continue;
+      }
+      // A blind writer may delete a known current revision, but must never
+      // receive a conflict containing a row they cannot read.
+      if (!policy.canReadFor(authUser, collection) &&
+          (op.base_version == null || Number(op.base_version) !== existing._version)) {
+        rejected.push({ uid, error: 'conflict_unreadable' }); continue;
       }
       /* ردیف ۴۱ — حذف در برابر ویرایش: اگر نسخهٔ سرور بعد از نسخه‌ای که
          حذف‌کننده می‌شناخت عوض شده باشد، حذف خودکار مجاز نیست؛ ردیف
@@ -272,8 +533,7 @@ function push(store, actor, body, ctx = {}) {
       }
       store.remove(collection, op.id);
       store.audit({ user_id: actor.user.id, role, device_id: ctx.device_id, collection, record_id: op.id, action: 'delete', before: existing, ip: ctx.ip });
-      store.syncMark(uid, actor.user.id, 'deleted');
-      applied.push({ uid, id: Number(op.id), deleted: true });
+      markApplied({ id: Number(op.id), deleted: true });
       continue;
     }
 
@@ -291,6 +551,16 @@ function push(store, actor, body, ctx = {}) {
       }
     }
 
+    // Authorization must precede OCC: even an error/merge must not expose or change
+    // an existing row outside the actor's current scope. Validation ordering for
+    // authorized stale edits is otherwise unchanged (the native contract).
+    if (!policy.canWriteFor(authUser, collection)) { rejected.push({ uid, error: 'role_denied' }); continue; }
+    const blindNoteWrite = role === 'manager' && collection === 'counselor_notes';
+    const canReadExisting = policy.canReadFor(authUser, collection);
+    if (existing && ((!canReadExisting && !blindNoteWrite) || !policy.rowInScope(scopeForWrite(), collection, existing))) {
+      rejected.push({ uid, error: 'out_of_scope' }); continue;
+    }
+
     if (existing) {
       const base = op.base_version != null ? Number(op.base_version) : null;
       /* base=0 تنها برای به‌روزرسانی «اثر انگشت رمز» مجاز است؛ هر دادهٔ دیگر
@@ -298,6 +568,7 @@ function push(store, actor, body, ctx = {}) {
       const verifierOnly = Object.keys(incoming).length > 0 && Object.keys(incoming).every(k => k === '__password_verifier');
       const stale = base == null || (base !== existing._version && !(base === 0 && verifierOnly));
       if (stale) {
+        if (!canReadExisting) { rejected.push({ uid, error: 'conflict_unreadable' }); continue; }
         /* ردیف ۴۱: تصمیم طبقه‌بندی‌شده بر اساس قواعد دامنه.
            فقط فیلدهای «auto» ادغام می‌شوند؛ هر فیلد حساس ⇒ تعارض. */
         const d = convergence.decide({
@@ -305,19 +576,19 @@ function push(store, actor, body, ctx = {}) {
         });
         if (d.action === 'merge') {
           const merged = convergence.mergedDoc(existing, incoming, d.fields);
+          const mergeGate = policy.canWriteRow(store, actor.user, role, collection, merged, existing, writeOpts);
+          if (!mergeGate.ok) { rejected.push({ uid, error: mergeGate.error }); continue; }
           const saved = store.update(collection, existing.id, merged);
           store.audit({
             user_id: actor.user.id, role, device_id: ctx.device_id, collection,
             record_id: saved.id, action: 'conflict_auto_merge', before: existing, after: saved,
             ip: ctx.ip,
           });
-          store.syncMark(uid, actor.user.id, 'merged');
-          applied.push({ uid, id: saved.id, version: saved._version });
+          markApplied({ id: saved.id, version: saved._version });
           continue;
         }
         if (d.action === 'noop') {
-          store.syncMark(uid, actor.user.id, 'noop');
-          applied.push({ uid, id: Number(id), version: existing._version });
+          markApplied({ id: Number(id), version: existing._version });
           continue;
         }
         if (d.action === 'conflict') {
@@ -399,7 +670,7 @@ function push(store, actor, body, ctx = {}) {
 
     /* F‑05: زمینهٔ مستأجر فقط از سرور/نشست — هیچ school_id/tenant_id کلاینتی پذیرفته نمی‌شود */
     incoming = tenantCtx.stamp(incoming, actor);
-    const gate = policy.canWriteRow(store, actor.user, role, collection, incoming, existing);
+    const gate = policy.canWriteRow(store, actor.user, role, collection, incoming, existing, writeOpts);
     if (!gate.ok) { rejected.push({ uid, error: gate.error }); continue; }
 
     let saved;
@@ -417,13 +688,14 @@ function push(store, actor, body, ctx = {}) {
         action: existing ? 'update' : 'create', before: existing || null, after: saved, ip: ctx.ip,
       });
     }
-    store.syncMark(uid, actor.user.id, 'ok');
-    applied.push({ uid, id: saved.id, version: saved._version });
+    markApplied({ id: saved.id, version: saved._version });
   }
 
+  require('./mirror-delivery').enqueue(store, actor, mirrorAccepted, ctx);
   const out = { ok: true, schema_version: SCHEMA_VERSION, server_time: nowISO(), applied, conflicts, rejected };
-  if (idemKey) { out.idempotency_key = idemKey; try { idemRemember(store, idemKey, out); } catch (e) { /* حافظهٔ کلید نباید نوشتن را بشکند */ } }
+  if (idemKey) { out.idempotency_key = idemKey; idemRemember(store, boundKey, out, requestHash); }
   return out;
+  }); /* ردیف ۲۲۷: پایان تراکنش کران‌دار بسته — withWriteTx */
 }
 
 module.exports = { pull, push, resolveConflict, ROW_LIMIT, MAX_OPS, SCHEMA_VERSION, convergence };

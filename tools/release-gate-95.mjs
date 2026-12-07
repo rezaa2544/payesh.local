@@ -7,7 +7,7 @@
    docs/release/95-release-gate.json is "success" — failure, cancelled,
    skipped, a missing job or a missing sub-job result all block.
 
-   Input (from .github/workflows/release-gate.yml, job "verdict"):
+   Input (from .github/agent-workflow-reference/release-gate.yml, job "verdict"):
      NEEDS_JSON = ${{ toJSON(needs) }}
        { "<job>": { "result": "success", "outputs": { "results": "a=success,b=failure" } }, ... }
      The reusable native-client.yml exposes its inner job results through

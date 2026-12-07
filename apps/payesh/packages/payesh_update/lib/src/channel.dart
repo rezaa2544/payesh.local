@@ -35,8 +35,11 @@ final class UpdateChannel {
   Uri get blobBase => Uri.parse(blobs);
   Uri get apkUrl => Uri.parse(apk);
 
-  /// نسخهٔ نمایشی یک ساخت: `<versionBase>.<build>`.
-  String versionOf(int b) => '$versionBase.$b';
+  /// نسخهٔ نمایشی یک ساخت. اگر [versionBase] سه‌بخشی باشد (`1.2.0`) همان نسخهٔ ثابت انتشار
+  /// یکپارچه است؛ در غیر این صورت برای سازگاری عقب‌رفت: `<versionBase>.<build>`.
+  /// به‌روزرسانی همیشه با شمارهٔ ساخت ([build]) سنجیده می‌شود، نه با رشته.
+  String versionOf(int b) =>
+      versionBase.split('.').length == 3 ? versionBase : '$versionBase.$b';
   String get version => versionOf(build);
 }
 
