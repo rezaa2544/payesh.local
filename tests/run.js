@@ -1870,7 +1870,7 @@ async function waitFor(fn, ms = 15000) {
   await test('صندوقچه از سرور آماده است و هیچ اعتبارنامه‌ای به کلاینت نمی‌رسد (D‑23/F‑04)', async () => {
     const cc = await req('/api/cloud/config', { token: managerToken });
     assert.strictEqual(cc.data.ok, true);
-    assert.ok(/backblazeb2/.test(cc.data.config.endpoint || ''), 'endpoint ��ԝ��� ����');
+    assert.ok(/backblazeb2/.test(cc.data.config.endpoint || ''), 'endpoint ��ԝ��� ����');
     const body = JSON.stringify(cc.data);
     assert.ok(!/accessKey|secret/i.test(body), 'پاسخ هیچ کلید/رازی ندارد: ' + body.slice(0, 120));
     assert.strictEqual(cc.data.upload, 'server', 'نوشتن در صندوقچه فقط از سرور');
@@ -2466,7 +2466,7 @@ async function waitFor(fn, ms = 15000) {
     const pageTxt = win.document.getElementById('app').textContent;
     assert.ok(/حافظهٔ مشترک/.test(pageTxt), 'تنظیمات حافظه (آروان) در صفحهٔ گوشی دیده می‌شود');
     /* آدرس بدون پیشوند https:// نمایش داده می‌شود */
-    assert.ok(/s3[.\-]us\-east\-005[.\-]backblazeb2[.\-]com/.test(pageTxt), '���� ����� ������� ��� ���� ����� ���� �����: ' + pageTxt.slice(0, 200));
+    assert.ok(/s3[.\-]us\-east\-005[.\-]backblazeb2[.\-]com/.test(pageTxt), '���� ����� ������� ��� ���� ����� ���� �����: ' + pageTxt.slice(0, 200));
     assert.ok(win.document.querySelector('[data-act="phone-diagnose"]'), 'دکمهٔ بررسی دقیق اتصال هست');
     win.eval(`renderPhoneLogin()`);
     assert.strictEqual(win.document.querySelector('input[name="phone"]'), first, 'بازسازی بی‌مورد انجام نمی‌شود');
