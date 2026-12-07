@@ -477,14 +477,22 @@ jobs:
           set -uo pipefail
           flutter config --no-analytics >/dev/null
           flutter pub get --enforce-lockfile
-          # the build MUST fail here; the runner shell is `bash -e`, so capture the exit code explicitly
-          code=0
-          env -u PAYESH_KEYSTORE -u PAYESH_KEYSTORE_PASS -u PAYESH_KEY_ALIAS -u PAYESH_KEY_PASS \
-            PAYESH_NATIVE_REQUIRE_RELEASE_SIGNING=true flutter build apk --release > "$RUNNER_TEMP/require-signing.log" 2>&1 || code=$?
+          # the build MUST fail with PAYESH-SIGNING-REQUIRED; a non-zero exit WITHOUT the marker is an
+          # environmental failure (e.g. a transient artifact-download error) — it is retried, never
+          # treated as proof of fail-closed, and never silently passed. Only the marker counts.
+          code=1
+          for attempt in 1 2 3; do
+            code=0
+            env -u PAYESH_KEYSTORE -u PAYESH_KEYSTORE_PASS -u PAYESH_KEY_ALIAS -u PAYESH_KEY_PASS \
+              PAYESH_NATIVE_REQUIRE_RELEASE_SIGNING=true flutter build apk --release > "$RUNNER_TEMP/require-signing.log" 2>&1 || code=$?
+            if [ $code -eq 0 ] || grep -q 'PAYESH-SIGNING-REQUIRED' "$RUNNER_TEMP/require-signing.log"; then break; fi
+            echo "::warning title=Inconclusive signing-control attempt $attempt::non-zero exit without PAYESH-SIGNING-REQUIRED — retrying (environmental failure, not proof)"
+            sleep 20
+          done
           grep -m1 'PAYESH-SIGNING-REQUIRED' "$RUNNER_TEMP/require-signing.log" || true
           if [ $code -eq 0 ] || ! grep -q 'PAYESH-SIGNING-REQUIRED' "$RUNNER_TEMP/require-signing.log"; then
             tail -30 "$RUNNER_TEMP/require-signing.log"
-            echo "::error::Gradle built a release APK although signing was required and no key was given"
+            echo "::error::Gradle built a release APK although signing was required and no key was given (or the control stayed inconclusive)"
             exit 1
           fi
           echo "SIGNING-REQUIRED-CONTROL-OK (exit $code)"
