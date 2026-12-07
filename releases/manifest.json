@@ -1,6 +1,6 @@
 {
   "version": "1.3.9",
-  "built_at": "2026-12-07T12:36:59.431Z",
+  "built_at": "2026-12-07T15:31:03.811Z",
   "notes": [
     "افزایش اطمینان همگام‌سازی: رسید پایدار عملیات تکراری، جداسازی کلید درخواست، حل تعارض یکپارچه، بازیابی ارسال جانبی و جلوگیری از حذف تغییرات فاقد تأیید سرور.",
     "بهبود محاسبهٔ محدودهٔ دسترسی با ابطال فوری پس از تغییر عضویت؛ هشدار روشن در خطای ذخیرهٔ محلی و حفظ نسخهٔ عملیات نیازمند بررسی.",
@@ -25,7 +25,7 @@
     {
       "path": "client/cloud-baked.js",
       "kind": "client",
-      "sha256": "3d624b4dd843aea06c768523ab5b39862a23c48efcfd3785d7f70b4ba2939e26",
+      "sha256": "f6ed4cc625de57d287e9481e8fdca5ec9b84c89866e4f22d68e7e1d9044fd1f9",
       "size": 599
     },
     {
@@ -133,8 +133,8 @@
     {
       "path": "client/lib/s3mini.js",
       "kind": "client",
-      "sha256": "bc3937ebdea9cea9af9a62d2d16ee7977b01a9e69ae8433a73c271457ad9bf7e",
-      "size": 18281
+      "sha256": "7fa9f640316f6eba2292edbf50100968d6f8b476ccf26657e625ae7c96cfc6e9",
+      "size": 18695
     },
     {
       "path": "client/lib/sigv4.js",
@@ -163,7 +163,7 @@
     {
       "path": "client/pages.js",
       "kind": "client",
-      "sha256": "082486c2ecf23f85747d3fe1618458e0236dec84aadf8bcb11322bd21308c272",
+      "sha256": "1779939ea0faf30e559f9a16119b7aa3b881e690f64225713cbf851abedcc540",
       "size": 366511
     },
     {
@@ -295,8 +295,8 @@
     {
       "path": "server/cloud-defaults.js",
       "kind": "server",
-      "sha256": "226c926dbc06bef5ee21a9c6be33949163da2e9093375fb817c7b03bdc894727",
-      "size": 4010
+      "sha256": "1437192e1d6e4b81be112ab17b509127ebe378b862383554117950fcb8296ec6",
+      "size": 3849
     },
     {
       "path": "server/config.js",
@@ -307,8 +307,8 @@
     {
       "path": "server/connect.js",
       "kind": "server",
-      "sha256": "a4e28a92f5883a4ac647d173a3e13ae2438775949f6538bcab3298e64381c365",
-      "size": 12279
+      "sha256": "eadd67296c19c6b7c9248ccc2fb519398aae6c11db69d5a445de47da980bb685",
+      "size": 12705
     },
     {
       "path": "server/convergence.js",
@@ -355,8 +355,8 @@
     {
       "path": "server/federation.js",
       "kind": "server",
-      "sha256": "94c553824a06fb0f26076c5062ef35c375edde08e58586b1e9b70c2e2c99a37b",
-      "size": 10607
+      "sha256": "0b0b6659185d7c12f677784998ebd0604a5aad7710dfa65cb8e8d3cc41534d49",
+      "size": 10649
     },
     {
       "path": "server/field-crypto.js",
@@ -433,14 +433,14 @@
     {
       "path": "server/le-trust.js",
       "kind": "server",
-      "sha256": "281b984119f687298068f2f6970ed6e40b538f982ee40e9de40167655b48bb01",
-      "size": 33853
+      "sha256": "b7ececc6991f3dd493516af54780f018433fd30f0311f54cf919ac5fb59e61db",
+      "size": 33986
     },
     {
       "path": "server/live.js",
       "kind": "server",
-      "sha256": "b0624ef88f45344b7ddaa5ce3da7ff9187a56a03bc16daf016b49ebbc9736f51",
-      "size": 12987
+      "sha256": "d5c8a00b18daabdf96ec5a8e2dfee0c1b56393ba86cc140305b146d5aa3349f0",
+      "size": 13010
     },
     {
       "path": "server/load-route.js",
@@ -493,8 +493,8 @@
     {
       "path": "server/pitr.js",
       "kind": "server",
-      "sha256": "f775f0792434145dd336a6bc54b08286b8b0a7fbdac0333bf290b4da01c071e7",
-      "size": 8691
+      "sha256": "0ff433eff55dc06ed9a14d785203801a877a182e6493419de1f0ea1650ecd402",
+      "size": 8696
     },
     {
       "path": "server/policy.js",
@@ -547,8 +547,8 @@
     {
       "path": "server/replica-push.js",
       "kind": "server",
-      "sha256": "01ee2bc97b53209e7204a9628f40e607fc543d656d14d23fb81bdb9d39b365cb",
-      "size": 15247
+      "sha256": "6956c871db61eaa59c176f2f333b4093d67ca6da3d05e8fa84701bc3740bd08d",
+      "size": 15252
     },
     {
       "path": "server/report-edge.js",
@@ -565,8 +565,8 @@
     {
       "path": "server/s3-https.js",
       "kind": "server",
-      "sha256": "3c6c5a9cf377cc90b953b27b542f65e7eb9289e7ce83b5818c8558bebcd291c7",
-      "size": 2684
+      "sha256": "75b3c007add895cce5209304ff82c4469922cadfc20fbaee208ebdfea2758f5e",
+      "size": 2740
     },
     {
       "path": "server/s3mem.js",
@@ -649,8 +649,8 @@
     {
       "path": "server/support.js",
       "kind": "server",
-      "sha256": "48ec4121c75c4bba3cb98dbac083d204976ff488d8d1d6c25607378554b70400",
-      "size": 10630
+      "sha256": "2260d7c44e097f45e8d8d871e454db4115a7a1a66fe2520d0016b80b3dbcc8bb",
+      "size": 10645
     },
     {
       "path": "server/sync.js",
@@ -747,7 +747,7 @@
     "client": 38,
     "server": 84
   },
-  "client_size": 1915275,
-  "server_size": 1412988,
-  "total_size": 3328263
+  "client_size": 1915689,
+  "server_size": 1413532,
+  "total_size": 3329221
 }
