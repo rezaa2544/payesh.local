@@ -1,4 +1,3 @@
-#!/usr/bin/env node
 'use strict';
 /* ═══════════════════════════════════════════════════════════════════
    Row 173 — HTTPS front door of the Docker simulation.
@@ -53,3 +52,4 @@ server.keepAliveTimeout = 75_000;
 server.headersTimeout = 80_000;
 server.listen(Number(process.env.PORT || 443), '0.0.0.0', () => console.log('tls-front up', [...routes.keys()].join(' ')));
 for (const s of ['SIGTERM', 'SIGINT']) process.on(s, () => server.close(() => process.exit(0)));
+

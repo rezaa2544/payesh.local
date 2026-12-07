@@ -7,8 +7,10 @@
 /// مالک (`o-…`) با شناسه + رمز + کد پنل مالک مهر می‌شود و پنل مالکِ تازه‌نصب روی هر رایانه یا
 /// گوشی با همان سه مقدار وصل می‌شود. کلید دیتابیس در هیچ کد و باندلی نیست (D‑23).
 ///
-/// ترتیب یافتن: `https://payeshschool.ir/payesh/pub/`، سپس نشانی صندوقچه؛ `connect.json` هر
+/// ترتیب یافتن: `https://payeshschool.ir/payesh/pub/`؛ `connect.json` هر
 /// پایه می‌تواند «base» تازه‌تری بدهد (تا عمق ۲) — جابه‌جایی دیتابیس بی‌به‌روزرسانی برنامه.
+/// ردیف ۲۳۹-الف: پایهٔ قدیمی سطل آروان حذف شد (پروب زنده: خطای ~۱۰ثانیه که
+/// بازیابی اتصال را کند می‌کرد)؛ دامنهٔ ثابت مبنای کشف است.
 /// بردار آزمون مشترک: docs/cloud/contracts/connect-vectors.json.
 library;
 
@@ -28,9 +30,9 @@ const int connectIterations = 120000;
 const String connectPubDir = '${controlPrefix}pub/';
 
 /// پایه‌های پیش‌فرض (اول دامنه — قابل جابه‌جایی بی‌به‌روزرسانی برنامه).
+/// ردیف ۲۳۹-الف: پایهٔ قدیمی سطل آروان حذف شد (پروب زنده: خطای ~۱۰ثانیه).
 const List<String> defaultConnectBases = [
   'https://payeshschool.ir/payesh/pub/',
-  'https://s3.ir-central1.arvanstorage.ir/payesh-madrese/payesh/pub/',
 ];
 
 const _fa = '۰۱۲۳۴۵۶۷۸۹';

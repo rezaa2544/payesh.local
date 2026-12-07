@@ -1,4 +1,3 @@
-#!/usr/bin/env node
 'use strict';
 /* ═══════════════════════════════════════════════════════════════════
    Row 173 — a small S3-compatible object store for the Docker simulation
@@ -225,3 +224,4 @@ if (require.main === module) {
   for (const s of ['SIGTERM', 'SIGINT']) process.on(s, () => server.close(() => process.exit(0)));
 }
 module.exports = { server };
+

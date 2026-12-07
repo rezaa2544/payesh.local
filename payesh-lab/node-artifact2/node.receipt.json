@@ -1,0 +1,40 @@
+{
+  "schema": 1,
+  "group": "node",
+  "sha": "796b65dd71948c379014db2957da27a2fa5b4edb",
+  "treeClean": true,
+  "scope": "synthetic",
+  "status": "failure",
+  "exitCode": 1,
+  "startedAt": "2026-12-07T17:19:17.840Z",
+  "commands": [
+    {
+      "argv": [
+        "node",
+        "--experimental-sqlite",
+        "--disable-warning=ExperimentalWarning",
+        "tests/run.js"
+      ],
+      "exitCode": 1
+    },
+    {
+      "argv": [
+        "node",
+        "--experimental-sqlite",
+        "--disable-warning=ExperimentalWarning",
+        "tests/data-service-upgrade-safety.cjs"
+      ],
+      "exitCode": 0
+    },
+    {
+      "argv": [
+        "node",
+        "--experimental-sqlite",
+        "--disable-warning=ExperimentalWarning",
+        "tests/release-build-stability.cjs"
+      ],
+      "exitCode": 0
+    }
+  ],
+  "finishedAt": "2026-12-07T17:22:18.841Z"
+}

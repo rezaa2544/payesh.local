@@ -513,8 +513,10 @@ jobs:
           # شمارهٔ ساخت = ۱۰۰۰۰ + شمارهٔ اجرا (قانون شمارهٔ ساخت مشترک: حداقل ۱۰۰۰۰ و بالاتر از هر
           # مانیفست زنده — versionCode پایین‌تر از نصب‌شده‌ها باعث شکست ارتقای درجا و آپدیت کاذب می‌شود)
           BN_SCHOOL=$((10000 + ${{ github.run_number }}))
-          flutter build apk --release --build-number=$BN_SCHOOL --build-name=$PKG --dart-define=PAYESH_APP_BUILD=$BN_SCHOOL --dart-define=PAYESH_SERVERS_URL=https://s3.ir-central1.arvanstorage.ir/payesh-madrese/payesh/pub/school-servers.json
-          flutter build appbundle --release --build-number=$BN_SCHOOL --build-name=$PKG --dart-define=PAYESH_APP_BUILD=$BN_SCHOOL --dart-define=PAYESH_SERVERS_URL=https://s3.ir-central1.arvanstorage.ir/payesh-madrese/payesh/pub/school-servers.json
+          # ردیف ۲۳۹-الف: آدرس سطل آروان دیگر پخته نمی‌شود (پروب زنده: خطای ~۱۰ثانیه) — کشف
+          # خودکار روی دامنهٔ ثابت payeshschool.ir + آینهٔ گیت‌هاب + سرور مرکزی می‌ماند.
+          flutter build apk --release --build-number=$BN_SCHOOL --build-name=$PKG --dart-define=PAYESH_APP_BUILD=$BN_SCHOOL
+          flutter build appbundle --release --build-number=$BN_SCHOOL --build-name=$PKG --dart-define=PAYESH_APP_BUILD=$BN_SCHOOL
       - name: Native gate on the REAL APK/AAB
         run: |
           set -euo pipefail
@@ -615,7 +617,8 @@ jobs:
           $pkg = node -p "require('../../../package.json').version"
           if (-not $pkg) { throw 'node -p package.json failed' }
           $bn = 10000 + ${{ github.run_number }}
-          flutter build windows --release --build-name=$pkg --dart-define=PAYESH_APP_BUILD=$bn --dart-define=PAYESH_SERVERS_URL=https://s3.ir-central1.arvanstorage.ir/payesh-madrese/payesh/pub/school-servers.json
+          # ردیف ۲۳۹-الف: آدرس سطل آروان دیگر پخته نمی‌شود — کشف خودکار روی دامنهٔ ثابت می‌ماند.
+          flutter build windows --release --build-name=$pkg --dart-define=PAYESH_APP_BUILD=$bn
           if ($LASTEXITCODE -ne 0) { throw 'flutter build windows failed' }
       # Row 77: the installer must run on a clean Windows without the VC++ redistributable,
       # so the MSVC runtime DLLs the binaries import are deployed app-locally (allowed by

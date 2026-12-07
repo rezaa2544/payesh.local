@@ -35,14 +35,20 @@
 
   function regionOf(cfg) {
     if (cfg.region) return cfg.region;
-    /* نام‌های تازهٔ آروان (s3.ir-central1.arvanstorage.ir) و قدیمی (s3.ir-thr-at1…) */
-    const h = String(cfg.endpoint).match(/^(?:https?:\/\/)?s3\.([a-z0-9-]+)\.arvanstorage\.(?:ir|com)(?:[:/]|$)/i);
+    /* بک‌بلیز B2 (s3.us-east-005.backblazeb2.com و مشابه) */
+    let h = String(cfg.endpoint).match(/^(?:https?:\/\/)?s3\.([a-z0-9-]+)\.backblazeb2\.com(?:[:/]|$)/i);
+    if (h) return h[1].toLowerCase();
+    /* پشتیبانی از AWS S3 استاندارد (s3.us-east-1.amazonaws.com) */
+    h = String(cfg.endpoint).match(/^(?:https?:\/\/)?s3\.([a-z0-9-]+)\.amazonaws\.com(?:[:/]|$)/i);
+    if (h) return h[1].toLowerCase();
+    /* قدیمی: آروان (برای سازگاری با تنظیمات قبلی) */
+    h = String(cfg.endpoint).match(/^(?:https?:\/\/)?s3\.([a-z0-9-]+)\.arvanstorage\.(?:ir|com)(?:[:/]|$)/i);
     if (h) return h[1].toLowerCase();
     const m = String(cfg.endpoint).match(/ir-[a-z]{3}-[a-z0-9]{2,3}/i);
     return m ? m[0] : 'us-east-1';
   }
 
-  /* اگر کاربر آدرس صندوقچه را بچسباند (مثل https://mybucket.s3.ir-thr-at1.arvanstorage.ir)
+  /* اگر کاربر آدرس صندوقچه را بچسباند (مثل https://mybucket.s3.us-east-005.backblazeb2.com)
      خودمان باکت را جدا می‌کنیم تا لازم نباشد چیزی را دستی بشکافد. */
   function smartParse(cfg) {
     const c = Object.assign({}, cfg);

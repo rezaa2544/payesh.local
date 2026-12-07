@@ -316,7 +316,7 @@ final class FakeAdmin implements ServerAdminApi {
   String school = 'هنرستان نمونه';
   CloudConfig cloudCfg = CloudConfig.fromJson(const {
     'config': {
-      'endpoint': 'https://s3.ir-central1.arvanstorage.ir',
+      'endpoint': 'https://s3.us-east-005.backblazeb2.com',
       'bucket': 'payesh-1',
       'has_access_key': true,
       'has_secret': true,
@@ -588,7 +588,7 @@ final class FakeAdmin implements ServerAdminApi {
     await _gate('cloud-reset');
     cloudCfg = CloudConfig.fromJson(const {
       'config': {
-        'endpoint': 'https://s3.ir-central1.arvanstorage.ir',
+        'endpoint': 'https://s3.us-east-005.backblazeb2.com',
         'bucket': 'payesh-1',
         'configured': true,
         'has_access_key': true,

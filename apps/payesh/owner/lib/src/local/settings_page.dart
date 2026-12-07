@@ -208,7 +208,7 @@ class _DatabaseSettingsPanelState extends State<DatabaseSettingsPanel> {
   }
 
   S3Settings? _form() {
-    // آدرس خود صندوقچه چسبانده شده؟ (https://payesh-madrese.s3.ir-central1.arvanstorage.ir)
+    // آدرس خود صندوقچه چسبانده شده؟ (https://payesh-bucket.s3.us-east-005.backblazeb2.com)
     final split = splitBucketHost(_endpoint.text);
     if (split != null) {
       _endpoint.text = split.$1;
@@ -419,13 +419,13 @@ class _DatabaseSettingsPanelState extends State<DatabaseSettingsPanel> {
           'db-endpoint',
           _endpoint,
           'آدرس دیتابیس',
-          hint: 's3.ir-central1.arvanstorage.ir',
+          hint: 's3.us-east-005.backblazeb2.com',
         ),
         _input(
           'db-bucket',
           _bucket,
           'نام صندوقچه (Bucket)',
-          hint: 'payesh-madrese — خالی = خودکار',
+          hint: 'payesh-bucket — خالی = خودکار',
         ),
         _input('db-access', _access, 'Access Key'),
         _input(

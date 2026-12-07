@@ -11,7 +11,7 @@ import '../net/direct_route.dart';
 import '../net/resilience.dart';
 import 'trust_bundle.dart';
 
-/// تنظیمات دیتابیس (فضای ابری سازگار با S3، مثل آروان‌کلاد) که مالک داخل برنامه وارد می‌کند.
+/// تنظیمات دیتابیس (فضای ابری سازگار با S3، مثل بک‌بلیز B2 / AWS S3) که مالک داخل برنامه وارد می‌کند.
 /// کل رکورد (از جمله Secret Key) فقط در انبار امن سیستم‌عامل نگه داشته می‌شود.
 abstract final class S3Keys {
   static const String settings = 'owner.s3.settings';
@@ -27,7 +27,7 @@ final RegExp _hostRe = RegExp(
 bool _isLoopback(String host) =>
     host == '127.0.0.1' || host == 'localhost' || host == '::1';
 
-/// `s3.ir-central1.arvanstorage.ir` یا `https://s3.ir-central1.arvanstorage.ir[/]` ⇒
+/// `s3.us-east-005.backblazeb2.com` یا `https://s3.us-east-005.backblazeb2.com[/]` ⇒
 /// `https://host[:port]`. فقط https (http فقط برای loopback و آزمون)، بدون مسیر/پرس‌وجو.
 Uri? normalizeS3Endpoint(String? input) {
   var s = (input ?? '').trim();
@@ -55,29 +55,61 @@ Uri? normalizeS3Endpoint(String? input) {
 String endpointText(Uri u) =>
     u.hasPort ? '${u.scheme}://${u.host}:${u.port}' : '${u.scheme}://${u.host}';
 
-/// ناحیهٔ امضا: `s3.<region>.arvanstorage.ir` ⇒ `<region>`؛ در غیر این صورت `us-east-1`.
+/// ناحیهٔ امضا: `s3.<region>.backblazeb2.com` ⇒ `<region>`؛ `s3.<region>.amazonaws.com` ⇒ `<region>`؛ در غیر این صورت `us-east-1`.
 String regionFor(Uri endpoint) {
-  final m = RegExp(r'^s3\.([a-z0-9-]+)\.arvanstorage\.(ir|com)$')
+  final m = RegExp(r'^s3\.([a-z0-9-]+)\.backblazeb2\.com$')
       .firstMatch(endpoint.host);
-  return m?.group(1) ?? 'us-east-1';
+  if (m != null) return m.group(1)!;
+  final m2 = RegExp(r'^s3\.([a-z0-9-]+)\.amazonaws\.com$')
+      .firstMatch(endpoint.host);
+  if (m2 != null) return m2.group(1)!;
+  // قدیمی: آروان (برای سازگاری با تنظیمات قبلی)
+  final m3 = RegExp(r'^s3\.([a-z0-9-]+)\.arvanstorage\.(ir|com)$')
+      .firstMatch(endpoint.host);
+  return m3?.group(1) ?? 'us-east-1';
 }
 
-/// نام‌های قدیمی/جدید یک ناحیهٔ آروان (تغییر نام ناحیه نباید اتصال را قطع کند).
-const Map<String, String> _arvanRegionAliases = {
-  'ir-central1': 'ir-thr-at1',
-  'ir-thr-at1': 'ir-central1',
-};
-
-/// آدرس‌های جایگزینِ همان فضای ذخیره‌سازی (فقط برای آروان): دامنهٔ `.ir`/`.com` و نام
-/// قدیمی/جدید ناحیه. اگر آدرس تنظیم‌شده موقتاً در دسترس نبود (DNS، مسیر شبکه، گواهی)، همین‌ها
+/// آدرس‌های جایگزینِ همان فضای ذخیره‌سازی: برای بک‌بلیز و AWS، دامنه‌های جایگزین و ناحیهٔ پیش‌فرض.
+/// اگر آدرس تنظیم‌شده موقتاً در دسترس نبود (DNS، مسیر شبکه، گواهی)، همین‌ها
 /// امتحان می‌شوند — کاربر لازم نیست آدرس را دستی عوض کند.
 List<Uri> s3EndpointAlternates(Uri endpoint) {
-  final m = RegExp(r'^s3\.([a-z0-9-]+)\.arvanstorage\.(ir|com)$')
+  // بک‌بلیز B2
+  final m = RegExp(r'^s3\.([a-z0-9-]+)\.backblazeb2\.com$')
       .firstMatch(endpoint.host);
-  if (m == null) return const [];
-  final region = m.group(1)!, tld = m.group(2)!;
+  if (m != null) {
+    final region = m.group(1)!;
+    // برای بک‌بلیز، فقط از ناحیه اصلی استفاده می‌کنیم (بدون alias)
+    Uri at(String r) => Uri(
+      scheme: endpoint.scheme,
+      host: 's3.$r.backblazeb2.com',
+      port: endpoint.hasPort ? endpoint.port : null,
+    );
+    return [at(region)];
+  }
+  // AWS S3
+  final m2 = RegExp(r'^s3\.([a-z0-9-]+)\.amazonaws\.com$')
+      .firstMatch(endpoint.host);
+  if (m2 != null) {
+    final region = m2.group(1)!;
+    Uri at(String r) => Uri(
+      scheme: endpoint.scheme,
+      host: 's3.$r.amazonaws.com',
+      port: endpoint.hasPort ? endpoint.port : null,
+    );
+    return [at(region)];
+  }
+  // قدیمی: آروان (برای سازگاری با تنظیمات قبلی)
+  final m3 = RegExp(r'^s3\.([a-z0-9-]+)\.arvanstorage\.(ir|com)$')
+      .firstMatch(endpoint.host);
+  if (m3 == null) return const [];
+  final region = m3.group(1)!;
+  final tld = m3.group(2)!;
   final other = tld == 'ir' ? 'com' : 'ir';
-  final alias = _arvanRegionAliases[region];
+  const arvanRegionAliases = {
+    'ir-central1': 'ir-thr-at1',
+    'ir-thr-at1': 'ir-central1',
+  };
+  final alias = arvanRegionAliases[region];
   Uri at(String r, String t) => Uri(
     scheme: endpoint.scheme,
     host: 's3.$r.arvanstorage.$t',
@@ -93,8 +125,9 @@ List<Uri> s3EndpointAlternates(Uri endpoint) {
 /// نام صندوقچه (Bucket) طبق قواعد S3.
 final RegExp bucketNameRe = RegExp(r'^[a-z0-9][a-z0-9.-]{1,61}[a-z0-9]$');
 
-/// اگر مالک آدرس خود صندوقچه را بچسباند (`https://payesh-madrese.s3.ir-central1.arvanstorage.ir`)،
-/// آدرس سرور و نام صندوقچه را جدا می‌کند: `(s3.ir-central1.arvanstorage.ir, payesh-madrese)`.
+/// اگر مالک آدرس خود صندوقچه را بچسباند (`https://payesh-bucket.s3.us-east-005.backblazeb2.com`)،
+/// آدرس سرور و نام صندوقچه را جدا می‌کند: `(s3.us-east-005.backblazeb2.com, payesh-bucket)`.
+/// پشتیبانی از بک‌بلیز، AWS S3 و قدیمی آروان.
 (String endpoint, String bucket)? splitBucketHost(String input) {
   var s = input.trim();
   if (s.isEmpty) return null;
@@ -105,11 +138,28 @@ final RegExp bucketNameRe = RegExp(r'^[a-z0-9][a-z0-9.-]{1,61}[a-z0-9]$');
   } on FormatException {
     return null;
   }
+  // بک‌بلیز: bucket.s3.region.backblazeb2.com
   final m = RegExp(
+    r'^([a-z0-9][a-z0-9.-]*[a-z0-9])\.(s3\.[a-z0-9-]+\.backblazeb2\.com)$',
+  ).firstMatch(u.host.toLowerCase());
+  if (m != null && bucketNameRe.hasMatch(m.group(1)!)) {
+    return ('${u.scheme}://${m.group(2)}', m.group(1)!);
+  }
+  // AWS S3: bucket.s3.region.amazonaws.com
+  final m2 = RegExp(
+    r'^([a-z0-9][a-z0-9.-]*[a-z0-9])\.(s3\.[a-z0-9-]+\.amazonaws\.com)$',
+  ).firstMatch(u.host.toLowerCase());
+  if (m2 != null && bucketNameRe.hasMatch(m2.group(1)!)) {
+    return ('${u.scheme}://${m2.group(2)}', m2.group(1)!);
+  }
+  // قدیمی: آروان (برای سازگاری)
+  final m3 = RegExp(
     r'^([a-z0-9][a-z0-9.-]*[a-z0-9])\.(s3\.[a-z0-9-]+\.arvanstorage\.(?:ir|com))$',
   ).firstMatch(u.host.toLowerCase());
-  if (m == null || !bucketNameRe.hasMatch(m.group(1)!)) return null;
-  return ('${u.scheme}://${m.group(2)}', m.group(1)!);
+  if (m3 != null && bucketNameRe.hasMatch(m3.group(1)!)) {
+    return ('${u.scheme}://${m3.group(2)}', m3.group(1)!);
+  }
+  return null;
 }
 
 /// همان قاعدهٔ سرور مدرسه (server/s3mem.js ensureBucket) برای وقتی که نام صندوقچه خالی است.

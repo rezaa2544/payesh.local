@@ -288,8 +288,8 @@ void main() {
       final admin = FakeAdmin()
         ..cloudCfg = CloudConfig.fromJson(const {
           'config': {
-            'endpoint': 'https://s3.ir-central1.arvanstorage.ir',
-            'bucket': 'payesh-madrese',
+            'endpoint': 'https://s3.us-east-005.backblazeb2.com',
+            'bucket': 'payesh-bucket',
             'has_access_key': true,
             'has_secret': true,
             'configured': true,
@@ -300,7 +300,7 @@ void main() {
       await open(tester, 'cloud', admin: admin);
       expect(badgeOf(tester, 'cld-state'), 'آماده');
       expect(textOf(tester, 'cld-owner'), contains('پنل مدیریت'));
-      expect(textOf(tester, 'cld-owner'), contains('payesh-madrese'));
+      expect(textOf(tester, 'cld-owner'), contains('payesh-bucket'));
       expect(find.byKey(const Key('cld-manual')), findsNothing);
       expect(find.byKey(const Key('cld-builtin')), findsNothing);
     },

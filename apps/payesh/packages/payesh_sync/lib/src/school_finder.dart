@@ -143,7 +143,7 @@ final class SchoolDirectoryClient implements SchoolDirectoryApi {
        _now = now ?? DateTime.now;
 
   /// Row 170 — the same list through the project domain, read FIRST: when the database moves,
-  /// only the domain (ArvanCloud) is pointed at the new place and every installed app follows.
+  /// only the domain is pointed at the new place and every installed app follows.
   static final Uri defaultDomainUrl = Uri.parse(
     'https://payeshschool.ir/payesh/pub/school-servers.json',
   );

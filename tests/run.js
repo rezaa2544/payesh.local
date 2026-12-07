@@ -1014,8 +1014,8 @@ async function waitFor(fn, ms = 15000) {
     const env = cc.sealText(V.secret, V.rev, V.plaintext, Buffer.from(V.nonce_hex, 'hex'));
     assert.deepEqual(env, V.envelope, 'پاکت بایت‌به‌بایت');
     const opened = cc.open(V.secret, V.envelope);
-    assert.equal(opened.config.bucket, 'payesh-madrese');
-    assert.equal(opened.config.region, 'ir-central1');
+    assert.equal(opened.config.bucket, 'payesh-bucket');
+    assert.equal(opened.config.region, 'us-east-005');
     for (const f of V.must_fail) {
       assert.throws(() => cc.open(f.secret || V.secret, f.envelope), e => e.code === 'open_failed', f.why);
     }
@@ -1026,10 +1026,10 @@ async function waitFor(fn, ms = 15000) {
     }
     /* محتوای نامعتبر هرگز اعمال نمی‌شود: http غیرمحلی، صندوقچهٔ بدنام، کلید خالی */
     for (const bad of [
-      { endpoint: 'http://s3.ir-central1.arvanstorage.ir', bucket: 'payesh-madrese', accessKey: 'abc', secret: 'abcdef' },
-      { endpoint: 'https://s3.ir-central1.arvanstorage.ir', bucket: 'Bad_Bucket', accessKey: 'abc', secret: 'abcdef' },
-      { endpoint: 'https://s3.ir-central1.arvanstorage.ir', bucket: 'payesh-madrese', accessKey: '', secret: 'abcdef' },
-      { endpoint: 'https://u:p@s3.ir-central1.arvanstorage.ir', bucket: 'payesh-madrese', accessKey: 'abc', secret: 'abcdef' },
+      { endpoint: 'http://s3.us-east-005.backblazeb2.com', bucket: 'payesh-madrese', accessKey: 'abc', secret: 'abcdef' },
+      { endpoint: 'https://s3.us-east-005.backblazeb2.com', bucket: 'Bad_Bucket', accessKey: 'abc', secret: 'abcdef' },
+      { endpoint: 'https://s3.us-east-005.backblazeb2.com', bucket: 'payesh-madrese', accessKey: '', secret: 'abcdef' },
+      { endpoint: 'https://u:p\@s3.us-east-005.backblazeb2.com', bucket: 'payesh-madrese', accessKey: 'abc', secret: 'abcdef' },
     ]) {
       assert.throws(() => cc.open('k', cc.seal('k', 5, bad)), e => e.code === 'bad_config', JSON.stringify(bad));
     }
@@ -1106,7 +1106,7 @@ async function waitFor(fn, ms = 15000) {
 
   await test('صندوقچه روی سرور: ناحیهٔ نام‌های تازهٔ آروان و زنجیر Let\'s Encrypt همسان با پنل مالک', async () => {
     const s3mem = require(path.join(ROOT, 'server', 's3mem.js'));
-    assert.equal(s3mem.regionOf({ endpoint: 'https://s3.ir-central1.arvanstorage.ir' }), 'ir-central1');
+    assert.equal(s3mem.regionOf({ endpoint: 'https://s3.us-east-005.backblazeb2.com' }), 'us-east-005');
     assert.equal(s3mem.regionOf({ endpoint: 's3.ir-northwest1.arvanstorage.ir' }), 'ir-northwest1');
     assert.equal(s3mem.regionOf({ endpoint: 'https://s3.ir-thr-at1.arvanstorage.ir' }), 'ir-thr-at1');
     assert.equal(s3mem.regionOf({ endpoint: 'http://127.0.0.1:9000' }), 'us-east-1');
@@ -1870,7 +1870,7 @@ async function waitFor(fn, ms = 15000) {
   await test('صندوقچه از سرور آماده است و هیچ اعتبارنامه‌ای به کلاینت نمی‌رسد (D‑23/F‑04)', async () => {
     const cc = await req('/api/cloud/config', { token: managerToken });
     assert.strictEqual(cc.data.ok, true);
-    assert.ok(/arvanstorage/.test(cc.data.config.endpoint || ''), 'endpoint پیش‌فرض سرور');
+    assert.ok(/backblazeb2/.test(cc.data.config.endpoint || ''), 'endpoint ��ԝ��� ����');
     const body = JSON.stringify(cc.data);
     assert.ok(!/accessKey|secret/i.test(body), 'پاسخ هیچ کلید/رازی ندارد: ' + body.slice(0, 120));
     assert.strictEqual(cc.data.upload, 'server', 'نوشتن در صندوقچه فقط از سرور');
@@ -2417,7 +2417,7 @@ async function waitFor(fn, ms = 15000) {
     win.eval(fs.readFileSync(path.join(ROOT, 'client/lib/s3mini.js'), 'utf8'));
     const s3 = win.PayeshS3;
     assert.ok(s3.nativeBridge(), 'پل بومی شناخته می‌شود');
-    const text = await s3.get({ endpoint: 'https://s3.ir-central1.arvanstorage.ir', bucket: 'b1', accessKey: 'AK', secret: 'SK', region: 'ir-central1', prefix: 'payesh/' }, 'payesh/data/core.json');
+    const text = await s3.get({ endpoint: 'https://s3.us-east-005.backblazeb2.com', bucket: 'b1', accessKey: 'AK', secret: 'SK', region: 'ir-central1', prefix: 'payesh/' }, 'payesh/data/core.json');
     assert.strictEqual(text, '{"ok":1}', 'پاسخ بومی خوانده شد');
     assert.strictEqual(calls, 1, 'درخواست از پل بومی رفت');
     assert.strictEqual(fetchUsed, 0, 'از fetch مرورگر استفاده نشد (پس CORS لازم نیست)');
@@ -2459,14 +2459,14 @@ async function waitFor(fn, ms = 15000) {
     assert.strictEqual(q2.value, 'علی', 'متنی که تایپ شده بود سر جایش است');
 
     /* صفحهٔ ورود گوشی اگر همین حالا روی نمایش است، دوباره ساخته نمی‌شود */
-    win.eval(`window.PAYESH_CLOUD = { endpoint: 'https://s3.ir-central1.arvanstorage.ir', bucket: 'pb1', accessKey: 'AK', secret: 'SK', prefix: 'payesh/' };`);
+    win.eval(`window.PAYESH_CLOUD = { endpoint: 'https://s3.us-east-005.backblazeb2.com', bucket: 'pb1', accessKey: 'AK', secret: 'SK', prefix: 'payesh/' };`);
     win.eval(`renderPhoneLogin(true)`);
     const first = win.document.querySelector('input[name="phone"]');
     assert.ok(first, 'فرم ورود گوشی ساخته شد');
     const pageTxt = win.document.getElementById('app').textContent;
     assert.ok(/حافظهٔ مشترک/.test(pageTxt), 'تنظیمات حافظه (آروان) در صفحهٔ گوشی دیده می‌شود');
     /* آدرس بدون پیشوند https:// نمایش داده می‌شود */
-    assert.ok(/s3[.\-]ir\-central1[.\-]arvanstorage[.\-]ir/.test(pageTxt), 'آدرس سرویس پخته‌شده روی گوشی نمایش داده می‌شود: ' + pageTxt.slice(0, 200));
+    assert.ok(/s3[.\-]us\-east\-005[.\-]backblazeb2[.\-]com/.test(pageTxt), '���� ����� ������� ��� ���� ����� ���� �����: ' + pageTxt.slice(0, 200));
     assert.ok(win.document.querySelector('[data-act="phone-diagnose"]'), 'دکمهٔ بررسی دقیق اتصال هست');
     win.eval(`renderPhoneLogin()`);
     assert.strictEqual(win.document.querySelector('input[name="phone"]'), first, 'بازسازی بی‌مورد انجام نمی‌شود');
@@ -6563,3 +6563,10 @@ async function waitFor(fn, ms = 15000) {
   fs.rmSync(TMP, { recursive: true, force: true });
   process.exit(failed ? 1 : 0);
 })().catch(e => { console.error('FATAL', e); try { child.kill(); } catch (x) { /* noop */ } process.exit(1); });
+
+
+
+
+
+
+

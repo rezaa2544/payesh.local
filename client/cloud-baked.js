@@ -2,8 +2,8 @@
    (بازسازی: node scripts/bake-cloud.mjs)
    D‑23/F‑04: این فایل هیچ کلید/اعتبارنامه‌ای ندارد؛ فقط فراداده. */
 window.PAYESH_CLOUD = {
-  "endpoint": "https://s3.ir-central1.arvanstorage.ir",
-  "region": "ir-central1",
+  "endpoint": "https://s3.us-east-005.backblazeb2.com",
+  "region": "us-east-005",
   "prefix": "payesh/",
   "pathStyle": true
 };

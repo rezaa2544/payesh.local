@@ -32,7 +32,10 @@ try {
     env[app === 'app' ? 'PAYESH_NATIVE_REQUIRE_RELEASE_SIGNING' : 'PAYESH_OWNER_REQUIRE_RELEASE_SIGNING'] = 'true';
   }
   const args = ['build', platform === 'android' ? 'apk' : platform, '--release', `--build-name=${r.version}`, `--build-number=${app === 'owner' && platform === 'android' ? r.build + 100000 : r.build}`, `--dart-define=PAYESH_${app === 'app' ? 'APP' : 'OWNER'}_BUILD=${r.build}`];
-  if (app === 'app') args.push('--dart-define=PAYESH_SERVERS_URL=https://s3.ir-central1.arvanstorage.ir/payesh-madrese/payesh/pub/school-servers.json');
+  /* ردیف ۲۳۹-الف (تصمیم مالک: «رفع موانع و کندی»): آدرس سطل آروان دیگر در ساخت پخته نمی‌شود؛
+     پروب زنده نشان داد آن مسیر پس از ~۱۰ ثانیه خطا می‌دهد و بازیابی اتصال را کند می‌کند. کشف
+     خودکار روی دامنهٔ ثابت payeshschool.ir می‌ماند (SchoolDirectoryClient: دامنه → آینهٔ گیت‌هاب
+     → سرور مرکزی) و سقف هر منبع همان تایم‌اوت ۱۰ثانیه‌ای است. */
   if (platform === 'web') args.push('--no-web-resources-cdn', '--no-wasm-dry-run', '--no-source-maps', '-O2');
   command(flutter, ['pub', 'get', '--enforce-lockfile']);
   const logs = path.join(stage, 'logs'); fs.mkdirSync(logs, { recursive: true });

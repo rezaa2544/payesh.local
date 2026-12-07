@@ -1,4 +1,3 @@
-#!/usr/bin/env node
 'use strict';
 /* ═══════════════════════════════════════════════════════════════════
    Row 173 — the driver of the Docker simulation (tools/sim/docker-compose.sim.yml).
@@ -714,3 +713,4 @@ const pct = (arr, p) => { const a = [...arr].sort((x, y) => x - y); return a.len
   console.log(`SIM-${passed === steps.length ? 'OK' : 'FAILED'} ${passed}/${steps.length} total ${Math.round(result.total_ms / 1000)} s`);
   process.exit(passed === steps.length ? 0 : 1);
 })().catch((e) => { console.error('SIM-CRASH', e && e.stack || e); process.exit(2); });
+

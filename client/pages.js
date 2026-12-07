@@ -3510,9 +3510,9 @@ PAGES.cloud = () => {
   ${c && edit ? card(`
     <div class="row between"><b>تنظیمات صندوقچه (تغییر)</b></div>
     <div class="small muted" style="margin-top:4px">فقط وقتی لازم است که صندوقچه عوض شود. مقدار خالی = همان مقدار فعلی می‌ماند.</div>
-    ${row('cl-endpoint', 'آدرس سرویس (Endpoint)', c.endpoint, 'https://s3.ir-central1.arvanstorage.ir')}
+    ${row('cl-endpoint', 'آدرس سرویس (Endpoint)', c.endpoint, 'https://s3.us-east-005.backblazeb2.com')}
     ${row('cl-bucket', 'نام صندوقچه (اختیاری — خودکار پیدا می‌شود)', c.bucket, '')}
-    ${row('cl-region', 'منطقه (اختیاری)', c.region, 'ir-central1')}
+    ${row('cl-region', 'منطقه (اختیاری)', c.region, 'us-east-005')}
     ${row('cl-access', 'کلید عمومی (Access Key)', c.accessKey, '')}
     ${row('cl-secret', 'کلید خصوصی (Secret Key)', '', 'کلید خصوصی فعلی می‌ماند', 'password')}
     <div class="small muted" style="margin-top:6px">کلید فقط روی سرور می‌ماند و هرگز به مرورگر/گوشی برنمی‌گردد؛ برای تغییر، مقدار تازه بگذارید. تست اتصال هم فقط از سرور انجام می‌شود.</div>

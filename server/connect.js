@@ -31,9 +31,12 @@ const KIND = 'payesh-connect';
 const SALT = Buffer.from('payesh/connect', 'utf8');
 const INFO = Buffer.from('v1', 'utf8');
 const ITER = 120000;
+/* ردیف ۲۳۹-الف (تصمیم مالک: «رفع موانع و کندی»): پایهٔ دوم (سطل آروان) حذف شد —
+   پروب زنده نشان داد آن مسیر پس از ~۱۰ ثانیه خطا می‌دهد و وقتی دامنه پاسخ ندهد،
+   بازیابی اتصال را همان‌قدر کند می‌کند. دامنهٔ ثابت payeshschool.ir مبنای کشف
+   می‌ماند و با PAYESH_CONNECT_URLS قابل جابه‌جایی است. */
 const DEFAULT_BASES = [
   'https://payeshschool.ir/payesh/pub/',
-  'https://s3.ir-central1.arvanstorage.ir/payesh-madrese/payesh/pub/',
 ];
 
 class ConnectError extends Error {

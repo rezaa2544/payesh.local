@@ -647,6 +647,48 @@ void main() {
         'error',
       );
     });
+
+    test('corrupt object in the bucket: error is shown, never "absent", never overwritten', () async {
+      final bucket = MemBucket();
+      bucket.objects[platformObjectKey('ak-test-1')] = '{not json';
+      final a = Device('rezaa254', bucket: bucket);
+      await _s3().save(a.secure);
+      final db = (await a.api.healthSummary()).body!['database']! as Map;
+      expect(db['state'], 'error');
+      expect('${db['error']}', contains('خراب'));
+      final puts = bucket.puts;
+      await _school(a.api, 'school-corrupt');
+      expect(
+        bucket.puts,
+        puts,
+        reason: 'دادهٔ خراب با حالت محلی بازنویسی نمی‌شود',
+      );
+      expect(bucket.objects[platformObjectKey('ak-test-1')], '{not json');
+    });
+
+    test(
+      'valid envelope, wrong decrypted content: error, not overwritten',
+      () async {
+        final bucket = MemBucket();
+        bucket.objects[platformObjectKey('ak-test-1')] = jsonEncode(
+          await sealBox(
+            secret: 'sk-test-0123456789',
+            salt: platformStateSalt,
+            kind: platformStateKind,
+            rev: 7,
+            plaintext: '"just a string"',
+          ),
+        );
+        final a = Device('rezaa254', bucket: bucket);
+        await _s3().save(a.secure);
+        final db = (await a.api.healthSummary()).body!['database']! as Map;
+        expect(db['state'], 'error');
+        expect('${db['error']}', contains('معتبر نیست'));
+        final puts = bucket.puts;
+        await _school(a.api, 'school-badclear');
+        expect(bucket.puts, puts, reason: 'محتوای نامعتبر بازنویسی نمی‌شود');
+      },
+    );
   });
 
   test(

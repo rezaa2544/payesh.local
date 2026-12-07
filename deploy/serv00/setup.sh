@@ -108,7 +108,7 @@ say "list   https://$DOMAIN/payesh/pub/school-servers.json → ${CODE2:-none}"
 
 # ── 7. what this box allows (reported, not assumed) ──
 "$NODE" -e "const s=require('net').createServer();s.on('error',e=>{console.log('payesh-setup: CHECK loopback ports for hosted schools: FAIL '+e.code)});s.listen(0,'127.0.0.1',()=>{console.log('payesh-setup: CHECK loopback ports for hosted schools: ok');s.close()})" || true
-ST=$(curl -s -m 20 -o /dev/null -w '%{http_code}' https://s3.ir-central1.arvanstorage.ir/ 2>/dev/null || true)
+ST=$(curl -s -m 20 -o /dev/null -w '%{http_code}' https://s3.us-east-005.backblazeb2.com/ 2>/dev/null || true)
 say "CHECK database storage reachable from here: ${ST:-none} (any 2xx/4xx = reachable)"
 say "DNS: point app.payeshschool.ir (A record) to ${IP:-<see: devil vhost list public>}"
 if [ "$CODE" = "200" ]; then say "PAYESH-SETUP-OK $VER $DOMAIN"; else say "PAYESH-SETUP-UNHEALTHY $VER $DOMAIN (see ~/domains/$DOMAIN/logs/error.log)"; exit 5; fi

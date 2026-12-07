@@ -14,8 +14,8 @@
    ═══════════════════════════════════════════════════════════════════ */
 
 const DEFAULTS = {
-  endpoint: 'https://s3.ir-central1.arvanstorage.ir',
-  region: 'ir-central1',
+  endpoint: 'https://s3.us-east-005.backblazeb2.com',
+  region: 'us-east-005',
   bucket: '',                                            /* اگر خالی باشد، خودِ سرور صندوقچه را پیدا می‌کند */
   prefix: 'payesh/',
   pathStyle: true,
@@ -31,7 +31,7 @@ function envKeys(env) {
 }
 
 /* ردیف ۱۷۳ (شبیه‌سازی داکر): فرادادهٔ صندوقچه هم از محیط سرور — برای سرور مرکزی (serv00/داکر)
-   که فقط کلید محیطی دارد و دیتابیسش روی نشانی پیش‌فرض آروان نیست. فقط فراداده است (کلید همان
+   که فقط کلید محیطی دارد و دیتابیسش روی نشانی پیش‌فرض بک‌بلیز نیست. فقط فراداده است (کلید همان
    envKeys)؛ نشانی فقط https (یا http روی همین رایانه)، همان قاعدهٔ cloud-control.endpointOk.
    خالی ⇒ همان پیش‌فرض‌های بالا. */
 function envMeta(env) {
@@ -49,8 +49,7 @@ function envMeta(env) {
   if (/^[a-z0-9][a-z0-9.-]{1,61}[a-z0-9]$/.test(bucket)) out.bucket = bucket;
   const region = String(e.PAYESH_S3_REGION || '').trim();
   if (/^[a-z0-9-]{2,40}$/.test(region)) out.region = region;
-  /* نشانی دیگر بی‌ناحیه ⇒ ناحیه از خود نشانی (همان regionFor پنل مالک: آروان ⇒ نام ناحیه، وگرنه
-     us-east-1)؛ نه ناحیهٔ پیش‌فرض آروان — وگرنه امضای سرور و پنل مالک برای یک صندوقچه دو ناحیه داشت */
+  /* نشانی دیگر بی‌ناحیه ⇒ ناحیه از خود نشانی؛ ناحیه پیش‌فرض بک‌بلیز (us-east-005) استفاده می‌شود */
   else if (out.endpoint) out.region = '';
   const prefix = String(e.PAYESH_S3_PREFIX || '').trim();
   if (/^[A-Za-z0-9._-]+\/$/.test(prefix)) out.prefix = prefix;

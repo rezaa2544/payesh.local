@@ -132,11 +132,11 @@ function decryptEnvelope(envelopeBuf, key) {
 /* ── پیکربندی از محیط؛ هیچ کلیدی در کد یا بانک داده نیست ── */
 function replicaConfig(env) {
   const e = env || process.env;
-  const endpoint = String(e.PAYESH_REPLICA_ENDPOINT || 'https://s3.ir-central1.arvanstorage.ir').trim().replace(/\/+$/, '');
+  const endpoint = String(e.PAYESH_REPLICA_ENDPOINT || 'https://s3.us-east-005.backblazeb2.com').trim().replace(/\/+$/, '');
   const bucket = String(e.PAYESH_REPLICA_BUCKET || '').trim();
   const accessKey = String(e.PAYESH_REPLICA_ACCESS_KEY || '').trim();
   const secret = String(e.PAYESH_REPLICA_SECRET || '').trim();
-  const region = String(e.PAYESH_REPLICA_REGION || 'ir-central1').trim();
+  const region = String(e.PAYESH_REPLICA_REGION || 'us-east-005').trim();
   const prefix = String(e.PAYESH_REPLICA_PREFIX || 'payesh/replica/').replace(/^\/+/, '').replace(/\/?$/, '/');
   const missing = [];
   if (!bucket) missing.push('PAYESH_REPLICA_BUCKET');
@@ -268,3 +268,4 @@ module.exports = {
   pushLatest, downloadLatest, exportKey,
   setFetch: (fn) => s3.setFetch(fn),
 };
+
