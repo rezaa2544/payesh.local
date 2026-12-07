@@ -78,13 +78,25 @@ List<Uri> s3EndpointAlternates(Uri endpoint) {
   if (m != null) {
     final region = m.group(1)!;
     // برای بک‌بلیز، فقط از ناحیه اصلی استفاده می‌کنیم (بدون alias)
-    return [Uri(scheme: endpoint.scheme, host: 's3.$region.backblazeb2.com', port: endpoint.hasPort ? endpoint.port : null)];
+    return [
+      Uri(
+        scheme: endpoint.scheme,
+        host: 's3.$region.backblazeb2.com',
+        port: endpoint.hasPort ? endpoint.port : null,
+      ),
+    ];
   }
   final m2 = RegExp(r'^s3\.([a-z0-9-]+)\.amazonaws\.com$')
       .firstMatch(endpoint.host);
   if (m2 != null) {
     final region = m2.group(1)!;
-    return [Uri(scheme: endpoint.scheme, host: 's3.$region.amazonaws.com', port: endpoint.hasPort ? endpoint.port : null)];
+    return [
+      Uri(
+        scheme: endpoint.scheme,
+        host: 's3.$region.amazonaws.com',
+        port: endpoint.hasPort ? endpoint.port : null,
+      ),
+    ];
   }
   // قدیمی: آروان (برای سازگاری با تنظیمات قبلی)
   final m3 = RegExp(r'^s3\.([a-z0-9-]+)\.arvanstorage\.(ir|com)$')
@@ -104,9 +116,23 @@ List<Uri> s3EndpointAlternates(Uri endpoint) {
     port: endpoint.hasPort ? endpoint.port : null,
   );
   return [
-    Uri(scheme: endpoint.scheme, host: 's3.$region.arvanstorage.$other', port: endpoint.hasPort ? endpoint.port : null),
-    if (alias != null) Uri(scheme: endpoint.scheme, host: 's3.$alias.arvanstorage.$tld', port: endpoint.hasPort ? endpoint.port : null),
-    if (alias != null) Uri(scheme: endpoint.scheme, host: 's3.$alias.arvanstorage.$other', port: endpoint.hasPort ? endpoint.port : null),
+    Uri(
+      scheme: endpoint.scheme,
+      host: 's3.$region.arvanstorage.$other',
+      port: endpoint.hasPort ? endpoint.port : null,
+    ),
+    if (alias != null)
+      Uri(
+        scheme: endpoint.scheme,
+        host: 's3.$alias.arvanstorage.$tld',
+        port: endpoint.hasPort ? endpoint.port : null,
+      ),
+    if (alias != null)
+      Uri(
+        scheme: endpoint.scheme,
+        host: 's3.$alias.arvanstorage.$other',
+        port: endpoint.hasPort ? endpoint.port : null,
+      ),
   ];
 }
 
