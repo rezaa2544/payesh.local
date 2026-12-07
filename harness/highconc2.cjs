@@ -26,7 +26,12 @@ if(process.env.DRIVER_SLICE){
     const fixture=await control('/fixture');
     const base=slice.profile.startsWith('staff')?fixture.staff:[...fixture.staff,...fixture.students,...fixture.parents];
     let fraction=slice.profile==='all-100pct'?1:.2;
-    let selected=base.filter((_,i)=>i<45?slice.profile.startsWith('staff')?i<Math.ceil(45*fraction):true:(i%5===0));
+    /* هم‌ترازی با اصلی: معیارِ «کلِ ثابت» + برش به همان سهم — وگرنه نگاشت
+       ix→(مدرسه،کاربر) در کارگر با اصلی نمی‌خواند و بار روی مدرسهٔ اول می‌ریزد. */
+    const want=+(process.env.CLIENTS_TOTAL||0);
+    if(want)fraction=Math.min(1,want/(slice.n*base.length));
+    const cand=base.filter((_,i)=>i<45?slice.profile.startsWith('staff')?i<Math.ceil(45*fraction):true:(i%5===0));
+    let selected=cand.slice(0,Math.max(1,Math.round(fraction*base.length)));
     const users=[];for(let ix=slice.sliceStart;ix<slice.sliceStart+slice.count;ix++){const s=Math.floor(ix/selected.length),i=ix%selected.length;users.push({s,u:selected[i],since:new Date().toISOString(),cursorId:'',next:performance.now()+300000});}
     let stop=false,pending=0,tasks=new Set(),streams=[],lats={},latsT={};const record=(name,r)=>{(lats[name]??=[]).push(r.ms);(latsT[name]??=[]).push(performance.now()-t0);rec.statuses[r.status]=(rec.statuses[r.status]||0)+1;rec.up+=r.up;rec.down+=r.bytes;if(![200,304].includes(r.status)||r.j?.ok===false)rec.errors[name+':'+r.status+':'+(r.j?.error||r.error||'')]=(rec.errors[name+':'+r.status+':'+(r.j?.error||r.error||'')]||0)+1;if(r.j?.rejected?.length)rec.errors['rejected_ops']=(rec.errors.rejected_ops||0)+r.j.rejected.length;};
     function task(fn){if(stop)return;rec.scheduled++;if(pending>=2048){rec.dropped++;return;}pending++;rec.max_inflight=Math.max(rec.max_inflight,pending);let p=fn().catch(e=>{rec.errors.exception=(rec.errors.exception||0)+1}).finally(()=>{pending--;tasks.delete(p)});tasks.add(p);}
@@ -65,7 +70,12 @@ async function phase(n,profile,{secs=35,rtt=80,mbps=100}={}){
   const before=await control('/stats'),fixture=await control('/fixture');
   const base=profile.startsWith('staff')?fixture.staff:[...fixture.staff,...fixture.students,...fixture.parents];
   let fraction=profile==='all-100pct'?1:.2;
-  let selected=base.filter((_,i)=>i<45?profile.startsWith('staff')?i<Math.ceil(45*fraction):true:(i%5===0));
+  /* معیار واقع‌گرایانه (تصمیم مالک ۲۰۲۶-۱۲-۰۷): کلاینتِ هم‌زمانِ «کل» ثابت —
+     سهم هر مدرسه با تعداد مدارس کوچک می‌شود (مثلاً ۵۱۲ کل روی ۴ و ۸ مدرسه). */
+  const want=+(process.env.CLIENTS_TOTAL||0);
+  if(want)fraction=Math.min(1,want/(n*base.length));
+  const cand=base.filter((_,i)=>i<45?profile.startsWith('staff')?i<Math.ceil(45*fraction):true:(i%5===0));
+  let selected=cand.slice(0,Math.max(1,Math.round(fraction*base.length)));
   const users=[];for(let s=0;s<n;s++)for(let i=0;i<selected.length;i++)users.push({s,u:selected[i],since:new Date().toISOString(),cursorId:'',next:performance.now()+300000});
   const writerCount=n*(10000/15000);const writerEveryMs=Math.max(250,10000/writerCount)*W;
   const per=Math.ceil(users.length/W);
