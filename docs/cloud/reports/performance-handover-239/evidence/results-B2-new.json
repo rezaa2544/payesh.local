@@ -1,0 +1,226 @@
+{
+  "method": "v5 distributed-driver + multi-process TLS relay; same product HTTP+SQLite school processes; no cloud services or production data",
+  "results": [
+    {
+      "kind": "activity",
+      "n": 4,
+      "profile": "all-live",
+      "secs": 60,
+      "rtt": 80,
+      "mbps": 100,
+      "driver_workers": 2,
+      "relay_ports": [
+        8443,
+        8444,
+        8445,
+        8446
+      ],
+      "started": "2026-12-07T04:43:20.488Z",
+      "actual_ms": 60056.819573,
+      "statuses": {
+        "200": 2048
+      },
+      "errors": {},
+      "lat": {
+        "delta_pull": {
+          "count": 2040,
+          "p50": 3170.88,
+          "p95": 9008.51,
+          "p99": 9769.59,
+          "max": 10368.95
+        },
+        "push_batch": {
+          "count": 8,
+          "p50": 776.73,
+          "p95": 9082.41,
+          "p99": 9082.41,
+          "max": 9082.41
+        }
+      },
+      "sse": {
+        "wanted": 1020,
+        "opened": 1020,
+        "rejected": 0,
+        "changes": 2040,
+        "disconnects": 0
+      },
+      "up": 970188,
+      "down": 1596836,
+      "ops_applied": 236,
+      "ops_expected": 236,
+      "coalesced_reads": 0,
+      "scheduled": 2048,
+      "dropped": 0,
+      "max_inflight": 502,
+      "active_clients": 1020,
+      "registered_users": 4380,
+      "server_cpu_cores": 0.5140132331262902,
+      "server_rss_max": 429953024,
+      "driver_cpu_cores": 0.000610262880385072,
+      "cgroup_after": {
+        "memory.current": "511168512\n",
+        "memory.peak": "535498752\n",
+        "memory.events": "low 0\nhigh 0\nmax 0\noom 0\noom_kill 0\noom_group_kill 0\n",
+        "memory.stat": "anon 478814208\nfile 131072\nkernel 28692480\nkernel_stack 1032192\npagetables 14491648\nsec_pagetables 0\npercpu 4840\nsock 2605056\nvmalloc 12288\nshmem 0\nfile_mapped 131072\nfile_dirty 0\nfile_writeback 0\nswapcached 0\nanon_thp 0\nfile_thp 0\nshmem_thp 0\ninactive_anon 478560256\nactive_anon 36864\ninactive_file 131072\nactive_file 0\nunevictable 0\nslab_reclaimable 3124072\nslab_unreclaimable 9974288\nslab 13098360\nworkingset_refault_anon 0\nworkingset_refault_file 0\nworkingset_activate_anon 0\nworkingset_activate_file 0\nworkingset_restore_anon 0\nworkingset_restore_file 0\nworkingset_nodereclaim 0\npgdemote_kswapd 0\npgdemote_direct 0\npgdemote_khugepaged 0\npgdemote_proactive 0\npgscan 0\npgsteal 0\npswpin 0\npswpout 0\npgscan_kswapd 0\npgscan_direct 0\npgscan_khugepaged 0\npgscan_proactive 0\npgsteal_kswapd 0\npgsteal_direct 0\npgsteal_khugepaged 0\npgsteal_proactive 0\npgfault 194221\npgmajfault 8\npgrefill 0\npgactivate 0\npgdeactivate 0\npglazyfree 0\npglazyfreed 0\nswpin_zero 0\nswpout_zero 0\nthp_fault_alloc 0\nthp_collapse_alloc 0\nthp_swpout 0\nthp_swpout_fallback 0\n",
+        "cpu.stat": "usage_usec 73851730\nuser_usec 54830300\nsystem_usec 19021430\nnice_usec 0\nnr_periods 857\nnr_throttled 146\nthrottled_usec 33382289\nnr_bursts 0\nburst_usec 0\n",
+        "cpu.max": "200000 100000\n"
+      },
+      "disk": {
+        "bytes": 183225568
+      },
+      "slice_debug": [
+        {
+          "worker": 0,
+          "clients": 510,
+          "sse": {
+            "wanted": 510,
+            "opened": 510,
+            "rejected": 0,
+            "changes": 1020,
+            "disconnects": 0
+          },
+          "firstChunks": [
+            "0:retry: 10000|",
+            "0:event: hello|data: {\"seq\":1,\"at\":\"2026-12-07T04:43:06.888Z\",",
+            "0:retry: 10000|"
+          ],
+          "errors": {}
+        },
+        {
+          "worker": 1,
+          "clients": 510,
+          "sse": {
+            "wanted": 510,
+            "opened": 510,
+            "rejected": 0,
+            "changes": 1020,
+            "disconnects": 0
+          },
+          "firstChunks": [
+            "2:retry: 10000|",
+            "2:event: hello|data: {\"seq\":1,\"at\":\"2026-12-07T04:43:15.094Z\",",
+            "2:retry: 10000|"
+          ],
+          "errors": {}
+        }
+      ],
+      "success": false
+    },
+    {
+      "kind": "activity",
+      "n": 8,
+      "profile": "all-live",
+      "secs": 60,
+      "rtt": 80,
+      "mbps": 100,
+      "driver_workers": 2,
+      "relay_ports": [
+        8443,
+        8444,
+        8445,
+        8446
+      ],
+      "started": "2026-12-07T04:44:43.891Z",
+      "actual_ms": 71610.495203,
+      "statuses": {
+        "0": 1543,
+        "200": 1533
+      },
+      "errors": {
+        "push_batch:0:timeout": 8,
+        "delta_pull:0:read ECONNRESET": 4,
+        "delta_pull:0:timeout": 1531
+      },
+      "lat": {
+        "delta_pull": {
+          "count": 3060,
+          "p50": 16130,
+          "p95": 26242.65,
+          "p99": 27274.5,
+          "max": 27635.79
+        },
+        "push_batch": {
+          "count": 16,
+          "p50": 15002.13,
+          "p95": 18929.43,
+          "p99": 18929.43,
+          "max": 18929.43
+        }
+      },
+      "sse": {
+        "wanted": 2040,
+        "opened": 2040,
+        "rejected": 0,
+        "changes": 3060,
+        "disconnects": 0
+      },
+      "up": 787026,
+      "down": 1681489,
+      "ops_applied": 238,
+      "ops_expected": 472,
+      "coalesced_reads": 319,
+      "scheduled": 3076,
+      "dropped": 0,
+      "max_inflight": 961,
+      "active_clients": 2040,
+      "registered_users": 8760,
+      "server_cpu_cores": 1.1799946329160425,
+      "server_rss_max": 855339008,
+      "driver_cpu_cores": 0.0004647326596222825,
+      "cgroup_after": {
+        "memory.current": "893505536\n",
+        "memory.peak": "914882560\n",
+        "memory.events": "low 0\nhigh 0\nmax 0\noom 0\noom_kill 0\noom_group_kill 0\n",
+        "memory.stat": "anon 857899008\nfile 262144\nkernel 33914880\nkernel_stack 1490944\npagetables 25645056\nsec_pagetables 0\npercpu 5480\nsock 0\nvmalloc 12288\nshmem 0\nfile_mapped 262144\nfile_dirty 0\nfile_writeback 0\nswapcached 0\nanon_thp 0\nfile_thp 0\nshmem_thp 0\ninactive_anon 857800704\nactive_anon 53248\ninactive_file 262144\nactive_file 0\nunevictable 0\nslab_reclaimable 1176528\nslab_unreclaimable 5518040\nslab 6694568\nworkingset_refault_anon 0\nworkingset_refault_file 0\nworkingset_activate_anon 0\nworkingset_activate_file 0\nworkingset_restore_anon 0\nworkingset_restore_file 0\nworkingset_nodereclaim 0\npgdemote_kswapd 0\npgdemote_direct 0\npgdemote_khugepaged 0\npgdemote_proactive 0\npgscan 0\npgsteal 0\npswpin 0\npswpout 0\npgscan_kswapd 0\npgscan_direct 0\npgscan_khugepaged 0\npgscan_proactive 0\npgsteal_kswapd 0\npgsteal_direct 0\npgsteal_khugepaged 0\npgsteal_proactive 0\npgfault 396204\npgmajfault 16\npgrefill 0\npgactivate 0\npgdeactivate 0\npglazyfree 0\npglazyfreed 0\nswpin_zero 0\nswpout_zero 0\nthp_fault_alloc 0\nthp_collapse_alloc 0\nthp_swpout 0\nthp_swpout_fallback 0\n",
+        "cpu.stat": "usage_usec 231331499\nuser_usec 160351218\nsystem_usec 70980280\nnice_usec 0\nnr_periods 1814\nnr_throttled 894\nthrottled_usec 263868405\nnr_bursts 0\nburst_usec 0\n",
+        "cpu.max": "200000 100000\n"
+      },
+      "disk": {
+        "bytes": 366163504
+      },
+      "slice_debug": [
+        {
+          "worker": 0,
+          "clients": 1020,
+          "sse": {
+            "wanted": 1020,
+            "opened": 1020,
+            "rejected": 0,
+            "changes": 2040,
+            "disconnects": 0
+          },
+          "firstChunks": [
+            "0:retry: 10000|",
+            "0:event: hello|data: {\"seq\":3,\"at\":\"2026-12-07T04:43:55.376Z\",",
+            "0:retry: 10000|"
+          ],
+          "errors": {
+            "push_batch:0:timeout": 8,
+            "delta_pull:0:read ECONNRESET": 4,
+            "delta_pull:0:timeout": 897
+          }
+        },
+        {
+          "worker": 1,
+          "clients": 1020,
+          "sse": {
+            "wanted": 1020,
+            "opened": 1020,
+            "rejected": 0,
+            "changes": 1020,
+            "disconnects": 0
+          },
+          "firstChunks": [
+            "4:retry: 10000|",
+            "4:event: hello|data: {\"seq\":1,\"at\":\"2026-12-07T04:44:30.856Z\",",
+            "4:retry: 10000|"
+          ],
+          "errors": {
+            "delta_pull:0:timeout": 634
+          }
+        }
+      ],
+      "success": false
+    }
+  ]
+}
