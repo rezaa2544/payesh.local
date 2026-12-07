@@ -43,7 +43,8 @@ env:
   # CEF 109.1.18 (Chromium 109.0.5414.120) windows32 minimal — the last Chromium for Windows 7
   CEF_NAME: 'cef_binary_109.1.18+gf1c41e4+chromium-109.0.5414.120_windows32_minimal'
   CEF_SHA1: '57fbd7b4506b4f9f784f35460a010a2e787ef7bc'
-  SERVERS_URL: 'https://s3.ir-central1.arvanstorage.ir/payesh-madrese/payesh/pub/school-servers.json'
+  # ردیف ۲۳۹-الف: آدرس سطل آروان حذف شد (پروب زنده: خطای ~۱۰ثانیه) — کشف خودکار وب۳۲ روی
+  # دامنهٔ ثابت payeshschool.ir + آینهٔ گیت‌هاب + سرور مرکزی می‌ماند (پیش‌فرض‌های کد).
 
 jobs:
   web:
@@ -100,7 +101,7 @@ jobs:
           # شمارهٔ ساخت = ۱۰۰۰۰ + شمارهٔ اجرا (قانون شمارهٔ ساخت مشترک — بالاتر از هر مانیفست زنده)
           WB=$((10000 + ${{ github.run_number }}))
           (cd apps/payesh/app && flutter build web $FLAGS --build-name=$PKG \
-            --dart-define=PAYESH_APP_BUILD=$WB --dart-define=PAYESH_SERVERS_URL=$SERVERS_URL)
+            --dart-define=PAYESH_APP_BUILD=$WB)
           (cd apps/payesh/owner && flutter build web $FLAGS --build-name=$PKG \
             --dart-define=PAYESH_OWNER_BUILD=$WB)
           # نسخهٔ هر دو وب در web/version.json (دروازه آن را با package.json ریشه می‌سنجد)

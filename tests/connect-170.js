@@ -95,7 +95,8 @@ function bundleFor(login, password, rev = 1763800000000, cfg = CFG) {
     const r = await connect.fetchBundle('school', 'rezaa170', { fetcher: net.fetcher, env: {} });
     assert.strictEqual(r.base, moved);
     assert.strictEqual(net.asked[0], DOMAIN + rel, 'the domain is asked first');
-    assert.deepStrictEqual(connect.basesFrom({}), [DOMAIN, BUCKET]);
+    /* ردیف ۲۳۹-الف: پایهٔ پیش‌فرض فقط دامنهٔ ثابت است — سطل آروان (خطای ~۱۰ثانیه) حذف شد */
+    assert.deepStrictEqual(connect.basesFrom({}), [DOMAIN]);
     assert.deepStrictEqual(connect.basesFrom({ PAYESH_CONNECT_URLS: 'https://a.example/x/, http://evil.example/y/' }), ['https://a.example/x/']);
   });
 
@@ -103,7 +104,8 @@ function bundleFor(login, password, rev = 1763800000000, cfg = CFG) {
     connect._reset();
     const st = newStore();
     assert.strictEqual(s3mem.saved(st), null);
-    const net = fakeNet({ [BUCKET + connect.bundlePath('school', '09120001701')]: bundleFor('09120001701', '0012345679') });
+    /* ردیف ۲۳۹-الف: پایهٔ پیش‌فرض فقط دامنه است، پس بسته روی دامنه گذاشته می‌شود */
+    const net = fakeNet({ [DOMAIN + connect.bundlePath('school', '09120001701')]: bundleFor('09120001701', '0012345679') });
     const r = await connect.bootstrapFromLogin(st, '۰۹۱۲۰۰۰۱۷۰۱', '0012345679', { fetcher: net.fetcher, env: {} });
     assert.strictEqual(r.state, 'ok', JSON.stringify(r));
     const saved = s3mem.saved(st);
