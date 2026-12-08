@@ -1,0 +1,196 @@
+=== پایلوت پایش‌لوکال — شواهد خام صف/رسید/قفل (تولید: 2026-12-08T12:23:48.359Z) ===
+SHA: b43425f587c3aeab7b7b9357a3608d4273f1a2b6
+شاخه: pilot/hardening
+Node: v24.21.0 — OS: Windows_NT 10.0.22631
+
+──────────────────────────────────────────────────
+[آزمون صف پایلوت + قفل اجاره‌ای] فرمان: node --experimental-sqlite tests/outbox-pilot.js
+کد خروج: 0
+خروجی خام:
+ok   S1 دو submit هم‌زمان یک دستگاه: هیچ ثبتی گم نمی‌شود
+ok   S2 پاکت ناخوانای موجود: submit آن را «خالی» فرض و رونویسی نمی‌کند
+ok   S3 بیش از سقف: همه در چند پاکت؛ هیچ حذف خاموشی نیست
+ok   S5 تکرار UID با محتوای متفاوت: رد صریح uid_payload_mismatch
+ok   S6 تکرار UID با محتوای همان: رسید duplicate بدون اثر تازه
+ok   D1 خطای خواندن نشان done: سرور دوم دوباره اعمال نمی‌کند (fail-closed)
+ok   D2 فایل JSON خراب در pending: قرنطینه و دیداری، نه skip خاموش
+ok   D3 شکست markDone: فایل pending می‌ماند و اعلام می‌شود
+ok   D4 کاربر غیرفعال: قرنطینه، نه حذف خاموش
+ok   D5 drain دوبارهٔ همان پاکت پس از اعمال: بدون اثر مضاعف
+ok   L1 نویسندهٔ دوم با اجارهٔ تازهٔ دیگری: مردود not_leader
+ok   L2 اجارهٔ کهنه: قابل گرفتن است
+ok   L3 از دست رفتن اجاره در میانهٔ drain: توقف فوری fail-closed
+ok   L4 انتشار تجمیعی بدون اجارهٔ معتبر: مردود است
+ok   L5 اقتصاد ردیف ۱۹۸ برای خودِ قفل: دور دوم drain همان سرور ⇒ صفر نوشتن leader
+OUTBOX-PILOT-OK checks=15
+
+──────────────────────────────────────────────────
+[آزمون هزینهٔ صندوقچه (۲۱۲)] فرمان: node --experimental-sqlite tests/outbox-batch-212.js
+کد خروج: 0
+خروجی خام:
+ok   OB212-01 یک همگام‌سازی ۳۰ ردیفی ⇒ یک PUT (پاکت امضاشدهٔ v2، نه ۳۰ فایل بی‌امضا)
+ok   OB212-02 drain همان سرور: ثبت‌های خودش ⇒ بی نشان done/ و بی قرنطینه؛ هزینهٔ قفل نویسندهٔ یکتا (پایلوت) ثابت است
+ok   OB212-03 هزینه: قدیم ۴ درخواست به ازای هر ردیف ⇒ حالا سقف ثابت (≥۱۲ برابر کمتر)
+ok   OB212-04 سرور جایگزین (بازیابی از پشتیبان، همان کلید امضا): ثبت‌های نرسیده را اعمال می‌کند و done/ می‌گذارد
+ok   OB212-05 همگام‌سازی بزرگ ⇒ چند پاکت (سقف ۲۰۰ ردیف/پاکت)؛ ردیف بزرگ‌تر از ۳۲KB کنار می‌رود
+ok   OB212-06 امنیت دست‌نخورده: فایل بی‌امضای قدیمی/جعلی همچنان قرنطینه می‌شود؛ نقش غیرکادر آینه نمی‌کند
+OUTBOX-BATCH-212-OK checks=6
+
+──────────────────────────────────────────────────
+[اقتصاد ردیف ۱۹۸] فرمان: node --experimental-sqlite tests/storage-198.js
+کد خروج: 0
+خروجی خام:
+ok   ST198-01 خلاصهٔ دانش‌آموز (outbox/state): بی‌تغییر ⇒ نوشته نمی‌شود، حتی با «at» تازه
+ok   ST198-02 اثر انگشت‌ها ماندگارند: راه‌اندازی دوبارهٔ سرور ⇒ auth/ و data/ از نو نوشته نمی‌شوند
+ok   ST198-03 رسید مدرسه (schools/ack): بی‌تغییر فقط هر ۲ دقیقه (ردیف ۲۱۶)؛ تغییر یا «force» ⇒ همان دم
+ok   ST198-04 پنل مالک «سرور وصل» را با پنجرهٔ یگانهٔ schoolPresenceWindow نشان می‌دهد (ردیف ۲۱۶)
+ok   ST198-05 پشتیبان مالک: updates/ بیرون؛ دیتابیس روزی یک بار؛ ETag ماندگار
+STORAGE-198 passed=5/5
+
+──────────────────────────────────────────────────
+[سازگاری outbox-40] فرمان: node --experimental-sqlite tests/outbox-40.js
+کد خروج: 0
+خروجی خام:
+PASS  OB-01  باز شدن صندوقچه با object store عملیات و ایندکس‌های state/seq  → stores=meta,ops indexes=state,seq capacity=5000
+PASS  OB-02  ماندگاری: عملیات پس از بستن/بازکردن (restart برنامه) با همان کلید می‌ماند  → ops_after_restart=1 key=fixed-key-ob…
+PASS  OB-03  افزودن تکراری با همان کلید، عملیات دوم نمی‌سازد (idempotent enqueue)  → count=1 duplicate=true
+PASS  OB-04  سقف صف: عملیات اضافه صریحاً رد می‌شود و هیچ عملیات قبلی حذف نمی‌شود  → capacity=5 used=5 rejected=queue_full oldest_kept=true
+PASS  OB-05  برداشت دسته با اجاره: دو برداشت هم‌زمان یک عملیات را دوباره نمی‌دهد  → claimed=3 second_tab=0 lease_ms=60000
+PASS  OB-06  crash وسط ارسال: بعد از restart همان عملیات با همان کلید دوباره قابل برداشت است  → lease_blocked=true recovered=1 same_key=true
+PASS  OB-07  شکست ارسال: عقب‌نشینی نمایی و پذیرش دوباره در زمان درست  → attempts=1 next_at=+803ms (بازهٔ jitter 500..1000)
+PASS  OB-08  پس از سقف تلاش: عملیات blocked می‌شود و **حذف نمی‌شود**  → attempts=3 state=blocked kept=true
+PASS  OB-09  تلاش دستی برای عملیات blocked → دوباره pending و ارسال موفق  → blocked→retry→applied=1 queue=0
+PASS  OB-10  ارسال کامل روی سرور واقعی: ۴۰ عملیات اعمال و صف خالی می‌شود  → batches=1 applied=40 server_rows=+40 send_ms=27
+PASS  OB-11  اعمال دقیقاً یک‌بار: ارسال دوبارهٔ همان دسته پس از crash، ردیف تکراری نمی‌سازد  → first=5 resent=5 server_rows=+5 duplicates_ignored=5 queue=0
+PASS  OB-12  قطعی شبکه: هیچ عملیاتی گم نمی‌شود و همه برای تلاش بعدی می‌مانند  → enqueued=100 kept=100 failed_batches=1 retry_scheduled=true
+PASS  OB-13  ردی که سرور رد می‌کند: از صف خارج می‌شود ولی در فهرست بررسی ثبت می‌گردد (بدون حذف خاموش)  → rejected=1 review_recorded=1 queue=0
+PASS  OB-14  تعارض: عملیات از صف خارج و در فهرست تصمیم‌گیری ثبت می‌شود  → conflicts=1 review=1 queue=0
+PASS  OB-15  سیم‌کشی واقعی در برنامه: صندوقچه در app.js و index.html وصل است و حذف خاموش حذف شده  → no_silent_truncation=true wiring=6/6 script_tag=true
+
+OB checks=15 pass=15 fail=0
+OUTBOX-40-OK
+
+──────────────────────────────────────────────────
+[آشوب ۴۷] فرمان: node --experimental-sqlite tests/chaos-47.js
+کد خروج: 0
+خروجی خام:
+پایش-لوکال — آزمون آشوب همگام‌سازی (ردیف ۴۷)
+
+PASS  CH-01  مسیر پایه: دستهٔ ۱۰ عملیاتی از صندوقچه به سرور واقعی، بدون خطا  → applied=10 data_loss=0 duplicate=0 cross_tenant=0 rows=10  (64ms)
+PASS  CH-02  قطع شبکه پیش از ارسال: هیچ op گم نمی‌شود و هیچ نوشتنی رخ نمی‌دهد  → stopped=network pending=10 server_rows=0 cut=1  (15ms)
+PASS  CH-03  بازگشت شبکه و ارسال دوبارهٔ همان صندوقچه: هر op دقیقاً یک‌بار  → replayed_after_restore=10 data_loss=0 duplicate=0 cross_tenant=0 rows=20  (29ms)
+PASS  CH-04  قطع وسط پاسخ پس از اعمال سرور: دستگاه خطا می‌بیند، replay تکرار نمی‌سازد  → server_applied_before_cut=10 queue_kept=10 data_loss=0 duplicate=0 cross_tenant=0 rows=30  (47ms)
+PASS  CH-05  crash سرور درست وسط push: بازگشت فرایند و replay بدون دادهٔ گم‌شده/تکراری  → server_restarts=2 data_loss=0 duplicate=0 cross_tenant=0 rows=40  (514ms)
+PASS  CH-06  تکرار همان دسته با همان idempotency_key: پاسخ replay و صفر نوشتن تازه  → rows_before=45 rows_after=45 replayed=true  (42ms)
+PASS  CH-07  همان uid با کلید تازه (replay بدون idempotency): سرور duplicate می‌دهد نه نوشتن دوم  → duplicate_marked=true version_stable=1  (24ms)
+PASS  CH-08  رخداد خارج از ترتیب: op کهنه مقدار جدیدتر را بازنویسی نمی‌کند  → kept=late stale_op=conflict version=2  (41ms)
+PASS  CH-09  تغییر ساعت دستگاه: برنده با زمان سرور تعیین می‌شود، نه at کلاینت  → winner=last_received clock_ignored=true  (51ms)
+PASS  CH-10  قطع وسط درخواست: دستهٔ نیمه‌رسیده نه گم می‌شود نه دوباره نوشته  → cut_bytes=300 data_loss=0 duplicate=0 cross_tenant=0 rows=58  (36ms)
+PASS  CH-11  blackhole (اتصال بی‌پاسخ): مهلت کلاینت، صف سالم، سپس دقیقاً یک‌بار  → blackholed=1 data_loss=0 duplicate=0 cross_tenant=0 rows=64  (635ms)
+PASS  CH-12  بستن ناگهانی برنامه وسط ارسال: lease بازیابی و ارسال دوباره بدون تکرار  → recovered=8 data_loss=0 duplicate=0 cross_tenant=0 rows=72  (40ms)
+PASS  CH-13  نشت متقاطع مستأجر: school_id/tenant_id کلاینتی پذیرفته نمی‌شود  → client_tenant_fields_stripped=true  (22ms)
+PASS  CH-14  طوفان آشوب: ۵ دور × ۴۰ op با خطای تصادفی واقعی، بدون گم‌شدن/تکرار  → ops=200 data_loss=0 duplicate=0 cross_tenant=0 rows=273  (781ms)
+PASS  CH-15  کنترل منفی ۱: حذف idempotency در سرور ⇒ duplicate>0 و دروازه قرمز می‌شود  → injected duplicate=1 ⇒ gate would be RED  (178ms)
+PASS  CH-16  کنترل منفی ۲: حذف مهر مستأجر ⇒ cross_tenant>0 و دروازه قرمز می‌شود  → injected cross_tenant=1 ⇒ gate would be RED  (132ms)
+PASS  CH-17  کنترل منفی ۳: کلاینت بی‌دوام (دورریختن op در خطا) ⇒ data_loss>0 و دروازه قرمز می‌شود  → injected data_loss=5 ⇒ gate would be RED  (16ms)
+
+CHAOS scenarios=14 data_loss=0 duplicate=0 cross_tenant=0
+CHAOS checks=17 pass=17 fail=0
+CHAOS-47-OK
+
+──────────────────────────────────────────────────
+[تطبیق outbox-71] فرمان: node --experimental-sqlite tests/conformance-outbox-71.js
+کد خروج: 0
+خروجی خام:
+outbox conformance outbox-v1 v1 — web outbox (IndexedDB)
+
+  ✓ enqueue is idempotent on k and the queue is FIFO by seq
+  ✓ full queue refuses the new op and never evicts an old one
+  ✓ claim respects batch limit, lease and backoff windows
+  ✓ exponential backoff capped at maxBackoff; maxAttempts → blocked; retry resets
+  ✓ recover returns expired leases to pending (crash/restart)
+  ✓ drain routes verdicts by uid; no verdict keeps the op queued
+  ✓ drain: conflict acks; network error fails the whole batch and stops
+  ✓ wire format matches Sync v1 push op
+  ✓ row 119: FIFO barrier — a later op never overtakes an earlier op in backoff
+  ✓ row 119: transient failures (offline, timeout, 429, 5xx) never block; capped backoff; a non-transient failure past maxAttempts still blocks
+
+  10 passed, 0 failed (cases=10)
+CONFORMANCE-OUTBOX-WEB-OK
+
+──────────────────────────────────────────────────
+[حسابرسی عملکرد ۲۳۰] فرمان: node --experimental-sqlite tests/performance-audit-230.cjs
+کد خروج: 0
+خروجی خام:
+PASS PA230 کلید درخواست به هویت و دستگاه مقید است
+PASS PA230 استفاده از یک کلید با بدنهٔ دیگر رد می‌شود
+PASS PA230 تکرار UID پس از بازشدن مجدد، نگاشت شناسهٔ قبلی را برمی‌گرداند
+PASS PA230 همان UID با بدنهٔ دیگر: رد صریح uid_payload_mismatch و دادهٔ اول دست‌نخورده (پایلوت)
+PASS PA230 UID هویت دیگر پاسخ او را بازپخش نمی‌کند
+PASS PA230 شکست ذخیرهٔ رسید درخواست، داده و UID را rollback می‌کند
+PASS PA230 حل تعارض در شکست audit هیچ اثر جزئی یا اعلان ندارد
+PASS PA230 SSE مشتری کند را بدون صف نامحدود می‌بندد و slot را آزاد می‌کند
+PASS PA230 مرگ واقعی فرآیند میان رکورد و UID، اثر جزئی نمی‌گذارد
+PASS PA230 صف انتشار در rollback داده rollback می‌شود
+PASS PA230 انتشار پس از restart و قطع mirror بازیابی می‌شود و نام فایل ثابت می‌ماند
+PASS PA230 تغییر مقصد، صف را به مدرسه یا bucket دیگر نمی‌فرستد
+PASS PA230 صف پر، بدون حذف خاموش داده پس‌فشار می‌دهد
+PASS PA230 سیاست مقصد قدیمی: هشدار صریح، سقف پایدار و بازیابی FIFO با بازگشت پیکربندی
+PASS PA230 رسیدِ قدیمیِ sync_log (result=ok بدون ack) بازپخش بدون رکورد تکراری و بدون اختراع شناسه است
+PASS PA230 صف وب، عملیات فاقد ACK را در پاسخ ناقص ۲۰۰ حذف نمی‌کند
+PASS PA230 تعارض وب، نسخهٔ محلی و عملیاتِ بی‌ACK همان رکورد را حفظ می‌کند
+PASS PA230 saveQueue پس از تسویهٔ ذخیره نشانگر حالت را بازنقاشی می‌کند (موفق و ناموفق)
+PASS PA230 پنجرهٔ کهنگی کش اسکوپ: در ۳۰–۱۲۰ثانیه «کهنه» بی‌بازخوانی سرو و بازسازی پس‌زمینه می‌رود؛ پس از ۱۲۰ثانیه مسیر سرد و با تغییر عضویت ابطال فوری
+PASS PA230 ردیف ۲۳۹-هـ: لرزش TTL انقضای دسته‌ای کش اسکوپ را پخش می‌کند — هیچ پنجرهٔ ۱۰ثانیه‌ای توفانِ بازسازی ندارد
+PASS PA230 کش اسکوپ، خواندن تکراری را حذف و تغییر عضویت و SQL خام را فوری می‌بیند
+PASS PA230 اسکوپ داخل تراکنش و rollback، کشِ مجوز را مسموم نمی‌کند
+PASS PA230 مجوز کش‌شده بین دو Store یا Set برگشتی مشترک نمی‌شود
+PASS PA230 تغییر کلاس و نقش و تیک دسترسی همان لحظه اسکوپ را باطل می‌کند
+PASS PA230 خطای هم‌زمان IndexedDB و سهمیه، کپی قبلی صف را پاک نمی‌کند و ذخیره‌شده نمی‌گوید
+PASS PA230 نوشتن‌های صف وب سری و تجمیعی‌اند و پس از commit حالت ذخیره می‌گیرند
+PASS PA230 نشانگر وب در شکست ذخیره یا پیش از commit ادعای ذخیرهٔ محلی ندارد
+PASS PA230 رسید میراثی بدون شناسه: ساخت محلی تثبیت می‌شود (بی‌remap، بی‌حلقه) — قرارداد بازبینی ۲۳۹
+PASS PA230 کلید درخواستِ دو دستگاه از یک کاربر، پاسخ یکدیگر را مصرف نمی‌کند
+PASS PA230 ارسال صف جانبی سری و در هر دور حداکثر هشت فایل است
+PASS PA230 backup و restore واقعی، دادهٔ تازه و UID و audit و صف جانبی را یکجا حفظ می‌کند
+PASS PA230 OCC پیش از مجوز، دادهٔ نقش غیرمجاز را در پاسخ تعارض افشا نمی‌کند
+PASS PA230 ادغام خودکارِ رکورد خارج از کلاس دبیر، از گارد نوشتن عبور نمی‌کند
+PASS PA230 رسید تعارضِ کش‌شده بعد از حذف برنامهٔ دبیر، دادهٔ قبلی را بازپخش نمی‌کند
+PERFORMANCE-AUDIT-230 passed=34 failed=0
+
+──────────────────────────────────────────────────
+[آینهٔ پذیرفته ۲۳۳] فرمان: node --experimental-sqlite tests/mirror-accepted-233.cjs
+کد خروج: 0
+خروجی خام:
+✔ only the exact committed operation is mirrored when rejected op uses its UID (153.4662ms)
+✔ valid leave attachment larger than 32KiB commits and is delivered in signed mirror envelope (168.1762ms)
+✔ new destination progresses without sending old payloads; old payload survives until old config returns (142.1498ms)
+✔ near-limit HTTP sync body is not rejected by mirror wrapper overhead (912.4926ms)
+✔ empty and old-only mirror queues never PUT a missing row on any supported sqlite result shape (128.1733ms)
+ℹ tests 5
+ℹ suites 0
+ℹ pass 5
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 1522.2313
+
+──────────────────────────────────────────────────
+[ایمنی data-service-sums] فرمان: node --experimental-sqlite tests/devops/data-service-sums.test.mjs
+کد خروج: 0
+خروجی خام:
+✔ continuous سه‌گانهٔ سازگار می‌دهد و بازخوانی می‌کند (3.9496ms)
+✔ جهش «upload بدون SHA256SUMS» کنترل را سرخ می‌کند (2.8121ms)
+✔ جهش «تولید جمع‌ها از فایل دیگر» کنترل را سرخ می‌کند (1.0131ms)
+✔ جهش «بازخوانی بدون SHA256SUMS» کنترل را سرخ می‌کند (1.3211ms)
+✔ جهش «حذف کنترل sha256sum -c» کنترل را سرخ می‌کند (1.0114ms)
+✔ جهش «حذف cmp بازخوانی جمع‌ها» کنترل را سرخ می‌کند (0.951ms)
+ℹ tests 6
+ℹ suites 0
+ℹ pass 6
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 34.3748

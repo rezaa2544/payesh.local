@@ -1,0 +1,761 @@
+{
+  "version": "1.3.11",
+  "built_at": "2026-12-08T14:43:46.713Z",
+  "notes": [
+    "استحکام صف ابری مدرسه: هر ارسال گوشی پاکت یکتای خودش را می‌گیرد؛ ارسال هم‌زمان دیگر ثبتی گم نمی‌کند، پاکت خراب قرنطینه و اعلام می‌شود و سقف صف دیگر چیزی را بی‌سروصدا حذف نمی‌کند.",
+    "پیشگیری از تکرار داده: عملیات تکراری با همان شناسه ولی محتوای متفاوت به‌صراحت رد می‌شود و محتوای قبلی دست‌نخورده می‌ماند؛ خطای خواندن نشانِ انجام، هرگز دوباره‌اعمالی نمی‌سازد.",
+    "نویسندهٔ یکتای صندوقچه: انتشار و اعمال صف فقط با اجارهٔ معتبر سرور فعال انجام می‌شود و سرور جایگزین پس از انقضا نقش را می‌گیرد؛ بدون هزینهٔ نوشتن اضافی روی صندوقچهٔ نسخه‌بندی‌شده.",
+    "پنل مالک: بازیابی صریح اتصال صندوقچه با «کلید پیشین» پس از چرخش کلید؛ هیچ مسیر شکستی دیگر داده را بازنویسی نمی‌کند.",
+    "اصلاح اعتبارسنجی کانال دریافت پیوستهٔ داده: checksumها از فایل‌های همان اجرا ساخته، بازخوانی و بایت‌به‌بایت مقایسه می‌شوند."
+  ],
+  "shell": {
+    "android": "1.3.11"
+  },
+  "files": [
+    {
+      "path": "client/app.js",
+      "kind": "client",
+      "sha256": "05e0332e1e42d073ae627ae14cbd1d8edb605323ea79620dd70eb24c71808efd",
+      "size": 296814
+    },
+    {
+      "path": "client/authz.js",
+      "kind": "client",
+      "sha256": "242300455a3e6515cb21cb5a323fd23bbe6030c33bf251583c42a09754c6056c",
+      "size": 9972
+    },
+    {
+      "path": "client/cloud-baked.js",
+      "kind": "client",
+      "sha256": "f6ed4cc625de57d287e9481e8fdca5ec9b84c89866e4f22d68e7e1d9044fd1f9",
+      "size": 599
+    },
+    {
+      "path": "client/diag.js",
+      "kind": "client",
+      "sha256": "69568be2f4a1a0ac62a52901e7cd0924ceff68d80f1b5087b879e436969bec5a",
+      "size": 38418
+    },
+    {
+      "path": "client/discipline-rules.js",
+      "kind": "client",
+      "sha256": "91f8027cc0ec4387178e5c83486c1f46fd1ced2e57852d17f1534f7e69a6fe98",
+      "size": 8121
+    },
+    {
+      "path": "client/engine-web.js",
+      "kind": "client",
+      "sha256": "a16b6927f2aadfed0f91ea8c49e3e9d9fcece8f0800f00b1549e0f1486ab4b62",
+      "size": 10042
+    },
+    {
+      "path": "client/formkit.js",
+      "kind": "client",
+      "sha256": "693ac79d70e8a09e84e2861a5770746639758107a6d86c187343e7aa82d70d7e",
+      "size": 17573
+    },
+    {
+      "path": "client/icons/apple-touch-icon.png",
+      "kind": "client",
+      "sha256": "aff311c44167f09dafa73e4501221445b7df7bb114b8fc399ae0a030cbec59cf",
+      "size": 32187
+    },
+    {
+      "path": "client/icons/favicon-32.png",
+      "kind": "client",
+      "sha256": "327de29f936779ac81af3cdd01526513b41c81f1a9b8b4baca59f26bc0000ff4",
+      "size": 2095
+    },
+    {
+      "path": "client/icons/favicon-64.png",
+      "kind": "client",
+      "sha256": "f912dac91cf9953822da32452cbeee8e2bf8212121861ee25b74cac7cc5b05f9",
+      "size": 5961
+    },
+    {
+      "path": "client/icons/icon-192.png",
+      "kind": "client",
+      "sha256": "c3837f64806a1f92b9b0379eb76c0218917893c96934d0c7bf5752cc8d16e443",
+      "size": 35805
+    },
+    {
+      "path": "client/icons/icon-512.png",
+      "kind": "client",
+      "sha256": "eec91028667f5b96d0301c4f90fbfb005c2d2c6796e95b9958d0d343094deab3",
+      "size": 182588
+    },
+    {
+      "path": "client/icons/logo-mark.png",
+      "kind": "client",
+      "sha256": "36e76c29b4f35226d4f09ae60ae25721d12f62c3a21fbf921e213ad88eddfe50",
+      "size": 83504
+    },
+    {
+      "path": "client/icons/logo.png",
+      "kind": "client",
+      "sha256": "ff2e6746aa44e186e5c01e0bf6f8c1b83ca6d3017e89059b8c42812018ebd3fd",
+      "size": 364145
+    },
+    {
+      "path": "client/import.js",
+      "kind": "client",
+      "sha256": "cc8818db47bbe16781262989e7f4e69375305eff61627028e2b40d25118caae0",
+      "size": 95226
+    },
+    {
+      "path": "client/index.html",
+      "kind": "client",
+      "sha256": "192345b681e27170a4da89f6dfbb57c05f7cb89d35751cca37f3e124b4be0173",
+      "size": 2151
+    },
+    {
+      "path": "client/insights.js",
+      "kind": "client",
+      "sha256": "7f84cedbd1211e92ea62003f3cc9e5a089c5e3407489674865ccfe66f5a140f3",
+      "size": 7829
+    },
+    {
+      "path": "client/install.html",
+      "kind": "client",
+      "sha256": "cb46761e0525912ae4822c0f03612415e6b2e9bb1a7ef947cb8a81988aa32087",
+      "size": 9210
+    },
+    {
+      "path": "client/lib/hash.js",
+      "kind": "client",
+      "sha256": "5b7c5a70d25f50876074f13a7a9b3eda5b7daac2464eb17459edce3747dde645",
+      "size": 6150
+    },
+    {
+      "path": "client/lib/phone.js",
+      "kind": "client",
+      "sha256": "8241a807da5ca3ca4b70c79ca9eef197b0daa93c45d3d49fb1383744a6be9407",
+      "size": 24200
+    },
+    {
+      "path": "client/lib/s3mini.js",
+      "kind": "client",
+      "sha256": "7fa9f640316f6eba2292edbf50100968d6f8b476ccf26657e625ae7c96cfc6e9",
+      "size": 18695
+    },
+    {
+      "path": "client/lib/sigv4.js",
+      "kind": "client",
+      "sha256": "29379ac85eefa3fc14d0c4461ec7ff39c0d68e4e499a432ee4b94bf948292551",
+      "size": 11468
+    },
+    {
+      "path": "client/lib/xlsx.js",
+      "kind": "client",
+      "sha256": "56d8ae5eb6e35658e96c0e9c5cc5ef9162ab954ebb942fb555a2009ef4de9321",
+      "size": 12461
+    },
+    {
+      "path": "client/manifest.webmanifest",
+      "kind": "client",
+      "sha256": "0c501acf49e1faa3c23cee73f746d241a9a31c40874b1df45d294e3c86286981",
+      "size": 1360
+    },
+    {
+      "path": "client/outbox-web.js",
+      "kind": "client",
+      "sha256": "8dfa1d187a9b6f3454e0ab1f98c3dde53a94ecca7bf95f761fdc963d9b2cbe88",
+      "size": 19332
+    },
+    {
+      "path": "client/pages.js",
+      "kind": "client",
+      "sha256": "1779939ea0faf30e559f9a16119b7aa3b881e690f64225713cbf851abedcc540",
+      "size": 366511
+    },
+    {
+      "path": "client/provider-postgrest.js",
+      "kind": "client",
+      "sha256": "a70ae3c157f57c728ddacbba3a5c7596da85db5e332c533f03f8a29736bd0c0b",
+      "size": 10121
+    },
+    {
+      "path": "client/pulse.css",
+      "kind": "client",
+      "sha256": "cdf18091990329dd6db0309c8aaca24519fe7af7594624c0d4d7ef984ff07cc1",
+      "size": 37447
+    },
+    {
+      "path": "client/pulse.js",
+      "kind": "client",
+      "sha256": "11b6c5cdbb4e58df14dd4d16419ce8886f351162f12184dcecc03eb77389d363",
+      "size": 16116
+    },
+    {
+      "path": "client/quicklook.css",
+      "kind": "client",
+      "sha256": "0a6c64447b009912b8785636e5f561c5654ef6a380acf2a8ce63ff6b7e7cb545",
+      "size": 35591
+    },
+    {
+      "path": "client/scan.js",
+      "kind": "client",
+      "sha256": "df61043a4da903383229b37e812ab54eef79ebf4b11998bf5964ed2eb7fae5e3",
+      "size": 11761
+    },
+    {
+      "path": "client/schedule.js",
+      "kind": "client",
+      "sha256": "059274f1dc21af9e9f1cc13774f1c68cdd1e4b7a8e075da6fc59be31a946e813",
+      "size": 76538
+    },
+    {
+      "path": "client/secure-web.js",
+      "kind": "client",
+      "sha256": "8c168be7827ad0e2886e8eacfb02ba9be55bfcc7c0b2d273dd6312e1442db58d",
+      "size": 16623
+    },
+    {
+      "path": "client/styles.css",
+      "kind": "client",
+      "sha256": "215e8b09083d02cfcd2236ed504a510d6a5e4677e72dfdfabfd5dc8dad572aa4",
+      "size": 24796
+    },
+    {
+      "path": "client/sw.js",
+      "kind": "client",
+      "sha256": "271adb181b907e025c8a6f04fd65974bb845e6838433ea821e931ba14321238a",
+      "size": 8733
+    },
+    {
+      "path": "client/sync-schedule.js",
+      "kind": "client",
+      "sha256": "6f2818a5c2c6c3a50c8b4091317551a1c950d23a1565265ab5418641847a7c7a",
+      "size": 4505
+    },
+    {
+      "path": "client/telemetry.js",
+      "kind": "client",
+      "sha256": "d0f033b129adaa0f421d420bd18dbdf7d3e85c024f185ff889bc6f503413f6c0",
+      "size": 6437
+    },
+    {
+      "path": "client/transport.js",
+      "kind": "client",
+      "sha256": "ec3b773d52c119c8d81d2a27c05def43f5f831a56549678ed1e9d9c419a67991",
+      "size": 5741
+    },
+    {
+      "path": "install.bat",
+      "kind": "server",
+      "sha256": "e7bff8e3fda9a280ced1550fe52d5cb404a3aa9472added6b0825f6d864f2799",
+      "size": 409
+    },
+    {
+      "path": "package.json",
+      "kind": "server",
+      "sha256": "ef8c3ea1f20b7c7ad01a9859ab844e84a7fddfafb16bac98c2daa1c0e99acde2",
+      "size": 9213
+    },
+    {
+      "path": "server/academic-year.js",
+      "kind": "server",
+      "sha256": "e2082bae5fbc2d3e3bf16f3feab82478d87da3d162646823b0a8d786b30d346c",
+      "size": 6805
+    },
+    {
+      "path": "server/alerts.js",
+      "kind": "server",
+      "sha256": "bae9be2e87df3ab6c7d6240ca4701bc786db32a178628645ec0901c876ba7016",
+      "size": 7485
+    },
+    {
+      "path": "server/api-version.js",
+      "kind": "server",
+      "sha256": "c311a64eee4e8cd011539acd4c8019f9c09b8e9ea91ab1f3439a2374b7f50d7f",
+      "size": 5265
+    },
+    {
+      "path": "server/archive.js",
+      "kind": "server",
+      "sha256": "f1d33a03674c23a7d4ca9fe3a7b1a6c2871e988f5da021b8024112a02372b405",
+      "size": 13576
+    },
+    {
+      "path": "server/auth.js",
+      "kind": "server",
+      "sha256": "7bb9554133e0e221abb27eeb87e5ec91a6d3b823f60bfb877de55d6a66501ac6",
+      "size": 41368
+    },
+    {
+      "path": "server/cf-relay.js",
+      "kind": "server",
+      "sha256": "684bcee17d7c79e313bfbe574448d58a2aeff29018c69fb23a1d00cd6d0bd498",
+      "size": 11752
+    },
+    {
+      "path": "server/cloud-control.js",
+      "kind": "server",
+      "sha256": "e91471bc9575217eb9ed2b05e7261d6045c5f661b60190f82b78a8f320562923",
+      "size": 12711
+    },
+    {
+      "path": "server/cloud-defaults.js",
+      "kind": "server",
+      "sha256": "1437192e1d6e4b81be112ab17b509127ebe378b862383554117950fcb8296ec6",
+      "size": 3849
+    },
+    {
+      "path": "server/config.js",
+      "kind": "server",
+      "sha256": "1534827862fdedd6f5d337616435306ae5f4f91c8af8811053f21afade1c9e13",
+      "size": 9142
+    },
+    {
+      "path": "server/connect.js",
+      "kind": "server",
+      "sha256": "eadd67296c19c6b7c9248ccc2fb519398aae6c11db69d5a445de47da980bb685",
+      "size": 12705
+    },
+    {
+      "path": "server/convergence.js",
+      "kind": "server",
+      "sha256": "1269e66d50b3f5c188129730e35eeb9257faa7cc7058f1f33ae1069cac049eea",
+      "size": 8412
+    },
+    {
+      "path": "server/db.js",
+      "kind": "server",
+      "sha256": "eeca68b0d34f2c3515b65f2c5072f65961c593a5ab6d8f649fc753550bd30d14",
+      "size": 33649
+    },
+    {
+      "path": "server/directory-api.js",
+      "kind": "server",
+      "sha256": "46cc8f7fc025b55ab8fbd599720f0a988d0a7b64782c37e87bedeaff1776beae",
+      "size": 5145
+    },
+    {
+      "path": "server/directory.js",
+      "kind": "server",
+      "sha256": "314d58df4152827a4f6d146c9ee339a696188d310f672c8b30fe94c931f67c57",
+      "size": 10377
+    },
+    {
+      "path": "server/discovery.js",
+      "kind": "server",
+      "sha256": "0725ea372652cfb84553f0640ccdb8639701759544d6792e3cc098bca2610794",
+      "size": 11881
+    },
+    {
+      "path": "server/events.js",
+      "kind": "server",
+      "sha256": "d8a6895bb7f5edda3980c10caac79260ba8fc0690f82d91dad02d480fc1ab640",
+      "size": 6550
+    },
+    {
+      "path": "server/exam-rules.js",
+      "kind": "server",
+      "sha256": "123a68bfa8d5ad95433f0718680e4c60c0703be9db719a3acdd3f50941e04ae4",
+      "size": 7157
+    },
+    {
+      "path": "server/federation.js",
+      "kind": "server",
+      "sha256": "717433574803064ff3b49b95f692666e97c3e24ee8893f6e6f2605de81bd254a",
+      "size": 10646
+    },
+    {
+      "path": "server/field-crypto.js",
+      "kind": "server",
+      "sha256": "5530a6bcb274be9d39679487ae0557d6693d2d7d42af30ff35102fdcfca1c778",
+      "size": 9180
+    },
+    {
+      "path": "server/fleet-report.js",
+      "kind": "server",
+      "sha256": "83c03a39450392992512a5fe58caa191e433947b7962547d7ac365ceefe459e6",
+      "size": 9250
+    },
+    {
+      "path": "server/gateway.js",
+      "kind": "server",
+      "sha256": "dcb1515b3ba09ba465678b9fabb382e74fb7dd59f767d9e96fae3e1818d511c2",
+      "size": 36415
+    },
+    {
+      "path": "server/grade-scheme.js",
+      "kind": "server",
+      "sha256": "68c840ca32e1ece1f79074a3e5a25d44b95e89e22c2f873ed12f303a5c4b109e",
+      "size": 6969
+    },
+    {
+      "path": "server/gw-events.js",
+      "kind": "server",
+      "sha256": "f7fd61f5316bfb20f56ff59c0a8a782fa06dcf2325728e8e26182d50ee2011f5",
+      "size": 9747
+    },
+    {
+      "path": "server/helper-executor.js",
+      "kind": "server",
+      "sha256": "e0ee39a86e2287959664cb2e1459f43f41bca34e0af02b31917b54ec134bec89",
+      "size": 5761
+    },
+    {
+      "path": "server/helper-jobs.js",
+      "kind": "server",
+      "sha256": "1ceaff29084730c3324c9c5e0d93cd67899cf626db4da27e2d4ee2e007997b80",
+      "size": 37019
+    },
+    {
+      "path": "server/helper-v2.js",
+      "kind": "server",
+      "sha256": "71cf3ab93550067d0bc99fec51e77c37fa4241a50322c7c9c4e4caafbcbdb54d",
+      "size": 10778
+    },
+    {
+      "path": "server/hosting.js",
+      "kind": "server",
+      "sha256": "db6faecb05f5b21a28533c0fd7bc5311b9f6beed87fbe4a87432dec738dbe116",
+      "size": 32016
+    },
+    {
+      "path": "server/identity.js",
+      "kind": "server",
+      "sha256": "0de7c29ef682177f46d2e259634cd0a4ca09a17811fa243a27328b22ad9903dc",
+      "size": 12555
+    },
+    {
+      "path": "server/index.js",
+      "kind": "server",
+      "sha256": "cf0fa8ee9330038d6b82ea27f281218ccfe379bf9b47344ca1c06afaa79adde3",
+      "size": 178527
+    },
+    {
+      "path": "server/kill-switch.js",
+      "kind": "server",
+      "sha256": "fa018d953baf100ab574cd5eeff211085678b11463842e0ab6347103b60ae90d",
+      "size": 3745
+    },
+    {
+      "path": "server/le-trust.js",
+      "kind": "server",
+      "sha256": "b7ececc6991f3dd493516af54780f018433fd30f0311f54cf919ac5fb59e61db",
+      "size": 33986
+    },
+    {
+      "path": "server/leader.js",
+      "kind": "server",
+      "sha256": "f927e8597fd75bf8836b87fc80bbd49b6c2f10a1fd5f53760203a2f66d041a5b",
+      "size": 6519
+    },
+    {
+      "path": "server/live.js",
+      "kind": "server",
+      "sha256": "2ac36d32daaa0297774e58a942b29fad2b43fb445f02900a20e3a41c7fc1b855",
+      "size": 13007
+    },
+    {
+      "path": "server/load-route.js",
+      "kind": "server",
+      "sha256": "a34f339a3c529c7b6e9067ad1d80cb5515625a14ae8cea79e4b733a5b0f321bd",
+      "size": 9185
+    },
+    {
+      "path": "server/logger.js",
+      "kind": "server",
+      "sha256": "98a57f6a7148c006ddca553fa1b018ea3b7f7dc00ab248ae188ff86bbb9b58f9",
+      "size": 7440
+    },
+    {
+      "path": "server/metrics.js",
+      "kind": "server",
+      "sha256": "21cff0951aa22bcd481ef427e2b425d461b2c42371d82148c1a68188b7a647eb",
+      "size": 12330
+    },
+    {
+      "path": "server/migrator.js",
+      "kind": "server",
+      "sha256": "18f47dc1c227fd9931a431aa871fce08cee54271d63ca39af8065221a16bf8cf",
+      "size": 21862
+    },
+    {
+      "path": "server/mirror-delivery.js",
+      "kind": "server",
+      "sha256": "ba1c906aab6c818ca4957a45aa3e83ff6a5e3e657c68037985464f88b2a1c357",
+      "size": 4953
+    },
+    {
+      "path": "server/mirror.js",
+      "kind": "server",
+      "sha256": "3cde2ac02c7fbe8be6cb411179d809974c630c1608a25474d68dd4fe87c9d5c9",
+      "size": 15661
+    },
+    {
+      "path": "server/outbox.js",
+      "kind": "server",
+      "sha256": "487f260801d5aeee9da38b8fa3cbfa9aee5d0d41af1ef4676b130704df734c57",
+      "size": 42920
+    },
+    {
+      "path": "server/parent-msgs.js",
+      "kind": "server",
+      "sha256": "e89915f246775a83d2581a1ee33d976845a7ca370804bcf3458a090a7126e9e4",
+      "size": 9767
+    },
+    {
+      "path": "server/pitr.js",
+      "kind": "server",
+      "sha256": "0f4a6d6ae6677fe0bd83592836c85c6c4b4b6c93e655acd7610da26020f129b4",
+      "size": 8693
+    },
+    {
+      "path": "server/policy.js",
+      "kind": "server",
+      "sha256": "e241156c03fee255ba53956d765bbe57ab69b1c847e2eb11331f6a3e4f4540c8",
+      "size": 53344
+    },
+    {
+      "path": "server/privacy.js",
+      "kind": "server",
+      "sha256": "8831c9b24d432af4d21fd13ab9213af814b9eada06ecff3f9406bea440b9da0b",
+      "size": 5384
+    },
+    {
+      "path": "server/processing.js",
+      "kind": "server",
+      "sha256": "52dd743fcf67bcde651401ae8f8b5a66068270b433e08d8a241899b55c6ab4a5",
+      "size": 11213
+    },
+    {
+      "path": "server/qr.js",
+      "kind": "server",
+      "sha256": "5a3540a4e33af3acf3261a5a66c9d4547521203b7f71cedf45d91300268f6a65",
+      "size": 13353
+    },
+    {
+      "path": "server/quick-tunnel.js",
+      "kind": "server",
+      "sha256": "b95619d8ebca97e42134ffaef8c56e96ec3f05d7b6be0962825afc820e04df60",
+      "size": 12244
+    },
+    {
+      "path": "server/relay-ws-mini.js",
+      "kind": "server",
+      "sha256": "02be580a9402dc30926b8debaea5b085169853dd254696107885c8e2a235a701",
+      "size": 15452
+    },
+    {
+      "path": "server/rendezvous.js",
+      "kind": "server",
+      "sha256": "17d07e0691960136cecf48df29758a0e56c653b02c7df58043b1c450a834e3f8",
+      "size": 16136
+    },
+    {
+      "path": "server/replica-policy.js",
+      "kind": "server",
+      "sha256": "9fe4502090fc7030282af36d6d16a691b69a04017f8c1d1794d0bae383609122",
+      "size": 5119
+    },
+    {
+      "path": "server/replica-push.js",
+      "kind": "server",
+      "sha256": "cd5d353ff9e68dcf0c8e96b0adbfe6b3d4d1258385603b3c619c80d3cb72c6d4",
+      "size": 15249
+    },
+    {
+      "path": "server/report-edge.js",
+      "kind": "server",
+      "sha256": "34c5b3573fe8322efad473d216a91a4fcd32272a3345d330260bd44c2224ffdf",
+      "size": 12402
+    },
+    {
+      "path": "server/roster.js",
+      "kind": "server",
+      "sha256": "d210af70031e9b6c008913ae7b5738c6cbd004c7afc5e957e1021f17902a0f7f",
+      "size": 12413
+    },
+    {
+      "path": "server/s3-https.js",
+      "kind": "server",
+      "sha256": "75b3c007add895cce5209304ff82c4469922cadfc20fbaee208ebdfea2758f5e",
+      "size": 2740
+    },
+    {
+      "path": "server/s3mem.js",
+      "kind": "server",
+      "sha256": "819b5bb0b5c3ecaca2b7d95640b7d5be4055195727e55c5a1444155995a83f45",
+      "size": 5329
+    },
+    {
+      "path": "server/school-access.js",
+      "kind": "server",
+      "sha256": "3f3d68c21d1db3230122b1bccbbba35ddb2b07e2e2ba859e45322e308cd7e3f9",
+      "size": 10460
+    },
+    {
+      "path": "server/school-calendar.js",
+      "kind": "server",
+      "sha256": "6014f4c5479291e0022c11263af248f2053b8e8b1ff06cc60985d37f3a5c2cef",
+      "size": 3346
+    },
+    {
+      "path": "server/school-fees.js",
+      "kind": "server",
+      "sha256": "74896c3ef2f199b714ee0e6ea7f49d321f979984dc86bae7c5543efce8a23e04",
+      "size": 9060
+    },
+    {
+      "path": "server/school-finance.js",
+      "kind": "server",
+      "sha256": "90699df6dc8980332e3929c02af9c51f9e613207132189b058b3ad73ed5032a5",
+      "size": 6144
+    },
+    {
+      "path": "server/school-profile.js",
+      "kind": "server",
+      "sha256": "53dd9e2b7199513ed8ce89bd31dc8544dafad3311f02a815c49fd66e332b7288",
+      "size": 9889
+    },
+    {
+      "path": "server/school-registry.js",
+      "kind": "server",
+      "sha256": "f2f9c3c50ebb6c50b13c705e022073abeb67901efd5ab496387b1c4ae4b86ae4",
+      "size": 79758
+    },
+    {
+      "path": "server/scope.js",
+      "kind": "server",
+      "sha256": "b791ca6128c50de538239fd86c32eb914c40d5a16a77638d589526e37da54440",
+      "size": 38605
+    },
+    {
+      "path": "server/seed.js",
+      "kind": "server",
+      "sha256": "1a0f7c07a032f33d140e344b33e4e4dd9ea9f60460b9de06bd0d0961a53eed97",
+      "size": 13166
+    },
+    {
+      "path": "server/slo.js",
+      "kind": "server",
+      "sha256": "26a61491903cb401d2742428e6aea35433e6e5fb546ff09dbd64d3acf5248b10",
+      "size": 3435
+    },
+    {
+      "path": "server/sms.js",
+      "kind": "server",
+      "sha256": "dbd41085aad50ba3bccba5ef1f6997b3162bd36f20604f0a27b1df4cdbd7f298",
+      "size": 20083
+    },
+    {
+      "path": "server/start.js",
+      "kind": "server",
+      "sha256": "4f002f851624c5af0d71db7aa32c230c3ab1140800376d2ea63feb98c309f19e",
+      "size": 8601
+    },
+    {
+      "path": "server/structure-repair.js",
+      "kind": "server",
+      "sha256": "5c986dac0542fd4c70f80a06f6652ea14a9261cfe16d4f6598e9ef0c0b869e20",
+      "size": 8064
+    },
+    {
+      "path": "server/support.js",
+      "kind": "server",
+      "sha256": "3ea292de4ae2f47f74823ff14b4a7562ec660ef88dfc56d28a574f98ae373414",
+      "size": 10642
+    },
+    {
+      "path": "server/sync.js",
+      "kind": "server",
+      "sha256": "485a8d43e93a1f2e6f63881cbc9c1efce829fab8c4a04daf087f5bc14d3e106c",
+      "size": 43595
+    },
+    {
+      "path": "server/tenancy.js",
+      "kind": "server",
+      "sha256": "91bb5d765a1976d2df4d16148c5abbafe4675fae052170d7a1e96836334d6501",
+      "size": 84964
+    },
+    {
+      "path": "server/tenant-context.js",
+      "kind": "server",
+      "sha256": "b256e4744cb92daea75c2bf6a63188226d2553c7e4f3d85f36ebd9cecf545ea0",
+      "size": 4006
+    },
+    {
+      "path": "server/transfer.js",
+      "kind": "server",
+      "sha256": "89587f0a950b42ec2427e565560ba018cb5350b3616d689a204dc1aebc21ea1a",
+      "size": 8650
+    },
+    {
+      "path": "server/tunnel.js",
+      "kind": "server",
+      "sha256": "9976b7d163e8f8b18ff7e3f122bdddde6232e0078a5b6fbda4fcd945afc5ec6b",
+      "size": 25192
+    },
+    {
+      "path": "server/update-relay.js",
+      "kind": "server",
+      "sha256": "fbc7e8da8bcb2df1eef7bf5deaff316276d4065124900fc2cfaf342e63c0fb75",
+      "size": 14159
+    },
+    {
+      "path": "server/update.js",
+      "kind": "server",
+      "sha256": "e32c247eabfb85b1ce44f27139be76403a6d963787b5bebb9b690b9068d69464",
+      "size": 40427
+    },
+    {
+      "path": "server/util.js",
+      "kind": "server",
+      "sha256": "1eabdea403cafa34baa9758bebbdbe349a6be0c4ae45db1d2abb91c819224ac8",
+      "size": 4254
+    },
+    {
+      "path": "server/validate.js",
+      "kind": "server",
+      "sha256": "0ffc802828b02be8ce9647d24ee4238a6b17702929bf3774bcb2dee3d4bb5ed8",
+      "size": 7137
+    },
+    {
+      "path": "server/vendor/README.md",
+      "kind": "server",
+      "sha256": "0ab57522352b3497cbaff723bfe1987db713e29023267b0757448c08fed41a94",
+      "size": 542
+    },
+    {
+      "path": "server/vendor/blake3.umd.min.js",
+      "kind": "server",
+      "sha256": "a474fa8dfc7fb5db92ca5f2534bef28bcac02a19c5b622cd27852444f50ff9dc",
+      "size": 21722
+    },
+    {
+      "path": "server/year-rollover.js",
+      "kind": "server",
+      "sha256": "181522cfff67b7195ee8fde3fd1c8394b0ffe687f14fd487695af51fdffe4323",
+      "size": 4883
+    },
+    {
+      "path": "start.bat",
+      "kind": "server",
+      "sha256": "104c83f90f839e39f904e4bfe135caad385c7c82bb3d43c64bf46abf13e53a7f",
+      "size": 292
+    },
+    {
+      "path": "start.sh",
+      "kind": "server",
+      "sha256": "17e259f0bea3105270ae99f1f36b12087f5727672e2c7269d24239e3ac5da506",
+      "size": 409
+    },
+    {
+      "path": "uninstall.bat",
+      "kind": "server",
+      "sha256": "2c421ee99ad515ed535fd346758883535d9a49b20058194001fd035bb775ded0",
+      "size": 151
+    }
+  ],
+  "counts": {
+    "client": 38,
+    "server": 85
+  },
+  "client_size": 1916826,
+  "server_size": 1428396,
+  "total_size": 3345222
+}

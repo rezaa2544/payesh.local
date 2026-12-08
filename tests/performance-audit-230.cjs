@@ -28,9 +28,10 @@ async function main(){let passed=0,failed=0;
   const body={ops:[op('uid-durable')]},a=sync.push(f.store,f.actor,body);f.store.close();f.store=openStore(path.join(f.dir,'db.sqlite'));
   const b=sync.push(f.store,f.actor,body);assert.equal(b.applied[0].duplicate,true);assert.equal(b.applied[0].id,a.applied[0].id);assert.equal(f.store.count('announcements'),1);
  }finally{f.close();}});
- await test('همان UID با بدنهٔ دیگر دوباره اثر نمی‌کند؛ قرارداد UID-wins حفظ است',()=>{const f=fixture();try{
+ await test('همان UID با بدنهٔ دیگر: رد صریح uid_payload_mismatch و دادهٔ اول دست‌نخورده (پایلوت)',()=>{const f=fixture();try{
   const a=sync.push(f.store,f.actor,{ops:[op('uid-wins','اول')]});const b=sync.push(f.store,f.actor,{ops:[op('uid-wins','دوم')]});
-  assert.equal(b.applied[0].duplicate,true);assert.equal(f.store.get('announcements',a.applied[0].id).title,'اول');
+  assert.equal(b.applied.length,0);assert.equal(b.rejected[0].uid,'uid-wins');assert.equal(b.rejected[0].error,'uid_payload_mismatch');
+  assert.equal(f.store.get('announcements',a.applied[0].id).title,'اول');
  }finally{f.close();}});
  await test('UID هویت دیگر پاسخ او را بازپخش نمی‌کند',()=>{const f=fixture();try{
   sync.push(f.store,f.actor,{ops:[op('owner-bound')]});const u=f.store.insert('users',{role:'manager',active:true});

@@ -107,11 +107,20 @@ jobs:
           if ! gh release view continuous >/dev/null 2>&1; then
             gh release create continuous --target "$GITHUB_SHA" --prerelease --title '⚙️ فنی — سرور ابری و مانیفست' --notes 'بستهٔ آزموده‌شدهٔ سرور؛ برنامه‌های نصبی در صفحهٔ دانلودها هستند.'
           fi
-          # Upload bundle before the mutable update pointer. No live database is deployed.
+          # پایلوت (§۴): کانال continuous باید «سه‌گانهٔ سازگار» بدهد — zip + manifest +
+          # SHA256SUMS که دقیقاً همان فایل‌های همین اجرا را توصیف کند. قبلاً SHA256SUMS
+          # هرگز به continuous رونویسی نمی‌شد ⇒ جمع‌های کهنه کنار فایل‌های تازه (شواهد:
+          # manifest و zip ادعاشده با واقعی نمی‌خواند). ترتیب عمدی: هر دو فایل، سپس
+          # جمع‌ها (نقطهٔ تعهد)، سپس بازخوانی و کنترل همه — هر ناهم‌خوانی ⇒ شکست کار
+          # (fail-closed) و اجرای بعدی با clobber خودش را اصلاح می‌کند.
           gh release upload continuous payesh-cloud.zip --clobber
           gh release upload continuous manifest.json --clobber
-          mkdir ../readback
-          gh release download continuous --pattern payesh-cloud.zip --pattern manifest.json --dir ../readback
+          sha256sum payesh-cloud.zip manifest.json > SHA256SUMS
+          gh release upload continuous SHA256SUMS --clobber
+          rm -rf ../readback && mkdir ../readback
+          gh release download continuous --pattern payesh-cloud.zip --pattern manifest.json --pattern SHA256SUMS --dir ../readback
           cmp payesh-cloud.zip ../readback/payesh-cloud.zip
           cmp manifest.json ../readback/manifest.json
+          cmp SHA256SUMS ../readback/SHA256SUMS
+          (cd ../readback && sha256sum -c SHA256SUMS)
           echo DATA-SERVICE-PUBLISHED-VERIFIED
