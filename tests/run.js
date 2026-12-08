@@ -1988,6 +1988,7 @@ async function waitFor(fn, ms = 15000) {
     const http = require('http');
     /* صندوقچهٔ ساختگیِ سازگار با S3 (فقط همان چند کاری که صندوقچه لازم دارد) */
     const bucket = new Map();
+    const etags = new Map();
     /* روی ماشین‌های کند، بستنِ اتصال‌های بی‌کار می‌تواند وسط یک درخواست
        بیفتد و «فهرست خالی» برگرداند؛ برای همین در این آزمون اتصال‌ها
        بسته نمی‌شوند. */
@@ -2011,7 +2012,18 @@ async function waitFor(fn, ms = 15000) {
         if (!p.startsWith('/ob1')) { res.writeHead(404); return res.end('<Error><Code>NoSuchBucket</Code></Error>'); }
         if (url.searchParams.has('cors')) { res.writeHead(200, { 'content-type': 'application/xml' }); return res.end('<CORSConfiguration/>'); }
         const key = p.slice(5).replace(/^\//, '');
-        if (req.method === 'PUT' && key) { bucket.set(key, Buffer.concat(chunks).toString()); res.writeHead(200); return res.end(); }
+        /* CAS واقعی برای fencing اجاره (P0-5): If-None-Match / If-Match ⇒ 412؛
+           ETag اکیدّاً یکنواخت به ازای هر کلید */
+        if (req.method === 'PUT' && key) {
+          const inm = req.headers['if-none-match'];
+          const im = req.headers['if-match'];
+          if (inm === '*' && bucket.has(key)) { res.writeHead(412); return res.end('<Error><Code>PreconditionFailed</Code></Error>'); }
+          if (im != null && (!bucket.has(key) || !etags.has(key) || im !== '"e' + etags.get(key) + '"')) { res.writeHead(412); return res.end('<Error><Code>PreconditionFailed</Code></Error>'); }
+          bucket.set(key, Buffer.concat(chunks).toString());
+          const es = (etags.get(key) || 0) + 1; etags.set(key, es);
+          res.writeHead(200, { etag: '"e' + es + '"' });
+          return res.end();
+        }
         if (req.method === 'GET' && !key) {
           const prefix = url.searchParams.get('prefix') || '';
           const keys = [...bucket.keys()].filter(x => x.startsWith(prefix)).sort();
@@ -2022,11 +2034,12 @@ async function waitFor(fn, ms = 15000) {
         }
         if (req.method === 'GET' && key) {
           if (!bucket.has(key)) { res.writeHead(404); return res.end('<Error><Code>NoSuchKey</Code></Error>'); }
-          /* صندوقچهٔ واقعی وقتی CORS تنظیم شده باشد همین هدر را می‌دهد */
-          res.writeHead(200, { 'content-type': 'text/plain', 'access-control-allow-origin': '*' });
+          /* صندوقچهٔ واقعی وقتی CORS تنظیم شده باشد همین هدرها را می‌دهد */
+          const eh = etags.has(key) ? { etag: '"e' + etags.get(key) + '"' } : {};
+          res.writeHead(200, Object.assign({ 'content-type': 'text/plain', 'access-control-allow-origin': '*' }, eh));
           return res.end(bucket.get(key));
         }
-        if (req.method === 'DELETE' && key) { bucket.delete(key); res.writeHead(204); return res.end(); }
+        if (req.method === 'DELETE' && key) { bucket.delete(key); etags.delete(key); res.writeHead(204); return res.end(); }
         res.writeHead(400); res.end('bad');
       });
     });

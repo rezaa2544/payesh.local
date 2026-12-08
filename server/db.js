@@ -590,6 +590,13 @@ class Store {
     this._p('INSERT OR IGNORE INTO sync_log(uid,at,user_id,result) VALUES(?,?,?,?)')
       .run(uid, nowISO(), userId || null, JSON.stringify(result).slice(0, 500));
   }
+  /* ارتقای رسید موجود (مهاجرت قالب قدیمی → نسخه‌دار) — فقط همین ستون به‌روز
+     می‌شود؛ هیچ ردیفی ساخته/حذف نمی‌شود (P0-3: خودشفاشدنی پس از نخستین
+     تطبیق موفق). */
+  syncUpgrade(uid, userId, result) {
+    this._p('UPDATE sync_log SET user_id=?, result=? WHERE uid=?')
+      .run(userId || null, JSON.stringify(result).slice(0, 500), uid);
+  }
 
   /* ── پشتیبان‌گیری ── */
   backupTo(dir, keep = 48) {

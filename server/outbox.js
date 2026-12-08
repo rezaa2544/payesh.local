@@ -399,8 +399,9 @@ async function drain(store, { limit = MAX_DRAIN } = {}) {
     return { ok: false, error: 'not_leader', reason: lease.reason, holder: lease.holder || null,
       checked: 0, applied: 0, skipped: 0, rejected: 0 };
   }
-
   const out = { ok: true, checked: 0, applied: 0, skipped: 0, rejected: 0, details: [] };
+  /* P0-5: اجارهٔ بی‌fence (مجوزِ صریحِ عملیاتی) در نتیجه دیداری می‌ماند — نه پنهان */
+  if (lease.unfenced) out.unfenced = true;
   try {
     for (const row of listing.keys) {
       /* در میانهٔ drain هم اجاره بازبینی می‌شود؛ از دست رفت ⇒ توقف فوری (fail-closed). */
@@ -409,22 +410,48 @@ async function drain(store, { limit = MAX_DRAIN } = {}) {
       const key = row.key;
     if (!/\.json$/.test(key)) continue;
     out.checked++;
-    let doc;
+    /* ── P0-1 (دستور مالک ۲۰۲۶-۱۲-۰۸): جداسازی کامل انواع شکستِ خواندن ──
+       ۴۰۴ِ خودِ شیء = «واقعاً برداشته شده»؛ هر خطای دیگرِ GET (۴۰۳/۴۲۹/۵xx/
+       timeout/قطعی/پاسخ نامعلوم) = «نامعلوم» ⇒ پاکت سرجایش می‌ماند و دور
+       fail-closed گزارش می‌شود — هرگز حذف یا قرنطینهٔ خالی. بایت‌های
+       دریافت‌شدهٔ ناسالم (JSON خراب) اول با بایتِ خامِ قابل‌بازیابی قرنطینه
+       می‌شوند و فقط پس از اثباتِ ذخیرهٔ کامل، pending آزاد می‌شود. */
+    let text = null;
     try {
-      doc = JSON.parse(await s3mem.get(cfg, key));
+      text = await s3mem.get(cfg, key);
     } catch (e) {
-      /* ۴۰۴ در میانهٔ drain = دستگاه دیگری همین پاکت را برداشت؛ بقیهٔ
-         خطاها (فایل خراب/قطعی) = قرنطینه و دیداری — نه skip خاموش و نه
-         «خالی فرض کن» (پایلوت). */
       if (e && e.status === 404) { out.skipped++; continue; }
       out.rejected++;
+      out.read_failed = (out.read_failed || 0) + 1;
+      out.ok = false;
+      const cls = (e && e.status === 403) ? 'forbidden' : (e && e.status === 429) ? 'rate_limited'
+        : (e && e.status >= 500) ? 'server_error' : (e && e.kind === 'network') ? 'network' : 'unknown';
+      out.details.push({ key: path.basename(key), read_failed: true, error_class: cls });
+      writeMeta(store, { last_error: 'drain: read_failed (' + cls + ') ' + String((e && e.message) || e).slice(0, 80) });
+      continue;
+    }
+    let doc = null;
+    try {
+      doc = JSON.parse(text);
+    } catch (e) {
+      out.rejected++;
       out.unreadable = (out.unreadable || 0) + 1;
+      /* اول قرنطینه با بایتِ خامِ واقعی؛ حذف pending فقط پس از ذخیرهٔ مؤثر */
+      let stored = false;
       try {
         await s3mem.put(cfg, keyOf(cfg, 'outbox/quarantine/' + path.basename(key)),
-          JSON.stringify({ reason: 'unreadable', error: String((e && e.message) || e).slice(0, 120),
-            quarantined_at: new Date().toISOString(), raw: null }));
-        await s3mem.remove(cfg, key);
-      } catch (e2) { /* اگر قرنطینه نشد، فایل می‌ماند و دفعهٔ بعد هم رد می‌شود */ }
+          JSON.stringify({ reason: 'corrupt_json', error: String((e && e.message) || e).slice(0, 120),
+            quarantined_at: new Date().toISOString(), raw_b64: Buffer.from(String(text), 'utf8').toString('base64') }));
+        stored = true;
+      } catch (e2) { stored = false; }
+      if (stored) {
+        try { await s3mem.remove(cfg, key); } catch (e3) { stored = false; }
+      }
+      if (!stored) {
+        out.quarantine_write_failed = (out.quarantine_write_failed || 0) + 1;
+        out.ok = false;
+        /* فایل pending می‌ماند — مسیر بازیابی هرگز بسته نمی‌شود */
+      }
       continue;
     }
     /* ── F‑06: فقط پاکتِ امضاشدهٔ همین سرور پذیرفته می‌شود ────────────
@@ -470,15 +497,27 @@ async function drain(store, { limit = MAX_DRAIN } = {}) {
       const uid = String((item && item.uid) || '').slice(0, 80);
       if (!uid || !item.op) { out.skipped++; continue; }
 
+      const doneKey = keyOf(cfg, DONE + uid + '.json');
       /* ردیف ۲۱۲: همین سرور این ثبت را خودش اعمال کرده (مثلاً آینهٔ /api/sync خودش) ⇒ بی هیچ
-         درخواستی به صندوقچه رد می‌شود. نشان done/ فقط برای سرور دیگری است که آن را ندیده. */
-      if (typeof store.syncSeen === 'function' && store.syncSeen(uid)) { out.skipped++; out.seen_local = (out.seen_local || 0) + 1; continue; }
+         درخواستی به صندوقچه رد می‌شود. نشان done/ فقط برای سرور دیگری است که آن را ندیده.
+         P0-2: پیش از آزادکردن پاکتِ pending، نشانِ مشترک done/ «پس‌گفته» می‌شود تا سرورِ
+         دیگر یا پایگاهِ بازگردانی‌شدهٔ قدیمی‌تر (بدون رسید محلی) هم بازدارد — شکستِ
+         نوشتن نشان ⇒ pending می‌ماند و شمرده می‌شود (مسیر بازیابی باز). */
+      if (typeof store.syncSeen === 'function' && store.syncSeen(uid)) {
+        out.skipped++;
+        out.seen_local = (out.seen_local || 0) + 1;
+        if (!(await markDone(store, cfg, doneKey, uid, 'seen_local'))) {
+          out.done_write_failed = (out.done_write_failed || 0) + 1;
+          out.ok = false;
+          pendingAllDone = false;
+        }
+        continue;
+      }
 
       /* یک‌بار اعمال شده؟ پایلوت: «خطای خواندن» ≠ «نبود». ۴۰۴ یعنی واقعاً
          نشان نیست؛ هر خطای دیگر (قطعی/۵xx) یعنی نامعلوم ⇒ fail-closed:
          دوباره اعمال نمی‌شود (تکرار ممنوع) و شمرده می‌شود تا دفعهٔ بعد
          دیده شود. */
-      const doneKey = keyOf(cfg, DONE + uid + '.json');
       let already = false, doneReadErr = null;
       try {
         const marker = await s3mem.get(cfg, doneKey);
@@ -501,7 +540,7 @@ async function drain(store, { limit = MAX_DRAIN } = {}) {
           store.withWriteTx(() => {
             store.update('users', Number(item.op.id), { password_hash: String(verifier), phone_hash: String(verifier) });
             store.audit({ user_id: user.id, role: user.role, action: 'password_change_phone', collection: 'users', record_id: Number(item.op.id) });
-            store.syncMark(uid, user.id, { fingerprint: sync.fingerprint(Object.assign({}, item.op, { uid })), ack: { ok: true } });
+            store.syncMark(uid, user.id, { fingerprint: sync.uidFingerprintRecord(Object.assign({}, item.op, { uid })), ack: { ok: true } });
           });
         } catch (e) {
           out.rejected++;
@@ -511,6 +550,7 @@ async function drain(store, { limit = MAX_DRAIN } = {}) {
         out.applied++;
         if (!(await markDone(store, cfg, doneKey, uid, 'password'))) {
           pendingAllDone = false;
+          out.ok = false; /* P0-2: شکست نشان = موفقیت ساختگی ممنوع */
           out.done_write_failed = (out.done_write_failed || 0) + 1;
         }
         continue;
@@ -524,6 +564,7 @@ async function drain(store, { limit = MAX_DRAIN } = {}) {
       out.details.push({ uid, applied: okItem, rejected: res.rejected || [] });
       if (!(await markDone(store, cfg, doneKey, uid, okItem ? 'applied' : 'rejected'))) {
         pendingAllDone = false;
+        out.ok = false; /* P0-2: شکست نشان = موفقیت ساختگی ممنوع */
         out.done_write_failed = (out.done_write_failed || 0) + 1;
       }
     }
@@ -841,9 +882,11 @@ async function publishAll(store) {
     const fail = { ok: false, error: 'not_leader', reason: lease.reason, count: 0 };
     return { auth: fail, data: Object.assign({}, fail) };
   }
+  const unfenced = lease.unfenced === true;
   try {
     const a = await publishAuth(store);
     const d = await publishData(store);
+    if (unfenced) { a.unfenced = true; d.unfenced = true; }
     return { auth: a, data: d };
   } finally {
     /* بدون رهاسازی صریح — اقتصاد ردیف ۱۹۸ (توضیح در drain). */

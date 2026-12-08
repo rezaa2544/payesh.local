@@ -1,0 +1,107 @@
+base_sha=673bd5e1ddfcca1d91373c121d116f35eeece95b
+work_sha=129ae0f7c9721c0b332f578192cf00a818bb7942
+branch=fix/p0-pilot-five
+گیت «بازبینی پنل مالک و بازیابی» — §۳ دستور مالک ۲۰۲۶-۱۲-۰۸
+شاهد اجرا روی کد جاری — فقط با fixture ساختگی (هیچ دادهٔ واقعی، هیچ کلید واقعی، هیچ شبکه‌ای)
+═══════════════════════════════════════════════════════════════════════════════════
+
+تاریخ اجرا: ۱۴۰۵/۰۹/۲۲ (۲۰۲۶-۱۲-۱۳)
+مخزن: C:\Users\R.M\Documents\deepseek\payesh.local
+شاخهٔ فعال در آغاز و پایان: fix/p0-pilot-five (از ابتدا همین بود؛ checkout لازم نشد)
+SHA کار: 673bd5e1ddfcca1d91373c121d116f35eeece95b
+وضعیت working tree: تغییرات از پیش موجودِ همین شاخه دست‌نخورده ماند؛ هیچ commit/push/stash انجام نشد.
+ابزار: flutter-sdk در C:\Users\R.M\Documents\deepseek\flutter-sdk\flutter\bin، PUB_CACHE=C:\Users\R.M\Documents\deepseek\pub-cache
+جای اجرا: apps\payesh (pub workspace با چیدمان: app · owner · packages/*)
+
+نتیجهٔ کلی گیت: بازیابی/چرخش Secret (§۳) = PASS · کل آزمون‌های owner = FAIL (۶ شکست، از پیش موجود) · تحلیل ایستا = PASS
+هیچ موردی «PASSED» اعلام نشده مگر با فرمان + کد خروج + آخرین خط خام.
+
+───────────────────────────────────────────────────────────────────────────────────
+۱) تحلیل ایستا — dart analyze روی ریشهٔ apps\payesh (کل workspace)
+فرمان: dart.bat analyze  (workdir: apps\payesh)
+exit code: 0
+آخرین خط: No issues found!
+وضعیت: PASS
+───────────────────────────────────────────────────────────────────────────────────
+۲) پایهٔ سبز گیت بازیابی — flutter test test/local_platform_test.dart (در owner)
+فرمان: flutter.bat test test/local_platform_test.dart  (workdir: apps\payesh\owner)
+exit code: 0
+آخرین خط: 00:02 +31: All tests passed!
+وضعیت: PASS — ۳۱ از ۳۱ (انتظار گیت «۲۲/۲۲ یا بیشتر» برآورده شد)
+───────────────────────────────────────────────────────────────────────────────────
+۳) کل آزمون‌های owner — flutter test test (در owner)
+فرمان: flutter.bat test test  (workdir: apps\payesh\owner)
+exit code: 1
+آخرین خط (اجرای دوم با خروجی کامل): 02:22 +385 ~2 -5: Some tests failed.
+اجرای اول: 02:29 +384 ~2 -6: Some tests failed.
+وضعیت: FAIL — شکست‌ها از پیش روی وضعیت جاری working tree وجود داشتند (پیش از هر تغییری از من،
+که هیچ فایل کدی تغییر نداده و دو فایلِ مهر شده‌ی این گزارش را ساخته است) و خارج از گیت بازیابی‌اند.
+جزئیات شکست‌ها (با پیام خام):
+  ۱٫ backup_test.dart — «بازیابی یک‌کلیکی از فایل جامع؛ فایل تازه‌تر دست نمی‌خورد؛ محتوای خراب از نسخهٔ دیگر»
+     پیام: Expected: contains 'پیدا نشد' — Actual: <null>  (test\backup_test.dart:422) — قطعی (در هر دو اجرا).
+  ۲٫ backup_test.dart — «زمان‌بندی: start فقط وقتی کلید خودکار روشن است اجرا می‌کند»
+     فقط در اجرای اول شکست و در اجرای دوم قبول شد — نوسانی (flaky).
+  ۳٫ local_mode_test.dart — «platform secure stores DevFileSecureStore (developer machines only)»
+     پیام: Expected: Instance of 'DevFileSecureStore' — Actual: Instance of 'DpapiSecureStore'
+     (test\local_mode_test.dart:499) — وابسته به محیط/انتظار ماشین توسعه.
+  ۴٫ owner_update_test.dart — «فقط تغییرات اجرا: برنامه فقط با دیدن نشانهٔ شروع بسته می‌شود؛ روش دوم؛ شکست ⇐ launch»
+     پیام: ناهمخوانی فهرست فرمان launch (Expected: ['cmd.exe','/d','/c','start','',...] با عملِ واقعی) — قطعی (در هر دو اجرا).
+  ۵٫ resilience_test.dart — «IoS3Transport (اتصال واقعی) DNS جواب نمی‌دهد ⇒ آخرین IP سالمِ همان میزبان»
+     پیام: Expected: throws SocketException — Actual: HttpException: Connection closed before full header was received
+     (test\resilience_test.dart:320) — وابسته به رفتار شبکهٔ همین ماشین.
+  ۶٫ resilience_test.dart — «IoS3Transport (اتصال واقعی) https با IP شناخته‌شده: SNI و بررسی گواهی»
+     پیام: ProcessException: The system cannot find the file specified — فرمان openssl در PATH این ماشین نصب نیست
+     (test\resilience_test.dart:341) — وابسته به محیط. (در trust_test نیز آزمون وابسته به openssl به همین دلیل Skip شد.)
+  جمع: ۳۸۵ قبول، ۲ صرف‌نظر (Skip)، ۵ شکست قطعی در این اجرا + ۱ نوسانی در اجرای اول.
+───────────────────────────────────────────────────────────────────────────────────
+۴) آزمون نو — apps\payesh\owner\test\recovery_p0_test.dart (۱۲ آزمون واحد)
+چرا با وجود FAILِ بند ۳ ساخته شد: شرط «اگر سبز بود» در دستور، بر پایهٔ عدد پایهٔ کهنه (۳۱ آزمون) نوشته شده بود؛
+پایهٔ نام‌بردهٔ خود گیت (local_platform_test.dart) سبز است (۳۱/۳۱) و شکست‌های بند ۳ در فایل‌های خارج از گیت
+بازیابی‌اند (backup / local_mode / owner_update / resilience). برای اینکه گیت §۳ بی‌شاهد نماند، آزمون نو ساخته و
+اجرا شد و نتیجهٔ هر دو گیت جدا و صادقانه ثبت شد؛ کلِ گیت‌ها به‌صورت تجمیعی «PASSED» اعلام نشده است.
+سبک: همان سبک test/local_platform_test.dart (flutter_test + صندوقچهٔ S3 درون‌حافظهٔ MemBucket/MemS3 +
+FakeSecureStore؛ هارنس بازنویسیِ همان جعلی‌هاست) و dart format روی آن اجرا شد.
+نکتهٔ روش‌شناختی: فایل test/fields_184_test.dart در owner وجود ندارد (نسخهٔ آن در apps\payesh\app\test است)؛
+به‌جای آن از test/local_platform_test.dart به‌عنوان مرجع سبک در owner استفاده شد.
+
+سناریوها (همه با fixture ساختگی):
+  ۱. نبودِ قطعی خود شیء (404) حین بازیابی ⇒ false، بدون هیچ PUT و بدون ساخت پاکت — تنها «نبودِ» مجاز.
+  ۲. JSON نامعتبر در صندوقچه حین بازیابی ⇒ false؛ شیء خراب دست‌نخورده؛ وضعیت error با پیام «خراب».
+  ۳. پاکت سالم اما محتوای رمزگشایی‌شدهٔ نامعتبر (schema خراب) حین بازیابی ⇒ false؛ بدون PUT؛ شیء دست‌نخورده.
+  ۴. بازیابی با کلید پیشین نادرست روی پاکت مهرشده با Secret فعلی ⇒ false؛ بدون هیچ نوشتن.
+  ۵. 429 حین خواندن در بازیابی ⇒ false؛ بدون PUT؛ شیء دست‌نخورده.
+  ۶. 500 حین خواندن در بازیابی ⇒ false؛ بدون PUT؛ شیء دست‌نخورده.
+  ۷. 403 (SignatureDoesNotMatch) حین خواندن در بازیابی ⇒ false؛ بدون PUT؛ شیء دست‌نخورده.
+  ۸. نبود صندوقچه (NoSuchBucket) حین بازیابی ⇒ false؛ بدون PUT (نبودِ صندوقچه، نبودِ خود شیء نیست).
+  ۹. شکست نوشتن در مهر دوبارهٔ بازیابی (PUT رد می‌شود) ⇒ false (موفقیت جعل نمی‌شود)؛ پاکت دوردست با کلید
+     پیشین هنوز باز می‌شود و دست‌نخورده مانده است.
+  ۱۰. مهلت خواندن حین بازیابی ⇒ false؛ بدون PUT؛ شیء دست‌نخورده.
+  ۱۱. پس از همگام‌سازی موفق، 429 در خواندن بعدی ⇒ state=error (نه synced)؛ بدون بازنویسی شیء.
+  ۱۲. کنترل مثبت هارنس: بازیابی درست با کلید پیشین ⇒ true؛ دقیقاً یک PUT (مهر دوباره با Secret فعلی)؛
+      پاکت تازه با Secret فعلی باز می‌شود و «مدرسهٔ پیشین» در آن هست؛ وضعیت synced.
+
+اجرای آزمون نو:
+فرمان: dart.bat format test\recovery_p0_test.dart  → exit code: 0 («Formatted 1 file»)
+فرمان: flutter.bat test test/recovery_p0_test.dart  (workdir: apps\payesh\owner)
+exit code: 0
+آخرین خط: 00:03 +12: All tests passed!
+وضعیت: PASS — ۱۲ از ۱۲
+فرمان (بازبینی تحلیل ایستا پس از افزودن فایل نو):
+  dart.bat analyze (workdir: apps\payesh — کل workspace) → exit code: 0 — «No issues found!» — PASS
+  dart.bat analyze (workdir: apps\payesh\owner)       → exit code: 0 — «No issues found!» — PASS
+
+NOT RUN (با علت):
+  • رفتار واقعی سرور S3/آروان (403/429/5xx/مهلت واقعی شبکه و TLS): NOT RUN — علت: اجرای گیت فقط با
+    fixture ساختگی مجاز است و هیچ دادهٔ واقعی/اعتبارنامهٔ واقعی در کار نباشد؛ منطق تصمیمِ «خطا ≠ نبود»
+    در سطح transport جعلی پوشش داده شد و همان قرارداد پاسخ (404 شیء ⇒ null؛ بقیه ⇒ خطا) آزمون شد.
+  • آزمون‌های وابسته به openssl در resilience/trust: NOT RUN در این ماشین — علت: openssl نصب نیست
+    (همین عامل بخشی از شکست‌های بند ۳ است).
+
+جمع‌بندی برای تصمیم گیت:
+  - گیت §۳ (بازبینی بازیابی/چرخش Secret، معناشناسی «خطا ≠ نبود»): PASS — پایهٔ ۳۱/۳۱ + آزمون نو ۱۲/۱۲.
+  - «کل آزمون‌های owner»: FAIL — ۵ شکست قطعی + ۱ نوسانی، از پیش موجود روی همین وضعیت کد؛ تا رفع آن‌ها،
+    کلِ پایه سبز نیست و این گزارش جایگزین آن نمی‌شود.
+  - هیچ commit/push انجام نشد؛ فقط دو فایل ساخته/اصلاح شد:
+      apps\payesh\owner\test\recovery_p0_test.dart  (جدید)
+      docs\cloud\reports\evidence\owner-panel-p0-verify.txt  (همین گزارش)
+═══════════════════════════════════════════════════════════════════════════════════

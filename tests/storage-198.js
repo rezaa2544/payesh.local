@@ -19,12 +19,23 @@ async function check(name, fn) {
   catch (e) { failed++; console.log('FAIL ' + name + '\n     ' + (e && e.stack || e).toString().split('\n').slice(0, 4).join('\n     ')); }
 }
 
-/* صندوقچهٔ جعلی در حافظه: هر put شمرده می‌شود (= یک نسخهٔ تازه در صندوقچهٔ نسخه‌بندی‌شده) */
+/* صندوقچهٔ جعلی در حافظه: هر put شمرده می‌شود (= یک نسخهٔ تازه در صندوقچهٔ نسخه‌بندی‌شده)
+   — CAS-aware + getWithMeta (P0-5: قرارداد fencing واقعی) */
 const cfg = { enabled: true, endpoint: 'https://s3.test', bucket: 'b198', prefix: 'payesh/', secret: 'x'.repeat(32), access_key: 'a', secret_key: 's' };
 const puts = [];
 const objs = new Map();
-s3mem.put = async (c, key, text) => { puts.push(key); objs.set(key, text); return { ok: true }; };
-s3mem.get = async (c, key) => objs.get(key) || null;
+const etags = new Map();
+let etagSeq = 1;
+s3mem.put = async (c, key, text, opts) => {
+  const o = opts || {};
+  if (o.ifNoneMatch === '*' && objs.has(key)) { const e = new Error('PreconditionFailed'); e.status = 412; throw e; }
+  if (o.ifMatch != null) { const cur = etags.get(key); if (cur == null || cur !== o.ifMatch) { const e = new Error('PreconditionFailed'); e.status = 412; throw e; } }
+  const etag = 'e' + (etagSeq++);
+  puts.push(key); objs.set(key, text); etags.set(key, etag); return { key, etag, status: 200 };
+};
+s3mem.get = async (c, key) => { if (!objs.has(key)) { const e = new Error('NoSuchKey'); e.status = 404; throw e; } return objs.get(key); };
+s3mem.getWithMeta = async (c, key) => { if (!objs.has(key)) { const e = new Error('NoSuchKey'); e.status = 404; throw e; } return { text: objs.get(key), etag: etags.get(key) || null, status: 200 }; };
+s3mem.remove = async (c, key) => { objs.delete(key); etags.delete(key); return { key }; };
 s3mem.ensureBucket = async () => cfg;
 const realUsing = s3mem.usingMeta;
 s3mem.usingMeta = () => ({ get: () => cfg, clear() {} });

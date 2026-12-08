@@ -1,0 +1,70 @@
+=== شواهد خام رفع پنج P0 — دستور مالک ۲۰۲۶-۱۲-۰۸ (نشست رفع) ===
+شاخه: fix/p0-pilot-five (از origin/main = 673bd5e1ddfcca1d91373c121d116f35eeece95b)
+هیچ دادهٔ واقعی — صندوقچهٔ ساختگی + SQLite موقت
+
+[۱] بازتولید قرمز (قبل از رفع) — فرمان: node --experimental-sqlite --disable-warning=ExperimentalWarning tests/harness-p0-probe.cjs
+exit=1 — P0PROBE-RED total=21 fail=13
+شکست‌ها: P0-1a (قرنطینه raw:null) · P0-1b (503 حذف پاکت) · P0-1c (قطع حذف پاکت) · P0-1d (قرنطینه شکستخورده) · P0-2a/b/c (پاکت بدون نشان) · P0-3a/b/d (رسید قدیمی mismatch) · P0-4a/c (uidFingerprint نبود) · P0-5c (بدون CAS اجاره می‌گرفت)
+exit=0 — P0PROBE-OK total=26 fail=0
+
+[۲] رگرسیون پس از رفع:
+- node tests/run.js => 208 موفق / 7 ناموفق (هفت شکست = محیط‌وابستهٔ شناخته‌شدهٔ ویندوز؛ CI لینوکس همان‌ها سبز)
+- tests/outbox-pilot.js => OUTBOX-PILOT-OK checks=16
+- tests/outbox-batch-212.js => OUTBOX-BATCH-212-OK checks=6 (OB212-02/03/04 به قرارداد P0-2 ارتقا یافت)
+- tests/storage-198.js => STORAGE-198 passed=5/5
+- tests/performance-audit-230.cjs => passed=34 failed=0
+- tests/mirror-accepted-233.cjs => pass 5 fail 0
+- tests/events-177.js => EVENTS-177-OK 19/19 (فیک S3 آن حالا CAS واقعی دارد)
+- tests/devops/data-service-sums.test.mjs => pass 6 fail 0
+
+[۳] خروجی کامل نهایی پریب:
+ok   P0-1a: JSON خراب ⇒ قرنطینه با بایتِ خام قابل‌بازیابی، سپس حذف pending
+ok   P0-1b: خطای GET مثل 503 ⇒ pending سرجایش می‌ماند، ok:false، بدون قرنطینهٔ null
+ok   P0-1c: قطعی شبکه (kind=network) ⇒ fail-closed و ماندن pending
+ok   P0-1d: JSON خراب + شکست نوشتن قرنطینه ⇒ pending می‌ماند (هیچ چیز گم نمی‌شود)
+ok   P0-1e: 404 واقعی در میانهٔ drain ⇒ skip بی‌قرنطینه (رفتار درست می‌ماند)
+ok   P0-2a: شکست PUT نشان done ⇒ done_write_failed شمرده و pending می‌ماند
+ok   P0-2b: دور بعد — syncSeen ⇒ نشان done پس‌گفته و «سپس» pending حذف می‌شود
+ok   P0-2c: بازگردانیِ SQLite قدیمی‌تر (B بدون رسید) ⇒ نشان done مانع اعمال دوباره است
+ok   P0-2d: بدون نشانِ قبلی و بدون رسید (پایگاه قدیمی‌تر) ⇒ اعمال، سپس نشان تازه — هیچ دور باطل گم نمی‌شود
+ok   P0-3b: رسید قدیمیِ هشِ کامل + retry با at تازه (پیش از مهاجرت) ⇒ رد صریحِ مستند
+ok   P0-3a: رسید قدیمی + ارسال دقیقاً همان عملیات ⇒ duplicate و مهاجرت به v2
+ok   P0-3f: پس از مهاجرت، retry با at تازه هم duplicate است
+ok   P0-3c: رسید قدیمی + محتوای متفاوت ⇒ uid_payload_mismatch (امنیت حفظ)
+ok   P0-3d: رسید v2 (تازه) + retry با at تازه ⇒ duplicate؛ محتوای متفاوت ⇒ mismatch
+ok   P0-3e: رسید ۱.۳.۱۰ (بدون fingerprint) + ارسال دوباره ⇒ duplicate بی‌خرابی
+ok   P0-4a: همان UID/محتوا با id هدف متفاوت (19001→19002) ⇒ uid_payload_mismatch
+ok   P0-4b: retry مشروع create (بدون id) با localId متفاوت ⇒ duplicate
+ok   P0-4c: del با id هدف متفاوت و همان UID ⇒ mismatch؛ با همان id ⇒ duplicate
+ok   P0-4d: مالک متفاوت با همان UID ⇒ uid_owner_mismatch (می‌ماند)
+ok   P0-5a: مسابقهٔ دو متقاضی (هر دو «نبود» را خواندند، سپس هر دو PUT) ⇒ دقیقاً یک برنده
+ok   P0-5b: انقضای اجارهٔ دیگری ⇒ گرفتن مشروع؛ مالکِ تازه ثبت (رفتار موجود می‌ماند)
+ok   P0-5c: store بدون CAS (شرط‌ها نادیده) و بدون مجوز ⇒ fail-closed
+ok   P0-5d: store بدون CAS + مجوز صریح عملیاتی ⇒ اجاره با نشان unfenced (دیداری، نه پنهان)
+ok   P0-5e: heartbeatِ نویسندهٔ رقیب (مالک نیست) ⇒ رد صریح
+P0PROBE-OK total=26 fail=0
+
+[۴] تغییرات کد (شاخهٔ fix/p0-pilot-five):
+- server/outbox.js: جداسازی خطای خواندن (P0-1) + پس‌گفتن نشان done (P0-2) + syncMark نسخه‌دار رمز
+- server/sync.js: fingerprint نسخه‌دار v2 + سازگاری رسید قدیمی + مهاجرت خودشفا (P0-3) + id بخشی از معنا (P0-4)
+- server/db.js: syncUpgrade (ارتقای رسید)
+- server/leader.js: fencing با نوشتن شرطی + پروب توانایی + fail-closed/allow_unfenced (P0-5)
+- client/lib/s3mini.js: put شرطی (ifNoneMatch/ifMatch + etag) + getWithMeta — سازگار با عقب
+- tests/harness-p0-probe.cjs: آزمون پذیرش مستقل ۲۴ بررسی (نو)
+- tests/events-177.js، tests/run.js، tests/outbox-pilot.js، tests/outbox-batch-212.js، tests/storage-198.js: فیک‌ها CAS-aware + تبدیل آگاهانهٔ آزمون‌های معیوب به پذیرش
+- نسخه: 1.3.12 (sync-version + RELEASE_NOTES + whats-new + build-release + zip ویندوز)
+
+[۵] دور بازبینی مستقل (پیش از push — طبق AGENTS.md) و رفع یافته‌هایش:
+- اشکال ۱ (TDZ): نوشتن out.unfenced پیش از اعلان out در drain (outbox.js:403) — مرگ ReferenceError در حالت allow_unfenced — رفع: جابه‌جایی پس از اعلان.
+- اشکال ۲ (مهاجرت ۱.۳.۱۱ زنده): رسیدِ bare-hex نسخهٔ زنده (هش بی-id) با عملیات دارای id هرگز match نمی‌شد ⇒ رد کاذب مهاجرتی و uid مسموم — رفع: نامزد سوم uidFingerprintLegacy1311 (هش بی-{at,id,localId}) در receiptFingerprintMatches + مهاجرت به v2 پس از تطبیق + بسته‌شدن پنجره (P0-3g).
+- اشکال ۳ (etag تهی): GET بی-ETag در مسیر CAS ⇒ نوشتن بی‌شرط با ادعای fence — رفع: گارد fail-closed leader_etag_unavailable در acquire و heartbeat (P0-5g).
+- اشکال ۴ (دیداری‌بودن): شکست نشان done در شاخهٔ apply/password نتیجهٔ ok را false نمی‌کرد — رفع: out.ok=false (P0-2e/P0-2a).
+- خلاهای آزمونی که بازبین خواست: P0-2e (پاکت چندآیتمی + backfill ناقص)، P0-3g (رسید ۱.۳.۱۱ دارای id)، P0-5f (مسابقهٔ takeover میانهٔ acquire)، P0-5g (etag تهی)، P0-5h (drain با اجارهٔ بی‌fence دیداری) — همه افزوده شد.
+- پریب نهایی: P0PROBE-OK total=31 fail=0
+
+[۶] وضعیت نهایی رگرسیون (پس از رفع بازبینی):
+- node tests/run.js => 208 موفق / 7 ناموفق (هفت شکست محیط‌وابستهٔ شناخته‌شدهٔ ویندوز)
+- outbox-pilot 16/16 · batch-212 6/6 · storage-198 5/5 · PA230 34/34 · mirror-233 5/5 · events-177 19/19 · checksum ایستا 6/6
+- آزمون منفی کلکتور: COLLECTOR-NEG-OK total=10 fail=0
+- شواهد زندهٔ اصلاح‌شدهٔ ۱.۳.۱۱: RELEASE-EVIDENCE-OK (exit 0) — هر ۷ مانیفست با وضعیت HTTP + schema + SHA کامل + hash زندهٔ واقعی
+- OWNER-PACKAGING: rules=9 mutations_caught=39 (پس از لینک شاهد نو در REPOSITORY_MAP)
