@@ -1,42 +1,39 @@
 # HANDOVER — نقطهٔ شروع نشست بعدی
 
-> ساخته‌شده با مهارت `handover` (بستهٔ agent-harness)، پس از تطبیق با دیسک. این فایل **در جای خود بازنویسی می‌شود** و فقط «آنچه الان درست است» را می‌گوید، نه تاریخچه را.
-> زمان نگارش: 2026-11-28T22:45Z · پایه پیش از این کامیت: `2e4cea997c201b8efd44ebf5ab9f298e5ef36514` (= origin/main پس از `git fetch`).
-
-## هدف
-اجرای پشت‌سرهم همهٔ وظیفه‌های باز Notion با مجری «A — آرنا (وب/مخزن)» تا پاس شدن، و یک گزارش جمع‌بندی فارسی در پایان (دستور مالک). خط Z (دستیار) دست‌نخورده.
+> این فایل **در جای خود بازنویسی می‌شود** و فقط «آنچه الان درست است» را می‌گوید، نه تاریخچه را.
+> زمان نگارش: 2026-12-08T07:20Z · پایه: `ca9907b02cea635737b0326777b144b39783e3eb` (= origin/main).
 
 ## الان کجاست
-- **ردیف ۲۱۱ DP-6:** کد (رفع `s3list` در `services/status-service/worker.js`، dp-2) + آزمون (`tests/helper-dp-211.js`، ۱۱ بررسی) + گزارش ([`DP-E2E-REPORT.md`](DP-E2E-REPORT.md)، خروجی خام [`r211-e2e/`](r211-e2e/)) در نسخهٔ **0.9.88** کامیت می‌شوند. Worker اصلاح‌شده از 2026-11-28T22:19:59Z روی Cloudflare مستقر است. وضعیت Notion پس از انتشار: **Review** (طبق صفحهٔ ردیف).
-- **ستاپ agent-harness (P2):** دو بسته `agent-harness` و `agent-teams` در Claude Code با اسکوپ پروژه نصب شده‌اند ([`.claude/settings.json`](../../../.claude/settings.json)، `autoUpdate: true`) و در Codex (اسکوپ کاربر، بدون به‌روزرسانی خودکار — `codex plugin marketplace upgrade product-engineering` دستی). مسیریاب در [`AGENTS.md`](../../../AGENTS.md) اضافه شد. آزمون (a) همین فایل است؛ آزمون‌های (b) بازبینی مستقل و (c) واگذاری **اجرا نشده‌اند**: تنها مدل دوم در دسترس (Codex روی رایانهٔ ویندوز با سرویس‌دهندهٔ Atria) پاسخ `503 Service Unavailable` می‌دهد و Claude Code روی آن رایانه وارد حساب نیست.
+- **انتشار ۱.۳.۱۰ روی همهٔ پلتفرم‌ها کامل و راستی‌آزمایی‌شده است.** main = `ca9907b0`. هر ۴ کانال زنده دقیقاً همین SHA را نشان می‌دهند: وب `app.payeshschool.ir/version.json` (بیلد ۱۰۲۶۷)، `native-continuous` (ران ۴۴۹)، `owner-continuous` (ران ۴۴۹)، `win32-continuous` (ران ۲۶۷). بایگانی تغییرناپذیر `v1.3.10` ساخته شد (source.json.sha = همین HEAD). صفحهٔ دانلودها تازه‌سازی شد.
+- **سه PR ادغام شد:** ۲۳۴ (پایش ناوگان — بایگانی)، ۲۴۳ (مهاجرت آروان→بک‌بلیز + رفع‌های ریشه‌ای)، ۲۴۴ (چرخش نسخهٔ ۱.۳.۱۰). همه با `--admin` پس از سبزی کامل CI.
+- **رفع‌های ریشه‌ای این نشست:** lint در `s3_client.dart`؛ نقض D-36 در `system_screen.dart` (placeholder فقط-شکل)؛ **صداقت پنل مالک**: `_UnreadableRemote` در `local_platform.dart` — دادهٔ خراب/پاکت ناخوانا دیگر «نبود شیء» و «synced» نیست؛ پیام فارسی دقیق + بدون بازنویسی؛ ۲ آزمون تازه در `local_platform_test.dart` (۲۲/۲۲ سبز).
+- **گشودن گیت‌های انتشار:** مانیفست v1.3.9 تغییرناپذیر بود ⇒ نسخه چرخید به ۱.۳.۱۰ (`package.json`، دو pubspec، `appVersionBase`/`ownerVersionBase`، `RELEASE_NOTES.json` + بازتولید whats-new در Dart/وب، مانیفست/تاربال/zip/widows.json). شکست گذرای web-app-publish (بازخوانی فوری پیش از توزیع CDN) با rerun سبز شد؛ شکست گذرای Gradle (۴۲۹ Maven) با rerun سبز شد.
 
 ## شاهد (اجراشده و دیده‌شده)
 | فرمان | نتیجه |
 |---|---|
-| `npm test` | `183 موفق · 0 ناموفق`، rc=0 |
-| ci-node (۴۵ آزمون Node که CI مستقیم اجرا می‌کند) | ۴۵/۴۵ rc=0 |
-| `node tests/helper-jobs-130.js` · `helper-idle-213.js` · `helper-dp-211.js` | `checks=12` · `checks=11` · `checks=11` |
-| `flutter test test/helper_v2_test.dart` (owner) | ۷/۷، rc=0 |
-| Actions run `46195768115` | claimed 2, done 2, skipped 1 |
-| e2e Cloudflare پس از استقرار | هر دو کار `by=cf00000000000001`، poll دوم `claimed:0` |
-| `check_reachable.py . --entry AGENTS.md --scope docs/release` | ۴/۴ در دسترس |
+| `Invoke-RestMethod https://app.payeshschool.ir/version.json` | `{version:1.3.10, build:10267, commit:ca9907b0…}` |
+| `gh release download {native,owner,win32}-continuous -p *-status.json` | هر سه: `version=1.3.10 commit=ca9907b0…` (ران ۴۴۹/۴۴۹/۲۶۷) |
+| ردّ قابلیت (بند ۶ قانون انتشار) | رشته‌های خطای تازهٔ دادهٔ خراب در `libapp.so` هر ۳ ABI اندروید و در `data/app.so` بستهٔ ویندوزی ران ۴۴۹ یافت شد (UTF-16LE) |
+| `gh release view v1.3.10` | بایگانی با ۶ asset، source.json.sha = HEAD |
+| Actions main | native-client، win32-edition، devops-assurance، data-service-publish، web-app-publish، win32-publish، school/owner-native-publish، downloads-page — همه success |
+| `dart analyze` (owner) | No issues found |
+| `dart test test/local_platform_test.dart` (owner) | ۲۲/۲۲ |
+| `node tools/devops/test-cloud-package.mjs` محلی | CLOUD-PACKAGE-ACCEPTANCE-OK |
+| `tests/installables-125.js` · `whats-new-179.js` · `release-build-stability.cjs` | OK · ۸/۸ · checks=5 |
 
-نامطمئن/اجرانشده: CI و انتشار 0.9.88 در لحظهٔ نگارش هنوز اجرا نشده‌اند.
+نامطمئن/اجرانشده: به‌روزرسانی Notion (دسترسی در این نشست نبود)؛ ۴ شکست محلیِ محیط‌وابستهٔ owner (backup zip-restore، DevFileSecureStore، owner_update فرایند، resilience TLS واقعی) — پیش از تغییرات هم بودند و با stash راستی‌آزمایی شد.
 
 ## کارهای باقی‌مانده (به ترتیب)
-1. CI و انتشار 0.9.88 را تا سبز شدن دنبال کن (قانون انتشار: ۴ انتشار، مانیفست زنده = HEAD، کاوش کلید بسته‌ها)؛ Notion ردیف ۲۱۱ → Review + Evidence + توضیح.
-2. agent-harness: وقتی Atria برگشت (یا Claude Code روی رایانه وارد شد)، brief‌های آماده را اجرا کن: `C:\Users\R.M\tmp\harness\brief-review-b.md` (+ `r211-review.diff`) و `brief-delegate-c.md`؛ خروجی خام را ثبت و خودت راستی‌آزمایی کن.
-3. سپس صف A: U1 (بازشماری)، Q14، U2/U3/Q05/Q15، Q16، چترهای ۱۹۵/۱۹۷؛ ۱۷۱ Blocked و ai-shipping در Backlog می‌مانند.
-
-## تصمیم‌های باز
-- **independent-review در بستهٔ ai-shipping است** ولی صفحهٔ وظیفه فقط دو بسته را مجاز می‌داند و آزمون (b) را می‌خواهد. گزینه‌ها: (۱) بازبینی از راه brief مهارت `delegation` (کاری که مسیریاب الان می‌گوید)؛ (۲) نصب ai-shipping. توصیه: (۱) تا تصمیم مالک. تصمیم با مالک.
-- قانون اساسی بند ۱۳ («بدون Cloudflare») در برابر executor ابری روی Workers (ردیف ۲۰۶). تصمیم با مالک.
+1. Notion: ردیف‌های مرتبط با مهاجرت صندوقچه و صداقت پنل مالک → Review/دستهٔ تمام با همین شاهدها.
+2. تصمیم مالک: نهایی‌کردن ارائه‌دهندهٔ صندوقچه (بک‌بلیز B2 آماده است؛ هیچ پرداختی نشده، کلیدها فقط سمت سرور، کشف همچنان از payeshschool.ir).
+3. اگر مالک خواست: بازبینی ۴ شکست محیط‌وابستهٔ محلی owner (نیازمند محیط واقعی ویندوز/TLS).
 
 ## چیزها کجا هستند
-- مخزن: `main` فقط. گزارش ۲۱۱: `docs/cloud/reports/DP-E2E-REPORT.md`.
-- اسکریپت‌های e2e ردیف ۲۱۱ بیرون از مخزن (روی رایانهٔ ویندوز `C:\Users\R.M\tmp\r211\`)؛ پس از گزارش پاک می‌شوند.
-- رازها: فقط نام محل — GitHub Secrets (`PAYESH_HELPER_S3_*`)، bindingهای Worker در Cloudflare، و فایل‌های کلید محلی مالک روی رایانهٔ ویندوز. هیچ مقداری در این فایل نیست.
+- مخزن: `main` فقط. گزارش‌های این نشست: `docs/cloud/reports/evidence/` (آرشیو) و گزارش‌های قبلی دست‌نخورده.
+- شاخه‌های ادغام‌شده: `agent/monitor-native-candidate`، `ops/arvan-discovery-cleanup`، `release/1.3.10` — همه در remote.
+- رازها: فقط نام محل — GitHub Secrets و فایل‌های محلی مالک. هیچ مقداری در این فایل نیست.
 - پردازهٔ در حال اجرا: هیچ.
 
 ## اقدام بعدی
-`git fetch && git log -1 origin/main` و سپس وضعیت اجرای CI همان SHA را بخوان.
+`git fetch && git log -1 origin/main` و بررسیActions همان SHA؛ سپس صف Notion.
