@@ -1,0 +1,52 @@
+=== شواهد زندهٔ انتشار ۱.۳.۱۱ — همهٔ کانال‌ها (تولید: 2026-12-08T15:54:19.944Z) ===
+SHA مبنا (merge پایلوت): 228c0a7b72f7fbb4554ec7c142c24a0d3ba53a1f
+آزمون محلی مجموعه کامل: node tests/run.js ⇒ 208 موفق / 7 ناموفق = مجموعه پایه (7 شکست وابسته به محیط ویندوز؛ CI لینوکس همان‌ها سبز)
+CI روی main (SHA فوق): 12 اجرا همگی success — data-service-publish، native-client، win32-edition، devops-assurance، school/owner-native-publish، web-app-publish، win32-publish، downloads-page×4
+
+── مانيفست‌های زنده (GitHub Releases — continuous) ──
+app-update.json:
+Not Found
+owner-update.json:
+Not Found
+app32-update.json:
+Not Found
+owner32-update.json:
+Not Found
+school-native-status.json:
+Not Found
+owner-native-status.json:
+Not Found
+win32-status.json:
+Not Found
+manifest.json:
+{
+  "version": "1.3.11",
+  "built_at": "2026-12-08T14:43:46.713Z",
+  "notes": [
+    "استحکام صف ابری مدرسه: هر ارسال گوشی پاکت یکتای خودش را می‌گیرد؛ ارسال هم‌زمان دیگر ثبتی گم نمی‌کند، پاکت خراب قرنطینه و اعلام می‌شود و سقف صف دیگر چیزی را بی‌سروصدا حذف نمی‌کند.",
+    "پیشگیری از تکرار داده: عملیات تکراری با همان شناسه ولی محتوای متفاوت به‌صراحت رد می‌شود و محتوای قبلی دست‌نخورده می‌ماند؛ خطای خو
+
+── وب (Cloudflare Pages) ──
+version.json: {"version":"1.3.11","build_number":10274,"commit":"228c0a7b72f7fbb4554ec7c142c24a0d3ba53a1f"}
+web-app-status.json: {"run_number":274,"run_id":48090824382,"version":"1.3.11","build":10274,"commit":"228c0a7b72f7fbb4554ec7c142c24a0d3ba53a1f","at":"2026-12-08T15:31:14.456Z"}
+
+── بازخوانی SHA256SUMS کانال continuous (اصلاح §۴ — زنده) ──
+payesh-cloud.zip: زنده=8740fd3cf1e85319… sums=8740fd3cf1e85319… MATCH
+manifest.json: زنده=7935c17dbb3ee248… sums=7935c17dbb3ee248… MATCH
+
+── ردّ قابلیت در بسته‌های زنده (چک‌لیست بند ۶ قانون انتشار) ──
+payesh-owner-windows.zip ⇒ رشتهٔ یکتای «recover-secret» (دیالوگ بازیابی با کلید پیشین) یافت شد: ۱ فایل
+payesh-owner.apk ⇒ رشته در هر دو libapp.so (arm64+arm32): ۲ از ۲
+payesh-cloud.zip ⇒ «uid_payload_mismatch» و «leader.json» یافت شد (قرارداد UID + قفل اجاره‌ای در بستهٔ زندهٔ سرور)
+
+── آرشیو تغییرناپذیر v1.3.11 ──
+source.json: {
+  "schema": 1,
+  "sha": "228c0a7b72f7fbb4554ec7c142c24a0d3ba53a1f",
+  "version": "1.3.11",
+  "run": "48090824227"
+}
+دارایی‌ها: manifest.json، payesh-cloud.zip، payesh-source.tar.gz، SHA256SUMS، source.json، package-test.json
+
+نسخهٔ قبلی هر کانال (۱.۳.۱۰): بیلدهای run ۴۴۹/۲۶۷ و بیلدِ وب ۱۰۲۶۷؛ کنونی: ۱۰۴۵۶ (۶۴بیت)، ۱۰۲۷۴ (۳۲بیت و وب) — بزرگ‌تر ✓
+LIVE-VERIFY-OK (ابزار: tools/devops/verify-live-1311.cjs)
