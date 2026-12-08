@@ -746,6 +746,7 @@ class _OwnerAppState extends State<OwnerApp> {
               secure: widget.secure!,
               transportFactory: widget.s3Factory ?? IoS3Transport.new,
               now: widget.now,
+              platform: _platform,
               onChanged: () {
                 unawaited(widget.helper?.reload());
                 if (widget.dbAutoCheck) unawaited(_dbMonitor?.refresh());

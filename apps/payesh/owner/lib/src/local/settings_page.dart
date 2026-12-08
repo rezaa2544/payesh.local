@@ -5,7 +5,7 @@ import 'package:payesh_ui/payesh_ui.dart';
 
 import 'cloud_control.dart';
 import 'local_platform.dart'
-    show MonitorSettings, FleetFetcher, defaultFleetFetch;
+    show LocalPlatform, MonitorSettings, FleetFetcher, defaultFleetFetch;
 import 's3_client.dart';
 
 /// صفحهٔ «تنظیمات» داخل برنامه: دیتابیس (فضای ابری S3) و سرور پلتفرم.
@@ -48,6 +48,66 @@ class OwnerSettingsPage extends StatelessWidget {
             ],
           ),
         ),
+      ),
+    ],
+  );
+}
+
+/* ── پایلوت: دیالوگ «کلید پیشین» برای بازیابی صریح پس از چرخش Secret ── */
+class _PreviousSecretDialog extends StatefulWidget {
+  const _PreviousSecretDialog();
+
+  @override
+  State<_PreviousSecretDialog> createState() => _PreviousSecretDialogState();
+}
+
+class _PreviousSecretDialogState extends State<_PreviousSecretDialog> {
+  final _controller = TextEditingController();
+  bool _obscure = true;
+
+  @override
+  void dispose() {
+    _controller.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) => AlertDialog(
+    title: const Text('بازیابی با کلید پیشین'),
+    content: Column(
+      mainAxisSize: MainAxisSize.min,
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        const Text(
+          'اگر Secret دیتابیس را عمداً چرخانده‌اید، همان Secret پیشین که پاکت با آن مهر شده بود را وارد کنید. پاکت با آن باز می‌شود (گواهِ مالکیت دادهٔ پیشین) و سپس با Secret فعلی دوباره مهر و فرستاده می‌شود. اگر کلید اشتباه باشد، هیچ داده‌ای تغییر نمی‌کند.',
+        ),
+        const SizedBox(height: 12),
+        TextField(
+          key: const Key('recover-secret'),
+          controller: _controller,
+          obscureText: _obscure,
+          autofocus: true,
+          decoration: InputDecoration(
+            labelText: 'Secret پیشین',
+            suffixIcon: IconButton(
+              tooltip: _obscure ? 'نمایش' : 'پنهان کردن',
+              icon: Icon(_obscure ? Icons.visibility : Icons.visibility_off),
+              onPressed: () => setState(() => _obscure = !_obscure),
+            ),
+          ),
+        ),
+      ],
+    ),
+    actions: [
+      TextButton(
+        key: const Key('recover-cancel'),
+        onPressed: () => Navigator.pop(context),
+        child: const Text('انصراف'),
+      ),
+      FilledButton(
+        key: const Key('recover-confirm'),
+        onPressed: () => Navigator.pop(context, _controller.text),
+        child: const Text('بازیابی'),
       ),
     ],
   );
@@ -137,10 +197,15 @@ class DatabaseSettingsPanel extends StatefulWidget {
     required this.transportFactory,
     this.now,
     this.onChanged,
+    this.platform,
   });
   final SecureStore secure;
   final S3Transport Function() transportFactory;
   final DateTime Function()? now;
+
+  /// پایلوت: در حالت محلی، پلتفرم برای «بازیابی صریح پس از چرخش Secret».
+  /// در حالت سرور null می‌ماند و دکمهٔ بازیابی نمایش داده نمی‌شود.
+  final LocalPlatform? platform;
 
   /// پس از ذخیره یا پاک کردن تنظیمات (سرور کمکی و سرور مستقل دوباره خوانده می‌شوند).
   final VoidCallback? onChanged;
@@ -267,6 +332,48 @@ class _DatabaseSettingsPanelState extends State<DatabaseSettingsPanel> {
       _connected = r?.ok ?? false;
       _buckets = r?.buckets ?? const [];
       _message = msg;
+      _messageOk = ok;
+    });
+  }
+
+  /// پایلوت: بازیابی صریح پس از چرخش Secret. پاکت صندوقچه با «کلید پیشین»
+  /// باز می‌شود (همین بازشدن گواهِ مالکیتِ دادهٔ پیشین است) و با Secret فعلی
+  /// دوباره مهر و فرستاده می‌شود. باز نشد ⇒ هیچ چیز تغییر نمی‌کند و پیام
+  /// دقیق می‌آید — نه حدس، نه بازنویسیِ کور.
+  Future<void> _recover() async {
+    if (_busy || widget.platform == null) return;
+    final prev = await showDialog<String>(
+      context: context,
+      builder: (ctx) => const _PreviousSecretDialog(),
+    );
+    if (prev == null || !mounted) return;
+    final secret = prev.trim();
+    if (secret.isEmpty) return;
+    setState(() {
+      _busy = true;
+      _message = 'در حال بازیابی با کلید پیشین …';
+      _messageOk = true;
+    });
+    bool ok;
+    try {
+      ok = await widget.platform!.recoverRemoteState(secret);
+    } on Object catch (e) {
+      ok = false;
+      if (mounted) {
+        setState(() {
+          _busy = false;
+          _message = 'بازیابی انجام نشد: $e';
+          _messageOk = false;
+        });
+      }
+      return;
+    }
+    if (!mounted) return;
+    setState(() {
+      _busy = false;
+      _message = ok
+          ? 'بازیابی انجام شد: پاکت با کلید پیشین باز شد و با Secret فعلی دوباره مهر شد.'
+          : 'بازیابی انجام نشد: پاکت با این کلید پیشین باز نشد یا ارسال دوباره ممکن نشد؛ هیچ داده‌ای تغییر نکرد. اگر کلید را عمداً چرخانده‌اید، همان کلیدِ پیشِ حینِ چرخش را وارد کنید؛ در غیر این صورت Secret را در همین صفحه اصلاح کنید.';
       _messageOk = ok;
     });
   }
@@ -464,6 +571,12 @@ class _DatabaseSettingsPanelState extends State<DatabaseSettingsPanel> {
               onPressed: _busy ? null : _loadFollowers,
               child: const Text('وضعیت سرورهای پایش'),
             ),
+            if (widget.platform != null)
+              TextButton(
+                key: const Key('db-recover'),
+                onPressed: _busy ? null : _recover,
+                child: const Text('بازیابی با کلید پیشین'),
+              ),
             TextButton(
               key: const Key('db-clear'),
               onPressed: _busy ? null : _clear,
