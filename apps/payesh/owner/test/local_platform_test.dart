@@ -712,51 +712,48 @@ void main() {
   });
 
   group('پایلوت — منع بازنویسی و دقت خطاها', () {
-    test(
-      'پاکت مهرشده با Secret دیگر: خطا، بدون synced، بدون هیچ PUT و بدون تغییر شیء',
-      () async {
-        final bucket = MemBucket();
-        final oldSealed = jsonEncode(
-          await sealBox(
-            secret: 'sk-old-secret-000',
-            salt: platformStateSalt,
-            kind: platformStateKind,
-            rev: 5,
-            plaintext: jsonEncode({
-              'v': 1,
-              'rev': 5,
-              'schools': [
-                {
-                  'tenant_id': 't-old',
-                  'display_name': 'مدرسهٔ پیشین',
-                  'slug': 'old',
-                },
-              ],
-            }),
-          ),
-        );
-        bucket.objects[platformObjectKey('ak-test-1')] = oldSealed;
-        final a = Device('rezaa254', bucket: bucket);
-        await _s3().save(a.secure);
-        final db = (await a.api.healthSummary()).body!['database']! as Map;
-        expect(
-          db['state'],
-          'error',
-          reason: 'ناخوانایی با کلید دیگر هرگز synced جعل نمی‌شود',
-        );
-        expect('${db['error']}', contains('Secret'));
-        final puts = bucket.puts;
-        await _school(a.api, 'school-key-mismatch');
-        expect(bucket.puts, puts, reason: 'پاکتِ ناخوانا هرگز بازنویسی نمی‌شود');
-        expect(
-          bucket.objects[platformObjectKey('ak-test-1')],
-          oldSealed,
-          reason: 'محتوای صندوقچه دست‌نخورده می‌ماند',
-        );
-        final db2 = (await a.api.healthSummary()).body!['database']! as Map;
-        expect(db2['state'], 'error');
-      },
-    );
+    test('پاکت مهرشده با Secret دیگر: خطا، بدون synced، بدون هیچ PUT و بدون تغییر شیء', () async {
+      final bucket = MemBucket();
+      final oldSealed = jsonEncode(
+        await sealBox(
+          secret: 'sk-old-secret-000',
+          salt: platformStateSalt,
+          kind: platformStateKind,
+          rev: 5,
+          plaintext: jsonEncode({
+            'v': 1,
+            'rev': 5,
+            'schools': [
+              {
+                'tenant_id': 't-old',
+                'display_name': 'مدرسهٔ پیشین',
+                'slug': 'old',
+              },
+            ],
+          }),
+        ),
+      );
+      bucket.objects[platformObjectKey('ak-test-1')] = oldSealed;
+      final a = Device('rezaa254', bucket: bucket);
+      await _s3().save(a.secure);
+      final db = (await a.api.healthSummary()).body!['database']! as Map;
+      expect(
+        db['state'],
+        'error',
+        reason: 'ناخوانایی با کلید دیگر هرگز synced جعل نمی‌شود',
+      );
+      expect('${db['error']}', contains('Secret'));
+      final puts = bucket.puts;
+      await _school(a.api, 'school-key-mismatch');
+      expect(bucket.puts, puts, reason: 'پاکتِ ناخوانا هرگز بازنویسی نمی‌شود');
+      expect(
+        bucket.objects[platformObjectKey('ak-test-1')],
+        oldSealed,
+        reason: 'محتوای صندوقچه دست‌نخورده می‌ماند',
+      );
+      final db2 = (await a.api.healthSummary()).body!['database']! as Map;
+      expect(db2['state'], 'error');
+    });
 
     test('GET با 403 مجوز: خطا، بدون PUT', () async {
       final bucket = MemBucket()..deny = 'ak-test-1';
@@ -778,33 +775,43 @@ void main() {
       expect(bucket.puts, 0);
     });
 
-    test('404 باکت (NoSuchBucket) با 404 خود شیء یکی نیست: خطا، بدون PUT', () async {
-      final bucket = MemBucket()..bucketMissing = true;
-      final a = Device('rezaa254', bucket: bucket);
-      await _s3().save(a.secure);
-      final db = (await a.api.healthSummary()).body!['database']! as Map;
-      expect(
-        db['state'],
-        'error',
-        reason: 'نبود صندوقچه = نبودِ قطعیِ خودِ شیء نیست',
-      );
-      expect(bucket.puts, 0);
-    });
+    test(
+      '404 باکت (NoSuchBucket) با 404 خود شیء یکی نیست: خطا، بدون PUT',
+      () async {
+        final bucket = MemBucket()..bucketMissing = true;
+        final a = Device('rezaa254', bucket: bucket);
+        await _s3().save(a.secure);
+        final db = (await a.api.healthSummary()).body!['database']! as Map;
+        expect(
+          db['state'],
+          'error',
+          reason: 'نبود صندوقچه = نبودِ قطعیِ خودِ شیء نیست',
+        );
+        expect(bucket.puts, 0);
+      },
+    );
 
-    test('قطع اتصال: خطا و بدون PUT؛ پس از وصل‌شدن، همگام‌سازی درست ادامه می‌یابد', () async {
-      final bucket = MemBucket()..down = true;
-      final a = Device('rezaa254', bucket: bucket);
-      await _s3().save(a.secure);
-      final db = (await a.api.healthSummary()).body!['database']! as Map;
-      expect(db['state'], 'error');
-      expect(bucket.puts, 0);
-      await _school(a.api, 'school-offline');
-      expect(bucket.puts, 0, reason: 'حین قطعی نوشتن نمی‌شود');
-      bucket.down = false;
-      final r = await a.platform.probe();
-      expect(r.state, 'synced');
-      expect(bucket.puts, 1, reason: 'صندوقچه واقعاً خالی بود؛ حالا فرستاده می‌شود');
-    });
+    test(
+      'قطع اتصال: خطا و بدون PUT؛ پس از وصل‌شدن، همگام‌سازی درست ادامه می‌یابد',
+      () async {
+        final bucket = MemBucket()..down = true;
+        final a = Device('rezaa254', bucket: bucket);
+        await _s3().save(a.secure);
+        final db = (await a.api.healthSummary()).body!['database']! as Map;
+        expect(db['state'], 'error');
+        expect(bucket.puts, 0);
+        await _school(a.api, 'school-offline');
+        expect(bucket.puts, 0, reason: 'حین قطعی نوشتن نمی‌شود');
+        bucket.down = false;
+        final r = await a.platform.probe();
+        expect(r.state, 'synced');
+        expect(
+          bucket.puts,
+          1,
+          reason: 'صندوقچه واقعاً خالی بود؛ حالا فرستاده می‌شود',
+        );
+      },
+    );
 
     test('مهلت خواندن تمام می‌شود: خطا، بدون نوشتن تازه', () async {
       final bucket = MemBucket();
@@ -828,136 +835,149 @@ void main() {
       expect(db['state'], 'error');
     });
 
-    test('تغییر Secret حین GET: نتیجهٔ هدف کهنه اعمال و فرستاده نمی‌شود', () async {
-      final bucket = MemBucket();
-      bucket.objects[platformObjectKey('ak-test-1')] = jsonEncode(
-        await sealBox(
-          secret: 'sk-ancient-secret',
-          salt: platformStateSalt,
-          kind: platformStateKind,
-          rev: 5,
-          plaintext: '{"v":1,"rev":5}',
-        ),
-      );
-      final store = FakeSecureStore();
-      await store.write(
-        platformStateKey,
-        jsonEncode({
-          'v': 1,
-          'rev': 9,
-          'schools': [
-            {'tenant_id': 't-local', 'display_name': 'مدرسهٔ محلی', 'slug': 'loc'},
-          ],
-        }),
-      );
-      final gate = Completer<void>();
-      bucket.getGate = gate;
-      final a = Device('rezaa254', bucket: bucket, store: store);
-      await _s3().save(a.secure);
-      final p = a.platform.probe(timeout: const Duration(seconds: 10));
-      await S3Settings(
-        endpoint: normalizeS3Endpoint('s3.ir-central1.arvanstorage.ir')!,
-        accessKey: 'ak-test-1',
-        secretKey: 'sk-changed-midflight',
-        bucket: 'payesh-madrese',
-      ).save(a.secure);
-      bucket.getGate = null;
-      gate.complete();
-      final r = await p.timeout(const Duration(seconds: 10));
-      expect(
-        bucket.puts,
-        0,
-        reason: 'هیچ شاخه‌ای نباید در این مسابقه PUT کور بزند',
-      );
-      expect(r.state, 'error');
-    });
-  });
-
-  test(
-    'پس از چرخش Secret، بازیابی صریح با کلید پیشین: گواهِ باز شدن، پذیرش محتوای تازه‌تر و مهر دوباره با کلید تازه',
-    () async {
-      final bucket = MemBucket();
-      bucket.objects[platformObjectKey('ak-test-1')] = jsonEncode(
-        await sealBox(
-          secret: 'sk-old-secret-000',
-          salt: platformStateSalt,
-          kind: platformStateKind,
-          rev: 1794556805000,
-          plaintext: jsonEncode({
+    test(
+      'تغییر Secret حین GET: نتیجهٔ هدف کهنه اعمال و فرستاده نمی‌شود',
+      () async {
+        final bucket = MemBucket();
+        bucket.objects[platformObjectKey('ak-test-1')] = jsonEncode(
+          await sealBox(
+            secret: 'sk-ancient-secret',
+            salt: platformStateSalt,
+            kind: platformStateKind,
+            rev: 5,
+            plaintext: '{"v":1,"rev":5}',
+          ),
+        );
+        final store = FakeSecureStore();
+        await store.write(
+          platformStateKey,
+          jsonEncode({
             'v': 1,
-            'rev': 1794556805000,
+            'rev': 9,
             'schools': [
-              {'tenant_id': 't-old', 'display_name': 'مدرسهٔ پیشین', 'slug': 'old'},
+              {
+                'tenant_id': 't-local',
+                'display_name': 'مدرسهٔ محلی',
+                'slug': 'loc',
+              },
             ],
           }),
-        ),
-      );
-      final a = Device('rezaa254', bucket: bucket);
-      await _s3().save(a.secure);
-      // قبل از بازیابی: خطا و بدون نوشتن
-      final db = (await a.api.healthSummary()).body!['database']! as Map;
-      expect(db['state'], 'error');
-      final puts = bucket.puts;
-      final ok = await a.platform.recoverRemoteState('sk-old-secret-000');
-      expect(ok, isTrue, reason: 'کلید پیشین پاکت را باز کرد — گواهِ مالکیت');
-      expect(bucket.puts, puts + 1, reason: 'مهر دوباره با Secret فعلی');
-      final env =
-          jsonDecode(bucket.objects[platformObjectKey('ak-test-1')]!)
-              as Map<String, Object?>;
-      final clear = await openBox(
-        secret: 'sk-test-0123456789',
+        );
+        final gate = Completer<void>();
+        bucket.getGate = gate;
+        final a = Device('rezaa254', bucket: bucket, store: store);
+        await _s3().save(a.secure);
+        final p = a.platform.probe(timeout: const Duration(seconds: 10));
+        await S3Settings(
+          endpoint: normalizeS3Endpoint('s3.ir-central1.arvanstorage.ir')!,
+          accessKey: 'ak-test-1',
+          secretKey: 'sk-changed-midflight',
+          bucket: 'payesh-madrese',
+        ).save(a.secure);
+        bucket.getGate = null;
+        gate.complete();
+        final r = await p.timeout(const Duration(seconds: 10));
+        expect(
+          bucket.puts,
+          0,
+          reason: 'هیچ شاخه‌ای نباید در این مسابقه PUT کور بزند',
+        );
+        expect(r.state, 'error');
+      },
+    );
+  });
+
+  test('پس از چرخش Secret، بازیابی صریح با کلید پیشین: گواهِ باز شدن، پذیرش محتوای تازه‌تر و مهر دوباره با کلید تازه', () async {
+    final bucket = MemBucket();
+    bucket.objects[platformObjectKey('ak-test-1')] = jsonEncode(
+      await sealBox(
+        secret: 'sk-old-secret-000',
         salt: platformStateSalt,
         kind: platformStateKind,
-        env: env,
-      );
-      expect(clear, contains('مدرسهٔ پیشین'), reason: 'محتوای تازه‌ترِ پیشین پذیرفته شد');
-      final db2 = (await a.api.healthSummary()).body!['database']! as Map;
-      expect(db2['state'], 'synced');
-    },
-  );
-
-  test(
-    'چرخش کلید روی همان دستگاه (محلی جلوتر است): مهر دوباره با کلید تازه و بدون از دست رفتن کار محلی',
-    () async {
-      final bucket = MemBucket();
-      final store = FakeSecureStore();
-      await store.write(
-        platformStateKey,
-        jsonEncode({
+        rev: 1794556805000,
+        plaintext: jsonEncode({
           'v': 1,
-          'rev': 1794556810000,
+          'rev': 1794556805000,
           'schools': [
-            {'tenant_id': 't-local', 'display_name': 'مدرسهٔ محلی', 'slug': 'loc'},
+            {
+              'tenant_id': 't-old',
+              'display_name': 'مدرسهٔ پیشین',
+              'slug': 'old',
+            },
           ],
         }),
-      );
-      bucket.objects[platformObjectKey('ak-test-1')] = jsonEncode(
-        await sealBox(
-          secret: 'sk-old-secret-000',
-          salt: platformStateSalt,
-          kind: platformStateKind,
-          rev: 1794556805000,
-          plaintext: '{"v":1,"rev":1794556805000}',
-        ),
-      );
-      final a = Device('rezaa254', bucket: bucket, store: store);
-      await _s3().save(a.secure);
-      final db = (await a.api.healthSummary()).body!['database']! as Map;
-      expect(db['state'], 'error');
-      final ok = await a.platform.recoverRemoteState('sk-old-secret-000');
-      expect(ok, isTrue);
-      final env =
-          jsonDecode(bucket.objects[platformObjectKey('ak-test-1')]!)
-              as Map<String, Object?>;
-      final clear = await openBox(
-        secret: 'sk-test-0123456789',
+      ),
+    );
+    final a = Device('rezaa254', bucket: bucket);
+    await _s3().save(a.secure);
+    // قبل از بازیابی: خطا و بدون نوشتن
+    final db = (await a.api.healthSummary()).body!['database']! as Map;
+    expect(db['state'], 'error');
+    final puts = bucket.puts;
+    final ok = await a.platform.recoverRemoteState('sk-old-secret-000');
+    expect(ok, isTrue, reason: 'کلید پیشین پاکت را باز کرد — گواهِ مالکیت');
+    expect(bucket.puts, puts + 1, reason: 'مهر دوباره با Secret فعلی');
+    final env = jsonDecode(
+      bucket.objects[platformObjectKey('ak-test-1')]!,
+    ) as Map<String, Object?>;
+    final clear = await openBox(
+      secret: 'sk-test-0123456789',
+      salt: platformStateSalt,
+      kind: platformStateKind,
+      env: env,
+    );
+    expect(
+      clear,
+      contains('مدرسهٔ پیشین'),
+      reason: 'محتوای تازه‌ترِ پیشین پذیرفته شد',
+    );
+    final db2 = (await a.api.healthSummary()).body!['database']! as Map;
+    expect(db2['state'], 'synced');
+  });
+
+  test('چرخش کلید روی همان دستگاه (محلی جلوتر است): مهر دوباره با کلید تازه و بدون از دست رفتن کار محلی', () async {
+    final bucket = MemBucket();
+    final store = FakeSecureStore();
+    await store.write(
+      platformStateKey,
+      jsonEncode({
+        'v': 1,
+        'rev': 1794556810000,
+        'schools': [
+          {
+            'tenant_id': 't-local',
+            'display_name': 'مدرسهٔ محلی',
+            'slug': 'loc',
+          },
+        ],
+      }),
+    );
+    bucket.objects[platformObjectKey('ak-test-1')] = jsonEncode(
+      await sealBox(
+        secret: 'sk-old-secret-000',
         salt: platformStateSalt,
         kind: platformStateKind,
-        env: env,
-      );
-      expect(clear, contains('مدرسهٔ محلی'), reason: 'کار محلیِ جلوتر حفظ شد');
-    },
-  );
+        rev: 1794556805000,
+        plaintext: '{"v":1,"rev":1794556805000}',
+      ),
+    );
+    final a = Device('rezaa254', bucket: bucket, store: store);
+    await _s3().save(a.secure);
+    final db = (await a.api.healthSummary()).body!['database']! as Map;
+    expect(db['state'], 'error');
+    final ok = await a.platform.recoverRemoteState('sk-old-secret-000');
+    expect(ok, isTrue);
+    final env = jsonDecode(
+      bucket.objects[platformObjectKey('ak-test-1')]!,
+    ) as Map<String, Object?>;
+    final clear = await openBox(
+      secret: 'sk-test-0123456789',
+      salt: platformStateSalt,
+      kind: platformStateKind,
+      env: env,
+    );
+    expect(clear, contains('مدرسهٔ محلی'), reason: 'کار محلیِ جلوتر حفظ شد');
+  });
 
   test(
     'بازیابی با کلید نادرست: رد صریح، بدون هیچ تغییری در وضعیت یا صندوقچه',

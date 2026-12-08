@@ -576,8 +576,9 @@ final class LocalPlatform implements OwnerHttp {
   String _syncError(Object e) => switch (e) {
     S3Failure(:final messageFa) => messageFa,
     _UnreadableRemote(:final messageFa) => messageFa,
-    _KeyMismatchRemote() => 'پاکت حالت پلتفرم با Secret دیگری مهر شده است؛ '
-        'بازنویسی خودکار انجام نمی‌شود. بازیابی صریح با کلید پیشین یا اصلاح Secret.',
+    _KeyMismatchRemote() =>
+      'پاکت حالت پلتفرم با Secret دیگری مهر شده است؛ '
+          'بازنویسی خودکار انجام نمی‌شود. بازیابی صریح با کلید پیشین یا اصلاح Secret.',
     TimeoutException() => 'دیتابیس در زمان مقرر پاسخ نداد.',
     _ => 'اتصال به دیتابیس برقرار نشد.',
   };
@@ -629,42 +630,41 @@ final class LocalPlatform implements OwnerHttp {
   /// نسخه وارد وضعیت می‌شود و سپس با Secret فعلی تنظیمات دوباره مهر و فرستاده
   /// می‌شود. اگر پاکت با کلید پیشین باز نشد یا محتوایش معتبر نبود، هیچ چیز عوض
   /// نمی‌شود (false) و وضعیت همان خطا می‌ماند؛ هیچ حدس و هیچ بازنویسیِ کور.
-  Future<bool> recoverRemoteState(String previousSecret) =>
-      _serial(() async {
-        await _ensure();
-        final s = await _s3();
-        if (s == null || _st == null) return false;
-        final t = s3Factory();
-        try {
-          final text = await s3GetText(
-            s,
-            t,
-            platformObjectKey(s.accessKey),
-            now: _now,
-          ).timeout(syncTimeout);
-          if (text == null) return false; // شیئی برای بازیابی نیست
-          final Object? j = jsonDecode(text);
-          if (j is! Map<String, Object?>) return false;
-          final clear = await openBox(
-            secret: previousSecret,
-            salt: platformStateSalt,
-            kind: platformStateKind,
-            env: j,
-          );
-          final remote = _parse(clear);
-          if (remote == null) return false;
-          if (_rev(remote) > _rev(_st)) {
-            _st = remote;
-            await _saveLocal();
-          }
-          await _push(); // مهر دوباره با Secret فعلی؛ _push خطا را خودش می‌گذارد
-          return _sync.state == 'synced';
-        } on Object {
-          return false; // بدون هیچ تغییری در وضعیت یا صندوقچه
-        } finally {
-          t.close();
-        }
-      });
+  Future<bool> recoverRemoteState(String previousSecret) => _serial(() async {
+    await _ensure();
+    final s = await _s3();
+    if (s == null || _st == null) return false;
+    final t = s3Factory();
+    try {
+      final text = await s3GetText(
+        s,
+        t,
+        platformObjectKey(s.accessKey),
+        now: _now,
+      ).timeout(syncTimeout);
+      if (text == null) return false; // شیئی برای بازیابی نیست
+      final Object? j = jsonDecode(text);
+      if (j is! Map<String, Object?>) return false;
+      final clear = await openBox(
+        secret: previousSecret,
+        salt: platformStateSalt,
+        kind: platformStateKind,
+        env: j,
+      );
+      final remote = _parse(clear);
+      if (remote == null) return false;
+      if (_rev(remote) > _rev(_st)) {
+        _st = remote;
+        await _saveLocal();
+      }
+      await _push(); // مهر دوباره با Secret فعلی؛ _push خطا را خودش می‌گذارد
+      return _sync.state == 'synced';
+    } on Object {
+      return false; // بدون هیچ تغییری در وضعیت یا صندوقچه
+    } finally {
+      t.close();
+    }
+  });
 
   /// نسخهٔ خوانده‌شده از صندوقچه (null = نبود) را با نسخهٔ این دستگاه یکی می‌کند.
   /// «نبود» فقط از پاسخ ۴۰۴ خود شیء می‌آید (s3GetText ⇒ null). دادهٔ خراب از [_open]
