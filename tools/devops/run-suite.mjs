@@ -6,7 +6,7 @@ import { spawnSync } from 'node:child_process';
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../..');
 const node = (...args) => [process.execPath, '--experimental-sqlite', '--disable-warning=ExperimentalWarning', ...args];
 const suites = {
-  guardrails: [node('--test', 'tests/devops/gate.test.mjs', 'tests/devops/recovery.test.mjs', 'tests/devops/operations.test.mjs', 'tests/devops/release.test.mjs', 'tests/devops/probe.test.mjs'), node('tools/devops/audit-workflows.mjs')],
+  guardrails: [node('--test', 'tests/devops/gate.test.mjs', 'tests/devops/recovery.test.mjs', 'tests/devops/operations.test.mjs', 'tests/devops/release.test.mjs', 'tests/devops/probe.test.mjs', 'tests/devops/data-service-sums.test.mjs'), node('tools/devops/audit-workflows.mjs')],
   node: [node('tests/run.js'), node('tests/data-service-upgrade-safety.cjs'), node('tests/release-build-stability.cjs')],
   security: [node('tests/leak-matrix-57.js'), node('tests/pull-leak-57.js'), node('tests/pull-leak-57-negative.js'), node('tests/replica-key-safety.cjs')],
   offline: [node('tests/outbox-40.js'), node('tests/convergence-41.js'), node('tests/chaos-47.js')] ,

@@ -324,10 +324,19 @@ async function waitFor(fn, ms = 15000) {
     ] } });
     const id = a.data.applied[0].id;
     const v1 = a.data.applied[0].version;
+    /* پایلوت: قرارداد UID پایدار — همان UID با همان محتوا ⇒ رسید duplicate؛
+       همان UID با محتوای دیگر ⇒ رد صریح uid_payload_mismatch (پذیرش خاموشی
+       که محتوای تازه را گم می‌کند، نقصِ بازبینی مستقل بود). */
     const dup = await req('/api/sync', { method: 'POST', token: managerToken, body: { ops: [
+      { uid: 'ann-1', collection: 'announcements', type: 'put', data: { title: 'اطلاعیهٔ ۱', body: 'متن', date: '2026-10-31' } },
+    ] } });
+    assert.strictEqual(dup.data.applied[0].duplicate, true, 'همان UID و همان محتوا ⇒ رسید duplicate');
+    const mism = await req('/api/sync', { method: 'POST', token: managerToken, body: { ops: [
       { uid: 'ann-1', collection: 'announcements', type: 'put', data: { title: 'تکراری' } },
     ] } });
-    assert.strictEqual(dup.data.applied[0].duplicate, true);
+    const mismRow = (mism.data.rejected || []).find(x => x.uid === 'ann-1');
+    assert.ok(mismRow, 'محتوای متفاوت با UID تکراری باید رد شود');
+    assert.strictEqual(mismRow.error, 'uid_payload_mismatch', 'رد صریح: ' + mismRow.error);
 
     const conflict = await req('/api/sync', { method: 'POST', token: managerToken, body: { ops: [
       { uid: 'ann-2', collection: 'announcements', type: 'put', id, base_version: v1 + 99, data: { title: 'کهنه' } },

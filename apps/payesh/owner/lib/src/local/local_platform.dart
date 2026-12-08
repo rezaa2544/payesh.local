@@ -155,6 +155,20 @@ final class _UnreadableRemote implements Exception {
   String toString() => messageFa;
 }
 
+/// پاکت سالم است ولی با Secret دیگری مهر شده (کلید غلط، دستکاری، یا چرخش کلید).
+/// از خطای احراز نمی‌توان چرخش عمدی را حدس زد؛ پس این هم «نبود» نیست و هیچ
+/// نوشتن/بازنویسی‌ای مجاز نمی‌شود. تنها راه ادامه: بازیابی صریح با کلید پیشین
+/// ([LocalPlatform.recoverRemoteState]) یا اصلاح کلید از تنظیمات.
+final class _KeyMismatchRemote implements Exception {
+  const _KeyMismatchRemote();
+  final String messageFa =
+      'پاکت حالت پلتفرم در صندوقچه با Secret دیگری مهر شده است؛ باز نمی‌شود و '
+      'بازنویسی خودکار هم انجام نمی‌شود. اگر کلید عمداً چرخانده شده، بازیابی صریح '
+      'با کلید پیشین را انجام دهید؛ در غیر این صورت Secret را در تنظیمات اصلاح کنید.';
+  @override
+  String toString() => messageFa;
+}
+
 final class _Reply {
   const _Reply(this.status, this.body);
   final int status;
@@ -562,6 +576,8 @@ final class LocalPlatform implements OwnerHttp {
   String _syncError(Object e) => switch (e) {
     S3Failure(:final messageFa) => messageFa,
     _UnreadableRemote(:final messageFa) => messageFa,
+    _KeyMismatchRemote() => 'پاکت حالت پلتفرم با Secret دیگری مهر شده است؛ '
+        'بازنویسی خودکار انجام نمی‌شود. بازیابی صریح با کلید پیشین یا اصلاح Secret.',
     TimeoutException() => 'دیتابیس در زمان مقرر پاسخ نداد.',
     _ => 'اتصال به دیتابیس برقرار نشد.',
   };
@@ -576,24 +592,85 @@ final class LocalPlatform implements OwnerHttp {
       return;
     }
     final t = s3Factory();
+    String? text;
     try {
-      final text = await s3GetText(
+      text = await s3GetText(
         s,
         t,
         platformObjectKey(s.accessKey),
         now: _now,
       ).timeout(timeout ?? syncTimeout);
-      await _applyRemote(s, text);
     } on Object catch (e) {
       _sync = _syncOf(s, 'error', _syncError(e));
+      return;
     } finally {
       t.close();
     }
+    // تنظیمات در این فاصله عوض شد؟ نتیجهٔ هدف کهنه اعمال نمی‌شود؛ با تنظیمات
+    // فعلی از نو خوانده می‌شود (یک بار؛ خواندن دوباره خودش تنظیمات تازه می‌گیرد).
+    final now = await _s3();
+    if (now == null) {
+      _sync = const PlatformSync(state: 'not_configured');
+      return;
+    }
+    if (!now.sameTarget(s)) {
+      await _pull(timeout: timeout);
+      return;
+    }
+    try {
+      await _applyRemote(s, text);
+    } on Object catch (e) {
+      _sync = _syncOf(s, 'error', _syncError(e));
+    }
   }
 
+  /// بازیابی صریح پس از چرخش Secret: پاکتِ موجود صندوقچه با [previousSecret] باز
+  /// می‌شود — همین بازشدن گواهِ مالکیتِ دادهٔ پیشین است — محتوای معتبرش با قاعدهٔ
+  /// نسخه وارد وضعیت می‌شود و سپس با Secret فعلی تنظیمات دوباره مهر و فرستاده
+  /// می‌شود. اگر پاکت با کلید پیشین باز نشد یا محتوایش معتبر نبود، هیچ چیز عوض
+  /// نمی‌شود (false) و وضعیت همان خطا می‌ماند؛ هیچ حدس و هیچ بازنویسیِ کور.
+  Future<bool> recoverRemoteState(String previousSecret) =>
+      _serial(() async {
+        await _ensure();
+        final s = await _s3();
+        if (s == null || _st == null) return false;
+        final t = s3Factory();
+        try {
+          final text = await s3GetText(
+            s,
+            t,
+            platformObjectKey(s.accessKey),
+            now: _now,
+          ).timeout(syncTimeout);
+          if (text == null) return false; // شیئی برای بازیابی نیست
+          final Object? j = jsonDecode(text);
+          if (j is! Map<String, Object?>) return false;
+          final clear = await openBox(
+            secret: previousSecret,
+            salt: platformStateSalt,
+            kind: platformStateKind,
+            env: j,
+          );
+          final remote = _parse(clear);
+          if (remote == null) return false;
+          if (_rev(remote) > _rev(_st)) {
+            _st = remote;
+            await _saveLocal();
+          }
+          await _push(); // مهر دوباره با Secret فعلی؛ _push خطا را خودش می‌گذارد
+          return _sync.state == 'synced';
+        } on Object {
+          return false; // بدون هیچ تغییری در وضعیت یا صندوقچه
+        } finally {
+          t.close();
+        }
+      });
+
   /// نسخهٔ خوانده‌شده از صندوقچه (null = نبود) را با نسخهٔ این دستگاه یکی می‌کند.
-  /// «نبود» فقط از پاسخ ۴۰۴ می‌آید (s3GetText ⇒ null). دادهٔ خراب از [_open] به‌صورت
-  /// [_UnreadableRemote] بیرون می‌پرد؛ هرگز نبود و هرگز «synced» تلقی نمی‌شود.
+  /// «نبود» فقط از پاسخ ۴۰۴ خود شیء می‌آید (s3GetText ⇒ null). دادهٔ خراب از [_open]
+  /// به‌صورت [_UnreadableRemote] و ناهمخوانی کلید از [_open] به‌صورت [_KeyMismatchRemote]
+  /// بیرون می‌پرد؛ هیچ‌کدام نبود نیستند، هرگز «synced» جعل نمی‌شوند و هرگز نوشتن
+  /// مجاز نمی‌شوند (_remoteRev همین‌جا null می‌ماند).
   Future<void> _applyRemote(S3Settings s, String? text) async {
     _lastPull = _now();
     final remote = text == null ? null : await _open(s, text);
@@ -603,12 +680,13 @@ final class LocalPlatform implements OwnerHttp {
         await _saveLocal();
       }
       _remoteRev = _rev(remote);
+      _sync = _syncOf(s, 'synced');
     } else {
-      // نبود، یا با Secret قبلیِ همین Access Key مهر شده بود: همین کلیدها برای صندوقچه
-      // معتبرند (خواندن امضاشده پذیرفته شد) و آن پاکت را هیچ دارندهٔ فعلی نمی‌تواند باز کند
+      // فقط نبودِ قطعی خود شیء (۴۰۴): صندوقچه برای این دستگاه خالی است و
+      // نخستین نوشتنِ مجاز می‌تواند نسخهٔ این دستگاه را بگذارد.
       _remoteRev = 0;
+      _sync = _syncOf(s, 'synced');
     }
-    _sync = _syncOf(s, 'synced');
   }
 
   Future<Map<String, Object?>?> _open(S3Settings s, String text) async {
@@ -639,9 +717,10 @@ final class LocalPlatform implements OwnerHttp {
         'پاکت حالت پلتفرم در صندوقچه خراب است و باز نمی‌شود (شکل نامعتبر).',
       );
     } on SecretBoxAuthenticationError {
-      // پاکت سالم است ولی با Secret دیگری از همین Access Key مهر شده (چرخش عمدی کلید):
-      // محتوایش همان دادهٔ این دستگاه است و در همان تیک با نسخهٔ فعلی جایگزین می‌شود.
-      return null;
+      // پاکت سالم است ولی با Secret دیگری مهر شده: چرخش عمدی را نمی‌توان از
+      // کلید غلط/دستکاری تشخیص داد ⇒ هیچ حدسی زده نمی‌شود؛ خطا، بدون synced و
+      // بدون هیچ نوشتن. بازیابی فقط با مسیر صریح [recoverRemoteState].
+      throw const _KeyMismatchRemote();
     }
     final parsed = _parse(clear);
     if (parsed == null) {

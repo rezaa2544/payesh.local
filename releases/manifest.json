@@ -1,6 +1,6 @@
 {
   "version": "1.3.10",
-  "built_at": "2026-12-07T23:56:33.717Z",
+  "built_at": "2026-12-08T11:56:31.706Z",
   "notes": [
     "مهاجرت کامل صندوقچهٔ ابری از آروان به ارائه‌دهندهٔ سازگار با S3 (بک‌بلیز B2) با حفظ کارکرد محلی، آفلاین و مجوز سمت سرور؛ کلیدها همچنان هرگز در کلاینت نیستند.",
     "صداقت چراغ دیتابیس پنل مالک: دادهٔ خراب یا پاکت ناخوانای صندوقچه دیگر «نبود شیء» تلقی نمی‌شود؛ پیام دقیق فارسی نشان داده می‌شود و بازنویسی خودکار انجام نمی‌گیرد.",
@@ -437,6 +437,12 @@
       "size": 33986
     },
     {
+      "path": "server/leader.js",
+      "kind": "server",
+      "sha256": "f927e8597fd75bf8836b87fc80bbd49b6c2f10a1fd5f53760203a2f66d041a5b",
+      "size": 6519
+    },
+    {
       "path": "server/live.js",
       "kind": "server",
       "sha256": "2ac36d32daaa0297774e58a942b29fad2b43fb445f02900a20e3a41c7fc1b855",
@@ -481,8 +487,8 @@
     {
       "path": "server/outbox.js",
       "kind": "server",
-      "sha256": "27a05edbd5f6ad7eb6f6b53dec8365f24666bef22330f7e4892a56eb543aeb62",
-      "size": 36076
+      "sha256": "487f260801d5aeee9da38b8fa3cbfa9aee5d0d41af1ef4676b130704df734c57",
+      "size": 42920
     },
     {
       "path": "server/parent-msgs.js",
@@ -655,8 +661,8 @@
     {
       "path": "server/sync.js",
       "kind": "server",
-      "sha256": "a64fd7f4c269509f36060350b893d49710d2a23f22e79e4eb7de79eec9ae4507",
-      "size": 42080
+      "sha256": "ff22ed98c5c1bccea085947be662550bbc26fb30fad1312d6c1e6553d5efe6c9",
+      "size": 42714
     },
     {
       "path": "server/tenancy.js",
@@ -745,9 +751,9 @@
   ],
   "counts": {
     "client": 38,
-    "server": 84
+    "server": 85
   },
   "client_size": 1915838,
-  "server_size": 1413518,
-  "total_size": 3329356
+  "server_size": 1427515,
+  "total_size": 3343353
 }

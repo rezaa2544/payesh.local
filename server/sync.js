@@ -489,6 +489,12 @@ function push(store, actor, body, ctx = {}) {
     const prior = store.syncReceipt(uid);
     if (prior) {
       if (Number(prior.user_id) !== Number(actor.user.id)) { rejected.push({ uid, error: 'uid_owner_mismatch' }); continue; }
+      /* قرارداد UID پایدار: همان UID + همان محتوا ⇒ رسید تکراری (بی‌اثر)؛
+         همان UID + محتوای دیگر ⇒ رد صریح uid_payload_mismatch — نه پذیرش
+         خاموش که محتوای تازه گم می‌شود. رسیدِ قدیمی (legacy) بدون
+         fingerprint فقط duplicate بی‌اثر است. */
+      const priorFp = prior.result && typeof prior.result === 'object' ? prior.result.fingerprint : null;
+      if (priorFp && priorFp !== fingerprint(op)) { rejected.push({ uid, error: 'uid_payload_mismatch' }); continue; }
       applied.push(Object.assign({ uid, duplicate: true }, prior.result?.ack || {})); continue;
     }
     const markApplied = ack => {
@@ -698,4 +704,4 @@ function push(store, actor, body, ctx = {}) {
   }); /* ردیف ۲۲۷: پایان تراکنش کران‌دار بسته — withWriteTx */
 }
 
-module.exports = { pull, push, resolveConflict, ROW_LIMIT, MAX_OPS, SCHEMA_VERSION, convergence };
+module.exports = { pull, push, resolveConflict, ROW_LIMIT, MAX_OPS, SCHEMA_VERSION, convergence, fingerprint };

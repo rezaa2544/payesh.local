@@ -69,18 +69,24 @@ const pending = () => [...objs.keys()].filter(k => k.startsWith('payesh/outbox/p
     assert.strictEqual(env.user_id, mgr.id);
   });
 
-  await check('OB212-02 drain همان سرور: ثبت‌های خودش ⇒ بی نشان done/ و بی قرنطینه (۱ GET + ۱ DELETE)', async () => {
+  await check('OB212-02 drain همان سرور: ثبت‌های خودش ⇒ بی نشان done/ و بی قرنطینه؛ هزینهٔ قفل نویسندهٔ یکتا (پایلوت) ثابت است', async () => {
     reqs.length = 0;
     const d = await outbox.drain(A);
     assert.strictEqual(d.ok, true); assert.strictEqual(d.applied, 0); assert.strictEqual(d.rejected, 0);
     assert.strictEqual(d.seen_local, 30);
-    assert.strictEqual(count('PUT'), 0, 'نه قرنطینه، نه done/: ' + JSON.stringify(reqs));
-    assert.strictEqual(count('GET'), 1); assert.strictEqual(count('DELETE'), 1); assert.strictEqual(count('LIST'), 1);
+    /* قفل اجاره‌ای (پایلوت، با اقتصاد ردیف ۱۹۸): گرفتن نخستین = GET+PUT+GET؛
+       بازبینی درون‌چرخه‌ای = GET؛ بدون رهاسازی صریح (حذف = نسخهٔ تازه).
+       نه قرنطینه، نه done/: PUT فقط leader.json است. */
+    assert.strictEqual(count('PUT'), 1, 'فقط leader.json: ' + JSON.stringify(reqs));
+    assert.ok(reqs.every(r => !r.k.includes('/done/') && !r.k.includes('/quarantine/')), 'نه done/ نه قرنطینه: ' + JSON.stringify(reqs));
+    assert.strictEqual(count('GET'), 4, JSON.stringify(reqs)); // acquire×3 (نخستین) + بازبینی×1
+    assert.strictEqual(count('DELETE'), 1, JSON.stringify(reqs)); // فقط فایل پاکت
+    assert.strictEqual(count('LIST'), 1);
     assert.deepStrictEqual(pending(), []);
     assert.strictEqual([...objs.keys()].filter(k => k.includes('/quarantine/')).length, 0);
   });
 
-  await check('OB212-03 هزینه: قدیم ۴ درخواست به ازای هر ردیف ⇒ حالا ≤۴ به ازای هر همگام‌سازی (≥۳۰ برابر کمتر)', async () => {
+  await check('OB212-03 هزینه: قدیم ۴ درخواست به ازای هر ردیف ⇒ حالا سقف ثابت (≥۱۲ برابر کمتر)', async () => {
     const b = ops(30, 'cost');
     sync.push(A, actorA, { ops: b }, { device_id: 'dev-office' });
     reqs.length = 0;
@@ -88,8 +94,8 @@ const pending = () => [...objs.keys()].filter(k => k.startsWith('payesh/outbox/p
     await outbox.drain(A);
     const now = reqs.length;
     const before = 30 * 4;                      /* PUT + (GET + PUT قرنطینه + DELETE) هر ردیف */
-    assert.ok(now <= 4, 'درخواست‌ها: ' + now + ' ' + JSON.stringify(reqs));
-    assert.ok(before / now >= 30, before + ' / ' + now);
+    assert.ok(now <= 10, 'درخواست‌ها: ' + now + ' ' + JSON.stringify(reqs));
+    assert.ok(before / now >= 12, before + ' / ' + now);
   });
 
   await check('OB212-04 سرور جایگزین (بازیابی از پشتیبان، همان کلید امضا): ثبت‌های نرسیده را اعمال می‌کند و done/ می‌گذارد', async () => {
@@ -102,6 +108,13 @@ const pending = () => [...objs.keys()].filter(k => k.startsWith('payesh/outbox/p
     const late = ops(5, 'late');
     sync.push(A, actorA, { ops: late }, { device_id: 'dev-office' });
     await outbox.mirror(A, actorA, late, { device_id: 'dev-office' });
+    /* پایلوت: سرور اصلی از بین رفته (بدون رهاسازی صریح) ⇒ اجاره‌اش کهنه می‌شود
+       و سرور جایگزین پس از انقضا (fail-closed) نقش را می‌گیرد. */
+    const leader = require(path.join(ROOT, 'server', 'leader.js'));
+    objs.set('payesh/outbox/leader.json', JSON.stringify({
+      v: 1, server_id: leader.serverIdOf(A), acquired_at: Date.now() - 3600_000,
+      heartbeat_at: Date.now() - 1800_000, ttl_ms: 600000,
+    }));
     reqs.length = 0;
     const d = await outbox.drain(B);
     assert.strictEqual(d.applied, 5, JSON.stringify(d).slice(0, 300));
@@ -132,6 +145,7 @@ const pending = () => [...objs.keys()].filter(k => k.startsWith('payesh/outbox/p
 
   await check('OB212-06 امنیت دست‌نخورده: فایل بی‌امضای قدیمی/جعلی همچنان قرنطینه می‌شود؛ نقش غیرکادر آینه نمی‌کند', async () => {
     for (const k of pending()) objs.delete(k);
+    objs.delete('payesh/outbox/leader.json'); // اجارهٔ دور قبلِ B تمام‌شده فرض می‌شود؛ A از نو می‌گیرد
     objs.set('payesh/outbox/pending/legacy-1.json', JSON.stringify({ v: 1, uid: 'legacy-1', user_id: mgr.id, role: 'manager', op: { collection: 'announcements', type: 'put', data: { title: 'قدیمی' } } }));
     const d = await outbox.drain(A);
     assert.strictEqual(d.applied, 0); assert.strictEqual(d.untrusted, 1);
