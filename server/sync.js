@@ -424,6 +424,18 @@ function stableJSON(value) {
   if (value && typeof value === 'object') return '{' + Object.keys(value).sort().filter(k => value[k] !== undefined).map(k => JSON.stringify(k) + ':' + stableJSON(value[k])).join(',') + '}';
   return JSON.stringify(value);
 }
+/* اثرانگشت «محتوای دامنه» برای قرارداد UID: فیلدهای ناپایدارِ سیم (at، id،
+   localId) بیرون می‌مانند — مُهر زمانیِ ساختِ سمت کلاینت و شناسه‌های متغیرِ
+   مسیر بخشی از محتوای منطقی نیستند؛ ارسال دوبارهٔ صف آفلاین (با at تازه)
+   باید duplicate بگیرد، نه ردِ کاذب uid_payload_mismatch. تغییرِ محتوای
+   واقعی (مثل data) همچنان رد صریح می‌سازد. */
+const UID_FP_SKIP = new Set(['at', 'id', 'localId']);
+function uidFingerprint(op) {
+  const copy = {};
+  for (const k of Object.keys(op || {})) if (!UID_FP_SKIP.has(k)) copy[k] = op[k];
+  return fingerprint(copy);
+}
+
 function fingerprint(value) { return crypto.createHash('sha256').update(stableJSON(value)).digest('hex'); }
 
 function push(store, actor, body, ctx = {}) {
@@ -489,16 +501,16 @@ function push(store, actor, body, ctx = {}) {
     const prior = store.syncReceipt(uid);
     if (prior) {
       if (Number(prior.user_id) !== Number(actor.user.id)) { rejected.push({ uid, error: 'uid_owner_mismatch' }); continue; }
-      /* قرارداد UID پایدار: همان UID + همان محتوا ⇒ رسید تکراری (بی‌اثر)؛
-         همان UID + محتوای دیگر ⇒ رد صریح uid_payload_mismatch — نه پذیرش
-         خاموش که محتوای تازه گم می‌شود. رسیدِ قدیمی (legacy) بدون
-         fingerprint فقط duplicate بی‌اثر است. */
+      /* قرارداد UID پایدار: همان UID + همان محتوای دامنه (بدون فرادادهٔ ناپایدار
+         سیم مثل at) ⇒ رسید تکراری (بی‌اثر)؛ همان UID + محتوای دامنهٔ دیگر ⇒
+         رد صریح uid_payload_mismatch — نه پذیرش خاموش که محتوای تازه گم می‌شود.
+         رسیدِ قدیمی (legacy) بدون fingerprint فقط duplicate بی‌اثر است. */
       const priorFp = prior.result && typeof prior.result === 'object' ? prior.result.fingerprint : null;
-      if (priorFp && priorFp !== fingerprint(op)) { rejected.push({ uid, error: 'uid_payload_mismatch' }); continue; }
+      if (priorFp && priorFp !== uidFingerprint(op)) { rejected.push({ uid, error: 'uid_payload_mismatch' }); continue; }
       applied.push(Object.assign({ uid, duplicate: true }, prior.result?.ack || {})); continue;
     }
     const markApplied = ack => {
-      store.syncMark(uid, actor.user.id, { fingerprint: fingerprint(op), ack });
+      store.syncMark(uid, actor.user.id, { fingerprint: uidFingerprint(op), ack });
       applied.push(Object.assign({ uid }, ack));
       mirrorAccepted.push({ op, ack });
     };

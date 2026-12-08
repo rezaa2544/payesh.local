@@ -295,6 +295,22 @@ const clearBucket = () => { for (const k of [...pendingKeys(), ...quarantine()])
     assert.strictEqual(leaderPuts(), 0, 'نوشتن بی‌دلیل قفل: ' + JSON.stringify(reqs));
   });
 
+  await check('S7 ارسال دوبارهٔ صف آفلاین با at تازه: duplicate، نه ردِ کاذب', async () => {
+    const uid = 'up-retry-1';
+    const mk = (at) => ({ uid, collection: 'announcements', type: 'put', base_version: 0, data: { title: 'یک اطلاعیه', body: 'متن', date: '2026-12-01' }, ...(at ? { at } : {}) });
+    const r1 = sync.push(A, actor, { ops: [mk('2026-12-01T10:00:00.000Z')] });
+    assert.strictEqual(r1.applied.length, 1);
+    const n = rows();
+    const r2 = sync.push(A, actor, { ops: [mk('2026-12-01T11:30:00.000Z')] }); // فقط at تازه — محتوای دامنه یکی
+    assert.strictEqual(rows(), n);
+    const a = (r2.applied || []).find(x => x.uid === uid);
+    assert.ok(a && a.duplicate === true, 'باید duplicate باشد: ' + JSON.stringify(r2).slice(0, 220));
+    // ولی تغییر محتوای واقعی با at برابر باز هم رد صریح است
+    const r3 = sync.push(A, actor, { ops: [Object.assign({}, mk('2026-12-01T11:30:00.000Z'), { data: { title: 'یک اطلاعیهٔ دیگر', body: 'متن', date: '2026-12-01' } })] });
+    const rej = (r3.rejected || []).find(x => x.uid === uid);
+    assert.ok(rej && rej.error === 'uid_payload_mismatch', JSON.stringify(r3).slice(0, 200));
+  });
+
   try { A.close && A.close(); } catch (e) { /* */ }
   try { fs.rmSync(dir, { recursive: true, force: true }); } catch (e) { /* */ }
   console.log(failures.length ? 'OUTBOX-PILOT-FAIL failures=' + failures.length + ' (' + failures.join(' | ') + ')' : 'OUTBOX-PILOT-OK checks=' + checks);

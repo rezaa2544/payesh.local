@@ -82,17 +82,20 @@ class _PreviousSecretDialogState extends State<_PreviousSecretDialog> {
           'اگر Secret دیتابیس را عمداً چرخانده‌اید، همان Secret پیشین که پاکت با آن مهر شده بود را وارد کنید. پاکت با آن باز می‌شود (گواهِ مالکیت دادهٔ پیشین) و سپس با Secret فعلی دوباره مهر و فرستاده می‌شود. اگر کلید اشتباه باشد، هیچ داده‌ای تغییر نمی‌کند.',
         ),
         const SizedBox(height: 12),
-        TextField(
-          key: const Key('recover-secret'),
-          controller: _controller,
-          obscureText: _obscure,
-          autofocus: true,
-          decoration: InputDecoration(
-            labelText: 'Secret پیشین',
-            suffixIcon: IconButton(
-              tooltip: _obscure ? 'نمایش' : 'پنهان کردن',
-              icon: Icon(_obscure ? Icons.visibility : Icons.visibility_off),
-              onPressed: () => setState(() => _obscure = !_obscure),
+        FieldBox(
+          width: kFieldText,
+          child: TextField(
+            key: const Key('recover-secret'),
+            controller: _controller,
+            obscureText: _obscure,
+            autofocus: true,
+            decoration: InputDecoration(
+              labelText: 'Secret پیشین',
+              suffixIcon: IconButton(
+                tooltip: _obscure ? 'نمایش' : 'پنهان کردن',
+                icon: Icon(_obscure ? Icons.visibility : Icons.visibility_off),
+                onPressed: () => setState(() => _obscure = !_obscure),
+              ),
             ),
           ),
         ),
