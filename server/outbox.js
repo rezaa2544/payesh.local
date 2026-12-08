@@ -234,27 +234,35 @@ async function submit(store, { user, device, items, claims } = {}) {
   const cfg = await cloud(store);
   if (!cfg) return { ok: false, error: 'no_cloud', accepted: 0 };
   const dev = String(device || 'unknown').slice(0, 60);
-  const key = keyOf(cfg, PENDING + 'device-' + dev + '.json');
-  let existing = [];
-  try {
-    const prev = JSON.parse(await s3mem.get(cfg, key));
-    const env = verifyEnvelope(store, prev);
-    if (env && Number(env.user_id) === Number(user.id)) existing = env.items;
-  } catch (e) { existing = []; }
-  const byUid = new Map();
-  for (const it of existing.concat(clean)) byUid.set(String(it.uid), it);
-  const merged = [...byUid.values()].slice(-MAX_DEVICE_ITEMS);
-  const env = buildEnvelope(store, { user, device: dev, items: merged });
-  try {
-    await s3mem.put(cfg, key, JSON.stringify(env));
-  } catch (e) {
-    writeMeta(store, { last_error: 'submit: ' + String(e.message || e).slice(0, 120) });
-    return { ok: false, error: 'submit_failed', accepted: 0 };
+  /* پایلوت: نام «یکتا» برای هر فراخوان — نه فایل ثابتِ هر دستگاه.
+     قبلاً read/merge/write روی device-<دستگاه>.json بود: دو submit هم‌زمان
+     یکدیگر را رونویسی می‌کردند (آخرین‌نویس برنده ⇒ گم‌شدن ثبت‌ها)، پاکتِ
+     ناخوانای موجود «خالی» فرض و رونویسی می‌شد و سقف ۲۰۰ با slice(-N)
+     بی‌سروصدا قدیمی‌ها را می‌انداخت. حالا هر فراخوان پاکت(های) خودش را
+     می‌نویسد؛ ادغام و dedup فقط در drain و با نشان done/ و رسید UID رخ
+     می‌دهد؛ بیش از سقف ⇒ چند پاکت، بدون هیچ حذف خاموشی. */
+  const stamp = Date.now().toString(36);
+  const files = [];
+  let accepted = 0;
+  const chunks = chunkItems(clean);
+  for (let ci = 0; ci < chunks.length; ci++) {
+    const env = buildEnvelope(store, { user, device: dev, items: chunks[ci] });
+    const name = 'device-' + safeName(dev) + '-' + stamp + '-' +
+      crypto.randomBytes(4).toString('hex') + (chunks.length > 1 ? '-' + ci : '') + '.json';
+    const key = keyOf(cfg, PENDING + name);
+    try {
+      await s3mem.put(cfg, key, JSON.stringify(env));
+    } catch (e) {
+      writeMeta(store, { last_error: 'submit: ' + String((e && e.message) || e).slice(0, 120) });
+      return { ok: false, error: 'submit_failed', accepted, files };
+    }
+    accepted += env.items.length;
+    files.push(name);
   }
   writeMeta(store, { last_publish: new Date().toISOString() });
   /* F‑06: هر ادعای هویتی کلاینت گزارش می‌شود تا «نادیده گرفته شد» قابل اثبات باشد */
   const ignored = ignoredClaims(claims);
-  return { ok: true, accepted: clean.length, pending: merged.length, device_file: key,
+  return { ok: true, accepted, pending: accepted, device_file: keyOf(cfg, PENDING + files[0]), files,
     uids: clean.map(i => i.uid), ignored_claims: ignored };
 }
 
@@ -389,7 +397,18 @@ async function drain(store, { limit = MAX_DRAIN } = {}) {
     try {
       doc = JSON.parse(await s3mem.get(cfg, key));
     } catch (e) {
-      out.skipped++;
+      /* ۴۰۴ در میانهٔ drain = دستگاه دیگری همین پاکت را برداشت؛ بقیهٔ
+         خطاها (فایل خراب/قطعی) = قرنطینه و دیداری — نه skip خاموش و نه
+         «خالی فرض کن» (پایلوت). */
+      if (e && e.status === 404) { out.skipped++; continue; }
+      out.rejected++;
+      out.unreadable = (out.unreadable || 0) + 1;
+      try {
+        await s3mem.put(cfg, keyOf(cfg, 'outbox/quarantine/' + path.basename(key)),
+          JSON.stringify({ reason: 'unreadable', error: String((e && e.message) || e).slice(0, 120),
+            quarantined_at: new Date().toISOString(), raw: null }));
+        await s3mem.remove(cfg, key);
+      } catch (e2) { /* اگر قرنطینه نشد، فایل می‌ماند و دفعهٔ بعد هم رد می‌شود */ }
       continue;
     }
     /* ── F‑06: فقط پاکتِ امضاشدهٔ همین سرور پذیرفته می‌شود ────────────
@@ -413,13 +432,24 @@ async function drain(store, { limit = MAX_DRAIN } = {}) {
 
     const user = store.get('users', Number(env.user_id));
     if (!user || user.active === 0 || user.active === false) {
+      /* پایلوت: حذف خاموش ممنوع — ثبتِ ردشده با پاکت کاملش قرنطینه می‌شود تا
+         قابل بازرسی بماند (چه «نبود کاربر» چه «غیرفعال»). */
       out.rejected++;
-      try { await s3mem.remove(cfg, key); } catch (e) { /* */ }
+      try {
+        await s3mem.put(cfg, keyOf(cfg, 'outbox/quarantine/' + path.basename(key)),
+          JSON.stringify({ reason: 'user_inactive', user_id: env.user_id,
+            quarantined_at: new Date().toISOString(), raw: doc }));
+        await s3mem.remove(cfg, key);
+      } catch (e) { /* اگر قرنطینه نشد، فایل می‌ماند و دفعهٔ بعد هم رد می‌شود */ }
       continue;
     }
     /* نقش و مستأجر از خودِ کاربرِ پایگاه داده خوانده می‌شود، نه از پاکت هم */
     const actor = { user, role: policy.permRole(user.role), device: null };
 
+    /* پایلوت: فایل پاکت فقط وقتی حذف می‌شود که «همهٔ» نشان‌های done/ نوشته
+       شده باشند؛ در غیر این صورت می‌ماند و drain دوباره از نشان‌ها و رسید
+       UID عبور می‌کند. حذف با نشانِ ننوشته = گم‌شدن مسیر تلاش دوباره. */
+    let pendingAllDone = true;
     for (const item of env.items) {
       const uid = String((item && item.uid) || '').slice(0, 80);
       if (!uid || !item.op) { out.skipped++; continue; }
@@ -428,25 +458,45 @@ async function drain(store, { limit = MAX_DRAIN } = {}) {
          درخواستی به صندوقچه رد می‌شود. نشان done/ فقط برای سرور دیگری است که آن را ندیده. */
       if (typeof store.syncSeen === 'function' && store.syncSeen(uid)) { out.skipped++; out.seen_local = (out.seen_local || 0) + 1; continue; }
 
-      /* یک‌بار اعمال شده؟ */
+      /* یک‌بار اعمال شده؟ پایلوت: «خطای خواندن» ≠ «نبود». ۴۰۴ یعنی واقعاً
+         نشان نیست؛ هر خطای دیگر (قطعی/۵xx) یعنی نامعلوم ⇒ fail-closed:
+         دوباره اعمال نمی‌شود (تکرار ممنوع) و شمرده می‌شود تا دفعهٔ بعد
+         دیده شود. */
       const doneKey = keyOf(cfg, DONE + uid + '.json');
-      let already = false;
+      let already = false, doneReadErr = null;
       try {
         const marker = await s3mem.get(cfg, doneKey);
         already = !!marker;
-      } catch (e) { already = false; }
+      } catch (e) {
+        if (!e || e.status !== 404) doneReadErr = e;
+      }
+      if (doneReadErr) { out.skipped++; out.done_read_failed = (out.done_read_failed || 0) + 1; pendingAllDone = false; continue; }
 
       if (already) { out.skipped++; continue; }
 
       /* تغییر رمز از روی گوشی: فقط «نسخهٔ قابل‌بررسی» (PBKDF2) و فقط برای
-         خودِ همان کاربرِ پاکت پذیرفته می‌شود. */
+         خودِ همان کاربرِ پاکت پذیرفته می‌شود. پایلوت: تغییر + audit + نشان
+         UID در «یک» تراکنش SQLite — شکستِ هر نقطه = هیچ (نه رمز عوض، نه
+         audit بدون تغییر، نه ثبت بی‌نشان)؛ verifier هرگز در لاگ نمی‌رود. */
       const opData = (item.op && item.op.data) || {};
       const verifier = opData.__password_verifier;
       if (item.op.collection === 'users' && verifier && Number(item.op.id) === Number(user.id)) {
-        store.update('users', Number(item.op.id), { password_hash: String(verifier), phone_hash: String(verifier) });
-        try { store.audit({ user_id: user.id, role: user.role, action: 'password_change_phone', collection: 'users', record_id: Number(item.op.id) }); } catch (e) { /* noop */ }
+        try {
+          store.withWriteTx(() => {
+            store.update('users', Number(item.op.id), { password_hash: String(verifier), phone_hash: String(verifier) });
+            store.audit({ user_id: user.id, role: user.role, action: 'password_change_phone', collection: 'users', record_id: Number(item.op.id) });
+            store.syncMark(uid, user.id, { fingerprint: sync.fingerprint(Object.assign({}, item.op, { uid })), ack: { ok: true } });
+          });
+        } catch (e) {
+          out.rejected++;
+          out.details.push({ uid, applied: false, rejected: [{ error: 'password_change_failed' }] });
+          continue;
+        }
         out.applied++;
-        await markDone(store, cfg, doneKey, uid, 'password');
+        if (!(await markDone(store, cfg, doneKey, uid, 'password'))) {
+          pendingAllDone = false;
+          out.done_write_failed = (out.done_write_failed || 0) + 1;
+        }
         continue;
       }
 
@@ -456,11 +506,15 @@ async function drain(store, { limit = MAX_DRAIN } = {}) {
       if (okItem) out.applied++;
       else out.rejected++;
       out.details.push({ uid, applied: okItem, rejected: res.rejected || [] });
-      await markDone(store, cfg, doneKey, uid, okItem ? 'applied' : 'rejected');
+      if (!(await markDone(store, cfg, doneKey, uid, okItem ? 'applied' : 'rejected'))) {
+        pendingAllDone = false;
+        out.done_write_failed = (out.done_write_failed || 0) + 1;
+      }
     }
 
-    /* ثبت‌ها اعمال و مُهر شدند؛ خودِ فایل دیگر لازم نیست */
-    try { await s3mem.remove(cfg, key); } catch (e) { /* */ }
+    if (pendingAllDone) {
+      try { await s3mem.remove(cfg, key); } catch (e) { /* */ }
+    }
   }
 
   const prev = readMeta(store);
@@ -481,7 +535,13 @@ async function drain(store, { limit = MAX_DRAIN } = {}) {
 async function markDone(store, cfg, key, uid, result) {
   try {
     await s3mem.put(cfg, key, JSON.stringify({ uid, result, at: new Date().toISOString() }));
-  } catch (e) { /* بدون نشان هم دفعهٔ بعد دوباره امتحان می‌شود */ }
+    return true;
+  } catch (e) {
+    /* پایلوت: شکست نشان بی‌سروصدا بلعیده نمی‌شود — meta یادداشت می‌شود و
+       فراخوان (drain) فایل pending را نگه می‌دارد و شمرده گزارش می‌کند. */
+    writeMeta(store, { last_error: 'mark_done: ' + String((e && e.message) || e).slice(0, 120) });
+    return false;
+  }
 }
 
 /* ── خلاصهٔ هر دانش‌آموز برای اولیا (فقط چند عدد، بدون متن پرونده) ── */
