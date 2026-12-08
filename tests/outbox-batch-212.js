@@ -20,16 +20,25 @@ async function check(name, fn) {
   catch (e) { failures.push(name); console.log('FAIL ' + name + ' — ' + String((e && e.stack) || e).split('\n').slice(0, 3).join(' | ')); }
 }
 
-/* صندوقچهٔ در حافظه که هر نوع درخواست را می‌شمارد */
+/* صندوقچهٔ در حافظه که هر نوع درخواست را می‌شمارد — CAS-aware (P0-5) */
 const cfg = { enabled: true, endpoint: 'https://s3.test', bucket: 'b212', prefix: 'payesh/', secret: 'x'.repeat(32), accessKey: 'a' };
 const objs = new Map();
+const etags = new Map();
+let etagSeq = 1;
 const reqs = [];
 const count = (method, pre = '') => reqs.filter(r => r.m === method && r.k.startsWith(pre)).length;
 s3mem.ensureBucket = async () => cfg;
 s3mem.usingMeta = () => ({ get: () => cfg, clear() {} });
-s3mem.put = async (c, key, text) => { reqs.push({ m: 'PUT', k: key }); objs.set(key, String(text)); return { key }; };
+s3mem.put = async (c, key, text, opts) => {
+  const o = opts || {};
+  if (o.ifNoneMatch === '*' && objs.has(key)) { const e = new Error('PreconditionFailed'); e.status = 412; throw e; }
+  if (o.ifMatch != null) { const cur = etags.get(key); if (cur == null || cur !== o.ifMatch) { const e = new Error('PreconditionFailed'); e.status = 412; throw e; } }
+  const etag = 'e' + (etagSeq++);
+  reqs.push({ m: 'PUT', k: key }); objs.set(key, String(text)); etags.set(key, etag); return { key, etag, status: 200 };
+};
 s3mem.get = async (c, key) => { reqs.push({ m: 'GET', k: key }); if (!objs.has(key)) { const e = new Error('NoSuchKey'); e.status = 404; throw e; } return objs.get(key); };
-s3mem.remove = async (c, key) => { reqs.push({ m: 'DELETE', k: key }); objs.delete(key); return { key }; };
+s3mem.getWithMeta = async (c, key) => { reqs.push({ m: 'GET', k: key }); if (!objs.has(key)) { const e = new Error('NoSuchKey'); e.status = 404; throw e; } return { text: objs.get(key), etag: etags.get(key) || null, status: 200 }; };
+s3mem.remove = async (c, key) => { reqs.push({ m: 'DELETE', k: key }); objs.delete(key); etags.delete(key); return { key }; };
 s3mem.list = async (c, { prefix = '', max = 1000 } = {}) => {
   reqs.push({ m: 'LIST', k: prefix });
   const keys = [...objs.keys()].filter(k => k.startsWith(prefix)).sort().slice(0, max).map(key => ({ key, size: objs.get(key).length }));
@@ -69,24 +78,24 @@ const pending = () => [...objs.keys()].filter(k => k.startsWith('payesh/outbox/p
     assert.strictEqual(env.user_id, mgr.id);
   });
 
-  await check('OB212-02 drain همان سرور: ثبت‌های خودش ⇒ بی نشان done/ و بی قرنطینه؛ هزینهٔ قفل نویسندهٔ یکتا (پایلوت) ثابت است', async () => {
+  await check('OB212-02 drain همان سرور: ثبت‌های خودش ⇒ پس‌گفتن نشان done/ (P0-2) و بعد آزادسازی پاکت؛ بی قرنطینه', async () => {
     reqs.length = 0;
     const d = await outbox.drain(A);
     assert.strictEqual(d.ok, true); assert.strictEqual(d.applied, 0); assert.strictEqual(d.rejected, 0);
     assert.strictEqual(d.seen_local, 30);
-    /* قفل اجاره‌ای (پایلوت، با اقتصاد ردیف ۱۹۸): گرفتن نخستین = GET+PUT+GET؛
-       بازبینی درون‌چرخه‌ای = GET؛ بدون رهاسازی صریح (حذف = نسخهٔ تازه).
-       نه قرنطینه، نه done/: PUT فقط leader.json است. */
-    assert.strictEqual(count('PUT'), 1, 'فقط leader.json: ' + JSON.stringify(reqs));
-    assert.ok(reqs.every(r => !r.k.includes('/done/') && !r.k.includes('/quarantine/')), 'نه done/ نه قرنطینه: ' + JSON.stringify(reqs));
-    assert.strictEqual(count('GET'), 4, JSON.stringify(reqs)); // acquire×3 (نخستین) + بازبینی×1
-    assert.strictEqual(count('DELETE'), 1, JSON.stringify(reqs)); // فقط فایل پاکت
-    assert.strictEqual(count('LIST'), 1);
+    /* P0-2 (دستور مالک ۲۰۲۶-۱۲-۰۸): رفتار قدیمی «skip بی‌نشان + حذف پاکت» همان
+       نقص P0-2 بود — پاکت حذف می‌شد و سرور دیگر/پایگاه بازگردانی‌شده دوباره
+       اعمال می‌کرد. حالا پیش از آزادسازی، ۳۰ نشان done/ پس‌گفته می‌شود.
+       پروبِ fencing (نخستین drain در این فرایند) = ۲ PUT + ۱ DELETE روی کلید پُرب. */
+    assert.strictEqual(count('PUT', 'payesh/outbox/done/'), 30, 'پس‌گفتن نشان: ' + JSON.stringify(reqs.filter(r => r.m === 'PUT').slice(0, 6)));
+    assert.ok(reqs.every(r => !r.k.includes('/quarantine/')), 'بدون قرنطینه: ' + JSON.stringify(reqs));
+    assert.strictEqual(count('PUT', 'payesh/outbox/leader.json'), 1, 'اجاره: فقط یک PUT leader');
+    assert.strictEqual(count('DELETE'), 2, JSON.stringify(reqs)); // فایل پاکت + کلید پُرب پروب
     assert.deepStrictEqual(pending(), []);
     assert.strictEqual([...objs.keys()].filter(k => k.includes('/quarantine/')).length, 0);
   });
 
-  await check('OB212-03 هزینه: قدیم ۴ درخواست به ازای هر ردیف ⇒ حالا سقف ثابت (≥۱۲ برابر کمتر)', async () => {
+  await check('OB212-03 هزینه: پاتولوژی قدیمی (۴ درخواست + قرنطینه به ازای هر ردیف) مرده است؛ حالا ۱ نشان به ازای هر ردیف', async () => {
     const b = ops(30, 'cost');
     sync.push(A, actorA, { ops: b }, { device_id: 'dev-office' });
     reqs.length = 0;
@@ -94,8 +103,10 @@ const pending = () => [...objs.keys()].filter(k => k.startsWith('payesh/outbox/p
     await outbox.drain(A);
     const now = reqs.length;
     const before = 30 * 4;                      /* PUT + (GET + PUT قرنطینه + DELETE) هر ردیف */
-    assert.ok(now <= 10, 'درخواست‌ها: ' + now + ' ' + JSON.stringify(reqs));
-    assert.ok(before / now >= 12, before + ' / ' + now);
+    assert.strictEqual(count('PUT', 'payesh/outbox/quarantine/'), 0, 'قرنطینهٔ ردیف‌به‌ردیف ممنوع');
+    assert.strictEqual(count('PUT', 'payesh/outbox/done/'), 30, 'یک نشان به ازای هر ردیف (P0-2)');
+    assert.ok(now <= 45, 'درخواست‌ها: ' + now + ' ' + JSON.stringify(reqs.slice(0, 8)));
+    assert.ok(before / now >= 2.5, before + ' / ' + now);
   });
 
   await check('OB212-04 سرور جایگزین (بازیابی از پشتیبان، همان کلید امضا): ثبت‌های نرسیده را اعمال می‌کند و done/ می‌گذارد', async () => {
@@ -121,12 +132,14 @@ const pending = () => [...objs.keys()].filter(k => k.startsWith('payesh/outbox/p
     assert.strictEqual(count('PUT', 'payesh/outbox/done/'), 5);
     const titles = B.all('announcements').map(r => r.title);
     for (const o of late) assert.ok(titles.includes(o.data.title), o.data.title);
-    /* تکرار همان پاکت روی B: نه اعمال دوباره، نه درخواست done/ (B حالا خودش آن‌ها را دیده) */
+    /* تکرار همان پاکت روی B: نه اعمال دوباره؛ P0-2 ⇒ نشان‌های پس‌گفته (۵ PUT done/)
+       و سپس آزادسازی پاکت — سرور سوم/بازگردانی هم محافظت می‌شود. */
     await outbox.mirror(A, actorA, late, { device_id: 'dev-office' });
     reqs.length = 0;
     const d2 = await outbox.drain(B);
     assert.strictEqual(d2.applied, 0); assert.strictEqual(d2.seen_local, 5);
-    assert.strictEqual(count('GET', 'payesh/outbox/done/') + count('PUT', 'payesh/outbox/done/'), 0);
+    assert.strictEqual(count('PUT', 'payesh/outbox/done/'), 5, 'پس‌گفتن نشان (P0-2): ' + JSON.stringify(reqs));
+    assert.strictEqual(count('GET', 'payesh/outbox/done/'), 0, 'مسیر seen خودش نشان می‌نویسد، GET اضافی ندارد');
   });
 
   await check('OB212-05 همگام‌سازی بزرگ ⇒ چند پاکت (سقف ۲۰۰ ردیف/پاکت)؛ ردیف بزرگ‌تر از ۳۲KB کنار می‌رود', async () => {

@@ -424,16 +424,39 @@ function stableJSON(value) {
   if (value && typeof value === 'object') return '{' + Object.keys(value).sort().filter(k => value[k] !== undefined).map(k => JSON.stringify(k) + ':' + stableJSON(value[k])).join(',') + '}';
   return JSON.stringify(value);
 }
-/* اثرانگشت «محتوای دامنه» برای قرارداد UID: فیلدهای ناپایدارِ سیم (at، id،
-   localId) بیرون می‌مانند — مُهر زمانیِ ساختِ سمت کلاینت و شناسه‌های متغیرِ
-   مسیر بخشی از محتوای منطقی نیستند؛ ارسال دوبارهٔ صف آفلاین (با at تازه)
-   باید duplicate بگیرد، نه ردِ کاذب uid_payload_mismatch. تغییرِ محتوای
-   واقعی (مثل data) همچنان رد صریح می‌سازد. */
-const UID_FP_SKIP = new Set(['at', 'id', 'localId']);
+/* ── قرارداد اثرانگشت UID (دستور مالک ۲۰۲۶-۱۲-۰۸: P0-3 + P0-4) ─────────
+   اثرانگشت نسخه‌دارِ «محتوای دامنه»:
+     • v2 = هشِ عملیات بدون فیلدهای ناپایدار: at (مُهر ساخت کلاینت) و
+       localId (کتاب‌داری محلی، نه هویت هدف). «id» حذف نمی‌شود — شناسهٔ
+       هدفِ رکورد بخشی از معنای عملیات است: put/del روی 19001 با put/del
+       روی 19002 یکی نیست (P0-4).
+     • retry مشروع: همان UID + همان هدف + همان محتوا (even با at تازه)
+       ⇒ duplicate. تغییر محتوا یا هدف با همان UID ⇒ رد صریح.
+     • سازگاری رسیدهای قدیمی (P0-3): رسیدِ بدون نسخه (bare-hex) ممکن است
+       با قالب‌های قبلی (هشِ کاملِ عملیات شامل at، یا هشِ بی-id) ساخته
+       شده باشد؛ مقایسه با «هر دو» شکلِ ممکن انجام می‌شود (فقط تطبیق ⇒
+       duplicate؛ هیچ‌کدام ⇒ mismatch). محدودیت صریح: رسیدِ قدیمیِ هشِ
+       کامل که کلاینت در retry «at تازه» بفرستد و محتوایش با محاسبهٔ
+       content-only هم نخواند ⇒ mismatch صریح (مسیر امن: ارسال با UID تازه)؛
+       پذیرش کور UID هرگز رخ نمی‌دهد. */
+const UID_FP_SKIP = new Set(['at', 'localId']);
 function uidFingerprint(op) {
   const copy = {};
   for (const k of Object.keys(op || {})) if (!UID_FP_SKIP.has(k)) copy[k] = op[k];
   return fingerprint(copy);
+}
+/* رسید تازه همیشه نسخه‌دار ذخیره می‌شود تا مقایسهٔ آینده قطعی باشد */
+function uidFingerprintRecord(op) { return { v: 2, fp: uidFingerprint(op) }; }
+/* تطبیق رسید ذخیره‌شده با عملیات ارسالی — true فقط برای «همین عملیات» */
+function receiptFingerprintMatches(storedFp, op) {
+  if (storedFp == null) return true; /* رسید بی‌اثرانگشت (قالب ۱.۳.۱۰) ⇒ duplicate بی‌خرابی */
+  const priorRaw = typeof storedFp === 'string' ? storedFp : (storedFp && typeof storedFp.fp === 'string' ? storedFp.fp : null);
+  if (!priorRaw) return true;
+  const priorV = (storedFp && typeof storedFp === 'object') ? Number(storedFp.v || 1) : 1;
+  if (priorV >= 2) return priorRaw === uidFingerprint(op);
+  /* قالب‌های بی‌نسخهٔ قدیمی: هشِ کاملِ عملیات (شامل at) یا هشِ محتوا
+     (نسخهٔ میانِ پایلوت بدون id). تطبیق با هر یک ⇒ همان عملیات است. */
+  return priorRaw === fingerprint(op) || priorRaw === uidFingerprint(op);
 }
 
 function fingerprint(value) { return crypto.createHash('sha256').update(stableJSON(value)).digest('hex'); }
@@ -501,16 +524,24 @@ function push(store, actor, body, ctx = {}) {
     const prior = store.syncReceipt(uid);
     if (prior) {
       if (Number(prior.user_id) !== Number(actor.user.id)) { rejected.push({ uid, error: 'uid_owner_mismatch' }); continue; }
-      /* قرارداد UID پایدار: همان UID + همان محتوای دامنه (بدون فرادادهٔ ناپایدار
-         سیم مثل at) ⇒ رسید تکراری (بی‌اثر)؛ همان UID + محتوای دامنهٔ دیگر ⇒
-         رد صریح uid_payload_mismatch — نه پذیرش خاموش که محتوای تازه گم می‌شود.
-         رسیدِ قدیمی (legacy) بدون fingerprint فقط duplicate بی‌اثر است. */
+      /* قرارداد UID پایدار (P0-3): تطبیقِ نسخه‌دارِ رسید — قالب‌های قدیمی
+         (bare-hex کامل یا محتوا) و تازه (v2) همه پوشیده‌اند؛ پذیرش کور
+         UID رخ نمی‌دهد. جزئیات بالای فایل. */
       const priorFp = prior.result && typeof prior.result === 'object' ? prior.result.fingerprint : null;
-      if (priorFp && priorFp !== uidFingerprint(op)) { rejected.push({ uid, error: 'uid_payload_mismatch' }); continue; }
+      if (!receiptFingerprintMatches(priorFp, op)) { rejected.push({ uid, error: 'uid_payload_mismatch' }); continue; }
+      /* P0-3 — مهاجرت خودشفا: فقط رسیدِ «هش‌دارِ» بی‌نسخه (bare-hex قالب‌های
+         پیشین) به v2 ارتقا می‌یابد. رسیدِ بی‌اثرانگشت (قالب ۱.۳.۱۰) دست‌نخورده
+         می‌ماند — اختراعِ اثرانگشت از محتوای retry، محتوای اصلیِ ناشناخته را
+         قفلِ اشتباه می‌کند؛ آن مسیر با همان معناشناسی ۱.۳.۱۰ duplicate می‌دهد. */
+      const isV2 = priorFp && typeof priorFp === 'object' && Number(priorFp.v) >= 2 && typeof priorFp.fp === 'string';
+      if (priorFp != null && !isV2) {
+        try { store.syncUpgrade(uid, prior.user_id, { fingerprint: uidFingerprintRecord(op), ack: prior.result?.ack || null }); }
+        catch (e) { /* ارتقا هرگز مسیر duplicate را نمی‌بندد */ }
+      }
       applied.push(Object.assign({ uid, duplicate: true }, prior.result?.ack || {})); continue;
     }
     const markApplied = ack => {
-      store.syncMark(uid, actor.user.id, { fingerprint: uidFingerprint(op), ack });
+      store.syncMark(uid, actor.user.id, { fingerprint: uidFingerprintRecord(op), ack });
       applied.push(Object.assign({ uid }, ack));
       mirrorAccepted.push({ op, ack });
     };
@@ -716,4 +747,4 @@ function push(store, actor, body, ctx = {}) {
   }); /* ردیف ۲۲۷: پایان تراکنش کران‌دار بسته — withWriteTx */
 }
 
-module.exports = { pull, push, resolveConflict, ROW_LIMIT, MAX_OPS, SCHEMA_VERSION, convergence, fingerprint };
+module.exports = { pull, push, resolveConflict, ROW_LIMIT, MAX_OPS, SCHEMA_VERSION, convergence, fingerprint, uidFingerprint, uidFingerprintRecord, receiptFingerprintMatches };

@@ -53,6 +53,8 @@ function freePort() {
 /* ── counting fake S3 ─────────────────────────────────────────────── */
 function startFakeS3() {
   const objects = new Map();
+  const etags = new Map();
+  let etagSeq = 0;
   const log = [];
   const server = http.createServer((req, res) => {
     const u = new URL(req.url, 'http://x');
@@ -71,14 +73,34 @@ function startFakeS3() {
         keys.map(k => `<Contents><Key>${k}</Key><Size>${objects.get(k).length}</Size></Contents>`).join('') + '</ListBucketResult>');
     }
     if (req.method === 'PUT') {
+      /* CAS واقعی: If-None-Match / If-Match ⇒ 412 (fencing — P0-5) */
+      const inm = req.headers['if-none-match'];
+      const im = req.headers['if-match'];
+      const etagOf = (i) => '"' + i + '"';
+      if (inm === '*' && objects.has(key)) return send(412, '<Error><Code>PreconditionFailed</Code></Error>');
+      if (im != null) {
+        const cur = etags.get(key);
+        if (cur == null || etagOf(cur) !== im) return send(412, '<Error><Code>PreconditionFailed</Code></Error>');
+      }
       const chunks = [];
       req.on('data', c => chunks.push(c));
-      req.on('end', () => { objects.set(key, Buffer.concat(chunks).toString('utf8')); send(200, ''); });
+      req.on('end', () => {
+        objects.set(key, Buffer.concat(chunks).toString('utf8'));
+        const etag = etagOf(++etagSeq);
+        etags.set(key, etagSeq);
+        res.writeHead(200, { etag });
+        res.end('');
+      });
       return;
     }
-    if (req.method === 'DELETE') { objects.delete(key); return send(204, ''); }
+    if (req.method === 'DELETE') { objects.delete(key); etags.delete(key); return send(204, ''); }
     if (req.method === 'HEAD') { res.writeHead(objects.has(key) ? 200 : 404); res.end(); return; }
-    if (objects.has(key)) return send(200, objects.get(key), 'application/json; charset=utf-8');
+    if (objects.has(key)) {
+      const etag = etags.has(key) ? '"' + etags.get(key) + '"' : null;
+      res.writeHead(200, etag ? { 'content-type': 'application/json; charset=utf-8', etag } : { 'content-type': 'application/json; charset=utf-8' });
+      res.end(objects.get(key));
+      return;
+    }
     return send(404, '<Error><Code>NoSuchKey</Code></Error>');
   });
   return new Promise(res => server.listen(0, '127.0.0.1', () => res({ server, objects, log, port: server.address().port })));

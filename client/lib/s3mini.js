@@ -269,7 +269,23 @@
     };
   }
 
-  const put = async (cfg, key, text) => { await call(cfg, { method: 'PUT', key, body: text }); return { key }; };
+  /* نوشتن با شرط اختیاری (fencing): ifNoneMatch='*' = فقط اگر کلید نبود؛
+     ifMatch=<etag> = فقط اگر همان نسخه باشد. سرورِ ناسازگار شرط را نادیده
+     می‌گیرد ⇒ فراخوانِ امن (leader) باید خودش با پروب توانایی را بیازماید.
+     بازگشتِ etag برای CAS پاسخ می‌دهد. سازگار با عقب: بدون opts مثل قبل. */
+  const put = async (cfg, key, text, opts) => {
+    const o = opts || {};
+    const headers = {};
+    if (o.ifNoneMatch === '*') headers['if-none-match'] = '*';
+    if (o.ifMatch != null) headers['if-match'] = String(o.ifMatch);
+    const r = await call(cfg, { method: 'PUT', key, body: text, headers });
+    return { key, etag: r.etag || null, status: r.status };
+  };
+  /* خواندن با فراداده (ETag) برای CAS — همان get به‌اضافهٔ etag */
+  const getWithMeta = async (cfg, key) => {
+    const r = await call(cfg, { method: 'GET', key });
+    return { text: r.text, etag: r.etag || null, status: r.status };
+  };
   const get = async (cfg, key) => (await call(cfg, { method: 'GET', key })).text;
   const remove = async (cfg, key) => { await call(cfg, { method: 'DELETE', key }); return { key }; };
 
@@ -381,5 +397,5 @@
     return out;
   }
 
-  return { DEFAULTS, setFetch, normalize, smartParse, regionOf, buildRequest, call, list, listBuckets, put, get, remove, setCors, getCors, corsProbe, nativeBridge, PHONE_ORIGIN, test, presign };
+  return { DEFAULTS, setFetch, normalize, smartParse, regionOf, buildRequest, call, list, listBuckets, put, get, getWithMeta, remove, setCors, getCors, corsProbe, nativeBridge, PHONE_ORIGIN, test, presign };
 });
