@@ -21,6 +21,7 @@ const sync = require('./sync');
 const policy = require('./policy');
 const util = require('./util');
 const tenantCtx = require('./tenant-context');
+const leader = require('./leader');
 
 const META = 'outbox:state';
 /* ── پاکت امضاشده (F‑06) ─────────────────────────────────────────────
@@ -388,9 +389,24 @@ async function drain(store, { limit = MAX_DRAIN } = {}) {
     };
   }
 
+  /* پایلوت (§۳): نویسندهٔ یکتا — اعمال صندوقچه فقط با اجارهٔ معتبر؛ بدون آن
+     fail-closed (هیچ ثبت خوانده و اعمال نمی‌شود). تصمیم معماری: مرجع نوشتنِ
+     پایلوت یک سرور مدرسهٔ فعال است؛ نمونه‌های بازیابی‌شده/آزمایشی بدون اجاره
+     «هیچ» می‌نویسند. هم‌گرایی محتوایی هم با رسید UID/fingerprint تضمین است. */
+  const lease = await leader.acquire(store, cfg);
+  if (!lease.ok) {
+    writeMeta(store, { last_error: 'drain: not_leader (' + lease.reason + ')' });
+    return { ok: false, error: 'not_leader', reason: lease.reason, holder: lease.holder || null,
+      checked: 0, applied: 0, skipped: 0, rejected: 0 };
+  }
+
   const out = { ok: true, checked: 0, applied: 0, skipped: 0, rejected: 0, details: [] };
-  for (const row of listing.keys) {
-    const key = row.key;
+  try {
+    for (const row of listing.keys) {
+      /* در میانهٔ drain هم اجاره بازبینی می‌شود؛ از دست رفت ⇒ توقف فوری (fail-closed). */
+      const h = await leader.held(store, cfg);
+      if (!h.ok) { out.leader_lost = h.reason; out.ok = false; break; }
+      const key = row.key;
     if (!/\.json$/.test(key)) continue;
     out.checked++;
     let doc;
@@ -515,6 +531,9 @@ async function drain(store, { limit = MAX_DRAIN } = {}) {
     if (pendingAllDone) {
       try { await s3mem.remove(cfg, key); } catch (e) { /* */ }
     }
+    }
+  } finally {
+    await leader.release(store, cfg);
   }
 
   const prev = readMeta(store);
@@ -572,23 +591,30 @@ async function pushSnapshot(store, { students } = {}) {
   bindHashStore(store);
   const cfg = await cloud(store);
   if (!cfg) return { ok: false, error: 'no_cloud', count: 0 };
+  /* پایلوت: خلاصهٔ دانش‌آموزان هم فایلِ تجمیعیِ هر دانش‌آموز است — با اجاره. */
+  const lease = await leader.acquire(store, cfg);
+  if (!lease.ok) return { ok: false, error: 'not_leader', reason: lease.reason, count: 0 };
   let list = students;
   if (!Array.isArray(list)) {
     try { list = (store.all('users') || []).filter(u => u.role === 'student'); } catch (e) { list = []; }
   }
   let count = 0;
-  for (const st of list) {
-    if (!st || st.id == null || st.role !== 'student') continue;
-    try {
-      /* ردیف ۱۹۸: «at» هر بار تازه است ⇒ مقایسه بدون آن (وگرنه هر ۳ دقیقه همهٔ دانش‌آموزان دوباره نوشته می‌شدند:
-         ۵۸۷هزار نسخه در صندوقچهٔ واقعی) */
-      const sum = summary(store, st);
-      const stable = JSON.stringify(Object.assign({}, sum, { at: null }));
-      if (await putIfChanged(cfg, keyOf(cfg, STATE + st.id + '.json'), JSON.stringify(sum), stable)) count++;
-    } catch (e) {
-      writeMeta(store, { last_error: 'snapshot: ' + String(e.message || e).slice(0, 120) });
-      break;
+  try {
+    for (const st of list) {
+      if (!st || st.id == null || st.role !== 'student') continue;
+      try {
+        /* ردیف ۱۹۸: «at» هر بار تازه است ⇒ مقایسه بدون آن (وگرنه هر ۳ دقیقه همهٔ دانش‌آموزان دوباره نوشته می‌شدند:
+           ۵۸۷هزار نسخه در صندوقچهٔ واقعی) */
+        const sum = summary(store, st);
+        const stable = JSON.stringify(Object.assign({}, sum, { at: null }));
+        if (await putIfChanged(cfg, keyOf(cfg, STATE + st.id + '.json'), JSON.stringify(sum), stable)) count++;
+      } catch (e) {
+        writeMeta(store, { last_error: 'snapshot: ' + String(e.message || e).slice(0, 120) });
+        break;
+      }
     }
+  } finally {
+    await leader.release(store, cfg);
   }
   if (count) writeMeta(store, { last_snapshot: new Date().toISOString() });
   return { ok: true, count };
@@ -805,9 +831,21 @@ async function publishData(store) {
 }
 
 async function publishAll(store) {
-  const a = await publishAuth(store);
-  const d = await publishData(store);
-  return { auth: a, data: d };
+  /* پایلوت: انتشار دادهٔ تجمیعی (core/person) هم فقط با اجارهٔ نویسندهٔ یکتا. */
+  const cfg = await cloud(store);
+  if (!cfg) return { auth: { ok: false, error: 'no_cloud', count: 0 }, data: { ok: false, error: 'no_cloud', count: 0 } };
+  const lease = await leader.acquire(store, cfg);
+  if (!lease.ok) {
+    const fail = { ok: false, error: 'not_leader', reason: lease.reason, count: 0 };
+    return { auth: fail, data: Object.assign({}, fail) };
+  }
+  try {
+    const a = await publishAuth(store);
+    const d = await publishData(store);
+    return { auth: a, data: d };
+  } finally {
+    await leader.release(store, cfg);
+  }
 }
 
 module.exports = {

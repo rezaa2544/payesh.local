@@ -69,18 +69,23 @@ const pending = () => [...objs.keys()].filter(k => k.startsWith('payesh/outbox/p
     assert.strictEqual(env.user_id, mgr.id);
   });
 
-  await check('OB212-02 drain همان سرور: ثبت‌های خودش ⇒ بی نشان done/ و بی قرنطینه (۱ GET + ۱ DELETE)', async () => {
+  await check('OB212-02 drain همان سرور: ثبت‌های خودش ⇒ بی نشان done/ و بی قرنطینه؛ هزینهٔ قفل نویسندهٔ یکتا (پایلوت) ثابت است', async () => {
     reqs.length = 0;
     const d = await outbox.drain(A);
     assert.strictEqual(d.ok, true); assert.strictEqual(d.applied, 0); assert.strictEqual(d.rejected, 0);
     assert.strictEqual(d.seen_local, 30);
-    assert.strictEqual(count('PUT'), 0, 'نه قرنطینه، نه done/: ' + JSON.stringify(reqs));
-    assert.strictEqual(count('GET'), 1); assert.strictEqual(count('DELETE'), 1); assert.strictEqual(count('LIST'), 1);
+    /* قفل اجاره‌ای (پایلوت): acquire = GET+PUT+GET؛ بازبینی درون‌چرخه‌ای = GET؛
+       رهاسازی = GET+DELETE. نه قرنطینه، نه done/: PUT فقط leader.json است. */
+    assert.strictEqual(count('PUT'), 1, 'فقط leader.json: ' + JSON.stringify(reqs));
+    assert.ok(reqs.every(r => !r.k.includes('/done/') && !r.k.includes('/quarantine/')), 'نه done/ نه قرنطینه: ' + JSON.stringify(reqs));
+    assert.strictEqual(count('GET'), 5, JSON.stringify(reqs)); // acquire×3 + بازبینی×1 + رهاسازی×1
+    assert.strictEqual(count('DELETE'), 2, JSON.stringify(reqs)); // leader + فایل پاکت
+    assert.strictEqual(count('LIST'), 1);
     assert.deepStrictEqual(pending(), []);
     assert.strictEqual([...objs.keys()].filter(k => k.includes('/quarantine/')).length, 0);
   });
 
-  await check('OB212-03 هزینه: قدیم ۴ درخواست به ازای هر ردیف ⇒ حالا ≤۴ به ازای هر همگام‌سازی (≥۳۰ برابر کمتر)', async () => {
+  await check('OB212-03 هزینه: قدیم ۴ درخواست به ازای هر ردیف ⇒ حالا سقف ثابت (≥۱۲ برابر کمتر)', async () => {
     const b = ops(30, 'cost');
     sync.push(A, actorA, { ops: b }, { device_id: 'dev-office' });
     reqs.length = 0;
@@ -88,8 +93,8 @@ const pending = () => [...objs.keys()].filter(k => k.startsWith('payesh/outbox/p
     await outbox.drain(A);
     const now = reqs.length;
     const before = 30 * 4;                      /* PUT + (GET + PUT قرنطینه + DELETE) هر ردیف */
-    assert.ok(now <= 4, 'درخواست‌ها: ' + now + ' ' + JSON.stringify(reqs));
-    assert.ok(before / now >= 30, before + ' / ' + now);
+    assert.ok(now <= 10, 'درخواست‌ها: ' + now + ' ' + JSON.stringify(reqs));
+    assert.ok(before / now >= 12, before + ' / ' + now);
   });
 
   await check('OB212-04 سرور جایگزین (بازیابی از پشتیبان، همان کلید امضا): ثبت‌های نرسیده را اعمال می‌کند و done/ می‌گذارد', async () => {

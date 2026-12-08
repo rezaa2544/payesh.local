@@ -209,6 +209,69 @@ const quarantine = () => [...objs.keys()].filter(k => k.includes('/quarantine/')
     assert.ok(d2.applied === 0, 'اعمال دوباره: ' + JSON.stringify(d2).slice(0, 200));
   });
 
+  await check('L1 نویسندهٔ دوم با اجارهٔ تازهٔ دیگری: مردود not_leader', async () => {
+    for (const k of [...pendingKeys(), ...quarantine()]) objs.delete(k);
+    objs.set('payesh/outbox/leader.json', JSON.stringify({
+      v: 1, server_id: 'other-server', acquired_at: Date.now(), heartbeat_at: Date.now(), ttl_ms: 600000,
+    }));
+    await outbox.mirror(A, actor, flat(items(1, 'l1')), { device_id: 'dev-1' });
+    const n0 = rows();
+    const d = await outbox.drain(A);
+    assert.strictEqual(d.ok, false, JSON.stringify(d).slice(0, 200));
+    assert.strictEqual(d.error, 'not_leader');
+    assert.strictEqual(d.applied, 0, 'بدون اجاره هیچ اعمالی');
+    assert.strictEqual(rows(), n0, 'هیچ ردیف تازه‌ای اعمال نشد');
+    assert.ok(pendingKeys().length >= 1, 'ثبت‌ها در صندوقچه می‌مانند');
+  });
+
+  await check('L2 اجارهٔ کهنه: قابل گرفتن است', async () => {
+    for (const k of pendingKeys()) objs.delete(k);
+    objs.set('payesh/outbox/leader.json', JSON.stringify({
+      v: 1, server_id: 'other-server', acquired_at: Date.now() - 3600_000, heartbeat_at: Date.now() - 1800_000, ttl_ms: 600000,
+    }));
+    const leader = require(path.join(ROOT, 'server', 'leader.js'));
+    const l = await leader.acquire(A, cfg);
+    assert.ok(l.ok, 'اجارهٔ کهنه باید گرفته شود: ' + JSON.stringify(l));
+    const d = await outbox.drain(A); // حالا خودش اجاره دارد
+    assert.strictEqual(d.ok, true, JSON.stringify(d).slice(0, 200));
+  });
+
+  await check('L3 از دست رفتن اجاره در میانهٔ drain: توقف فوری fail-closed', async () => {
+    for (const k of [...pendingKeys(), ...quarantine()]) objs.delete(k);
+    await outbox.mirror(A, actor, flat(items(2, 'l3')), { device_id: 'dev-1' });
+    let stolen = false;
+    let heldGets = 0;
+    getGate = async (key) => {
+      if (key.includes('/leader.json')) {
+        heldGets++;
+        if (heldGets >= 3 && !stolen) { // acquire دو خواندن دارد (بخوان + تأیید)؛ سوم = بازبینی درون‌چرخه‌ای
+          stolen = true;
+          objs.set('payesh/outbox/leader.json', JSON.stringify({
+            v: 1, server_id: 'other-server', acquired_at: Date.now(), heartbeat_at: Date.now(), ttl_ms: 600000,
+          }));
+        }
+      }
+    };
+    const d = await outbox.drain(A);
+    getGate = null;
+    assert.strictEqual(d.ok, false, JSON.stringify(d).slice(0, 300));
+    assert.strictEqual(d.leader_lost, 'lease_taken', 'دلیل توقف: ' + JSON.stringify(d).slice(0, 200));
+    assert.ok(stolen, 'سناریوی ربایش اعمال نشد');
+    assert.ok(d.applied < 2, 'همه اعمال نشد: ' + d.applied);
+    assert.ok(d.checked <= 2, 'پس از توقف، پاکت بیشتری خوانده نشد');
+  });
+
+  await check('L4 انتشار تجمیعی بدون اجارهٔ معتبر: مردود است', async () => {
+    for (const k of pendingKeys()) objs.delete(k);
+    objs.set('payesh/outbox/leader.json', JSON.stringify({
+      v: 1, server_id: 'other-server', acquired_at: Date.now(), heartbeat_at: Date.now(), ttl_ms: 600000,
+    }));
+    const r = await outbox.publishAll(A);
+    assert.strictEqual(r.auth.ok, false);
+    assert.strictEqual(r.auth.error, 'not_leader');
+    assert.strictEqual(r.data.ok, false);
+  });
+
   try { A.close && A.close(); } catch (e) { /* */ }
   try { fs.rmSync(dir, { recursive: true, force: true }); } catch (e) { /* */ }
   console.log(failures.length ? 'OUTBOX-PILOT-FAIL failures=' + failures.length + ' (' + failures.join(' | ') + ')' : 'OUTBOX-PILOT-OK checks=' + checks);
