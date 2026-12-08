@@ -126,7 +126,11 @@ async function acquire(store, cfg, nowMs = Date.now()) {
     if (!unfencedAllowed) return { ok: false, reason: 'fencing_unavailable' };
   }
   /* نوشتن شرطی: گرفتن/بازگرفتنِ اجاره = If-Match با ETagِ همین خواندن
-     (و اگر شیء نبود، If-None-Match)؛ نویسندهٔ رقیب 412 می‌گیرد. */
+     (و اگر شیء نبود، If-None-Match)؛ نویسندهٔ رقیب 412 می‌گیرد.
+     P0-5 گارد: در مسیر CAS، وجودِ ETag پیش‌شرط «اجارهٔ fenced» است —
+     GET بی‌ETag (پاسخ کاملِ سروری که شرط را رعایت نکرده) ⇒ fail-closed؛
+     نوشتن بی‌شرط با ادعای fence، پنجرهٔ دو-رهبر می‌سازد. */
+  if (cas && doc && !r.etag) return { ok: false, reason: 'leader_etag_unavailable' };
   const cond = doc ? { ifMatch: r.etag } : { ifNoneMatch: '*' };
   if (!cas) Object.assign(next, { fenced: false });
   let putRes = null;
@@ -162,10 +166,12 @@ async function heartbeat(store, cfg, nowMs = Date.now()) {
   const doc = r.doc;
   if (!doc || doc.server_id !== me) return { ok: false, reason: 'lease_taken' };
   if (!freshLeader(doc, nowMs)) return { ok: false, reason: 'lease_expired' };
+  /* P0-5 گارد: در مسیر CAS، تازگی بدون ETag = نوشتن بی‌شرط با ادعای fence — fail-closed */
+  if (cas && !r.etag) return { ok: false, reason: 'leader_etag_unavailable' };
   doc.heartbeat_at = nowMs;
   doc.ttl_ms = LEASE_MS;
   try {
-    await s3mem.put(cfg, key, JSON.stringify(doc), cas && r.etag ? { ifMatch: r.etag } : {});
+    await s3mem.put(cfg, key, JSON.stringify(doc), cas ? { ifMatch: r.etag } : {});
   } catch (e) {
     if (e && e.status === 412) return { ok: false, reason: 'lease_taken' };
     return { ok: false, reason: 'leader_write_failed' };

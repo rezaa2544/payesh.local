@@ -53,3 +53,18 @@ P0PROBE-OK total=26 fail=0
 - tests/harness-p0-probe.cjs: آزمون پذیرش مستقل ۲۴ بررسی (نو)
 - tests/events-177.js، tests/run.js، tests/outbox-pilot.js، tests/outbox-batch-212.js، tests/storage-198.js: فیک‌ها CAS-aware + تبدیل آگاهانهٔ آزمون‌های معیوب به پذیرش
 - نسخه: 1.3.12 (sync-version + RELEASE_NOTES + whats-new + build-release + zip ویندوز)
+
+[۵] دور بازبینی مستقل (پیش از push — طبق AGENTS.md) و رفع یافته‌هایش:
+- اشکال ۱ (TDZ): نوشتن out.unfenced پیش از اعلان out در drain (outbox.js:403) — مرگ ReferenceError در حالت allow_unfenced — رفع: جابه‌جایی پس از اعلان.
+- اشکال ۲ (مهاجرت ۱.۳.۱۱ زنده): رسیدِ bare-hex نسخهٔ زنده (هش بی-id) با عملیات دارای id هرگز match نمی‌شد ⇒ رد کاذب مهاجرتی و uid مسموم — رفع: نامزد سوم uidFingerprintLegacy1311 (هش بی-{at,id,localId}) در receiptFingerprintMatches + مهاجرت به v2 پس از تطبیق + بسته‌شدن پنجره (P0-3g).
+- اشکال ۳ (etag تهی): GET بی-ETag در مسیر CAS ⇒ نوشتن بی‌شرط با ادعای fence — رفع: گارد fail-closed leader_etag_unavailable در acquire و heartbeat (P0-5g).
+- اشکال ۴ (دیداری‌بودن): شکست نشان done در شاخهٔ apply/password نتیجهٔ ok را false نمی‌کرد — رفع: out.ok=false (P0-2e/P0-2a).
+- خلاهای آزمونی که بازبین خواست: P0-2e (پاکت چندآیتمی + backfill ناقص)، P0-3g (رسید ۱.۳.۱۱ دارای id)، P0-5f (مسابقهٔ takeover میانهٔ acquire)، P0-5g (etag تهی)، P0-5h (drain با اجارهٔ بی‌fence دیداری) — همه افزوده شد.
+- پریب نهایی: P0PROBE-OK total=31 fail=0
+
+[۶] وضعیت نهایی رگرسیون (پس از رفع بازبینی):
+- node tests/run.js => 208 موفق / 7 ناموفق (هفت شکست محیط‌وابستهٔ شناخته‌شدهٔ ویندوز)
+- outbox-pilot 16/16 · batch-212 6/6 · storage-198 5/5 · PA230 34/34 · mirror-233 5/5 · events-177 19/19 · checksum ایستا 6/6
+- آزمون منفی کلکتور: COLLECTOR-NEG-OK total=10 fail=0
+- شواهد زندهٔ اصلاح‌شدهٔ ۱.۳.۱۱: RELEASE-EVIDENCE-OK (exit 0) — هر ۷ مانیفست با وضعیت HTTP + schema + SHA کامل + hash زندهٔ واقعی
+- OWNER-PACKAGING: rules=9 mutations_caught=39 (پس از لینک شاهد نو در REPOSITORY_MAP)

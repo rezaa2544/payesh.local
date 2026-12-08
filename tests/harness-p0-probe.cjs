@@ -212,6 +212,7 @@ await check('P0-2a: شکست PUT نشان done ⇒ done_write_failed شمرده 
   let d;
   try { d = await outbox.drain(A); } finally { failPutFor = null; }
   assert.strictEqual((d.done_write_failed || 0), 1, 'شکست نشان باید شمرده شود: ' + JSON.stringify(d).slice(0, 220));
+  assert.strictEqual(d.ok, false, 'شکست نشان = موفقیت ساختگی ممنوع (P0-2): ' + JSON.stringify(d).slice(0, 220));
   assert.strictEqual(pendingKeys().length, 1, 'pending باید بماند');
   assert.strictEqual(doneKeys().length, 0, 'نشان نوشته نشده');
   assert.strictEqual(rowsOf(A), before + 1, 'اثر در SQLite اعمال شده');
@@ -238,6 +239,27 @@ await check('P0-2d: بدون نشانِ قبلی و بدون رسید (پایگ�
   assert.strictEqual(rowsOf(B), 1, 'بدون نشان و رسید ⇒ اعمال مشروع');
   assert.strictEqual(doneKeys().length, 1, 'و بلافاصله نشان تازه');
   assert.strictEqual(pendingKeys().length, 0, 'و pending آزاد');
+});
+
+await check('P0-2e: پاکت چندآیتمی با شکست نشانِ یکی ⇒ پاکت می‌ماند؛ دور بعد backfill کامل و سپس آزادسازی', async () => {
+  clearBucket();
+  const before = rowsOf(A);
+  await outbox.submit(A, { user: actor.user, device: 'dev-1', items: [mkItem('p2e-1', { title: 'الف', body: 'متن', date: '2026-12-01' }), mkItem('p2e-2', { title: 'ب', body: 'متن', date: '2026-12-01' })] });
+  const pk = pendingKeys()[0];
+  const doneKey2 = 'payesh/outbox/done/p2e-2.json';
+  failPutFor = doneKey2;
+  let d;
+  try { d = await outbox.drain(A); } finally { failPutFor = null; }
+  assert.strictEqual((d.done_write_failed || 0), 1, 'شکست نشانِ آیتم دوم شمرده شود: ' + JSON.stringify(d).slice(0, 220));
+  assert.strictEqual(d.ok, false, 'شکست نشان ⇒ ok:false');
+  assert.strictEqual(pendingKeys().includes(pk), true, 'پاکت با نشانِ ناقص حذف نمی‌شود');
+  assert.strictEqual(doneKeys().includes('payesh/outbox/done/p2e-1.json'), true, 'نشان آیتم سالم نوشته شده');
+  /* دور بعد: نشانِ جاافتاده پس‌گفته و «سپس» پاکت آزاد می‌شود */
+  const d2 = await outbox.drain(A);
+  assert.strictEqual(d2.ok, true, 'دور بازیابی سبز: ' + JSON.stringify(d2).slice(0, 200));
+  assert.strictEqual(doneKeys().length, 2, 'هر دو نشان کامل شد: ' + JSON.stringify(doneKeys()));
+  assert.strictEqual(pendingKeys().length, 0, 'پس از نشانِ کامل، پاکت آزاد شد');
+  assert.strictEqual(rowsOf(A), before + 2, 'هر دو اثر همان دور اول (بدون اعمال دوباره)');
 });
 
 /* ───────────────────────── P0-3 ───────────────────────── */
@@ -269,6 +291,24 @@ await check('P0-3f: پس از مهاجرت، retry با at تازه هم duplica
   const a = (r.applied || []).find(x => x.uid === 'p3-1');
   assert.ok(a && a.duplicate === true, 'پس از مهاجرت v2، at تازه ⇒ duplicate: ' + JSON.stringify(r).slice(0, 200));
 });
+await check('P0-3g: رسید قالب ۱.۳.۱۱ زنده (هش بی-id) + عملیات دارای id + at تازه ⇒ duplicate و مهاجرت به v2', async () => {
+  clearBucket();
+  /* بازبین: رسیدهای نسخهٔ زندهٔ ۱.۳.۱۱ با skip قدیمی {at,id,localId} ساخته
+     شده‌اند؛ بی‌نامزد سوم، retryِ مشروعِ عملیاتِ دارای id پس از ارتقا
+     ردِ کاذب می‌گرفت و uid مسموم می‌شد. */
+  const op = { uid: 'p3g-1', collection: 'announcements', type: 'put', id: 31100, base_version: 1, data: { title: 'شانزده', body: 'متن', date: '2026-12-01' } };
+  A.syncMark('p3g-1', actor.user.id, { fingerprint: sync.uidFingerprintLegacy1311(op), ack: { ok: true, id: 31100 } });
+  const r1 = await sync.push(A, actor, { ops: [Object.assign({}, op, { at: '2026-12-07T10:00:00.000Z' })] });
+  const a1 = (r1.applied || []).find(x => x.uid === 'p3g-1');
+  assert.ok(a1 && a1.duplicate === true, 'رسید ۱.۳.۱۱ با at تازه ⇒ duplicate (نه mismatch): ' + JSON.stringify(r1).slice(0, 220));
+  const stored = JSON.parse(A.db.prepare("SELECT result FROM sync_log WHERE uid='p3g-1'").get().result);
+  assert.ok(stored.fingerprint && Number(stored.fingerprint.v) === 2, 'مهاجرت خودشفا به v2: ' + JSON.stringify(stored).slice(0, 140));
+  /* پس از مهاجرت، «هدفِ متفاوت» با همان UID باید رد شود — پنجرهٔ بسته شد */
+  const r2 = await sync.push(A, actor, { ops: [Object.assign({}, op, { id: 31101 })] });
+  const rej2 = (r2.rejected || []).find(x => x.uid === 'p3g-1');
+  assert.ok(rej2 && rej2.error === 'uid_payload_mismatch', 'پس از مهاجرت، هدفِ دیگر ⇒ mismatch: ' + JSON.stringify(r2).slice(0, 200));
+});
+
 await check('P0-3c: رسید قدیمی + محتوای متفاوت ⇒ uid_payload_mismatch (امنیت حفظ)', async () => {
   const op3 = { uid: 'p3-1', collection: 'announcements', type: 'put', base_version: 0, at: '2026-12-01T09:00:00.000Z', data: { title: 'تغییریافته', body: 'متن', date: '2026-12-01' } };
   const r = await sync.push(A, actor, { ops: [op3] });
@@ -406,6 +446,52 @@ await check('P0-5e: heartbeatِ نویسندهٔ رقیب (مالک نیست) �
   B2.insert('users', { name: 'مدیر B۴', role: 'manager', active: true, username: 'mb04', phone: '09120000005' });
   const hb = await leader.heartbeat(B2, cfg);
   assert.strictEqual(hb.ok, false, 'قلب‌تپشِ غیرمالک باید رد شود: ' + JSON.stringify(hb).slice(0, 180));
+});
+
+await check('P0-5f: takeover مسابقه‌ای در میانهٔ acquire (رقیب بین خواندن و نوشتن شرطی) ⇒ ۴۱۲ ⇒ lease_contended', async () => {
+  clearBucket();
+  const B = mkStore('b-takeover');
+  B.insert('users', { name: 'مدیر B۵', role: 'manager', active: true, username: 'mb05', phone: '09120000006' });
+  /* رقیب در لحظهٔ PUT اول (تأخیر تزریقی) اجاره را با etag تازه می‌گیرد ⇒
+     If-Matchِ متقاضی اول کهنه می‌شود ⇒ 412 */
+  let injected = false;
+  putDelay = async (key) => {
+    if (key === 'payesh/outbox/leader.json' && !injected) {
+      injected = true;
+      objs.set('payesh/outbox/leader.json', { text: JSON.stringify({ v: 1, server_id: leader.serverIdOf(B), acquired_at: Date.now(), heartbeat_at: Date.now(), ttl_ms: 600000, fenced: true }), etag: 'eRIVAL' });
+    }
+  };
+  try {
+    const r = await leader.acquire(A, cfg);
+    assert.strictEqual(r.ok, false, 'If-Matchِ کهنه باید 412 بدهد: ' + JSON.stringify(r).slice(0, 200));
+    assert.strictEqual(r.reason, 'lease_contended', 'علت: ' + r.reason);
+    const now = JSON.parse(objs.get('payesh/outbox/leader.json').text);
+    assert.strictEqual(now.server_id, leader.serverIdOf(B), 'رقیب سرِ کار می‌ماند — بازنویسی بی‌شرط رخ نداد');
+  } finally { putDelay = null; }
+});
+
+await check('P0-5g: GET بی-ETag در مسیر CAS ⇒ fail-closed (leader_etag_unavailable) — نه نوشتن بی‌شرط با ادعای fence', async () => {
+  clearBucket();
+  objs.set('payesh/outbox/leader.json', { text: JSON.stringify({ v: 1, server_id: 'other', acquired_at: Date.now() - 20 * 60_000, heartbeat_at: Date.now() - 11 * 60_000, ttl_ms: 600000, fenced: true }), etag: null });
+  const r = await leader.acquire(A, cfg);
+  assert.strictEqual(r.ok, false, 'بدون ETag نباید «fenced» ادعا شود: ' + JSON.stringify(r).slice(0, 200));
+  assert.strictEqual(r.reason, 'leader_etag_unavailable', 'علت صریح: ' + r.reason);
+  const now = JSON.parse(objs.get('payesh/outbox/leader.json').text);
+  assert.strictEqual(now.server_id, 'other', 'اجارهٔ رقیب بازنویسی نشد');
+  const hb = await leader.heartbeat(A, cfg);
+  assert.strictEqual(hb.ok, false, 'heartbeat بی-ETag هم fail-closed: ' + JSON.stringify(hb).slice(0, 160));
+});
+
+await check('P0-5h: drain با اجارهٔ بی‌fence (مجوز صریح) ⇒ unfenced در نتیجه دیداری است', async () => {
+  clearBucket();
+  ignoreConditionals = true; // شبیه‌سازی store بدون CAS
+  process.env.PAYESH_ALLOW_UNFENCED_LEASE = '1';
+  try {
+    await outbox.submit(A, { user: actor.user, device: 'dev-1', items: [mkItem('p5h-1', { title: 'هفده', body: 'متن', date: '2026-12-01' })] });
+    const d = await outbox.drain(A);
+    assert.strictEqual(d.ok, true, 'با مجوز صریح drain اجرا می‌شود: ' + JSON.stringify(d).slice(0, 200));
+    assert.strictEqual(d.unfenced, true, 'وضعیت unfenced باید در نتیجهٔ drain دیداری باشد — نه پنهان: ' + JSON.stringify(d).slice(0, 200));
+  } finally { delete process.env.PAYESH_ALLOW_UNFENCED_LEASE; ignoreConditionals = false; }
 });
 
 const rowsOfCheck = null;

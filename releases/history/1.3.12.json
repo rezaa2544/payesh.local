@@ -1,6 +1,6 @@
 {
   "version": "1.3.12",
-  "built_at": "2026-12-08T18:57:01.104Z",
+  "built_at": "2026-12-08T21:18:24.740Z",
   "notes": [
     "پایداری صف ابری: خطای موقت خواندن صندوقچه (قطعی، شلوغی سرور) دیگر هیچ پاکتی را حذف یا قرنطینهٔ خالی نمی‌کند؛ پاکت سرجایش می‌ماند تا دور بعد و خطا صریح گزارش می‌شود.",
     "بازیابی مطمئن‌تر: پاکتِ ثبت‌های اعمال‌شده فقط پس از ثبت نشانِ مشترک آزاد می‌شود؛ سرور دیگر یا پایگاه بازگردانی‌شدهٔ قدیمی‌تر ثبت را دوباره اعمال نمی‌کند.",
@@ -441,8 +441,8 @@
     {
       "path": "server/leader.js",
       "kind": "server",
-      "sha256": "e39815471b5a48e2ef125619c153dd0f035dde5145b57adc3f7d5aa7cb6dfc94",
-      "size": 9927
+      "sha256": "87bc7e7d977057cd8fed6a54d873c1065013b74cc8e8b3db1ef971a1506d29d8",
+      "size": 10531
     },
     {
       "path": "server/live.js",
@@ -489,8 +489,8 @@
     {
       "path": "server/outbox.js",
       "kind": "server",
-      "sha256": "0ac025743d421354d74cdcde30c9d9846187a60efbc963b51c05a73987656dd2",
-      "size": 45380
+      "sha256": "4a30a2aac9b487032257f101a7c1a614ebbc44ee29f072c08621008f67a3a39b",
+      "size": 45567
     },
     {
       "path": "server/parent-msgs.js",
@@ -663,8 +663,8 @@
     {
       "path": "server/sync.js",
       "kind": "server",
-      "sha256": "66b81e83271f07ae2e7e6de871ba79c87c59fae5302f46e5023881493ecfab49",
-      "size": 46488
+      "sha256": "00aac657bf040c0b9a6e82e469cc951b9a97413444091ddd520b4a55ea0613d4",
+      "size": 47633
     },
     {
       "path": "server/tenancy.js",
@@ -756,6 +756,6 @@
     "server": 85
   },
   "client_size": 1918440,
-  "server_size": 1437628,
-  "total_size": 3356068
+  "server_size": 1439564,
+  "total_size": 3358004
 }

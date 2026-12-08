@@ -445,6 +445,16 @@ function uidFingerprint(op) {
   for (const k of Object.keys(op || {})) if (!UID_FP_SKIP.has(k)) copy[k] = op[k];
   return fingerprint(copy);
 }
+/* نامزد سازگاری قالب ۱.۳.۱۱ (نسخهٔ زندهٔ پایلوت): هشِ بی-{at,id,localId} —
+   یعنی «محتوای دامنه» بدون هدفِ رکورد. رسیدهای همین نسخه با این قالب
+   ساخته شده‌اند؛ بی‌این نامزد، retryِ مشروعِ هر عملیاتِ دارای id پس از
+   ارتقا، ردِ کاذب مهاجرتی می‌گرفت و uid برای همیشه مسموم می‌شد. */
+const UID_FP_SKIP_LEGACY_1311 = new Set(['at', 'id', 'localId']);
+function uidFingerprintLegacy1311(op) {
+  const copy = {};
+  for (const k of Object.keys(op || {})) if (!UID_FP_SKIP_LEGACY_1311.has(k)) copy[k] = op[k];
+  return fingerprint(copy);
+}
 /* رسید تازه همیشه نسخه‌دار ذخیره می‌شود تا مقایسهٔ آینده قطعی باشد */
 function uidFingerprintRecord(op) { return { v: 2, fp: uidFingerprint(op) }; }
 /* تطبیق رسید ذخیره‌شده با عملیات ارسالی — true فقط برای «همین عملیات» */
@@ -454,9 +464,12 @@ function receiptFingerprintMatches(storedFp, op) {
   if (!priorRaw) return true;
   const priorV = (storedFp && typeof storedFp === 'object') ? Number(storedFp.v || 1) : 1;
   if (priorV >= 2) return priorRaw === uidFingerprint(op);
-  /* قالب‌های بی‌نسخهٔ قدیمی: هشِ کاملِ عملیات (شامل at) یا هشِ محتوا
-     (نسخهٔ میانِ پایلوت بدون id). تطبیق با هر یک ⇒ همان عملیات است. */
-  return priorRaw === fingerprint(op) || priorRaw === uidFingerprint(op);
+  /* قالب‌های بی‌نسخهٔ قدیمی: هشِ کاملِ عملیات (شامل at)، هشِ بی-id (قالب
+     ۱.۳.۱۱ زنده) یا هشِ v2ِ محتوا. تطبیق با هر یک ⇒ همان عملیات (و مسیر
+     push رسید را به v2 مهاجرت می‌دهد). محدودیت صریح رسیدِ قدیمیِ
+     بی-payload: «هدفِ رکورد» در آن ثبت نشده؛ تطبیقش یعنی همان محتوا با
+     هدفی که در رسید نیست — رسید v2 از این پس هدف را می‌بندد. */
+  return priorRaw === fingerprint(op) || priorRaw === uidFingerprint(op) || priorRaw === uidFingerprintLegacy1311(op);
 }
 
 function fingerprint(value) { return crypto.createHash('sha256').update(stableJSON(value)).digest('hex'); }
@@ -747,4 +760,4 @@ function push(store, actor, body, ctx = {}) {
   }); /* ردیف ۲۲۷: پایان تراکنش کران‌دار بسته — withWriteTx */
 }
 
-module.exports = { pull, push, resolveConflict, ROW_LIMIT, MAX_OPS, SCHEMA_VERSION, convergence, fingerprint, uidFingerprint, uidFingerprintRecord, receiptFingerprintMatches };
+module.exports = { pull, push, resolveConflict, ROW_LIMIT, MAX_OPS, SCHEMA_VERSION, convergence, fingerprint, uidFingerprint, uidFingerprintLegacy1311, uidFingerprintRecord, receiptFingerprintMatches };

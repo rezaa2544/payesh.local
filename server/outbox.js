@@ -399,10 +399,9 @@ async function drain(store, { limit = MAX_DRAIN } = {}) {
     return { ok: false, error: 'not_leader', reason: lease.reason, holder: lease.holder || null,
       checked: 0, applied: 0, skipped: 0, rejected: 0 };
   }
+  const out = { ok: true, checked: 0, applied: 0, skipped: 0, rejected: 0, details: [] };
   /* P0-5: اجارهٔ بی‌fence (مجوزِ صریحِ عملیاتی) در نتیجه دیداری می‌ماند — نه پنهان */
   if (lease.unfenced) out.unfenced = true;
-
-  const out = { ok: true, checked: 0, applied: 0, skipped: 0, rejected: 0, details: [] };
   try {
     for (const row of listing.keys) {
       /* در میانهٔ drain هم اجاره بازبینی می‌شود؛ از دست رفت ⇒ توقف فوری (fail-closed). */
@@ -551,6 +550,7 @@ async function drain(store, { limit = MAX_DRAIN } = {}) {
         out.applied++;
         if (!(await markDone(store, cfg, doneKey, uid, 'password'))) {
           pendingAllDone = false;
+          out.ok = false; /* P0-2: شکست نشان = موفقیت ساختگی ممنوع */
           out.done_write_failed = (out.done_write_failed || 0) + 1;
         }
         continue;
@@ -564,6 +564,7 @@ async function drain(store, { limit = MAX_DRAIN } = {}) {
       out.details.push({ uid, applied: okItem, rejected: res.rejected || [] });
       if (!(await markDone(store, cfg, doneKey, uid, okItem ? 'applied' : 'rejected'))) {
         pendingAllDone = false;
+        out.ok = false; /* P0-2: شکست نشان = موفقیت ساختگی ممنوع */
         out.done_write_failed = (out.done_write_failed || 0) + 1;
       }
     }
