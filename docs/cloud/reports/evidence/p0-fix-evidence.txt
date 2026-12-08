@@ -68,3 +68,10 @@ P0PROBE-OK total=26 fail=0
 - آزمون منفی کلکتور: COLLECTOR-NEG-OK total=10 fail=0
 - شواهد زندهٔ اصلاح‌شدهٔ ۱.۳.۱۱: RELEASE-EVIDENCE-OK (exit 0) — هر ۷ مانیفست با وضعیت HTTP + schema + SHA کامل + hash زندهٔ واقعی
 - OWNER-PACKAGING: rules=9 mutations_caught=39 (پس از لینک شاهد نو در REPOSITORY_MAP)
+
+[۷] وضعیت پس از ادغام PR 248 (main = ea3e10c4df748ce87d1e18e80118f81d4963e81f):
+- CI پس از ادغام: همهٔ گردش‌کارها success (devops-assurance، native-client، owner/school-native-publish، web-app-publish، win32-edition، win32-publish، data-service-publish، downloads-page)
+- خط‌لولهٔ ایستای مخزن (Actions-based release PRIMARY — پیکربندی مالک ۲۰۲۶-۱۲-۰۵) کانال‌های پیوسته را با همین SHA منتشر کرد:
+  شاهد: docs/cloud/reports/evidence/release-1312-continuous-live.txt — RELEASE-EVIDENCE-OK (exit 0)
+  native-continuous build=10460 · owner-continuous build=10460 · win32-continuous build=10278 · continuous (manifest ۱۲۳ فایل + hash زنده MATCH) · وب build=10278 — همه version=1.3.12 commit=ea3e10c4...
+- تگ آرشیو تغییرناپذیر v1.3.12 ساخته نشد — تصمیم مالک

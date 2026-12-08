@@ -197,9 +197,10 @@ if (require.main === module) {
   const getArg = (k) => { const i = args.indexOf('--' + k); return i >= 0 ? args[i + 1] : null; };
   const sha = getArg('sha') || '228c0a7b72f7fbb4554ec7c142c24a0d3ba53a1f';
   const repo = getArg('repo') || 'rezaa2544/payesh.local';
+  const ver = getArg('version') || '1.3.11';
   const out = getArg('out') || path.join(__dirname, '..', '..', 'docs', 'cloud', 'reports', 'evidence', 'release-live.txt');
   const collector = createCollector({});
-  collector.collect({ sha, repo, expect: { version: '1.3.11', buildMin: 1 } }).then((r) => {
+  collector.collect({ sha, repo, expect: { version: ver, buildMin: 1 } }).then((r) => {
     fs.mkdirSync(path.dirname(out), { recursive: true });
     fs.writeFileSync(out, buildReport(r.lines, r.ok), 'utf8');
     console.log(r.ok ? 'RELEASE-EVIDENCE-OK' : 'RELEASE-EVIDENCE-FAILED');
