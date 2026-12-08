@@ -874,10 +874,96 @@ void main() {
   });
 
   test(
-    'envelope sealed with an earlier secret of the same key is replaced',
+    'پس از چرخش Secret، بازیابی صریح با کلید پیشین: گواهِ باز شدن، پذیرش محتوای تازه‌تر و مهر دوباره با کلید تازه',
     () async {
       final bucket = MemBucket();
       bucket.objects[platformObjectKey('ak-test-1')] = jsonEncode(
+        await sealBox(
+          secret: 'sk-old-secret-000',
+          salt: platformStateSalt,
+          kind: platformStateKind,
+          rev: 1794556805000,
+          plaintext: jsonEncode({
+            'v': 1,
+            'rev': 1794556805000,
+            'schools': [
+              {'tenant_id': 't-old', 'display_name': 'مدرسهٔ پیشین', 'slug': 'old'},
+            ],
+          }),
+        ),
+      );
+      final a = Device('rezaa254', bucket: bucket);
+      await _s3().save(a.secure);
+      // قبل از بازیابی: خطا و بدون نوشتن
+      final db = (await a.api.healthSummary()).body!['database']! as Map;
+      expect(db['state'], 'error');
+      final puts = bucket.puts;
+      final ok = await a.platform.recoverRemoteState('sk-old-secret-000');
+      expect(ok, isTrue, reason: 'کلید پیشین پاکت را باز کرد — گواهِ مالکیت');
+      expect(bucket.puts, puts + 1, reason: 'مهر دوباره با Secret فعلی');
+      final env =
+          jsonDecode(bucket.objects[platformObjectKey('ak-test-1')]!)
+              as Map<String, Object?>;
+      final clear = await openBox(
+        secret: 'sk-test-0123456789',
+        salt: platformStateSalt,
+        kind: platformStateKind,
+        env: env,
+      );
+      expect(clear, contains('مدرسهٔ پیشین'), reason: 'محتوای تازه‌ترِ پیشین پذیرفته شد');
+      final db2 = (await a.api.healthSummary()).body!['database']! as Map;
+      expect(db2['state'], 'synced');
+    },
+  );
+
+  test(
+    'چرخش کلید روی همان دستگاه (محلی جلوتر است): مهر دوباره با کلید تازه و بدون از دست رفتن کار محلی',
+    () async {
+      final bucket = MemBucket();
+      final store = FakeSecureStore();
+      await store.write(
+        platformStateKey,
+        jsonEncode({
+          'v': 1,
+          'rev': 1794556810000,
+          'schools': [
+            {'tenant_id': 't-local', 'display_name': 'مدرسهٔ محلی', 'slug': 'loc'},
+          ],
+        }),
+      );
+      bucket.objects[platformObjectKey('ak-test-1')] = jsonEncode(
+        await sealBox(
+          secret: 'sk-old-secret-000',
+          salt: platformStateSalt,
+          kind: platformStateKind,
+          rev: 1794556805000,
+          plaintext: '{"v":1,"rev":1794556805000}',
+        ),
+      );
+      final a = Device('rezaa254', bucket: bucket, store: store);
+      await _s3().save(a.secure);
+      final db = (await a.api.healthSummary()).body!['database']! as Map;
+      expect(db['state'], 'error');
+      final ok = await a.platform.recoverRemoteState('sk-old-secret-000');
+      expect(ok, isTrue);
+      final env =
+          jsonDecode(bucket.objects[platformObjectKey('ak-test-1')]!)
+              as Map<String, Object?>;
+      final clear = await openBox(
+        secret: 'sk-test-0123456789',
+        salt: platformStateSalt,
+        kind: platformStateKind,
+        env: env,
+      );
+      expect(clear, contains('مدرسهٔ محلی'), reason: 'کار محلیِ جلوتر حفظ شد');
+    },
+  );
+
+  test(
+    'بازیابی با کلید نادرست: رد صریح، بدون هیچ تغییری در وضعیت یا صندوقچه',
+    () async {
+      final bucket = MemBucket();
+      final oldSealed = jsonEncode(
         await sealBox(
           secret: 'sk-old-secret-000',
           salt: platformStateSalt,
@@ -886,21 +972,16 @@ void main() {
           plaintext: '{"v":1,"rev":5}',
         ),
       );
+      bucket.objects[platformObjectKey('ak-test-1')] = oldSealed;
       final a = Device('rezaa254', bucket: bucket);
       await _s3().save(a.secure);
-      await _school(a.api, 'school-new-secret');
-      final env = jsonDecode(
-        bucket.objects[platformObjectKey('ak-test-1')]!,
-      ) as Map<String, Object?>;
-      expect(
-        await openBox(
-          secret: 'sk-test-0123456789',
-          salt: platformStateSalt,
-          kind: platformStateKind,
-          env: env,
-        ),
-        contains('school-new-secret'),
-      );
+      final puts = bucket.puts;
+      final ok = await a.platform.recoverRemoteState('sk-also-wrong');
+      expect(ok, isFalse);
+      expect(bucket.puts, puts, reason: 'بدون هیچ نوشتن');
+      expect(bucket.objects[platformObjectKey('ak-test-1')], oldSealed);
+      final db = (await a.api.healthSummary()).body!['database']! as Map;
+      expect(db['state'], 'error');
     },
   );
 
