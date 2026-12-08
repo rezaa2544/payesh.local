@@ -533,7 +533,9 @@ async function drain(store, { limit = MAX_DRAIN } = {}) {
     }
     }
   } finally {
-    await leader.release(store, cfg);
+    /* رهاسازی صریح انجام نمی‌شود (حذف = نسخهٔ تازه در صندوقچهٔ نسخه‌بندی‌شده،
+       قانون ردیف ۱۹۸)؛ اجاره در سقف TTL خودش می‌میرد و دور بعدیِ همین سرور
+       «بدون نوشتن» از آن استفاده دوباره می‌کند. */
   }
 
   const prev = readMeta(store);
@@ -614,7 +616,7 @@ async function pushSnapshot(store, { students } = {}) {
       }
     }
   } finally {
-    await leader.release(store, cfg);
+    /* بدون رهاسازی صریح — اقتصاد ردیف ۱۹۸ (توضیح در drain). */
   }
   if (count) writeMeta(store, { last_snapshot: new Date().toISOString() });
   return { ok: true, count };
@@ -844,7 +846,7 @@ async function publishAll(store) {
     const d = await publishData(store);
     return { auth: a, data: d };
   } finally {
-    await leader.release(store, cfg);
+    /* بدون رهاسازی صریح — اقتصاد ردیف ۱۹۸ (توضیح در drain). */
   }
 }
 

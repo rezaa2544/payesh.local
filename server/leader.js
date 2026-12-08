@@ -47,16 +47,24 @@ function freshLeader(doc, nowMs) {
   return hb > 0 && ttl > 0 && nowMs - hb < ttl;
 }
 
-/* گرفتن اجاره: نبود ⇒ آزاد؛ اجارهٔ تازهٔ دیگری ⇒ رد؛ کهنه یا خودم ⇒ گرفتن.
-   پس از نوشتن، بازخوانی می‌شود تا «نوشتم و هنوز مال من است» ثابت شود. */
+/* گرفتن اجاره با اقتصاد ردیف ۱۹۸ (صندوقچهٔ نسخه‌بندی‌شده): اگر اجاره مال
+   خودم و تازه است (قلب‌تپش از نیمهٔ عمرش نگذشته) ⇒ «بدون هیچ نوشتن» استفاده
+   دوباره می‌شود؛ نوشتن فقط در گرفتنِ نخستین یا تازه‌سازیِ قلب‌تپش رخ می‌دهد.
+   پس از راه‌اندازی دوبارهٔ سرور هم شناسهٔ نمونه از meta پایگاه می‌آید ⇒
+   همانی است که بود ⇒ صفر نوشتن. اجارهٔ تازهٔ دیگری ⇒ رد (fail-closed). */
 async function acquire(store, cfg, nowMs = Date.now()) {
   const me = serverIdOf(store);
   const key = keyOf(cfg, LEADER_PATH);
   let doc = null;
   try { doc = JSON.parse(await s3mem.get(cfg, key)); }
   catch (e) { if (!e || e.status !== 404) return { ok: false, reason: 'leader_read_failed' }; }
-  if (doc && freshLeader(doc, nowMs) && doc.server_id !== me) {
-    return { ok: false, reason: 'lease_held', holder: String(doc.server_id || ''), heartbeat_at: doc.heartbeat_at };
+  if (doc && freshLeader(doc, nowMs)) {
+    if (doc.server_id !== me) {
+      return { ok: false, reason: 'lease_held', holder: String(doc.server_id || ''), heartbeat_at: doc.heartbeat_at };
+    }
+    if (nowMs - Number(doc.heartbeat_at || 0) < LEASE_MS / 2) {
+      return { ok: true, leader: doc, reused: true };
+    }
   }
   const next = {
     v: 1,

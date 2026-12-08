@@ -12,6 +12,8 @@
        و فایل pending حذف می‌شود؛ کاربر غیرفعال بی‌قرنطینه حذف می‌شود.
      • sync.push: تکرار UID با محتوای متفاوت ⇒ رسید duplicate (محتوای تازه گم می‌شود)؛
        fingerprint ذخیره‌شده هرگز مقایسه نمی‌شود.
+     • چندنویسنده: بدون قفل، دو سرور روی یک صندوقچه می‌نویسند ⇒ قفل اجاره‌ای
+       fail-closed با اقتصاد ردیف ۱۹۸ (صفر نوشتن در وضعیت پایدار).
 
    اجرا: node --experimental-sqlite tests/outbox-pilot.js
    خط آخر: OUTBOX-PILOT-OK checks=N | OUTBOX-PILOT-FAIL failures=N
@@ -26,6 +28,7 @@ const s3mem = require(path.join(ROOT, 'server', 's3mem.js'));
 const { openStore } = require(path.join(ROOT, 'server', 'db.js'));
 const outbox = require(path.join(ROOT, 'server', 'outbox.js'));
 const sync = require(path.join(ROOT, 'server', 'sync.js'));
+const leader = require(path.join(ROOT, 'server', 'leader.js'));
 
 let checks = 0; const failures = [];
 async function check(name, fn) {
@@ -71,10 +74,11 @@ const pendingKeys = () => [...objs.keys()].filter(k => k.startsWith('payesh/outb
 const pendingUids = () => pendingKeys().flatMap(k => { try { return JSON.parse(objs.get(k)).items.map(i => i.uid); } catch (e) { return []; } });
 const rows = () => A.db.prepare("SELECT COUNT(*) n FROM records WHERE collection='announcements' AND deleted_at IS NULL").get().n;
 const quarantine = () => [...objs.keys()].filter(k => k.includes('/quarantine/'));
+const clearBucket = () => { for (const k of [...pendingKeys(), ...quarantine()]) objs.delete(k); objs.delete('payesh/outbox/leader.json'); };
 
 (async () => {
   await check('S1 دو submit هم‌زمان یک دستگاه: هیچ ثبتی گم نمی‌شود', async () => {
-    for (const k of pendingKeys()) objs.delete(k);
+    clearBucket();
     let barrier;
     getGate = async (key) => { if (!key.includes('/done/')) { if (barrier) await barrier; } };
     const p1 = outbox.submit(A, { user: actor.user, device: 'dev-1', items: items(5, 's1a') });
@@ -89,7 +93,7 @@ const quarantine = () => [...objs.keys()].filter(k => k.includes('/quarantine/')
   });
 
   await check('S2 پاکت ناخوانای موجود: submit آن را «خالی» فرض و رونویسی نمی‌کند', async () => {
-    for (const k of pendingKeys()) objs.delete(k);
+    clearBucket();
     // پاکت معتبر پیشین با ۳ ردیف
     await outbox.submit(A, { user: actor.user, device: 'dev-2', items: items(3, 's2prev') });
     const key = pendingKeys()[0];
@@ -106,7 +110,7 @@ const quarantine = () => [...objs.keys()].filter(k => k.includes('/quarantine/')
   });
 
   await check('S3 بیش از سقف: همه در چند پاکت؛ هیچ حذف خاموشی نیست', async () => {
-    for (const k of pendingKeys()) objs.delete(k);
+    clearBucket();
     const r = await outbox.submit(A, { user: actor.user, device: 'dev-3', items: items(250, 's3') });
     assert.ok(r.ok, JSON.stringify(r).slice(0, 200));
     const uids = new Set(pendingUids());
@@ -141,12 +145,16 @@ const quarantine = () => [...objs.keys()].filter(k => k.includes('/quarantine/')
   });
 
   await check('D1 خطای خواندن نشان done: سرور دوم دوباره اعمال نمی‌کند (fail-closed)', async () => {
-    for (const k of [...pendingKeys(), ...quarantine()]) objs.delete(k);
+    clearBucket();
     await outbox.mirror(A, actor, flat(items(1, 'd1')), { device_id: 'dev-1' });
     const d1 = await outbox.drain(A); // سرور اول اعمال + نشان done می‌نویسد
     assert.strictEqual(d1.applied, 1, JSON.stringify(d1).slice(0, 200));
     // همان پاکت دوباره (نشان done موجود می‌ماند)؛ سرور جایگزین B می‌خواندش
     await outbox.mirror(A, actor, flat(items(1, 'd1')), { device_id: 'dev-1' });
+    // سرور اصلی از بین رفته ⇒ اجاره‌اش کهنه می‌شود و B پس از انقضا نقش را می‌گیرد
+    objs.set('payesh/outbox/leader.json', JSON.stringify({
+      v: 1, server_id: 'server-a', acquired_at: Date.now() - 3600_000, heartbeat_at: Date.now() - 1800_000, ttl_ms: 600000,
+    }));
     const B = openStore(path.join(dir, 'd1b.sqlite'));
     const keyName = 'outbox:sign-key:' + outbox.serverTenant(A);
     B.setMeta(keyName, A.getMeta(keyName, null));
@@ -165,7 +173,7 @@ const quarantine = () => [...objs.keys()].filter(k => k.includes('/quarantine/')
   });
 
   await check('D2 فایل JSON خراب در pending: قرنطینه و دیداری، نه skip خاموش', async () => {
-    for (const k of [...pendingKeys(), ...quarantine()]) objs.delete(k);
+    clearBucket();
     objs.set('payesh/outbox/pending/broken-1.json', '{not json');
     const d = await outbox.drain(A);
     assert.ok(quarantine().some(k => k.includes('broken-1')), 'قرنطینه نشد: ' + JSON.stringify(d).slice(0, 200));
@@ -174,7 +182,7 @@ const quarantine = () => [...objs.keys()].filter(k => k.includes('/quarantine/')
   });
 
   await check('D3 شکست markDone: فایل pending می‌ماند و اعلام می‌شود', async () => {
-    for (const k of [...pendingKeys(), ...quarantine()]) objs.delete(k);
+    clearBucket();
     await outbox.mirror(A, actor, flat(items(2, 'd3')), { device_id: 'dev-1' });
     failPutFor = 'payesh/outbox/done/';
     const d = await outbox.drain(A);
@@ -185,7 +193,7 @@ const quarantine = () => [...objs.keys()].filter(k => k.includes('/quarantine/')
   });
 
   await check('D4 کاربر غیرفعال: قرنطینه، نه حذف خاموش', async () => {
-    for (const k of [...pendingKeys(), ...quarantine()]) objs.delete(k);
+    clearBucket();
     // پاکت معتبر برای کاربری که غیرفعال می‌شود
     const teacher = A.insert('users', { name: 'دبیر پایلوت', role: 'teacher', active: true, username: 'tpilot', phone: '09120000888' });
     await outbox.submit(A, { user: A.get('users', teacher.id), device: 'dev-t', items: items(1, 'd4') });
@@ -198,7 +206,7 @@ const quarantine = () => [...objs.keys()].filter(k => k.includes('/quarantine/')
   });
 
   await check('D5 drain دوبارهٔ همان پاکت پس از اعمال: بدون اثر مضاعف', async () => {
-    for (const k of [...pendingKeys(), ...quarantine()]) objs.delete(k);
+    clearBucket();
     await outbox.mirror(A, actor, flat(items(1, 'd5')), { device_id: 'dev-1' });
     failPutFor = 'payesh/outbox/done/';
     await outbox.drain(A); // اعمال شد؛ نشان شکست خورد؛ فایل ماند
@@ -210,7 +218,7 @@ const quarantine = () => [...objs.keys()].filter(k => k.includes('/quarantine/')
   });
 
   await check('L1 نویسندهٔ دوم با اجارهٔ تازهٔ دیگری: مردود not_leader', async () => {
-    for (const k of [...pendingKeys(), ...quarantine()]) objs.delete(k);
+    clearBucket();
     objs.set('payesh/outbox/leader.json', JSON.stringify({
       v: 1, server_id: 'other-server', acquired_at: Date.now(), heartbeat_at: Date.now(), ttl_ms: 600000,
     }));
@@ -225,11 +233,10 @@ const quarantine = () => [...objs.keys()].filter(k => k.includes('/quarantine/')
   });
 
   await check('L2 اجارهٔ کهنه: قابل گرفتن است', async () => {
-    for (const k of pendingKeys()) objs.delete(k);
+    clearBucket();
     objs.set('payesh/outbox/leader.json', JSON.stringify({
       v: 1, server_id: 'other-server', acquired_at: Date.now() - 3600_000, heartbeat_at: Date.now() - 1800_000, ttl_ms: 600000,
     }));
-    const leader = require(path.join(ROOT, 'server', 'leader.js'));
     const l = await leader.acquire(A, cfg);
     assert.ok(l.ok, 'اجارهٔ کهنه باید گرفته شود: ' + JSON.stringify(l));
     const d = await outbox.drain(A); // حالا خودش اجاره دارد
@@ -237,14 +244,19 @@ const quarantine = () => [...objs.keys()].filter(k => k.includes('/quarantine/')
   });
 
   await check('L3 از دست رفتن اجاره در میانهٔ drain: توقف فوری fail-closed', async () => {
-    for (const k of [...pendingKeys(), ...quarantine()]) objs.delete(k);
+    clearBucket();
     await outbox.mirror(A, actor, flat(items(2, 'l3')), { device_id: 'dev-1' });
+    // اجاره از دور قبل مال همین سرور است (وضعیت پایدارِ ردیف ۱۹۸)
+    objs.set('payesh/outbox/leader.json', JSON.stringify({
+      v: 1, server_id: leader.serverIdOf(A), acquired_at: Date.now() - 30_000,
+      heartbeat_at: Date.now() - 30_000, ttl_ms: 600000,
+    }));
     let stolen = false;
     let heldGets = 0;
     getGate = async (key) => {
       if (key.includes('/leader.json')) {
         heldGets++;
-        if (heldGets >= 3 && !stolen) { // acquire دو خواندن دارد (بخوان + تأیید)؛ سوم = بازبینی درون‌چرخه‌ای
+        if (heldGets >= 2 && !stolen) { // خواندن ۱ = acquire (استفادهٔ دوباره)؛ ۲ = بازبینی درون‌چرخه‌ای
           stolen = true;
           objs.set('payesh/outbox/leader.json', JSON.stringify({
             v: 1, server_id: 'other-server', acquired_at: Date.now(), heartbeat_at: Date.now(), ttl_ms: 600000,
@@ -262,7 +274,7 @@ const quarantine = () => [...objs.keys()].filter(k => k.includes('/quarantine/')
   });
 
   await check('L4 انتشار تجمیعی بدون اجارهٔ معتبر: مردود است', async () => {
-    for (const k of pendingKeys()) objs.delete(k);
+    clearBucket();
     objs.set('payesh/outbox/leader.json', JSON.stringify({
       v: 1, server_id: 'other-server', acquired_at: Date.now(), heartbeat_at: Date.now(), ttl_ms: 600000,
     }));
@@ -270,6 +282,17 @@ const quarantine = () => [...objs.keys()].filter(k => k.includes('/quarantine/')
     assert.strictEqual(r.auth.ok, false);
     assert.strictEqual(r.auth.error, 'not_leader');
     assert.strictEqual(r.data.ok, false);
+  });
+
+  await check('L5 اقتصاد ردیف ۱۹۸ برای خودِ قفل: دور دوم drain همان سرور ⇒ صفر نوشتن leader', async () => {
+    clearBucket();
+    await outbox.mirror(A, actor, flat(items(1, 'l5a')), { device_id: 'dev-1' });
+    await outbox.drain(A); // گرفتن نخستین = ۱ PUT leader
+    await outbox.mirror(A, actor, flat(items(1, 'l5b')), { device_id: 'dev-1' });
+    const leaderPuts = () => reqs.filter(r => r.m === 'PUT' && r.k.includes('/leader.json')).length;
+    reqs.length = 0;
+    await outbox.drain(A); // اجارهٔ مال خودم و تازه ⇒ استفادهٔ دوباره، بدون نوشتن
+    assert.strictEqual(leaderPuts(), 0, 'نوشتن بی‌دلیل قفل: ' + JSON.stringify(reqs));
   });
 
   try { A.close && A.close(); } catch (e) { /* */ }
