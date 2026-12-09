@@ -363,14 +363,14 @@ void main() {
       expect(ps, contains('apply.lock'));
       expect(ps, contains('trap {'));
       expect(calls, hasLength(2));
-      expect(calls[0].take(9), [
-        'cmd.exe',
-        '/d',
-        '/c',
-        'start',
-        '',
-        '/min',
-        'powershell.exe',
+      /* PowerShell با مسیرِ کاملِ سیستمی حل می‌شود (ضدِ دزدیدگی PATH)؛
+         روی ماشین بدون آن فایل، همان نام ساده. آزمون «پایانِ مسیر با
+         powershell.exe» را می‌پذیرد، نه رشتهٔ دقیق را. */
+      final psRe = RegExp(r'powershell\.exe$');
+      expect(calls[0].take(6), ['cmd.exe', '/d', '/c', 'start', '', '/min']);
+      expect(psRe.hasMatch(calls[0][6]), isTrue, reason: calls[0][6]);
+      expect(calls[0].take(9).skip(6).toList(), [
+        calls[0][6],
         '-WindowStyle',
         'Hidden',
       ]);
@@ -378,15 +378,8 @@ void main() {
         calls[0],
         containsAllInOrder(['-File', script.path, '-AppPid', '4242']),
       );
-      expect(calls[1].take(7), [
-        'cmd.exe',
-        '/d',
-        '/c',
-        'start',
-        '',
-        '/min',
-        'powershell.exe',
-      ]);
+      expect(calls[1].take(6), ['cmd.exe', '/d', '/c', 'start', '', '/min']);
+      expect(psRe.hasMatch(calls[1][6]), isTrue, reason: calls[1][6]);
       expect(calls[1], isNot(contains('-WindowStyle')));
       expect(lines.last, 'apply launched via cmd-start-min');
 

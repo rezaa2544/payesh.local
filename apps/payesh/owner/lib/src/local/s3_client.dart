@@ -589,6 +589,19 @@ final class IoS3Transport implements S3Transport, ResettableTransport {
       } finally {
         c.close(force: true);
       }
+    } on HttpException {
+      /* ردیف ۱۶۹: روی برخی ماشین‌ها (DNS محلی/پروکسی) شکستِ جست‌وجوی نام
+         با HttpException ظاهر می‌شود، نه SocketException — قراردادِ
+         isReachabilityError هر دو را «نرسیدن به آدرس» می‌داند؛ اگر IP
+         سالمِ همان میزبان را بلدیم، با همان امتحان کن. */
+      final ip = _known[url.host];
+      if (ip == null) rethrow;
+      final c = _pinnedClient(url.host, ip);
+      try {
+        return await _send(c, method, url, headers, body);
+      } finally {
+        c.close(force: true);
+      }
     }
   }
 

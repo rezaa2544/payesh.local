@@ -273,14 +273,24 @@ final class DirBackupTarget implements BackupTarget {
 
   @override
   Future<bool> delete() async {
-    var any = await _dropLegacy();
-    for (final f in [file, File('${file.path}.tmp')]) {
-      if (await f.exists()) {
-        await f.delete();
-        any = true;
+    /* ویندوز: حذف هنگام بازبودن دستگیرهٔ خواندن (بازخوانی هم‌زمان) با
+       «sharing violation» (errno 32) رد می‌شود — گذراست؛ چند بار با
+       فاصله تلاش می‌کنیم و فقط در بن‌بست خطا می‌دهیم. */
+    for (var attempt = 0;; attempt++) {
+      try {
+        var any = await _dropLegacy();
+        for (final f in [file, File('${file.path}.tmp')]) {
+          if (await f.exists()) {
+            await f.delete();
+            any = true;
+          }
+        }
+        return any;
+      } on PathAccessException {
+        if (attempt >= 4) rethrow;
+        await Future<void>.delayed(const Duration(milliseconds: 60));
       }
     }
-    return any;
   }
 }
 

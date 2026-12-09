@@ -112,6 +112,7 @@ class OwnerBackupEngine extends ChangeNotifier {
   Timer? _first;
   bool _disposed = false;
   Future<BackupRunResult>? _inflight;
+  Future<void>? _refreshFut;
 
   /// اثر انگشت فایلِ هر مقصد (`disk`/`db`) تا «بدون تغییر» بی‌خواندن فایل دانسته شود؛ '' = نیست.
   final Map<String, String> _fp = {};
@@ -295,6 +296,8 @@ class OwnerBackupEngine extends ChangeNotifier {
   Future<void> get idle async {
     final f = _inflight;
     if (f != null) await f;
+    final rf = _refreshFut;
+    if (rf != null) await rf;
   }
 
   /// یک دور پشتیبان (دورهای هم‌زمان یکی می‌شوند). [force] ⇒ پشتیبانِ دیتابیسی دیگر هم با
@@ -611,7 +614,18 @@ class OwnerBackupEngine extends ChangeNotifier {
   });
 
   /// همان یک فایلِ هر مقصد (برای صفحه).
-  Future<void> refresh() async {
+  Future<void> refresh() {
+    /* ردیابیِ «بازخوانی در راه» — تا `idle` (و حذف پشتیبان) پیش از
+       خواندنِ نیمه‌کارهٔ فایل، منتظر آن بماند؛ وگرنه حذف با قفلِ
+       گذرای ویندوز (errno 32) برخورد می‌کند. */
+    final f = _refreshImpl();
+    _refreshFut = f;
+    return f.whenComplete(() {
+      if (identical(_refreshFut, f)) _refreshFut = null;
+    });
+  }
+
+  Future<void> _refreshImpl() async {
     final gen = ++_refreshGen;
     await _load();
     final s = await _s3();
