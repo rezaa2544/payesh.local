@@ -2,26 +2,43 @@
 'use strict';
 /* ═══════════════════════════════════════════════════════════════════
    کلکتور شواهد زندهٔ انتشار — بازنویسی P0 (دستور مالک ۲۰۲۶-۱۲-۰۸ §۴)
+   + P0-E (دستور نهایی مالک — بستن پایش):
 
-   اصلاح نقص نسخهٔ پیشین: (۱) هر asset از release «درستِ» کانالش خوانده
-   می‌شود نه همیشه `continuous`؛ (۲) وضعیت HTTP و JSON بودن و schema
-   بررسی می‌شود؛ (۳) هر شکست ⇒ exit غیرصفر؛ (۴) هیچ marker موفقیتِ
-   بی‌قیدی چاپ نمی‌شود؛ (۵) SHA فقط کاملِ ۴۰ کاراکتری پذیرفته است.
+   نقص‌های رفع‌شده نسبت به نسخهٔ پیشین این فایل:
+     (۱) هر asset از release «درستِ» کانالش خوانده می‌شود نه همیشه continuous؛
+     (۲) وضعیت HTTP و JSON بودن و schema بررسی می‌شود؛
+     (۳) هر شکست ⇒ exit غیرصفر؛ هیچ marker موفقیتِ بی‌قیدی چاپ نمی‌شود؛
+     (۴) SHA فقط کاملِ ۴۰ کاراکتری پذیرفته است.
+   P0-E — دو سناریوی موفقیت‌ساختگی که پروب مالک بازتولید کرد:
+     (۵) APK بدون سطر SHA256SUMS دیگر «بی‌حسابرس» نیست: hash APK از
+         همین کانال (manifest.android.sha256+size) لازم و بررسی می‌شود؛
+         کانالی که هیچ حسابرسی برای بستهٔ باینری‌اش ندارد ⇒ FAIL.
+     (۶) حذف سطر از SHA256SUMS دیگر موفقیت نمی‌آفریند: «پوشش کامل» لازم
+         است — هر فایل کانال (به‌جز خودِ sums) باید سطر داشته باشد؛ سطر
+         نامعتبر/تکراری‌متناقض/نام‌خطرناک (../) ⇒ FAIL.
+     (۷) صحت درونی ZIP: هر ورودی payesh-cloud.zip با CRC32 واقعیِ محتوا
+         راستی‌آزمایی می‌شود و manifest.json درونی باید دقیقاً همان
+         manifest.json بیرونی باشد (hash برابر) — پیوستگی محتوا از
+         «فایل بیرونی» تا «درون بسته».
+     (۸) آرشیو نسخه‌دار به‌صورت اطلاعی (نه اثبات تغییرناپذیری) گزارش
+         می‌شود تا «کانال زنده» با «release» و «CI» و «نصب» یکی گرفته
+         نشود.
 
-   CLI:  node tools/devops/collect-release-evidence.cjs --sha <full-sha> [--out <path>] [--repo <owner/name>]
+   CLI:  node tools/devops/collect-release-evidence.cjs --sha <full-sha> [--version 1.3.12] [--out <path>] [--repo <owner/name>]
    خروجی: فایل شواهد فارسی + exit 0 فقط اگر همهٔ بررسی‌ها سبز باشند.
    کتابخانه: createCollector({fetchImpl, downloadImpl, nowIso}) — برای آزمون منفی (tests/release-collector-negative.cjs)
    ═══════════════════════════════════════════════════════════════════ */
 const fs = require('node:fs');
 const path = require('node:path');
 const crypto = require('node:crypto');
+const zlib = require('node:zlib');
 
 const FULL_SHA = /^[0-9a-f]{40}$/;
 
 /* کانال‌ها: tagِ درستِ هر کانال + فایل‌های انتظاری + نسخهٔ انتظاری.
-   buildMin عددی است — فقط «بزرگ‌تر یا برابر از نسخهٔ پیشین» چک می‌شود. */
+   buildMin عددی است — فقط «بزرگ‌تر یا برابر از نسخهٔ پیشین» چک می‌شود.
+   hashFor: فایل باینریِ این کانال که حسابرسِ هش‌اش در همین manifest است. */
 function channelsFor(repo, sha) {
-  const dl = (tag, asset) => `https://github.com/${repo}/releases/download/${tag}/${asset}`;
   return [
     {
       name: 'بومی مدرسه (native-continuous)', tag: 'native-continuous',
@@ -29,7 +46,9 @@ function channelsFor(repo, sha) {
         { asset: 'app-update.json', kind: 'manifest' },
         { asset: 'payesh-native.apk', kind: 'blob' },
         { asset: 'school-native-status.json', kind: 'status' },
-      ], repo,
+      ],
+      blobHashRef: { manifestAsset: 'app-update.json', path: 'android' },
+      repo,
     },
     {
       name: 'مالک (owner-continuous)', tag: 'owner-continuous',
@@ -37,7 +56,9 @@ function channelsFor(repo, sha) {
         { asset: 'owner-update.json', kind: 'manifest' },
         { asset: 'payesh-owner.apk', kind: 'blob' },
         { asset: 'owner-native-status.json', kind: 'status' },
-      ], repo,
+      ],
+      blobHashRef: { manifestAsset: 'owner-update.json', path: 'android' },
+      repo,
     },
     {
       name: 'ویندوز ۳۲بیت (win32-continuous)', tag: 'win32-continuous',
@@ -53,7 +74,9 @@ function channelsFor(repo, sha) {
         { asset: 'manifest.json', kind: 'files' },
         { asset: 'payesh-cloud.zip', kind: 'blob' },
         { asset: 'SHA256SUMS', kind: 'sums' },
-      ], repo,
+      ],
+      zipIntegrity: { zipAsset: 'payesh-cloud.zip', innerCheck: 'releases/manifest.json', outerAsset: 'manifest.json' },
+      repo,
     },
     {
       name: 'وب (app.payeshschool.ir)', tag: null, urlBase: 'https://app.payeshschool.ir/',
@@ -63,6 +86,82 @@ function channelsFor(repo, sha) {
       ], repo,
     },
   ];
+}
+
+/* ── CRC32 (IEEE) — برای صحت درونی ZIP ─────────────────────────────── */
+const CRC_TABLE = (() => {
+  const t = new Uint32Array(256);
+  for (let n = 0; n < 256; n++) {
+    let c = n;
+    for (let k = 0; k < 8; k++) c = (c & 1) ? (0xEDB88320 ^ (c >>> 1)) : (c >>> 1);
+    t[n] = c >>> 0;
+  }
+  return t;
+})();
+function crc32(buf) {
+  let c = 0xFFFFFFFF;
+  for (let i = 0; i < buf.length; i++) c = CRC_TABLE[(c ^ buf[i]) & 0xFF] ^ (c >>> 8);
+  return (c ^ 0xFFFFFFFF) >>> 0;
+}
+
+/* پارسر مینیمال ZIP (فقط‌خواندنی): EOCD + فهرست مرکزی + CRC محتوای هر
+   ورودی (stored و deflate). نام ورودی خطرناک (../ یا مطلق) ⇒ خطا. */
+function inspectZip(bytes) {
+  const u8 = bytes instanceof Uint8Array ? bytes : new Uint8Array(bytes);
+  const dv = new DataView(u8.buffer, u8.byteOffset, u8.byteLength);
+  const sigOf = (i) => dv.getUint32(i, true);
+  let eocd = -1;
+  const scanFrom = Math.max(0, u8.length - 65557);
+  for (let i = u8.length - 22; i >= scanFrom; i--) {
+    if (sigOf(i) === 0x06054b50) { eocd = i; break; }
+  }
+  if (eocd < 0) return { ok: false, error: 'eocd_not_found' };
+  const cdCount = dv.getUint16(eocd + 10, true);
+  const cdOffset = dv.getUint32(eocd + 16, true);
+  const entries = [];
+  let p = cdOffset;
+  for (let n = 0; n < cdCount; n++) {
+    if (p + 46 > u8.length || sigOf(p) !== 0x02014b50) return { ok: false, error: 'bad_central_directory' };
+    const method = dv.getUint16(p + 10, true);
+    const crc = dv.getUint32(p + 16, true);
+    const compSize = dv.getUint32(p + 20, true);
+    const uncompSize = dv.getUint32(p + 24, true);
+    const nameLen = dv.getUint16(p + 28, true);
+    const extraLen = dv.getUint16(p + 30, true);
+    const commentLen = dv.getUint16(p + 32, true);
+    const localOff = dv.getUint32(p + 42, true);
+    const name = Buffer.from(u8.subarray(p + 46, p + 46 + nameLen)).toString('utf8');
+    entries.push({ name, method, crc, compSize, uncompSize, localOff });
+    p += 46 + nameLen + extraLen + commentLen;
+  }
+  const results = [];
+  for (const ent of entries) {
+    /* خطر واقعی: پرش مسیر (../)، بک‌اسلش ویندوزی یا درایو — «/» عادی
+       (پوشه‌های واقعی بسته) مجاز است */
+    const segs = ent.name.split('/');
+    if (segs.includes('..') || ent.name.includes('\\') || /^[a-zA-Z]:/.test(ent.name)) {
+      return { ok: false, error: 'unsafe_entry_name', entry: ent.name };
+    }
+    if (ent.localOff + 30 > u8.length || sigOf(ent.localOff) !== 0x04034b50) {
+      return { ok: false, error: 'bad_local_header', entry: ent.name };
+    }
+    const lNameLen = dv.getUint16(ent.localOff + 26, true);
+    const lExtraLen = dv.getUint16(ent.localOff + 28, true);
+    const dataStart = ent.localOff + 30 + lNameLen + lExtraLen;
+    if (dataStart + ent.compSize > u8.length) return { ok: false, error: 'truncated_entry', entry: ent.name };
+    const comp = u8.subarray(dataStart, dataStart + ent.compSize);
+    let raw;
+    try {
+      raw = ent.method === 0 ? Buffer.from(comp) : (ent.method === 8 ? zlib.inflateRawSync(Buffer.from(comp)) : null);
+    } catch (e) { return { ok: false, error: 'inflate_failed', entry: ent.name }; }
+    if (raw === null) return { ok: false, error: 'unsupported_method', entry: ent.name, method: ent.method };
+    const realCrc = crc32(raw);
+    if (realCrc !== ent.crc || raw.length !== ent.uncompSize) {
+      return { ok: false, error: 'crc_mismatch', entry: ent.name, expectedCrc: ent.crc.toString(16), realCrc: realCrc.toString(16) };
+    }
+    results.push({ name: ent.name, bytes: raw, size: raw.length });
+  }
+  return { ok: true, entries: results };
 }
 
 function createCollector(overrides = {}) {
@@ -96,8 +195,8 @@ function createCollector(overrides = {}) {
      files    = مانیفست فایل‌های بسته {version, files[] با sha256 ۶۴ کاراکتری} */
   function parseManifest(log, label, text, kind, expect, sha) {
     let j = null;
-    try { j = JSON.parse(text); } catch (e) { log.fail(label + ' — JSON نامعتبر: ' + String((e && e.message) || e).slice(0, 100)); return false; }
-    if (!j || typeof j !== 'object') { log.fail(label + ' — JSON غیرشیء'); return false; }
+    try { j = JSON.parse(text); } catch (e) { log.fail(label + ' — JSON نامعتبر: ' + String((e && e.message) || e).slice(0, 100)); return { ok: false, json: null }; }
+    if (!j || typeof j !== 'object') { log.fail(label + ' — JSON غیرشیء'); return { ok: false, json: null }; }
     let ok = true;
     if (expect.version != null && j.version !== expect.version) { log.fail(label + ' — version=' + JSON.stringify(j.version) + ' ≠ ' + expect.version); ok = false; }
     if (kind === 'files') {
@@ -106,7 +205,7 @@ function createCollector(overrides = {}) {
       const bad = files.filter(f => !f || !/^[0-9a-f]{64}$/.test(String(f.sha256 || '')));
       if (bad.length) { log.fail(label + ' — ' + bad.length + ' فایل بدون sha256 کامل'); ok = false; }
       if (ok) log.okLine(label + ' — مانیفست بسته درست است (' + files.length + ' فایل، همه با sha256 کامل)');
-      return ok;
+      return { ok, json: j };
     }
     const commit = String(j.commit || '');
     if (!FULL_SHA.test(commit)) { log.fail(label + ' — commit کاملِ ۴۰ کاراکتری نیست: "' + commit.slice(0, 50) + '" (SHA کوتاه به‌تنهایی احراز هویتِ انتشار نیست)'); ok = false; }
@@ -118,7 +217,29 @@ function createCollector(overrides = {}) {
       else if (expect.buildMin != null && b < expect.buildMin) { log.fail(label + ' — build=' + b + ' < ' + expect.buildMin + ' (باید بزرگ‌تر از انتشار پیشین باشد)'); ok = false; }
     }
     if (ok) log.okLine(label + ' — version/commit کامل' + (kind === 'manifest' ? '/build درست است (build=' + buildRaw + ')' : ' درست است' + (buildRaw != null ? ' (اجرا=' + buildRaw + ')' : '')));
-    return ok;
+    return { ok, json: j };
+  }
+
+  /* ── SHA256SUMS: پارس سخت‌گیرانه + پوشش کامل + حذف ابهام ─────────── */
+  function parseSums(text) {
+    /* خروجی: {rows:[{hash,name}], errors:[msg]} — هر خط باید
+       «<64hex><دو فاصله یا بیشتر><نام>» باشد؛ نام خطرناک ممنوع. */
+    const rows = []; const errors = [];
+    const ls = String(text || '').trim().split(/\r?\n/).filter(Boolean);
+    for (const l of ls) {
+      const m = l.trim().match(/^([0-9a-f]{64})\s{2,}(.+)$/);
+      if (!m) { errors.push('سطر نامعتبر (قالب = hash 64hex + دو فاصله + نام): ' + l.slice(0, 90)); continue; }
+      const name = m[2].trim();
+      if (name.includes('..') || name.includes('/') || name.includes('\\')) { errors.push('نام خطرناک در sums (باید نام asset ساده باشد): ' + name); continue; }
+      rows.push({ hash: m[1], name });
+    }
+    /* تکراری متناقض */
+    const byName = new Map();
+    for (const r of rows) {
+      if (byName.has(r.name) && byName.get(r.name) !== r.hash) errors.push('سطر تکراری با hash متفاوت: ' + r.name);
+      byName.set(r.name, r.hash);
+    }
+    return { rows, errors, byName };
   }
 
   async function collect(options) {
@@ -128,68 +249,148 @@ function createCollector(overrides = {}) {
     let allOk = true;
 
     log.add('=== شواهد زندهٔ انتشار (کلکتور P0 — تولید: ' + nowIso() + ') ===');
+    log.add('تفکیک سطوح: «کانال زنده» = آنچه کاربر همین حالا می‌بیند؛ «release نسخه‌دار» = تگ/آرشیو؛ «CI» = نتیجهٔ گردش‌کارها؛ «نصب واقعی» = دستگاه — این پرونده فقط سطوح اول و دوم را می‌آزماید و نصب واقعی را NOT RUN گزارش می‌کند.');
     if (!FULL_SHA.test(sha)) {
       log.fail('SHA مبنا باید کاملِ ۴۰ کاراکتری hex باشد — دریافتی: "' + String(sha).slice(0, 50) + '"');
       allOk = false;
     }
-    const expect = options.expect || { version: '1.3.11', buildMin: 1 };
+    const expect = options.expect || { version: '1.3.12', buildMin: 1 };
 
-    const channels = channelsFor(repo, sha);
-    for (const ch of channels) {
+    for (const ch of channelsFor(repo, sha)) {
       log.add('');
       log.add('── ' + ch.name + (ch.tag ? ' [release: ' + ch.tag + ']' : '') + ' ──');
+      const parsed = new Map();       /* asset → متن JSON پارس‌شده */
+      const bytesMap = new Map();     /* asset → بایت‌های دانلودشدهٔ همین اجرا (همهٔ فایل‌ها) */
+      const urlOf = (asset) => ch.tag
+        ? `https://github.com/${repo}/releases/download/${ch.tag}/${asset}`
+        : ch.urlBase + asset;
+
+      /* عبور اول: همهٔ فایل‌های غیر-sums را بگیر و پارس کن */
       for (const f of ch.files) {
-        const url = ch.tag
-          ? `https://github.com/${repo}/releases/download/${ch.tag}/${f.asset}`
-          : ch.urlBase + f.asset;
-        if (f.kind === 'sums') {
-          const got = await fetchBytes(log, url, f.asset);
-          if (!got) { allOk = false; continue; }
-          /* SHA256SUMS باید همین دو همتای خودش را داشته باشد و با hash واقعیِ
-             (محاسبه‌شده از دانلودِ همین اجرا) بخواند — نه metadata */
-          const rows = got.text.trim().split(/\r?\n/).filter(Boolean).map(l => l.trim().split(/\s{2,}/));
-          if (!rows.length) { log.fail(f.asset + ' — خالی'); allOk = false; continue; }
-          let sumsOk = true;
-          for (const [h, name] of rows) {
-            if (!/^[0-9a-f]{64}$/.test(h)) { log.fail(f.asset + ' — سطر نامعتبر برای ' + name); sumsOk = false; continue; }
-            const twin = ch.files.find(x => x.asset === name); // هر فایلِ همین کانال (مانیفست یا بسته)
-            if (!twin) { log.fail(f.asset + ' — به فایلی خارج از همین کانال اشاره می‌کند: ' + name); sumsOk = false; continue; }
-            const twinUrl = ch.tag
-              ? `https://github.com/${repo}/releases/download/${ch.tag}/${twin.asset}`
-              : ch.urlBase + twin.asset;
-            const tb = await fetchBytes(log, twinUrl, 'بازخوانی ' + twin.asset);
-            if (!tb) { allOk = false; sumsOk = false; continue; }
-            const real = crypto.createHash('sha256').update(tb.bytes).digest('hex');
-            if (real !== h) { log.fail(twin.asset + ' — ناهم‌خوان: hash زنده ' + real.slice(0, 16) + '… ≠ ' + h.slice(0, 16) + '… در ' + f.asset + ' (MISMATCH)'); sumsOk = false; }
-            else log.okLine(twin.asset + ' — hash زنده MATCH با ' + f.asset + ' (' + real.slice(0, 16) + '…)');
-          }
-          if (!sumsOk) allOk = false;
-          continue;
-        }
-        if (f.kind === 'blob') {
-          const got = await fetchBytes(log, url, f.asset);
-          if (!got) { allOk = false; continue; }
-          if (got.bytes.length < 64) { log.fail(f.asset + ' — بستهٔ تنی بیش‌ازحد کوچک (' + got.bytes.length + ' بایت)'); allOk = false; continue; }
-          log.okLine(f.asset + ' — دانلود شد (' + got.bytes.length + ' بایت؛ hash کامل با SHA256SUMS در همان کانال چک شد)');
-          continue;
-        }
-        const got = await fetchBytes(log, url, f.asset);
+        if (f.kind === 'sums') continue; /* sums پایین‌تر با دانلود تازه بررسی می‌شود */
+        const got = await fetchBytes(log, urlOf(f.asset), f.asset);
         if (!got) { allOk = false; continue; }
-        if (!parseManifest(log, f.asset, got.text, f.kind, expect, sha)) { allOk = false; continue; }
+        bytesMap.set(f.asset, got.bytes);
+        if (f.kind === 'blob') {
+          if (got.bytes.length < 64) { log.fail(f.asset + ' — بستهٔ باینری بیش‌ازحد کوچک (' + got.bytes.length + ' بایت)'); allOk = false; bytesMap.delete(f.asset); continue; }
+          continue;
+        }
+        const pm = parseManifest(log, f.asset, got.text, f.kind, expect, sha);
+        if (!pm.ok) { allOk = false; continue; }
+        parsed.set(f.asset, pm.json);
+      }
+
+      /* عبور دوم: SHA256SUMS — پارس سخت‌گیرانه + پوشش کامل + تطبیق با
+         دانلودِ تازهٔ همین اجرا (پیش از داوریِ blobها، تا پوششِ sums
+         شناخته شود) */
+      const sumsFile = ch.files.find(f => f.kind === 'sums');
+      const sumsByName = new Map();
+      if (sumsFile) {
+        const got = await fetchBytes(log, urlOf(sumsFile.asset), sumsFile.asset);
+        if (!got) { allOk = false; }
+        else {
+          const ps = parseSums(got.text);
+          for (const err of ps.errors) { log.fail(sumsFile.asset + ' — ' + err); allOk = false; }
+          if (!ps.rows.length && !ps.errors.length) { log.fail(sumsFile.asset + ' — خالی'); allOk = false; }
+          /* پوشش کامل: هر فایل غیر-sums این کانال باید سطر داشته باشد */
+          for (const need of ch.files.filter(f => f.kind !== 'sums').map(f => f.asset)) {
+            if (!ps.byName.has(need)) { log.fail(sumsFile.asset + ' — سطرِ ' + need + ' در حسابرس نیست (پوشش ناقص: حذف سطر دیگر موفقیت نمی‌آفریند)'); allOk = false; }
+          }
+          for (const row of ps.rows) {
+            const twin = ch.files.find(x => x.asset === row.name);
+            if (!twin) { log.fail(sumsFile.asset + ' — به فایلی خارج از همین کانال اشاره می‌کند: ' + row.name); allOk = false; continue; }
+            const tb = await fetchBytes(log, urlOf(twin.asset), 'بازخوانی ' + twin.asset);
+            if (!tb) { allOk = false; continue; }
+            const real = crypto.createHash('sha256').update(tb.bytes).digest('hex');
+            if (real !== row.hash) { log.fail(twin.asset + ' — ناهم‌خوان: hash زنده ' + real.slice(0, 16) + '… ≠ ' + row.hash.slice(0, 16) + '… در ' + sumsFile.asset + ' (MISMATCH)'); allOk = false; }
+            else log.okLine(twin.asset + ' — hash زنده MATCH با ' + sumsFile.asset + ' (' + real.slice(0, 16) + '…)');
+            sumsByName.set(row.name, row.hash);
+          }
+        }
+      }
+
+      /* عبور سوم: حسابرسِ هشِ هر فایل باینری — از «همین کانال»
+         (hash درون manifest یا سطر sums؛ هیچ‌کدام ⇒ FAIL نه ادعای بررسی) */
+      for (const f of ch.files) {
+        if (f.kind !== 'blob') continue;
+        const blobBytes = bytesMap.get(f.asset);
+        if (!blobBytes) continue; /* دانلودش ناموفق بود و بالا FAIL شد */
+        const ref = ch.blobHashRef;
+        const node = ref && parsed.has(ref.manifestAsset)
+          ? ref.path.split('.').reduce((o, k) => (o && o[k] != null ? o[k] : null), parsed.get(ref.manifestAsset))
+          : null;
+        if (node && typeof node.sha256 === 'string') {
+          const real = crypto.createHash('sha256').update(blobBytes).digest('hex');
+          const sizeOk = (node.size == null) || Number(node.size) === blobBytes.length;
+          if (real !== node.sha256 || !sizeOk) {
+            log.fail(f.asset + ' — hash باینری با حسابرسِ درون‌کانالی (' + ref.manifestAsset + '.' + ref.path + ') ناهم‌خوان است: زنده ' + real.slice(0, 16) + '… ≠ اعلامی ' + String(node.sha256).slice(0, 16) + '… (MISMATCH — احتمال جای‌گذاری بستهٔ ناهم‌خوان در کانال)');
+            allOk = false;
+          } else {
+            log.okLine(f.asset + ' — hash باینری MATCH با حسابرس درون‌کانالی ' + ref.manifestAsset + '.' + ref.path + ' (' + real.slice(0, 16) + '…' + (node.size != null ? '، اندازهٔ درست' : '') + ')');
+          }
+        } else if (sumsByName.has(f.asset)) {
+          /* پوشش از SHA256SUMS — در عبور دوم با دانلود تازه راستی‌آزمایی شد */
+          log.okLine(f.asset + ' — پوشش hash از ' + sumsFile.asset + ' (سطر موجود و MATCH)');
+        } else {
+          log.fail(f.asset + ' — هیچ حسابرسِ هشی در همین کانال برای این بستهٔ باینری موجود نیست (نه SHA256SUMS، نه hash درون manifest) — ادعای بررسی hash قابل ثبت نیست ⇒ FAIL');
+          allOk = false;
+        }
+      }
+
+      /* عبور چهارم: صحت درونی ZIP (کانال داده) */
+      if (ch.zipIntegrity && bytesMap.has(ch.zipIntegrity.zipAsset)) {
+        const z = inspectZip(bytesMap.get(ch.zipIntegrity.zipAsset));
+        if (!z.ok) {
+          log.fail(ch.zipIntegrity.zipAsset + ' — صحت درونی ZIP رد شد: ' + z.error + (z.entry ? ' (ورودی: ' + z.entry + ')' : ''));
+          allOk = false;
+        } else {
+          log.okLine(ch.zipIntegrity.zipAsset + ' — صحت درونی ZIP: ' + z.entries.length + ' ورودی، CRC32 همهٔ محتواها MATCH');
+          if (ch.zipIntegrity.innerCheck) {
+            const inner = z.entries.find(e => e.name === ch.zipIntegrity.innerCheck);
+            const outerBytes = bytesMap.get(ch.zipIntegrity.outerAsset || ch.zipIntegrity.innerCheck);
+            if (!inner) { log.fail(ch.zipIntegrity.zipAsset + ' — ورودی درونی «' + ch.zipIntegrity.innerCheck + '» در بسته نبود'); allOk = false; }
+            else if (!outerBytes) { log.fail(ch.zipIntegrity.outerAsset + ' — نسخهٔ بیرونی برای مقایسه در دسترس نیست'); allOk = false; }
+            else {
+              const innerHash = crypto.createHash('sha256').update(inner.bytes).digest('hex');
+              const outerHash = crypto.createHash('sha256').update(outerBytes).digest('hex');
+              if (innerHash !== outerHash) {
+                log.fail('پیوستگی محتوا: ' + ch.zipIntegrity.innerCheck + ' «درون» zip با نسخهٔ بیرونی یکی نیست (درونی ' + innerHash.slice(0, 16) + '… ≠ بیرونی ' + outerHash.slice(0, 16) + '…)');
+                allOk = false;
+              } else log.okLine('پیوستگی محتوا: ' + ch.zipIntegrity.innerCheck + ' درون zip دقیقاً همان نسخهٔ بیرونی است (' + innerHash.slice(0, 16) + '…)');
+            }
+          }
+        }
       }
     }
+
+    /* ── آرشیو نسخه‌دار: اطلاعی — اثباتِ تغییرناپذیری/امضا نیست ─────── */
+    if (expect.version) {
+      log.add('');
+      log.add('── آرشیو نسخه‌دار (اطلاعی — تغییرناپذیری و امضا ادعا نمی‌شود) ──');
+      try {
+        const res = await fetchImpl('https://api.github.com/repos/' + repo + '/releases/tags/v' + expect.version);
+        if (!res || res.status !== 200) {
+          log.add('اطلاعی — release نسخه‌دار v' + expect.version + ' خوانده نشد (HTTP ' + (res && res.status) + '): بخش اطلاعی است و بر نتیجهٔ کانال‌ها اثر ندارد.');
+        } else {
+          const rel = await res.json();
+          log.add('اطلاعی — release v' + expect.version + ' موجود است: prerelease=' + !!rel.prerelease + '، draft=' + !!rel.draft + '، target=' + String(rel.target_commitish || '').slice(0, 12) + '…، تعداد asset=' + ((rel.assets || []).length) + ' (تغییرناپذیریِ assetها اینجا اثبات نمی‌شود)');
+          log.add('اطلاعی — نصب واقعی روی دستگاه (مدرسه/مالک) در این پرونده NOT RUN است: نصب = سطح جدا از انتشار.');
+        }
+      } catch (e) { log.add('اطلاعی — خواندن release نسخه‌دار ناموفق: ' + String((e && e.message) || e).slice(0, 100)); }
+    }
+
     return { ok: allOk, lines: log.lines, log };
   }
-  return { collect, parseManifest, fetchBytes };
+  return { collect, parseManifest, parseSums, inspectZip, crc32, fetchBytes };
 }
 
 function buildReport(lines, ok) {
   return lines.join('\n') + '\n\n' + (ok
-    ? 'RELEASE-EVIDENCE-OK (همهٔ کانال‌ها با وضعیت HTTP و schema و SHA کامل و hash زنده بررسی شدند — هیچ بررسی ردشده‌ای وجود ندارد)'
+    ? 'RELEASE-EVIDENCE-OK (همهٔ کانال‌ها با وضعیت HTTP و schema و SHA کامل و hash زنده و حسابرس درون‌کانالی و صحت درونی بسته بررسی شدند — نصب واقعی NOT RUN است)'
     : 'RELEASE-EVIDENCE-FAILED (دست‌کم یک بررسی زنده رد شد — این پرونده شاهد انتشار کامل نیست)');
 }
 
-module.exports = { createCollector, buildReport, FULL_SHA, channelsFor };
+module.exports = { createCollector, buildReport, FULL_SHA, channelsFor, inspectZip, crc32 };
 
 /* ── CLI ── */
 if (require.main === module) {

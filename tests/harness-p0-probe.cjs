@@ -53,26 +53,40 @@ s3mem.put = async (c, key, text, opts) => {
     }
   }
   const etag = 'e' + (etagSeq++);
-  objs.set(key, { text: String(text), etag });
+  objs.set(key, { bytes: Buffer.from(String(text), 'utf8'), etag });
   return { key, etag, status: 200 };
 };
+/* P0-C: تزریق بایتِ خامِ واقعی (برای آزمون حفظ بیت‌به‌بیت) */
+s3mem.__putRaw = (key, buf) => { objs.set(key, { bytes: Buffer.from(buf), etag: 'e' + (etagSeq++) }); };
+/* نرمال‌سازی: آزمون‌ها ممکن است objs را مستقیم با {text} یا {bytes} بگذارند */
+const bytesOf = (o) => (o.bytes != null ? o.bytes : Buffer.from(String(o.text), 'utf8'));
+const textOf = (key) => bytesOf(objs.get(key)).toString('utf8');
 s3mem.get = async (c, key) => {
   if (failGet) { const e = failGet(key); if (e) throw e; }
   if (getDelay) await getDelay(key);
   const o = objs.get(key);
   if (!o) { const e = new Error('NoSuchKey'); e.status = 404; throw e; }
-  return o.text;
+  return bytesOf(o).toString('utf8');
 };
 s3mem.getWithMeta = async (c, key) => {
   if (failGet) { const e = failGet(key); if (e) throw e; }
   if (getDelay) await getDelay(key);
   const o = objs.get(key);
   if (!o) { const e = new Error('NoSuchKey'); e.status = 404; throw e; }
-  return { text: o.text, etag: o.etag, status: 200 };
+  return { text: bytesOf(o).toString('utf8'), etag: o.etag, status: 200 };
+};
+/* P0-C: خواندن بایت‌به‌بیت — بدون این، مسیر واقعی getRaw به fetch می‌رود */
+s3mem.getRaw = async (c, key) => {
+  if (failGet) { const e = failGet(key); if (e) throw e; }
+  if (getDelay) await getDelay(key);
+  const o = objs.get(key);
+  if (!o) { const e = new Error('NoSuchKey'); e.status = 404; throw e; }
+  const b = bytesOf(o);
+  return { bytes: new Uint8Array(b), text: b.toString('utf8'), etag: o.etag, status: 200 };
 };
 s3mem.remove = async (c, key) => { objs.delete(key); return { key }; };
 s3mem.list = async (c, { prefix = '', max = 1000 } = {}) => ({
-  keys: [...objs.keys()].filter(k => k.startsWith(prefix)).sort().slice(0, max).map(key => ({ key, size: objs.get(key).text.length })),
+  keys: [...objs.keys()].filter(k => k.startsWith(prefix)).sort().slice(0, max).map(key => ({ key, size: bytesOf(objs.get(key)).length })),
   truncated: false, token: null,
 });
 
@@ -102,7 +116,7 @@ await check('P0-1a: JSON خراب ⇒ قرنطینه با بایتِ خام قا
   const d = await outbox.drain(A);
   const qk = quarantineKeys().find(k => k.endsWith(path.basename(pk)));
   assert.ok(qk, 'پاکت خراب باید قرنطینه شود');
-  const q = JSON.parse(objs.get(qk).text);
+  const q = JSON.parse(textOf(qk));
   assert.ok(q.raw_b64 && Buffer.from(q.raw_b64, 'base64').toString('utf8') === '{این json خراب است',
     'بایت خام باید قابل‌بازیابی محفوظ شود؛کلیدهای قرنطینه: ' + Object.keys(q).join(','));
   assert.ok(!pendingKeys().includes(pk), 'پس از قرنطینهٔ مؤثر، pending حذف می‌شود');
@@ -176,7 +190,7 @@ await check('P0-1f: payload بزرگ (ردیف ~۳۰KB بایت، زیر سقف 
   const d = await outbox.drain(A);
   const qk = quarantineKeys().find(k => k.endsWith(path.basename(pk)));
   assert.ok(qk, 'بزرگِ خراب هم قرنطینه می‌شود');
-  const q = JSON.parse(objs.get(qk).text);
+  const q = JSON.parse(textOf(qk));
   const recovered = Buffer.from(q.raw_b64, 'base64').toString('utf8');
   assert.strictEqual(recovered, corrupt, 'بایتِ خام دقیق بایت‌به‌بایت حفظ شده');
   assert.ok(d.rejected >= 1, JSON.stringify(d).slice(0, 160));
@@ -223,12 +237,22 @@ await check('P0-2b: دور بعد — syncSeen ⇒ نشان done پس‌گفته
   assert.strictEqual(pendingKeys().length, 0, 'پس از نشانِ تأییدشده، pending حذف می‌شود');
   assert.ok((d.seen_local || 0) >= 1, 'مسیر seen_local باید دیده شود');
 });
-await check('P0-2c: بازگردانیِ SQLite قدیمی‌تر (B بدون رسید) ⇒ نشان done مانع اعمال دوباره است', async () => {
+await check('P0-2c (قرارداد نو P0-B دستور نهایی): بازگردانیِ SQLite قدیمی‌تر (B بدون رسید) ⇒ نشان done «مانع» نیست — آشتی: اعمال + شمار reconciled + نشان بازنویسی', async () => {
+  /* دستور نهایی مالک: نشان done ≠ اثباتِ اثر در «این» پایگاه. skipِ خاموش
+     یعنی از دست رفتن اثر در پایگاه بازیابی‌شده — قبلاً همین نقص بود و
+     آزمون قدیمی آن را «رفتار درست» می‌دانست؛ اکنون قرارداد نو assert
+     می‌شود: B اثر را می‌گیرد. */
   const B = mkStore('b-restore'); // پایگاه «قدیمی‌تر»: نه رسید دارد نه رکورد
   const mgrB = B.insert('users', { name: 'مدیر B', role: 'manager', active: true, username: 'mb0', phone: '09120000001' });
+  // پاکت retry معتبر با همان UID (pending قبلی پس از drain موفقِ A آزاد شده)
+  await outbox.mirror(B, { user: B.get('users', 1), role: 'manager', device: null }, [{ uid: 'p2-1', collection: 'announcements', type: 'put', base_version: 0, data: { title: 'شش', body: 'متن', date: '2026-12-01' } }], { device_id: 'dev-1' });
+  // اجارهٔ A (از drain قبل) را منقضی کنیم تا B بتواند بنویسد
+  objs.set('payesh/outbox/leader.json', { text: JSON.stringify({ v: 1, server_id: 'old', acquired_at: Date.now() - 30 * 60_000, heartbeat_at: Date.now() - 20 * 60_000, ttl_ms: 600000, fenced: true }), etag: 'eX' });
   const d = await outbox.drain(B);
-  assert.strictEqual(rowsOf(B), 0, 'با نشان موجود نباید دوباره اعمال شود: ' + JSON.stringify(d).slice(0, 200));
-  assert.strictEqual(doneKeys().length, 1, 'نشان سرجایش است');
+  assert.strictEqual(rowsOf(B), 1, 'پایگاه بازیابی‌شدهٔ بدون اثر، اثر را از پاکت معتبر می‌گیرد (آشتی): ' + JSON.stringify(d).slice(0, 240));
+  assert.ok((d.reconciled || 0) >= 1, 'آشتی باید شمرده و دیدار باشد: ' + JSON.stringify(d).slice(0, 240));
+  assert.strictEqual(doneKeys().length, 1, 'نشان با نتیجهٔ خود B بازنویسی شد (نه حذف)');
+  assert.strictEqual(pendingKeys().length, 0, 'پس از آشتی مؤثر، pending آزاد می‌شود');
 });
 await check('P0-2d: بدون نشانِ قبلی و بدون رسید (پایگاه قدیمی‌تر) ⇒ اعمال، سپس نشان تازه — هیچ دور باطل گم نمی‌شود', async () => {
   clearBucket(); // نشان را برداریم تا سناریوی «هیچ‌کدام» بازتولید شود؛ رکورد در A هست ولی B نه
@@ -415,7 +439,7 @@ await check('P0-5b: انقضای اجارهٔ دیگری ⇒ گرفتن مشرو
   objs.set('payesh/outbox/leader.json', { text: JSON.stringify({ v: 1, server_id: 'other', acquired_at: past, heartbeat_at: past, ttl_ms: 600000, fenced: false }), etag: 'e0' });
   const r = await leader.acquire(A, cfg);
   assert.strictEqual(r.ok, true, 'اجارهٔ منقضی دیگران قابل گرفتن است: ' + JSON.stringify(r).slice(0, 160));
-  assert.strictEqual((JSON.parse(objs.get('payesh/outbox/leader.json').text).server_id === leader.serverIdOf(A)), true, 'مالک تازه ثبت شد');
+  assert.strictEqual((JSON.parse(textOf('payesh/outbox/leader.json')).server_id === leader.serverIdOf(A)), true, 'مالک تازه ثبت شد');
 });
 await check('P0-5c: store بدون CAS (شرط‌ها نادیده) و بدون مجوز ⇒ fail-closed', async () => {
   clearBucket();
@@ -434,7 +458,7 @@ await check('P0-5d: store بدون CAS + مجوز صریح عملیاتی ⇒ ا
     const r = await leader.acquire(A, cfgU);
     assert.strictEqual(r.ok, true, 'با مجوز صریح، اجارهٔ بی‌fence مجاز است: ' + JSON.stringify(r).slice(0, 200));
     assert.strictEqual(r.unfenced, true, 'وضعیت unfenced باید در نتیجه دیداری باشد');
-    const doc = JSON.parse(objs.get('payesh/outbox/leader.json').text);
+    const doc = JSON.parse(textOf('payesh/outbox/leader.json'));
     assert.strictEqual(doc.fenced, false, 'نشان unfenced داخل خود leader.json هم ثبت می‌شود');
   } finally { ignoreConditionals = false; }
 });
@@ -465,7 +489,7 @@ await check('P0-5f: takeover مسابقه‌ای در میانهٔ acquire (رق
     const r = await leader.acquire(A, cfg);
     assert.strictEqual(r.ok, false, 'If-Matchِ کهنه باید 412 بدهد: ' + JSON.stringify(r).slice(0, 200));
     assert.strictEqual(r.reason, 'lease_contended', 'علت: ' + r.reason);
-    const now = JSON.parse(objs.get('payesh/outbox/leader.json').text);
+    const now = JSON.parse(textOf('payesh/outbox/leader.json'));
     assert.strictEqual(now.server_id, leader.serverIdOf(B), 'رقیب سرِ کار می‌ماند — بازنویسی بی‌شرط رخ نداد');
   } finally { putDelay = null; }
 });
@@ -476,7 +500,7 @@ await check('P0-5g: GET بی-ETag در مسیر CAS ⇒ fail-closed (leader_etag
   const r = await leader.acquire(A, cfg);
   assert.strictEqual(r.ok, false, 'بدون ETag نباید «fenced» ادعا شود: ' + JSON.stringify(r).slice(0, 200));
   assert.strictEqual(r.reason, 'leader_etag_unavailable', 'علت صریح: ' + r.reason);
-  const now = JSON.parse(objs.get('payesh/outbox/leader.json').text);
+  const now = JSON.parse(textOf('payesh/outbox/leader.json'));
   assert.strictEqual(now.server_id, 'other', 'اجارهٔ رقیب بازنویسی نشد');
   const hb = await leader.heartbeat(A, cfg);
   assert.strictEqual(hb.ok, false, 'heartbeat بی-ETag هم fail-closed: ' + JSON.stringify(hb).slice(0, 160));
@@ -492,6 +516,247 @@ await check('P0-5h: drain با اجارهٔ بی‌fence (مجوز صریح) ⇒
     assert.strictEqual(d.ok, true, 'با مجوز صریح drain اجرا می‌شود: ' + JSON.stringify(d).slice(0, 200));
     assert.strictEqual(d.unfenced, true, 'وضعیت unfenced باید در نتیجهٔ drain دیداری باشد — نه پنهان: ' + JSON.stringify(d).slice(0, 200));
   } finally { delete process.env.PAYESH_ALLOW_UNFENCED_LEASE; ignoreConditionals = false; }
+});
+
+/* ═════════════════ P0-A (دستور نهایی مالک): اجاره، CAS، ایمنی تک‌نویسنده ═════════════════ */
+await check('FA1 (P0-A — بازتولید پروب مالک): بدون CAS و بدون مجوز، حتی اجارهٔ تازهٔ خودِ سرور هم پذیرفته نمی‌شود', async () => {
+  clearBucket();
+  ignoreConditionals = true; // store بدون CAS
+  const me = leader.serverIdOf(A);
+  objs.set('payesh/outbox/leader.json', { text: JSON.stringify({ v: 1, server_id: me, acquired_at: Date.now() - 30_000, heartbeat_at: Date.now() - 10_000, ttl_ms: 600000, fenced: false }), etag: 'eF1' });
+  try {
+    const r = await leader.acquire(A, cfg);
+    assert.strictEqual(r.ok, false, 'reuse بدون CAS/مجوز ممنوع — قبلاً {leaseOk:true,reused:true,unfenced:false} می‌داد: ' + JSON.stringify(r).slice(0, 200));
+    assert.strictEqual(r.reason, 'fencing_unavailable', 'علت صریح: ' + JSON.stringify(r).slice(0, 160));
+  } finally { ignoreConditionals = false; }
+});
+await check('FA2 (P0-A): بدون CAS + مجوز صریح + سندِ بی‌نشان fenced ⇒ اجاره با unfenced:true صادق (نه unfenced:false دروغین)', async () => {
+  clearBucket();
+  ignoreConditionals = true;
+  process.env.PAYESH_ALLOW_UNFENCED_LEASE = '1';
+  const me = leader.serverIdOf(A);
+  objs.set('payesh/outbox/leader.json', { text: JSON.stringify({ v: 1, server_id: me, acquired_at: Date.now() - 30_000, heartbeat_at: Date.now() - 10_000, ttl_ms: 600000 }), etag: 'eF2' });
+  try {
+    const r = await leader.acquire(A, cfg);
+    assert.strictEqual(r.ok, true, 'با مجوز صریح مجاز: ' + JSON.stringify(r).slice(0, 160));
+    assert.strictEqual(r.unfenced, true, 'سند بی‌نشان fenced هرگز fenced فرض نمی‌شود — وضعیت صادق: ' + JSON.stringify(r).slice(0, 160));
+  } finally { delete process.env.PAYESH_ALLOW_UNFENCED_LEASE; ignoreConditionals = false; }
+});
+await check('FA3 (P0-A): با CAS و سندِ fenced:false (اجارهٔ قدیمی بی‌fence) ⇒ reuse بی‌تحقیق ممنوع — ارتقای CAS به fenced:true', async () => {
+  clearBucket();
+  const me = leader.serverIdOf(A);
+  objs.set('payesh/outbox/leader.json', { text: JSON.stringify({ v: 1, server_id: me, acquired_at: Date.now() - 30_000, heartbeat_at: Date.now() - 10_000, ttl_ms: 600000, fenced: false }), etag: 'eF3' });
+  const r = await leader.acquire(A, cfg);
+  assert.strictEqual(r.ok, true, 'با CAS ارتقا ممکن است: ' + JSON.stringify(r).slice(0, 160));
+  const doc = JSON.parse(textOf('payesh/outbox/leader.json'));
+  assert.strictEqual(doc.fenced, true, 'سند باید با نشانِ fenced:true بازنویسی شده باشد (ارتقا، نه reuse بی‌تحقیق): ' + JSON.stringify(doc).slice(0, 160));
+});
+await check('FA4 (P0-A): heartbeat بدون CAS و بدون مجوز ⇒ رد صریح (تمدید هم «نوشتن» است)', async () => {
+  clearBucket();
+  ignoreConditionals = true;
+  const me = leader.serverIdOf(A);
+  objs.set('payesh/outbox/leader.json', { text: JSON.stringify({ v: 1, server_id: me, acquired_at: Date.now() - 30_000, heartbeat_at: Date.now() - 10_000, ttl_ms: 600000, fenced: false }), etag: 'eF4' });
+  try {
+    const hb = await leader.heartbeat(A, cfg);
+    assert.strictEqual(hb.ok, false, 'تمدید بی‌CAS/مجوز ممنوع: ' + JSON.stringify(hb).slice(0, 160));
+    assert.strictEqual(hb.reason, 'fencing_unavailable', 'علت صریح: ' + JSON.stringify(hb).slice(0, 160));
+  } finally { ignoreConditionals = false; }
+});
+await check('FA5 (P0-A): barrier با دو فرایند واقعی روی صندوقچهٔ HTTP — دقیقاً یک برنده', async () => {
+  const http = require('node:http');
+  const objects = new Map(); const etags2 = new Map(); let etagSeq = 0;
+  const srv = http.createServer((req, res) => {
+    const u = new URL(req.url, 'http://x');
+    const parts = u.pathname.split('/').filter(Boolean);
+    const send = (code, body, type = 'application/xml') => { res.writeHead(code, { 'content-type': type }); res.end(body); };
+    if (req.method === 'GET' && parts.length === 0) return send(200, `<ListAllMyBucketsResult><Buckets><Bucket><Name>bp2p</Name></Bucket></Buckets></ListAllMyBucketsResult>`);
+    if (parts[0] !== 'bp2p') return send(404, '<Error><Code>NoSuchBucket</Code></Error>');
+    const key = parts.slice(1).join('/');
+    if (req.method === 'GET' && u.searchParams.get('list-type') === '2') {
+      const prefix = u.searchParams.get('prefix') || '';
+      const keys = [...objects.keys()].filter(k => k.startsWith(prefix)).sort();
+      return send(200, '<ListBucketResult><IsTruncated>false</IsTruncated>' + keys.map(k => `<Contents><Key>${k}</Key><Size>${objects.get(k).length}</Size></Contents>`).join('') + '</ListBucketResult>');
+    }
+    if (req.method === 'PUT') {
+      const inm = req.headers['if-none-match']; const im = req.headers['if-match'];
+      if (inm === '*' && objects.has(key)) return send(412, '<Error><Code>PreconditionFailed</Code></Error>');
+      if (im != null) { const cur = etags2.get(key); if (cur == null || ('"' + cur + '"') !== im) return send(412, '<Error><Code>PreconditionFailed</Code></Error>'); }
+      const chunks = [];
+      req.on('data', c => chunks.push(c));
+      req.on('end', () => { objects.set(key, Buffer.concat(chunks).toString('utf8')); const et = ++etagSeq; etags2.set(key, et); res.writeHead(200, { etag: '"' + et + '"' }); res.end(''); });
+      return;
+    }
+    if (req.method === 'DELETE') { objects.delete(key); etags2.delete(key); return send(204, ''); }
+    if (objects.has(key)) { res.writeHead(200, { etag: etags2.has(key) ? '"' + etags2.get(key) + '"' : '' }); res.end(objects.get(key)); return; }
+    return send(404, '<Error><Code>NoSuchKey</Code></Error>');
+  });
+  await new Promise(r => srv.listen(0, '127.0.0.1', r));
+  const port = srv.address().port;
+  const { spawn } = require('node:child_process');
+  const childSrc = 'const path=require("path");const ROOT=process.argv[2];const PORT=Number(process.argv[3]);' +
+    'const s3mem=require(path.join(ROOT,"server","s3mem.js"));const leader=require(path.join(ROOT,"server","leader.js"));' +
+    'const cfg={enabled:true,endpoint:"http://127.0.0.1:"+PORT,bucket:"bp2p",prefix:"payesh/",accessKey:"a",secret:"s".repeat(32)};' +
+    'const stub={getMeta:()=>null,setMeta:()=>{}};' +
+    'leader.acquire(stub,cfg).then(r=>{console.log("RESULT "+JSON.stringify({ok:!!r.ok,reason:r.reason||null,unfenced:!!r.unfenced}));process.exit(0);}).catch(()=>{console.log("RESULT "+JSON.stringify({ok:false,reason:"child_threw"}));process.exit(0);});';
+  const childPath = path.join(dir, 'barrier-child.cjs');
+  fs.writeFileSync(childPath, childSrc, 'utf8');
+  const run1 = new Promise(r => { const p = spawn(process.execPath, [childPath, ROOT, String(port)], { stdio: ['ignore', 'pipe', 'pipe'] }); let out = ''; p.stdout.on('data', d => { out += d; }); p.stderr.on('data', () => {}); p.on('exit', () => r(out)); });
+  const run2 = new Promise(r => { const p = spawn(process.execPath, [childPath, ROOT, String(port)], { stdio: ['ignore', 'pipe', 'pipe'] }); let out = ''; p.stdout.on('data', d => { out += d; }); p.stderr.on('data', () => {}); p.on('exit', () => r(out)); });
+  const [o1, o2] = await Promise.all([run1, run2]);
+  srv.close();
+  const parse = (o) => { const m = o.match(/RESULT (\{.*\})/); return m ? JSON.parse(m[1]) : { ok: false, reason: 'no_result:' + o.slice(0, 80) }; };
+  const r1 = parse(o1), r2 = parse(o2);
+  const winners = [r1, r2].filter(x => x.ok);
+  assert.strictEqual(winners.length, 1, 'دقیقاً یک برنده — دو برنده = دو رهبر: ' + JSON.stringify([r1, r2]));
+  assert.ok([r1, r2].some(x => !x.ok && (x.reason === 'lease_held' || x.reason === 'lease_contended')), 'بازنده با علت صریح رد شود: ' + JSON.stringify([r1, r2]));
+  const leaderDoc = objects.get('payesh/outbox/leader.json');
+  assert.ok(leaderDoc, 'سند اجاره نوشته شد');
+  assert.strictEqual(JSON.parse(leaderDoc).fenced, true, 'اجارهٔ برنده fenced است');
+});
+await check('FA6 (P0-A): شکست موقتِ پروب «پشتیبانی‌نداشتن دائمی» نیست — کش نمی‌شود و دور بعد درست آزموده می‌شود', async () => {
+  clearBucket();
+  leader.resetCapabilityCache();
+  failPutFor = 'payesh/outbox/leader-probe';
+  let first;
+  try { first = await leader.supportsConditionalWrites(cfg); } finally { failPutFor = null; }
+  assert.strictEqual(first, false, 'شکست موقت ⇒ false (نامعلوم)');
+  const second = await leader.supportsConditionalWrites(cfg);
+  assert.strictEqual(second, true, 'دور بعد بدون شکست ⇒ true — کشِ منفیِ نامعلوم ممنوع: ' + second);
+  leader.resetCapabilityCache();
+});
+await check('FA7 (P0-A): کلید پروب برای هر تلاش یکتاست — دو فرایند روی یک کلید پروب مسابقه نمی‌سازند', async () => {
+  clearBucket();
+  leader.resetCapabilityCache();
+  const seen = [];
+  const realPut = s3mem.put;
+  s3mem.put = async (c, key, text, opts) => { if (String(key).includes('leader-probe')) seen.push(String(key)); return realPut(c, key, text, opts); };
+  try {
+    await leader.supportsConditionalWrites(cfg);
+    leader.resetCapabilityCache();
+    await leader.supportsConditionalWrites(cfg);
+  } finally { s3mem.put = realPut; }
+  assert.strictEqual(seen.length >= 2, true, 'پروب اجرا شد: ' + seen.length);
+  /* هر پروب دو PUT روی «کلید خودش» می‌زند (ساخت + آزمون 412)؛ یکتاییِ
+     موردنظر = کلیدهای متمایز بین تلاش‌ها */
+  assert.ok(new Set(seen).size >= 2, 'هر تلاش کلیدِ یکتا (پسوند تصادفی) — برخورد میان‌فرایندی ممنوع: ' + seen.join(' | '));
+  leader.resetCapabilityCache();
+});
+
+/* ═════════════════ P0-B: نشان done ≠ اثباتِ اثر در «این» پایگاه ═════════════════ */
+await check('FB1 (P0-B — بازتولید پروب مالک): B بازگردانی‌شدهٔ قدیمی + پاکت معتبر retry ⇒ applied=1 و rows=1 (نه checked=1,applied=0,skipped=1)', async () => {
+  clearBucket();
+  await outbox.submit(A, { user: actor.user, device: 'dev-1', items: [mkItem('fb1-1', { title: 'هشت', body: 'متن', date: '2026-12-01' })] });
+  const dA = await outbox.drain(A);
+  assert.strictEqual(dA.applied, 1, 'A اعمال کرد: ' + JSON.stringify(dA).slice(0, 160));
+  const B = mkStore('fb1-b'); // مثل restore از پشتیبانِ قدیمی‌تر: نه رکورد نه رسید
+  B.insert('users', { name: 'مدیر FB1', role: 'manager', active: true, username: 'mfb1', phone: '09120000011' });
+  // همان عملیات را با همان UID دوباره منتشر می‌کنیم (پاکت retry معتبر) —
+  // mirror عملیاتِ «تخت» می‌گیرد (شکلِ جریان sync)
+  await outbox.mirror(B, { user: B.get('users', 1), role: 'manager', device: null }, [{ uid: 'fb1-1', collection: 'announcements', type: 'put', base_version: 0, data: { title: 'هشت', body: 'متن', date: '2026-12-01' } }], { device_id: 'dev-1' });
+  // اجارهٔ A را منقضی کنیم
+  objs.set('payesh/outbox/leader.json', { text: JSON.stringify({ v: 1, server_id: 'old', acquired_at: Date.now() - 30 * 60_000, heartbeat_at: Date.now() - 20 * 60_000, ttl_ms: 600000, fenced: true }), etag: 'eY' });
+  const dB = await outbox.drain(B);
+  assert.strictEqual(dB.applied, 1, 'اثر باید در B هم بنشیند (قبلاً applied=0,skipped=1 بود): ' + JSON.stringify(dB).slice(0, 240));
+  assert.strictEqual(rowsOf(B), 1, 'رکورد در B ساخته شد: ' + rowsOf(B));
+  assert.strictEqual(pendingKeys().length, 0, 'پس از آشتی مؤثر آزاد شد');
+});
+await check('FB2 (P0-B): آشتیِ ناموفق (رد sync) ⇒ نشانِ اصلی حفظ، pending می‌ماند، reconcile_failed شمرده، ok:false', async () => {
+  clearBucket();
+  // نشانِ «اعمال‌شدهٔ» سرور دیگر + پاکتِ retry که روی B رد می‌شود (delِ غایب)
+  objs.set('payesh/outbox/done/fb2-1.json', { text: JSON.stringify({ uid: 'fb2-1', result: 'applied', at: '2026-12-08T00:00:00Z' }), etag: 'eD' });
+  const B = mkStore('fb2-b');
+  B.insert('users', { name: 'مدیر FB2', role: 'manager', active: true, username: 'mfb2', phone: '09120000012' });
+  await outbox.mirror(B, { user: B.get('users', 1), role: 'manager', device: null }, [{ uid: 'fb2-1', collection: 'announcements', type: 'del', id: 424242, base_version: 7 }], { device_id: 'dev-1' });
+  const dB = await outbox.drain(B);
+  assert.strictEqual(dB.applied, 0, 'رد شد');
+  assert.ok((dB.reconcile_failed || 0) >= 1, 'آشتیِ ناموفق باید شمرده شود: ' + JSON.stringify(dB).slice(0, 240));
+  assert.strictEqual(dB.ok, false, 'از دست رفتن اثر نباید ok ظاهری بدهد');
+  assert.strictEqual(pendingKeys().length, 1, 'پاکت باید بماند تا مسیر آشتی باز بماند');
+  const marker = JSON.parse(textOf('payesh/outbox/done/fb2-1.json'));
+  assert.strictEqual(marker.result, 'applied', 'نشانِ اصلی (اعمال‌شدهٔ سرور دیگر) بازنویسی با rejected نمی‌شود: ' + JSON.stringify(marker));
+});
+await check('FB3 (P0-B): پس از آشتیِ موفق، دور بعد ⇒ skip با رسید (بدون اعمال دوباره/بدون رکورد دوم)', async () => {
+  // ادامهٔ وضعیت FB1: همان UID را دوباره منتشر و drain کن (اجاره را منقضی می‌کنیم)
+  await outbox.mirror(A, { user: actor.user, role: 'manager', device: null }, [{ uid: 'fb1-1', collection: 'announcements', type: 'put', base_version: 0, data: { title: 'هشت', body: 'متن', date: '2026-12-01' } }], { device_id: 'dev-1' });
+  objs.set('payesh/outbox/leader.json', { text: JSON.stringify({ v: 1, server_id: 'old', acquired_at: Date.now() - 30 * 60_000, heartbeat_at: Date.now() - 20 * 60_000, ttl_ms: 600000, fenced: true }), etag: 'eZ' });
+  const before = rowsOf(A);
+  const d = await outbox.drain(A);
+  assert.ok((d.seen_local || 0) >= 1 || d.skipped >= 1, 'با رسید محلی skip: ' + JSON.stringify(d).slice(0, 200));
+  assert.strictEqual(rowsOf(A), before, 'بدون رکورد دوم — رسید UID مانع تکرار');
+});
+
+/* ═════════════════ P0-C: حفظ بیت‌به‌بیت بایت خام + ۴۰۴ باکت ═════════════════ */
+await check('FC1 (P0-C — بازتولید پروب مالک): بایتِ غیر-UTF-8 بیت‌به‌بیت در قرنطینه حفظ می‌شود (Buffer، نه متن‌گشاییِ مخرب)', async () => {
+  clearBucket();
+  await outbox.submit(A, { user: actor.user, device: 'dev-1', items: [mkItem('fc1-1', { title: 'نُه', body: 'متن', date: '2026-12-01' })] });
+  const pk = pendingKeys()[0];
+  const rawBytes = Buffer.concat([Buffer.from('{"x":"', 'utf8'), Buffer.from([0xFF, 0xFE, 0xC3, 0x28, 0x00, 0x41]), Buffer.from('"}', 'utf8')]);
+  s3mem.__putRaw(pk, rawBytes); // پاکت با بایت واقعاً نامعتبر
+  const d = await outbox.drain(A);
+  const qk = quarantineKeys().find(k => k.endsWith(path.basename(pk)));
+  assert.ok(qk, 'باید قرنطینه شود: ' + JSON.stringify(d).slice(0, 200));
+  const q = JSON.parse(textOf(qk));
+  const back = Buffer.from(q.raw_b64, 'base64');
+  assert.strictEqual(Buffer.compare(back, rawBytes), 0, 'بایت باید بیت‌به‌بیت همان ورودی باشد — متن‌گشایی UTF-8 بایت 0xFF/0xFE/0x00 را خراب می‌کرد: ' + back.toString('hex').slice(0, 40));
+});
+await check('FC2 (P0-C): خطای LIST (باکت ۴۰۴/۵xx) ⇒ ok:false و list_failed — «صندوقچهٔ خالی» ظاهر نمی‌شود', async () => {
+  clearBucket();
+  await outbox.submit(A, { user: actor.user, device: 'dev-1', items: [mkItem('fc2-1', { title: 'ده', body: 'متن', date: '2026-12-01' })] });
+  const realList = s3mem.list;
+  s3mem.list = async () => { const e = new Error('NoSuchBucket'); e.status = 404; throw e; };
+  try {
+    const d = await outbox.drain(A);
+    assert.strictEqual(d.ok, false, 'خطای فهرست = نامعلوم ⇒ ok:false: ' + JSON.stringify(d).slice(0, 200));
+    assert.strictEqual(d.error, 'list_failed', 'کلاس خطا صریح: ' + JSON.stringify(d).slice(0, 200));
+    assert.strictEqual(d.checked, 0, 'هیچ آیتمی خوانده نشده');
+    assert.strictEqual(pendingKeys().length, 1, 'پاکت‌ها دست‌نخورده');
+  } finally { s3mem.list = realList; }
+});
+
+/* ═════════════════ P0-D: rollback، قطع مهاجرت، پذیرش کور ممنوع ═════════════════ */
+await check('FD1 (P0-D): قطعِ مهاجرت (syncUpgrade می‌شکند) مسیر duplicate را نمی‌بندد؛ دور بعد مهاجرت کامل می‌شود', async () => {
+  clearBucket();
+  const S = mkStore('fd1');
+  const u1 = S.insert('users', { name: 'مدیر FD1', role: 'manager', active: true, username: 'mfd1', phone: '09120000013' });
+  const op = { collection: 'announcements', type: 'put', base_version: 0, data: { title: 'یازده', body: 'متن', date: '2026-12-01' } };
+  // رسیدِ قدیمیِ «هشِ کامل» (قالب pre-1.3.11: شامل at و id)
+  const legacyOp = Object.assign({}, op, { uid: 'fd1-1', at: '2026-12-01T10:00:00Z', id: 31100 });
+  S.syncMark('fd1-1', u1.id, { fingerprint: sync.fingerprint(legacyOp), ack: { ok: true } });
+  // retry با همان at: باید duplicate بدهد؛ اما syncUpgrade عمداً می‌شکند (قطع)
+  const realUpgrade = S.syncUpgrade;
+  let threw = false;
+  S.syncUpgrade = () => { threw = true; throw new Error('migration_cut_injected'); };
+  let r1;
+  try { r1 = sync.push(S, { user: S.get('users', u1.id), role: 'manager' }, { ops: [Object.assign({}, op, { uid: 'fd1-1', at: '2026-12-01T10:00:00Z', id: 31100 })] }, { outbox: true }); }
+  finally { S.syncUpgrade = realUpgrade; }
+  assert.strictEqual((r1.applied || []).filter(x => x.duplicate).length, 1, 'قطعِ مهاجرت duplicate را نمی‌بندد: ' + JSON.stringify(r1).slice(0, 200));
+  assert.ok(threw, 'تزریق واقعاً اجرا شد');
+  // دور بعد: مهاجرت به v2 کامل می‌شود
+  sync.push(S, { user: S.get('users', u1.id), role: 'manager' }, { ops: [Object.assign({}, op, { uid: 'fd1-1', at: '2026-12-01T10:00:00Z', id: 31100 })] }, { outbox: true });
+  const rec = JSON.parse(S.db.prepare("SELECT result FROM sync_log WHERE uid='fd1-1'").get().result);
+  assert.ok(rec.fingerprint && Number(rec.fingerprint.v) === 2, 'مهاجرت idempotent و کامل: ' + JSON.stringify(rec).slice(0, 160));
+});
+await check('FD2 (P0-D): سازگاری رو-به-عقب — رسیدِ v2 با خوانندهٔ قالب ۱.۳.۱۱ (JSON.parse(result).ack) سالم می‌ماند', async () => {
+  const S = mkStore('fd2');
+  const u1 = S.insert('users', { name: 'مدیر FD2', role: 'manager', active: true, username: 'mfd2', phone: '09120000014' });
+  sync.push(S, { user: S.get('users', u1.id), role: 'manager' }, { ops: [{ uid: 'fd2-1', collection: 'announcements', type: 'put', base_version: 0, data: { title: 'دوازده', body: 'متن', date: '2026-12-01' } }] }, { outbox: true });
+  const rec = JSON.parse(S.db.prepare("SELECT result FROM sync_log WHERE uid='fd2-1'").get().result);
+  // کد ۱.۳.۱۱ فقط .ack را می‌خواند — حضور ack = سازگاری رو-به-عقب
+  /* ack = {id, version} — خوانندهٔ ۱.۳.۱۱ فقط .ack را می‌خواند */
+  assert.ok(rec.ack && rec.ack.id != null, 'ack برای خوانندهٔ قدیمی دست‌نخورده: ' + JSON.stringify(rec).slice(0, 160));
+  assert.ok(rec.fingerprint && Number(rec.fingerprint.v) === 2, 'و نشان v2 برای خوانندهٔ نو');
+});
+await check('FD3 (P0-D): ردِ mismatch هرگز رکوردی با UID تازه نمی‌سازد — سرور هیچ‌گاه UID جایگزین اختراع نمی‌کند', async () => {
+  const S = mkStore('fd3');
+  const u1 = S.insert('users', { name: 'مدیر FD3', role: 'manager', active: true, username: 'mfd3', phone: '09120000015' });
+  const actor3 = { user: S.get('users', u1.id), role: 'manager' };
+  sync.push(S, actor3, { ops: [{ uid: 'fd3-1', collection: 'announcements', type: 'put', base_version: 0, data: { title: 'سیزده', body: 'الف', date: '2026-12-01' } }] }, { outbox: true });
+  const before = S.db.prepare("SELECT COUNT(*) n FROM sync_log").get().n;
+  const r = sync.push(S, actor3, { ops: [{ uid: 'fd3-1', collection: 'announcements', type: 'put', base_version: 0, data: { title: 'سیزده', body: 'ب', date: '2026-12-01' } }] }, { outbox: true });
+  assert.strictEqual((r.rejected || []).filter(x => x.error === 'uid_payload_mismatch').length, 1, 'ردِ صریح: ' + JSON.stringify(r).slice(0, 200));
+  assert.strictEqual(S.db.prepare("SELECT COUNT(*) n FROM sync_log").get().n, before, 'هیچ رسید/UID تازه‌ای اختراع نشد');
+  const rec = JSON.parse(S.db.prepare("SELECT result FROM sync_log WHERE uid='fd3-1'").get().result);
+  assert.ok(rec.fingerprint.fp === sync.uidFingerprint({ uid: 'fd3-1', collection: 'announcements', type: 'put', base_version: 0, data: { title: 'سیزده', body: 'الف', date: '2026-12-01' } }), 'رسیدِ اصلی به محتوای اول قفل می‌ماند');
 });
 
 const rowsOfCheck = null;
