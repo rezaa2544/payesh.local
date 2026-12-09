@@ -41,7 +41,10 @@ function keyOf(cfg, rel) {
    می‌سازد و نتیجهٔ نادرست «بدون CAS» می‌دهد). */
 const capCache = new Map();
 const capPending = new Map();
-function capKeyOf(cfg) { return String(cfg && cfg.endpoint || '') + '|' + String(cfg && cfg.bucket || ''); }
+/* prefix هم بخشی از هویت صندوقچه است (بازبینی مستقل — نود ۱۱): دو cfg با
+   endpoint/bucket یکی و prefix متفاوت نباید کشِ توانایی مشترک بگیرند. */
+function capKeyOf(cfg) { return String(cfg && cfg.endpoint || '') + '|' + String(cfg && cfg.bucket || '') + '|' + String(cfg && cfg.prefix || ''); }
+let capGeneration = 0;
 
 /* P0-A (دستور نهایی مالک) — پروبِ میان‌فرایندی امن:
    • کلید پروب برای «هر تلاش» یکتاست (پسوند تصادفی) — دو فرایندِ هم‌زمان
@@ -51,11 +54,14 @@ function capKeyOf(cfg) { return String(cfg && cfg.endpoint || '') + '|' + String
      نادیده‌گرفتن شرط (دومین ساخت موفق) = CAS ندارد. هر شکست موقت
      (شبکه/۵xx/۴۰۳/timeout) «نامعلوم» است — false برمی‌گردد ولی کش
      نمی‌شود تا دور بعد دوباره آزموده شود؛ شکستِ گذرا هرگز «پشتیبانی
-     نکردن دائمی» تفسیر نمی‌شود. */
+     نکردن دائمی» تفسیر نمی‌شود.
+   • نسل (generation): پروبِ در پرواز پس از resetCapabilityCache دیگر
+     نتیجه‌اش را در کش نمی‌نویسد (نود ۱۱ بازبینی مستقل — فلوک آزمونی). */
 function supportsConditionalWrites(cfg) {
   const k = capKeyOf(cfg);
   if (capCache.has(k)) return Promise.resolve(capCache.get(k));
   if (capPending.has(k)) return capPending.get(k);
+  const gen = capGeneration;
   const p = (async () => {
     const key = keyOf(cfg, PROBE_PATH.replace(/\.txt$/, '-' + crypto.randomBytes(4).toString('hex') + '.txt'));
     try {
@@ -63,7 +69,7 @@ function supportsConditionalWrites(cfg) {
       let verdict;
       try { await s3mem.put(cfg, key, 'probe-2', { ifNoneMatch: '*' }); verdict = false; } /* شرط نادیده گرفته شد ⇒ قطعیِ بی‌CAS */
       catch (e) { if (e && e.status === 412) verdict = true; else throw e; }               /* 412 ⇒ قطعیِ CAS‌دار؛ بقیه = نامعلوم */
-      capCache.set(k, verdict);
+      if (gen === capGeneration) capCache.set(k, verdict);
       return verdict;
     } catch (e) {
       return false; /* نامعلوم — عمداً کش نمی‌شود */
@@ -76,7 +82,7 @@ function supportsConditionalWrites(cfg) {
   return p;
 }
 /* فقط برای آزمون — کشِ پروب را خالی می‌کند (پروبِ در پرواز هم رها می‌شود) */
-function resetCapabilityCache() { capCache.clear(); capPending.clear(); }
+function resetCapabilityCache() { capGeneration++; capCache.clear(); capPending.clear(); }
 
 function serverIdOf(store) {
   /* شناسهٔ پایدار این نصب — در meta؛ اگر نبود ساخته و ماندگار می‌شود. */
@@ -155,11 +161,21 @@ async function acquire(store, cfg, nowMs = Date.now()) {
      P0-5 گارد: در مسیر CAS، وجودِ ETag پیش‌شرط «اجارهٔ fenced» است —
      GET بی‌ETag (پاسخ کاملِ سروری که شرط را رعایت نکرده) ⇒ fail-closed؛
      نوشتن بی‌شرط با ادعای fence، پنجرهٔ دو-رهبر می‌سازد. */
+  /* نوشتن شرطی: گرفتن/بازگرفتنِ اجاره = If-Match با ETagِ همین خواندن
+     (و اگر شیء نبود، If-None-Match)؛ نویسندهٔ رقیب 412 می‌گیرد.
+     P0-5 گارد: در مسیر CAS، وجودِ ETag پیش‌شرط «اجارهٔ fenced» است —
+     GET بی‌ETag (پاسخ کاملِ سروری که شرط را رعایت نکرده) ⇒ fail-closed؛
+     نوشتن بی‌شرط با ادعای fence، پنجرهٔ دو-رهبر می‌سازد.
+     بازبینی مستقل (P2-7): در مسیرِ بی‌CAS با مجوز، اگر ETag از خواندن
+     در دسترس است، شرط بی‌هزینه پاس داده می‌شود — پروبِ قضاوت‌شده به
+     خطا («بی‌CAS») نباید اجازهٔ رونویسیِ اجارهٔ If-Matchِ رقیبِ CAS‌دار
+     را بدهد؛ storeهای بی‌شرطِ واقعی هم شرط را نادیده می‌گیرند (رفتار
+     پیشین حفظ می‌شود). */
   if (cas && doc && !r.etag) return { ok: false, reason: 'leader_etag_unavailable' };
   const cond = doc ? { ifMatch: r.etag } : { ifNoneMatch: '*' };
   if (!cas) Object.assign(next, { fenced: false });
   let putRes = null;
-  try { putRes = await s3mem.put(cfg, key, JSON.stringify(next), cas ? cond : {}); }
+  try { putRes = await s3mem.put(cfg, key, JSON.stringify(next), cond); }
   catch (e) {
     if (e && e.status === 412) return { ok: false, reason: 'lease_contended' };
     return { ok: false, reason: 'leader_write_failed' };
@@ -202,7 +218,9 @@ async function heartbeat(store, cfg, nowMs = Date.now()) {
      در مسیر بی‌CAS صادقانه unfenced می‌ماند */
   doc.fenced = cas;
   try {
-    await s3mem.put(cfg, key, JSON.stringify(doc), cas ? { ifMatch: r.etag } : {});
+    /* بازبینی مستقل (P2-7): ETag موجود ⇒ همیشه شرط پاس می‌شود (حتی وقتی
+       پروب به خطا «بی‌CAS» قضاوت کرده) — رونویسیِ اجارهٔ رقیب بسته می‌شود. */
+    await s3mem.put(cfg, key, JSON.stringify(doc), r.etag ? { ifMatch: r.etag } : {});
   } catch (e) {
     if (e && e.status === 412) return { ok: false, reason: 'lease_taken' };
     return { ok: false, reason: 'leader_write_failed' };

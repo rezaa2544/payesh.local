@@ -65,7 +65,25 @@ function channelsFor(repo, sha) {
       files: [
         { asset: 'app32-update.json', kind: 'manifest' },
         { asset: 'owner32-update.json', kind: 'manifest' },
+        { asset: 'payesh-native32-setup.exe', kind: 'blob' },
+        { asset: 'payesh-native32-windows.zip', kind: 'blob' },
+        { asset: 'payesh-owner32-setup.exe', kind: 'blob' },
+        { asset: 'payesh-owner32-windows.zip', kind: 'blob' },
         { asset: 'win32-status.json', kind: 'status' },
+        { asset: 'SHA256SUMS', kind: 'sums' },
+      ],
+      /* بازبینی مستقل (P1 سوم): assetهای باینری این کانال (setup.exe و zip)
+         پیش‌تر بدون هیچ ممیزی هشی بودند؛ حالا با SHA256SUMS همان release
+         پوشش کامل دارند — حذف/دست‌کاری سطر = FAIL. */
+      repo,
+    },
+    {
+      /* بازبینی مستقل (P1 سوم): کانال سرور داده که README کاربران را به
+         نصب‌کننده‌اش ارجاع می‌دهد، پیش‌تر کلاً ممیزی نمی‌شد */
+      name: 'سرور داده (school-server-continuous)', tag: 'school-server-continuous',
+      files: [
+        { asset: 'payesh-data-service-setup.exe', kind: 'blob' },
+        { asset: 'SHA256SUMS', kind: 'sums' },
       ], repo,
     },
     {
@@ -75,7 +93,7 @@ function channelsFor(repo, sha) {
         { asset: 'payesh-cloud.zip', kind: 'blob' },
         { asset: 'SHA256SUMS', kind: 'sums' },
       ],
-      zipIntegrity: { zipAsset: 'payesh-cloud.zip', innerCheck: 'releases/manifest.json', outerAsset: 'manifest.json' },
+      zipIntegrity: { zipAsset: 'payesh-cloud.zip', innerCheck: 'releases/manifest.json', outerAsset: 'manifest.json', manifestFilesAsset: 'manifest.json' },
       repo,
     },
     {
@@ -135,7 +153,13 @@ function inspectZip(bytes) {
     p += 46 + nameLen + extraLen + commentLen;
   }
   const results = [];
+  /* بازبینی مستقل (P2 پنجم): ورودی هم‌نام تکراری = ابهامِ «کدام نسخه نصب
+     می‌شود» — استخراج‌کننده‌های مختلف ورودی متفاوتی برمی‌گزینند؛ بستهٔ
+     سالم هرگز نام تکراری ندارد ⇒ fail-closed */
+  const seenNames = new Set();
   for (const ent of entries) {
+    if (seenNames.has(ent.name)) return { ok: false, error: 'duplicate_entry', entry: ent.name };
+    seenNames.add(ent.name);
     /* خطر واقعی: پرش مسیر (../)، بک‌اسلش ویندوزی یا درایو — «/» عادی
        (پوشه‌های واقعی بسته) مجاز است */
     const segs = ent.name.split('/');
@@ -255,8 +279,11 @@ function createCollector(overrides = {}) {
       allOk = false;
     }
     const expect = options.expect || { version: '1.3.12', buildMin: 1 };
+    /* تزریق کانال برای آزمون (پیش‌فرض = کانال‌های واقعی) — کنترل منفی
+       بدون دست‌زدن به شبکهٔ واقعی ممکن می‌شود */
+    const channels = options.channels || channelsFor(repo, sha);
 
-    for (const ch of channelsFor(repo, sha)) {
+    for (const ch of channels) {
       log.add('');
       log.add('── ' + ch.name + (ch.tag ? ' [release: ' + ch.tag + ']' : '') + ' ──');
       const parsed = new Map();       /* asset → متن JSON پارس‌شده */
@@ -301,6 +328,14 @@ function createCollector(overrides = {}) {
             if (!twin) { log.fail(sumsFile.asset + ' — به فایلی خارج از همین کانال اشاره می‌کند: ' + row.name); allOk = false; continue; }
             const tb = await fetchBytes(log, urlOf(twin.asset), 'بازخوانی ' + twin.asset);
             if (!tb) { allOk = false; continue; }
+            /* بازبینی مستقل (P2 ششم): TOCTOU میان دو دانلود همان asset —
+               اگر باینری بین عبور اول و دوم (با تغییر هم‌زمان sums/مانیفست)
+               عوض شده باشد، هر دو ممیزی سبز می‌ماند؛ برابری بایتِ دو دانلود
+               این پنجره را می‌بندد. */
+            const first = bytesMap.get(twin.asset);
+            if (first && Buffer.compare(first, tb.bytes) !== 0) {
+              log.fail(twin.asset + ' — بایتِ دو دانلودِ همین اجرا ناهم‌خوان است (asset میان دو دانلود عوض شد — TOCTOU بسته شد)'); allOk = false;
+            }
             const real = crypto.createHash('sha256').update(tb.bytes).digest('hex');
             if (real !== row.hash) { log.fail(twin.asset + ' — ناهم‌خوان: hash زنده ' + real.slice(0, 16) + '… ≠ ' + row.hash.slice(0, 16) + '… در ' + sumsFile.asset + ' (MISMATCH)'); allOk = false; }
             else log.okLine(twin.asset + ' — hash زنده MATCH با ' + sumsFile.asset + ' (' + real.slice(0, 16) + '…)');
@@ -345,6 +380,28 @@ function createCollector(overrides = {}) {
           allOk = false;
         } else {
           log.okLine(ch.zipIntegrity.zipAsset + ' — صحت درونی ZIP: ' + z.entries.length + ' ورودی، CRC32 همهٔ محتواها MATCH');
+          /* بازبینی مستقل (P2 چهارم): hash تک‌تک فایل‌های اعلامیِ مانیفست
+             بیرونی (files[].sha256/size) با «بایت واقعیِ داخل zip» مقایسه
+             می‌شود — zip با CRC بازمحاسبه‌شده ولی محتوای ناهم‌خوان دیگر
+             PASS نمی‌شود. */
+          if (ch.zipIntegrity.manifestFilesAsset && parsed.has(ch.zipIntegrity.manifestFilesAsset)) {
+            const mf = parsed.get(ch.zipIntegrity.manifestFilesAsset);
+            const list = Array.isArray(mf.files) ? mf.files : [];
+            const byName = new Map(z.entries.map(e => [e.name, e]));
+            let checked = 0;
+            for (const fe of list) {
+              if (!fe || !fe.path || typeof fe.sha256 !== 'string') continue;
+              const cand = byName.get(fe.path) || byName.get('./' + fe.path);
+              if (!cand) { log.fail(ch.zipIntegrity.zipAsset + ' — فایل «' + fe.path + '» در مانیفست اعلام شده ولی در بسته نبود'); allOk = false; continue; }
+              const real = crypto.createHash('sha256').update(cand.bytes).digest('hex');
+              const sizeOk = fe.size == null || Number(fe.size) === cand.bytes.length;
+              if (real !== fe.sha256 || !sizeOk) {
+                log.fail(ch.zipIntegrity.zipAsset + ' — محتوای «' + fe.path + '» با hash مانیفست ناهم‌خوان است: زنده ' + real.slice(0, 16) + '… ≠ اعلامی ' + fe.sha256.slice(0, 16) + '…' + (sizeOk ? '' : ' (اندازه هم ناهم‌خوان)'));
+                allOk = false;
+              } else checked++;
+            }
+            log.okLine(ch.zipIntegrity.zipAsset + ' — مقایسهٔ مانیفست↔بسته: ' + checked + '/' + list.length + ' فایل اعلامی hash و اندازه‌شان MATCH شد');
+          }
           if (ch.zipIntegrity.innerCheck) {
             const inner = z.entries.find(e => e.name === ch.zipIntegrity.innerCheck);
             const outerBytes = bytesMap.get(ch.zipIntegrity.outerAsset || ch.zipIntegrity.innerCheck);

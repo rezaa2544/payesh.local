@@ -28,6 +28,9 @@ const manifest = (over = {}) => JSON.stringify(Object.assign({ version: '1.3.11'
 /* صندوقچهٔ فیک: URL→پاسخ (status/text یا throw) */
 const BLOB = 'B'.repeat(2048);
 const BLOB_HEX = sha1(BLOB);
+/* بسته‌های win32 برای کنترل‌های P1-3 (سطح ماژول تا در همهٔ چک‌ها در دسترس باشد) */
+const ZIP32A = buildZip([['payesh_app.exe', 'A'.repeat(512)]]);
+const ZIP32B = buildZip([['payesh_owner.exe', 'B'.repeat(512)]]);
 
 function makeFake(table) {
   return async (url) => {
@@ -85,7 +88,19 @@ function baseTable(over = {}) {
     'https://github.com/r/x/releases/download/owner-continuous/owner-native-status.json': manifest(),
     'https://github.com/r/x/releases/download/win32-continuous/app32-update.json': manifest(),
     'https://github.com/r/x/releases/download/win32-continuous/owner32-update.json': manifest(),
+    'https://github.com/r/x/releases/download/win32-continuous/payesh-native32-setup.exe': 'N'.repeat(2048),
+    'https://github.com/r/x/releases/download/win32-continuous/payesh-native32-windows.zip': ZIP32A,
+    'https://github.com/r/x/releases/download/win32-continuous/payesh-owner32-setup.exe': 'O'.repeat(2048),
+    'https://github.com/r/x/releases/download/win32-continuous/payesh-owner32-windows.zip': ZIP32B,
     'https://github.com/r/x/releases/download/win32-continuous/win32-status.json': manifest(),
+    'https://github.com/r/x/releases/download/win32-continuous/SHA256SUMS': [
+      [manifest(), 'app32-update.json'], [manifest(), 'owner32-update.json'],
+      ['N'.repeat(2048), 'payesh-native32-setup.exe'], [ZIP32A, 'payesh-native32-windows.zip'],
+      ['O'.repeat(2048), 'payesh-owner32-setup.exe'], [ZIP32B, 'payesh-owner32-windows.zip'],
+      [manifest(), 'win32-status.json'],
+    ].map(([b, n]) => sha1(Buffer.isBuffer(b) ? b : Buffer.from(b, 'utf8')) + '  ' + n).join('\n') + '\n',
+    'https://github.com/r/x/releases/download/school-server-continuous/payesh-data-service-setup.exe': 'S'.repeat(2048),
+    'https://github.com/r/x/releases/download/school-server-continuous/SHA256SUMS': sha1(Buffer.from('S'.repeat(2048))) + '  payesh-data-service-setup.exe\n',
     [filesManifestUrl]: innerManifest,
     'https://github.com/r/x/releases/download/continuous/payesh-cloud.zip': zip,
     'https://github.com/r/x/releases/download/continuous/SHA256SUMS': zipHex + '  payesh-cloud.zip\n' + sha1(innerManifest) + '  manifest.json',
@@ -96,8 +111,8 @@ function baseTable(over = {}) {
   return Object.assign(t, over);
 }
 
-const run = async (table, sha, expect) => {
-  const c = createCollector({ fetchImpl: makeFake(table), nowIso: () => '2026-12-08T00:00:00Z' });
+const run = async (table, sha, expect, fetchImpl) => {
+  const c = createCollector({ fetchImpl: fetchImpl || makeFake(table), nowIso: () => '2026-12-08T00:00:00Z' });
   return c.collect({ sha: sha || GOOD_SHA, repo: 'r/x', expect: expect || { version: '1.3.11', buildMin: 10000 } });
 };
 
@@ -247,6 +262,59 @@ const run = async (table, sha, expect) => {
     const r = await run(t);
     assert.strictEqual(r.ok, false);
     assert.ok(r.lines.some(l => l.includes('payesh-owner.apk') && l.includes('MISMATCH')), r.lines.join('\n'));
+  });
+
+  /* ── یافته‌های بازبینی مستقل (مدل دوم) ── */
+  await check('NEG-20 (P1-3) سطر setup.exe از sums حذف شود ⇒ fail — باینری win32 دیگر بی‌ممیزی نیست', async () => {
+    const t = baseTable();
+    t['https://github.com/r/x/releases/download/win32-continuous/SHA256SUMS'] = [
+      [manifest(), 'app32-update.json'], [manifest(), 'owner32-update.json'],
+      [ZIP32A, 'payesh-native32-windows.zip'],
+      ['O'.repeat(2048), 'payesh-owner32-setup.exe'], [ZIP32B, 'payesh-owner32-windows.zip'],
+      [manifest(), 'win32-status.json'],
+    ].map(([b, n]) => sha1(Buffer.isBuffer(b) ? b : Buffer.from(b, 'utf8')) + '  ' + n).join('\n') + '\n';
+    const r = await run(t);
+    assert.strictEqual(r.ok, false);
+    assert.ok(r.lines.some(l => l.includes('payesh-native32-setup.exe') && l.includes('حسابرس نیست')), r.lines.join('\n'));
+  });
+
+  await check('NEG-21 (P2-5) ورودی هم‌نام تکراری در zip ⇒ inspectZip fail (duplicate_entry)', async () => {
+    const { inspectZip } = require('../tools/devops/collect-release-evidence.cjs');
+    const dup = buildZip([['releases/manifest.json', '{"version":"1.3.11"}'], ['releases/manifest.json', '{"version":"1.3.10"}']]);
+    const z = inspectZip(dup);
+    assert.strictEqual(z.ok, false, JSON.stringify({ ok: z.ok, n: (z.entries || []).length }));
+    assert.strictEqual(z.error, 'duplicate_entry');
+    assert.strictEqual(z.entry, 'releases/manifest.json');
+  });
+
+  await check('NEG-22 (P2-6) TOCTOU: باینری میان دو دانلود عوض شود ⇒ fail', async () => {
+    const t = baseTable();
+    let zipCalls = 0;
+    const goodZip = Buffer.from(t['https://github.com/r/x/releases/download/continuous/payesh-cloud.zip']);
+    const respOf = (buf) => ({ status: 200, arrayBuffer: () => Promise.resolve(buf), text: () => Promise.resolve(buf.toString('utf8')), json: () => Promise.resolve(JSON.parse(buf.toString('utf8'))) });
+    const inner = makeFake(t);
+    const fetchImpl = async (url) => {
+      if (url.endsWith('/continuous/payesh-cloud.zip')) {
+        zipCalls++;
+        if (zipCalls === 2) { const alt = Buffer.from(goodZip); alt[120] ^= 0xFF; return respOf(alt); }
+        return respOf(goodZip);
+      }
+      return inner(url);
+    };
+    const c = createCollector({ fetchImpl, nowIso: () => '2026-12-08T00:00:00Z' });
+    const r = await c.collect({ sha: GOOD_SHA, repo: 'r/x', expect: { version: '1.3.11', buildMin: 10000 } });
+    assert.strictEqual(r.ok, false, r.lines.filter(l => l.startsWith('FAIL')).join('\n'));
+    assert.ok(r.lines.some(l => l.includes('دو دانلود')), r.lines.join('\n'));
+  });
+
+  await check('NEG-23 (P2-4) محتوای درون zip با hash مانیفست بیرونی ناهم‌خوان (CRC سالم) ⇒ fail', async () => {
+    const t = baseTable();
+    const badZip = buildZip([['releases/manifest.json', t['https://github.com/r/x/releases/download/continuous/manifest.json']], ['client/app.js', 'Y-tampered']]);
+    t['https://github.com/r/x/releases/download/continuous/payesh-cloud.zip'] = badZip;
+    t['https://github.com/r/x/releases/download/continuous/SHA256SUMS'] = sha1(badZip) + '  payesh-cloud.zip\n' + sha1(t['https://github.com/r/x/releases/download/continuous/manifest.json']) + '  manifest.json';
+    const r = await run(t);
+    assert.strictEqual(r.ok, false, r.lines.filter(l => l.startsWith('FAIL')).join('\n'));
+    assert.ok(r.lines.some(l => l.includes('client/app.js') && l.includes('مانیفست')), r.lines.join('\n'));
   });
 
   console.log(fails.length ? 'COLLECTOR-NEG-FAIL total=' + total + ' fail=' + fails.length + ' (' + fails.join(' | ') + ')' : 'COLLECTOR-NEG-OK total=' + total + ' fail=0');

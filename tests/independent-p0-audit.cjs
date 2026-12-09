@@ -193,6 +193,54 @@ const expireLease = ep => httpPut(burl(ep, 'payesh/outbox/leader.json'),
     }
   });
 
+  /* ── یافته‌های بازبینی مستقل (مدل دوم) — بازتولید و اثباتِ رفع ── */
+  await check('IND-5 (P1-1): شکست آشتیِ تغییر رمز — پاکت آزاد نمی‌شود و ok:false صریح است', async () => {
+    const dirP = fs.mkdtempSync(path.join(os.tmpdir(), 'ind-p-'));
+    const cfg = cfgOf(EP);
+    s3.ensureBucket = async () => cfg; s3.usingMeta = () => ({ get: () => cfg, clear() {} });
+    const P = mkStore(dirP, 'p', '09120000024');
+    /* نشان done «applied» می‌سازیم ولی رسیدِ محلی نیست (شبیه‌سازی restore قدیمی‌تر) */
+    const uid = 'ind-5-pw-1';
+    await httpPut(burl(EP, 'payesh/outbox/done/' + uid + '.json'), Buffer.from(JSON.stringify({ uid, status: 'applied', at: 1 })));
+    await outbox.mirror(P, { user: P.get('users', 1), role: 'manager', device: null },
+      [{ uid, collection: 'users', type: 'put', id: 1, base_version: 0, data: { __password_verifier: 'v'.repeat(64) } }], { device_id: 'dev-ind' });
+    await expireLease(EP);
+    /* با اولین withWriteTx دست‌خورده، آشتی تغییر رمز باید شکست صریح بدهد */
+    const origTx = P.withWriteTx.bind(P);
+    P.withWriteTx = () => { throw new Error('forced-tx-failure'); };
+    const d1 = await outbox.drain(P);
+    P.withWriteTx = origTx;
+    if (d1.ok !== false || (d1.reconcile_failed || 0) < 1) throw new Error('شکست آشتی رمز بلعیده شد: ' + JSON.stringify(d1).slice(0, 160));
+    const pendingLeft = [...objs.keys()].filter(k => k.startsWith('payesh/outbox/pending/'));
+    if (pendingLeft.length < 1) throw new Error('پاکت آزاد شد — اثر تغییر رمز برای همیشه گم می‌شد');
+    /* دور بعد با tx سالم: آشتی باید موفق شود (پاکت حفظ‌شده = اثر از دست نرفته) */
+    const d2 = await outbox.drain(P);
+    if (d2.applied !== 1) throw new Error('دور دوم اعمال نکرد: ' + JSON.stringify(d2).slice(0, 160));
+  });
+
+  await check('IND-6 (P1-2): آشتیِ تعارض‌دار تکراری — سقف تلاش: هر دور ردیف تعارض نو نمی‌سازد', async () => {
+    const dirQ = fs.mkdtempSync(path.join(os.tmpdir(), 'ind-q-'));
+    const cfg = cfgOf(EP);
+    s3.ensureBucket = async () => cfg; s3.usingMeta = () => ({ get: () => cfg, clear() {} });
+    const Q = mkStore(dirQ, 'q', '09120000025');
+    const row = Q.insert('announcements', { title: 'نسخهٔ سرور', body: 'متن', date: '2026-12-09' });
+    const uid = 'ind-6-conflict-1';
+    await httpPut(burl(EP, 'payesh/outbox/done/' + uid + '.json'), Buffer.from(JSON.stringify({ uid, status: 'applied', at: 1 })));
+    await outbox.mirror(Q, { user: Q.get('users', 1), role: 'manager', device: null },
+      [{ uid, collection: 'announcements', type: 'put', id: row.id, base_version: 999999, data: { title: 'نسخهٔ کهنه' } }], { device_id: 'dev-ind' });
+    const conflictsAfter = () => Q.all('conflicts', {}).filter(c => c.status === 'needs_review').length;
+    const drains = [];
+    for (let i = 0; i < 5; i++) { await expireLease(EP); drains.push(await outbox.drain(Q)); }
+    /* قرارداد اصلاح‌شده (بازبینی مستقل P1-2): سقف تلاش آشتی = ۳ —
+       پس از آن هر دور «بدون push جدید» است؛ ردیف تعارض بیش از سقف نمی‌سازد
+       (رفتار پیشین: یکی در هر دور = ۵ ردیف و رشد بی‌کران) و ok:false صادقانه
+       می‌ماند تا تصمیم انسانی در ردیف تعارض. */
+    const nConf = conflictsAfter();
+    if (nConf !== 3) throw new Error('ردیف تعارض: ' + nConf + ' (انتظار ۳ = سقف تلاش، نه ۵ = بی‌کران)');
+    if (!drains.every(d => d.ok === false)) throw new Error('ok باید false بماند: ' + JSON.stringify(drains.map(d => d.ok)));
+    if ((drains[drains.length - 1].reconcile_exhausted || 0) < 1) throw new Error('سقف تلاش اعلام نشد: ' + JSON.stringify(drains[drains.length - 1]).slice(0, 160));
+  });
+
   srv.close();
   fs.rmSync(childFile, { force: true });
   console.log(`INDP0-AUDIT total=${passed + failed} fail=${failed}`);
