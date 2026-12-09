@@ -130,6 +130,9 @@ jobs:
               gate: "WEB32-GATE-OK (tools/web32/web32-gate.mjs) on the published zips; CI: silent install → e2e on the installed programs → uninstall",
               files
             }, null, 2) + "\n");'
+          # بازبینی مستقل (P1-3): SHA256SUMS باید «همهٔ» دارایی‌های همین کانال را بپوشاند —
+          # status.json پس از sums اولیه ساخته می‌شود؛ sums همین‌جا روی مجموعهٔ کامل بازتولید می‌شود.
+          (cd pub && sha256sum $(ls | grep -v '^SHA256SUMS$') > SHA256SUMS && cat SHA256SUMS)
           NOTES="فهرست دسته‌بندی‌شدهٔ همهٔ دانلودها (ویندوز ۶۴ و ۳۲ بیتی، اندروید، سرور): https://github.com/rezaa2544/payesh.local/releases/tag/downloads
           نسخهٔ **ویندوز ۳۲ بیتی** (ویندوز ۷ SP1، ۸، ۸٫۱ و ۱۰) — همان اپ مدرسه و همان پنل مالک، با همان ظاهر و همان دیتابیس، در یک برنامهٔ ۳۲ بیتی (Chromium 109). تصمیم D-50، ردیف ۱۶۹.
           payesh-native32-setup.exe: اپ مدرسه برای ویندوز ۳۲ بیتی. payesh-owner32-setup.exe: پنل مالک برای ویندوز ۳۲ بیتی. فایل‌های zip همان برنامه‌ها به‌صورت قابل‌حمل‌اند.

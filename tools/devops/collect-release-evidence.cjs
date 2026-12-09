@@ -278,7 +278,9 @@ function createCollector(overrides = {}) {
       log.fail('SHA مبنا باید کاملِ ۴۰ کاراکتری hex باشد — دریافتی: "' + String(sha).slice(0, 50) + '"');
       allOk = false;
     }
-    const expect = options.expect || { version: '1.3.12', buildMin: 1 };
+    /* پیش‌فرض نسخه از تک‌منبع (package.json) خوانده می‌شود تا کهنه نشود —
+       بازبینی مستقل ۱.۳.۱۳ (P2): پیش‌فرض ثابت '1.3.12' حذف شد */
+    const expect = options.expect || { version: require(path.join(__dirname, '..', '..', 'package.json')).version, buildMin: 1 };
     /* تزریق کانال برای آزمون (پیش‌فرض = کانال‌های واقعی) — کنترل منفی
        بدون دست‌زدن به شبکهٔ واقعی ممکن می‌شود */
     const channels = options.channels || channelsFor(repo, sha);
@@ -453,9 +455,15 @@ module.exports = { createCollector, buildReport, FULL_SHA, channelsFor, inspectZ
 if (require.main === module) {
   const args = process.argv.slice(2);
   const getArg = (k) => { const i = args.indexOf('--' + k); return i >= 0 ? args[i + 1] : null; };
-  const sha = getArg('sha') || '228c0a7b72f7fbb4554ec7c142c24a0d3ba53a1f';
+  /* بازبینی مستقل: پیش‌فرض کهنهٔ SHA حذف شد — SHA باید صریح داده شود (fail-closed)؛
+     نسخه از تک‌منبع (package.json) می‌آید. */
+  const sha = getArg('sha');
+  if (!sha || !/^[0-9a-f]{40}$/.test(sha)) {
+    console.error('SHA کامل ۴۰ کاراکتری الزامی است: node tools/devops/collect-release-evidence.cjs --sha <full-sha> [--version X.Y.Z] [--out <path>] [--repo owner/name]');
+    process.exit(2);
+  }
   const repo = getArg('repo') || 'rezaa2544/payesh.local';
-  const ver = getArg('version') || '1.3.11';
+  const ver = getArg('version') || require(path.join(__dirname, '..', '..', 'package.json')).version;
   const out = getArg('out') || path.join(__dirname, '..', '..', 'docs', 'cloud', 'reports', 'evidence', 'release-live.txt');
   const collector = createCollector({});
   collector.collect({ sha, repo, expect: { version: ver, buildMin: 1 } }).then((r) => {

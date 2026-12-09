@@ -163,6 +163,9 @@ jobs:
               windows: "payesh_owner.exe + Inno Setup (same AppId as the retired WebView2 shell → in-place upgrade); Authenticode: BLOCKED (no PAYESH_WIN_PFX_*)",
               files
             }, null, 2) + "\n");'
+          # بازبینی مستقل (P1-3): SHA256SUMS باید «همهٔ» دارایی‌های همین کانال را بپوشاند —
+          # owner-native-status.json پس از sums اولیه ساخته می‌شود؛ sums همین‌جا روی مجموعهٔ کامل بازتولید می‌شود.
+          (cd pub && sha256sum $(ls | grep -v '^SHA256SUMS$') > SHA256SUMS && cat SHA256SUMS)
           NOTES="فهرست دسته‌بندی‌شدهٔ همهٔ دانلودها (ویندوز ۶۴ و ۳۲ بیتی، اندروید، سرور): https://github.com/rezaa2544/payesh.local/releases/tag/downloads
           پنل مالک **بومی** (Flutter) — بدون WebView، بدون WebView2، بدون مرورگر پنهان و بدون Node.js. ردیف ۱۲۶.
           نصبی فقط برای مالک؛ تست روی دستگاه واقعی هنوز تأیید نشده [?]. انتشار رسمی نیست.

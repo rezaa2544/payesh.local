@@ -172,6 +172,9 @@ jobs:
               android: release ? "payesh-native.apk — release-signed with the owner key (row 61)" : "BLOCKED — no owner signing key (row 61); the debug-signed rehearsal APK is never published",
               files
             }, null, 2) + "\n");'
+          # بازبینی مستقل (P1-3): SHA256SUMS باید «همهٔ» دارایی‌های همین کانال را بپوشاند —
+          # school-native-status.json پس از sums اولیه ساخته می‌شود؛ sums همین‌جا روی مجموعهٔ کامل بازتولید می‌شود.
+          (cd pub && sha256sum $(ls | grep -v '^SHA256SUMS$') > SHA256SUMS && cat SHA256SUMS)
           NOTES="فهرست دسته‌بندی‌شدهٔ همهٔ دانلودها (ویندوز ۶۴ و ۳۲ بیتی، اندروید، سرور): https://github.com/rezaa2544/payesh.local/releases/tag/downloads
           اپ مدرسه **بومی** (Flutter) — بدون WebView، بدون WebView2، بدون مرورگر پنهان و بدون Node.js برای رابط. ردیف ۱۲۹.
           payesh-native-setup.exe: نصب‌کنندهٔ ویندوز اپ مدرسه/کاربر. امضای کد (Authenticode) هنوز نیست، پس Windows SmartScreen هشدار می‌دهد: پیش از اجرا SHA256 را با SHA256SUMS مقایسه کنید (Get-FileHash payesh-native-setup.exe)، سپس More info ← Run anyway.
