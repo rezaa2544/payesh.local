@@ -1,4 +1,6 @@
+base_sha=d750190e099c4aa12fee2d0252e5c78d45b81df5
 === §۳ دستور نهایی مالک — ریشه‌یابی و رفع شکست‌های پنل مالک (تولید: 2026-12-09) ===
+قرارداد base_sha (همان گیت P7_repo_map): کامیتِ شاخهٔ fix/harness-final-p0ae که وضعیت کدِ توصیف‌شده در این پرونده همان است؛ آزمون‌ها روی درختِ کارِ همین کامیت اجرا شدند (پس از کامیت d750190e، پیش از 59712b9c).
 ابزار: flutter-sdk در C:\Users\R.M\Documents\deepseek\flutter-sdk\flutter\bin، PUB_CACHE=C:\Users\R.M\Documents\deepseek\pub-cache
 هیچ موردی «PASSED» اعلام نشده مگر با فرمان + کد خروج + آخرین خط خام.
 

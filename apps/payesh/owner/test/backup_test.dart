@@ -685,7 +685,10 @@ void main() {
         // انتظارِ شرطی به‌جای پنجرهٔ ثابت: مسیر سردِ نخستین دور (بارگیری پرچم‌ها +
         // فهرست صندوقچه) روی ماشین‌های کند از ۱۲۰ms کندتر است؛ معیار همان است
         // (خودکار واقعاً بنویسد)، فقط منتظرِ «تا وقتی بنویسد» می‌مانیم.
-        Future<bool> waitUntil(bool Function() cond, {required Duration timeout}) async {
+        Future<bool> waitUntil(
+          bool Function() cond, {
+          required Duration timeout,
+        }) async {
           final dl = DateTime.now().add(timeout);
           while (!cond()) {
             if (DateTime.now().isAfter(dl)) return false;

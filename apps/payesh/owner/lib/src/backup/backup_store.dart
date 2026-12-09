@@ -276,7 +276,7 @@ final class DirBackupTarget implements BackupTarget {
     /* ویندوز: حذف هنگام بازبودن دستگیرهٔ خواندن (بازخوانی هم‌زمان) با
        «sharing violation» (errno 32) رد می‌شود — گذراست؛ چند بار با
        فاصله تلاش می‌کنیم و فقط در بن‌بست خطا می‌دهیم. */
-    for (var attempt = 0;; attempt++) {
+    for (var attempt = 0; ; attempt++) {
       try {
         var any = await _dropLegacy();
         for (final f in [file, File('${file.path}.tmp')]) {
