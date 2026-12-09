@@ -158,10 +158,12 @@ fs.rmSync(zipPath, { force: true });
 const r = spawnSync('zip', ['-r', '-q', '-9', zipPath, '.'], { cwd: stage });
 if (r.status !== 0) {
   console.warn('⚠️  zip در دسترس نیست؛ بستهٔ ویندوز ساخته نشد.');
-} else {
+}
+/* بازبینی مستقل ۱.۳.۱۳ (P2): راهنمای نسخه‌ها وقتی هم نوشته شود که zip با
+   مسیر جایگزین (مثل tar) بیرون از این اسکریپت ساخته شده باشد — شرط = وجود فایل */
+if (fs.existsSync(zipPath)) {
   const kb = (fs.statSync(zipPath).size / 1024).toFixed(0);
   console.log(`🪟 ${zipName} — ${kb}KB`);
-  /* راهنمای نسخه‌ها برای صفحهٔ اول */
   const list = fs.readdirSync(RELEASES).filter(f => /^payesh-local-windows-.*\.zip$/.test(f)).sort().reverse();
   fs.writeFileSync(path.join(RELEASES, 'windows.json'), JSON.stringify({ latest: zipName, files: list }, null, 2));
 }

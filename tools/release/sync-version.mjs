@@ -29,7 +29,8 @@ export function synchronize(root = ROOT, write = false) {
   });
   for (const [file, re, replacement] of [
     ['client/app.js', /const CLIENT_VERSION = '[^']*';/, `const CLIENT_VERSION = '${version}';`],
-    ['apps/owner-panel/web/app.js', /const OWNER_VERSION = '[^']*';/, `const OWNER_VERSION = '${version}';`],
+    /* نوت بازبینی مستقل: ثابت OWNER_VERSION در apps/owner-panel/web/app.js دیگر وجود ندارد —
+       «چه چیزهایی تازه است» آن پنل با gen-whats-new-179.mjs از RELEASE_NOTES ساخته می‌شود. */
   ]) patch(file, s => s.replace(re, replacement));
   return { version, changes };
 }
