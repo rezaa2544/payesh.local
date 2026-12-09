@@ -35,6 +35,19 @@ const STATE = 'outbox/state/';
 const MAX_ITEM_BYTES = 32 * 1024;
 const MAX_DRAIN = 300;
 const MAX_DEVICE_ITEMS = 200;
+/* سقف تلاشِ آشتی برای هر UID (بازبینی مستقل P1-2): هر دورِ ناموفق یک
+   شمارش؛ پس از سقف، uid دوباره push نمی‌شود (نه ردیف تعارض تازه، نه
+   قحطی پنجرهٔ list) ولی ok:false و پاکت صادقانه می‌ماند. */
+const RECONCILE_MAX_TRIES = 3;
+const RECON_TRIES_META = 'outbox:reconcile_tries:v1';
+function reconTries(store, uid, setTo) {
+  let m = {};
+  try { m = JSON.parse(store.getMeta(RECON_TRIES_META, '{}')) || {}; } catch (e) { m = {}; }
+  if (uid === undefined) return m && typeof m === 'object' ? m : {};
+  if (setTo == null) delete m[uid]; else m[uid] = setTo;
+  try { store.setMeta(RECON_TRIES_META, JSON.stringify(m)); } catch (e) { /* noop */ }
+  return m;
+}
 /* نقش‌هایی که اجازه دارند «سرور» شوند و صندوقچه را اعمال کنند */
 const SERVER_ROLES = new Set(['manager', 'vice', 'teacher', 'staff']);
 
@@ -417,8 +430,20 @@ async function drain(store, { limit = MAX_DRAIN } = {}) {
        دریافت‌شدهٔ ناسالم (JSON خراب) اول با بایتِ خامِ قابل‌بازیابی قرنطینه
        می‌شوند و فقط پس از اثباتِ ذخیرهٔ کامل، pending آزاد می‌شود. */
     let text = null;
+    /* ── P0-C (دستور نهایی مالک): بایتِ خام پیش از هر تفسیر متنی ──
+       متن‌گشایی UTF-8 بایت‌های نامعتبر را پیش از رسیدن به JSON.parse
+       خراب می‌کند؛ برای قرنطینهٔ «بیت‌به‌بیت»، اول بایت را می‌خوانیم
+       (getRaw) و متن فقط برداشتی از همان بایت است. */
+    let rawBuf = null;
     try {
-      text = await s3mem.get(cfg, key);
+      if (typeof s3mem.getRaw === 'function') {
+        const rr = await s3mem.getRaw(cfg, key);
+        rawBuf = rr && rr.bytes ? Buffer.from(rr.bytes) : Buffer.from(String(rr && rr.text), 'utf8');
+      } else {
+        text = await s3mem.get(cfg, key);
+        rawBuf = Buffer.from(String(text), 'utf8');
+      }
+      text = rawBuf.toString('utf8');
     } catch (e) {
       if (e && e.status === 404) { out.skipped++; continue; }
       out.rejected++;
@@ -436,12 +461,13 @@ async function drain(store, { limit = MAX_DRAIN } = {}) {
     } catch (e) {
       out.rejected++;
       out.unreadable = (out.unreadable || 0) + 1;
-      /* اول قرنطینه با بایتِ خامِ واقعی؛ حذف pending فقط پس از ذخیرهٔ مؤثر */
+      /* اول قرنطینه با بایتِ خامِ واقعی (بیت‌به‌بیت — P0-C)؛ حذف pending
+         فقط پس از ذخیرهٔ مؤثر */
       let stored = false;
       try {
         await s3mem.put(cfg, keyOf(cfg, 'outbox/quarantine/' + path.basename(key)),
           JSON.stringify({ reason: 'corrupt_json', error: String((e && e.message) || e).slice(0, 120),
-            quarantined_at: new Date().toISOString(), raw_b64: Buffer.from(String(text), 'utf8').toString('base64') }));
+            quarantined_at: new Date().toISOString(), raw_b64: rawBuf.toString('base64') }));
         stored = true;
       } catch (e2) { stored = false; }
       if (stored) {
@@ -518,7 +544,7 @@ async function drain(store, { limit = MAX_DRAIN } = {}) {
          نشان نیست؛ هر خطای دیگر (قطعی/۵xx) یعنی نامعلوم ⇒ fail-closed:
          دوباره اعمال نمی‌شود (تکرار ممنوع) و شمرده می‌شود تا دفعهٔ بعد
          دیده شود. */
-      let already = false, doneReadErr = null;
+      let already = false, doneReadErr = null, reconciledAttempt = false;
       try {
         const marker = await s3mem.get(cfg, doneKey);
         already = !!marker;
@@ -527,7 +553,32 @@ async function drain(store, { limit = MAX_DRAIN } = {}) {
       }
       if (doneReadErr) { out.skipped++; out.done_read_failed = (out.done_read_failed || 0) + 1; pendingAllDone = false; continue; }
 
-      if (already) { out.skipped++; continue; }
+      if (already) {
+        /* ── P0-B (دستور نهایی مالک): نشان done ≠ اثباتِ اثر در «این» پایگاه ──
+           اثر و رسید در SQLite در یک تراکنش‌اند؛ اگر نشان باشد ولی رسیدِ
+           محلی نباشد، یعنی این پایگاه هرگز اثر را ندیده (restore از
+           پشتیبانِ قدیمی‌تر) — skipِ خاموش یعنی از دست رفتن اثر در همین
+           پایگاه. آشتی: دوباره اعمال می‌کنیم (رسیدِ محلی همان UID دوباره
+           اعمالی را نمی‌پذیرد؛ تعارض واقعی با سازوکار تعارض sync حل
+           می‌شود) و نشان را با نتیجهٔ خودمان بازنویسی می‌کنیم. اگر اعمال
+           رد شد، نشانِ موجود سرجایش می‌ماند و نتیجه صریح گزارش می‌شود.
+           بازبینی مستقل (P1 دوم): آشتیِ همیشه‌ناموفق نباید در «هر دور»
+           ردیف تعارض تازه بسازد و صف را قحطی کند ⇒ سقف تلاش (۳ دور) با
+           شمارندهٔ پایدار در meta؛ پس از آن uid دیگر push نمی‌شود ولی
+           ok:false و پاکت صادقانه می‌ماند (decisión انسانی در ردیف تعارض). */
+        if (typeof store.syncSeen === 'function' && store.syncSeen(uid)) { out.skipped++; continue; }
+        const tries = reconTries(store);
+        if (Number(tries[uid] || 0) >= RECONCILE_MAX_TRIES) {
+          out.reconcile_exhausted = (out.reconcile_exhausted || 0) + 1;
+          out.reconcile_failed = (out.reconcile_failed || 0) + 1;
+          pendingAllDone = false;
+          out.ok = false;
+          continue;
+        }
+        reconTries(store, uid, Number(tries[uid] || 0) + 1);
+        reconciledAttempt = true;
+        out.reconciled = (out.reconciled || 0) + 1;
+      }
 
       /* تغییر رمز از روی گوشی: فقط «نسخهٔ قابل‌بررسی» (PBKDF2) و فقط برای
          خودِ همان کاربرِ پاکت پذیرفته می‌شود. پایلوت: تغییر + audit + نشان
@@ -544,10 +595,18 @@ async function drain(store, { limit = MAX_DRAIN } = {}) {
           });
         } catch (e) {
           out.rejected++;
-          out.details.push({ uid, applied: false, rejected: [{ error: 'password_change_failed' }] });
+          /* P0-B/بازبینی مستقل: شکستِ آشتیِ تغییر رمز هم مثل مسیر عمومی —
+             پاکت آزاد نمی‌شود، ok:false و reconcile_failed صریح (نه بلعیدن بی‌سروصدا). */
+          if (reconciledAttempt) {
+            out.reconcile_failed = (out.reconcile_failed || 0) + 1;
+            pendingAllDone = false;
+            out.ok = false;
+          }
+          out.details.push({ uid, applied: false, reconciled: reconciledAttempt === true, rejected: [{ error: 'password_change_failed' }] });
           continue;
         }
         out.applied++;
+        reconTries(store, uid, null); /* اعمال موفق ⇒ شمارندهٔ آشتی پاک می‌شود */
         if (!(await markDone(store, cfg, doneKey, uid, 'password'))) {
           pendingAllDone = false;
           out.ok = false; /* P0-2: شکست نشان = موفقیت ساختگی ممنوع */
@@ -559,9 +618,18 @@ async function drain(store, { limit = MAX_DRAIN } = {}) {
       const op = Object.assign({}, item.op, { uid });
       const res = sync.push(store, actor, { ops: [op] }, { device_id: env.device_id || null, outbox: true });
       const okItem = (res.applied || []).length > 0;
-      if (okItem) out.applied++;
+      if (okItem) { out.applied++; reconTries(store, uid, null); /* اعمال موفق ⇒ شمارندهٔ آشتی پاک */ }
       else out.rejected++;
-      out.details.push({ uid, applied: okItem, rejected: res.rejected || [] });
+      out.details.push({ uid, applied: okItem, reconciled: reconciledAttempt === true, rejected: res.rejected || [] });
+      /* P0-B: آشتیِ ناموفق ⇒ نشانِ «اعمال‌شدهٔ» اصلی حفظ می‌شود و پاکت
+         می‌ماند تا مسیر آشتی باز بماند (بازنویسی با «rejected» اثرِ
+         سرور دیگر را پنهان می‌کند) */
+      if (!okItem && reconciledAttempt) {
+        out.reconcile_failed = (out.reconcile_failed || 0) + 1;
+        pendingAllDone = false;
+        out.ok = false;
+        continue;
+      }
       if (!(await markDone(store, cfg, doneKey, uid, okItem ? 'applied' : 'rejected'))) {
         pendingAllDone = false;
         out.ok = false; /* P0-2: شکست نشان = موفقیت ساختگی ممنوع */

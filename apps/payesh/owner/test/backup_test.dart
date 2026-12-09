@@ -682,18 +682,36 @@ void main() {
     test(
       'زمان‌بندی: start فقط وقتی کلید خودکار روشن است اجرا می‌کند',
       () async {
+        // انتظارِ شرطی به‌جای پنجرهٔ ثابت: مسیر سردِ نخستین دور (بارگیری پرچم‌ها +
+        // فهرست صندوقچه) روی ماشین‌های کند از ۱۲۰ms کندتر است؛ معیار همان است
+        // (خودکار واقعاً بنویسد)، فقط منتظرِ «تا وقتی بنویسد» می‌مانیم.
+        Future<bool> waitUntil(
+          bool Function() cond, {
+          required Duration timeout,
+        }) async {
+          final dl = DateTime.now().add(timeout);
+          while (!cond()) {
+            if (DateTime.now().isAfter(dl)) return false;
+            await Future<void>.delayed(const Duration(milliseconds: 20));
+          }
+          return true;
+        }
+
         bucket.putText('payesh/a.json', 'A');
         eng.start(
           interval: const Duration(milliseconds: 40),
           firstAfter: const Duration(milliseconds: 5),
         );
         eng.start(); // دوباره بی‌اثر
-        await Future<void>.delayed(const Duration(milliseconds: 120));
-        expect(diskArchive()!.snapshot.count, 1);
+        final ok1 = await waitUntil(
+          () => diskArchive()?.snapshot.count == 1,
+          timeout: const Duration(seconds: 5),
+        );
+        expect(ok1, isTrue, reason: 'دور خودکار نخست تا ۵ ثانیه اجرا نشد');
         await eng.setAuto(false);
         bucket.putText('payesh/b.json', 'B');
         clock = clock.add(const Duration(minutes: 1));
-        await Future<void>.delayed(const Duration(milliseconds: 120));
+        await Future<void>.delayed(const Duration(milliseconds: 300));
         expect(diskArchive()!.snapshot.count, 1);
       },
     );

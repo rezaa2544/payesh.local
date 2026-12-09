@@ -1,0 +1,10 @@
+شاهد: شکست‌های محیطیِ پیش‌موجود suite اپ (غیرمرتبط با PR)
+HEAD پروب: e9a7e0bfcb50a3ed6392f0ab90f85295aee3befa — base: 1a0cb719409b6d085d1fe797b9c359f09cf47512
+۱) git diff --name-only base..HEAD -- apps/payesh/app apps/payesh/packages ⇒ خالی (app/packages در PR دست‌نخورده)
+۲) اجرای سه فایل آزمون شکسته روی درختِ base (worktree موقت، پس از آزمون حذف شد):
+   فرمان: flutter test test/fields_184_test.dart test/home_165_golden_test.dart test/pulse_170_golden_test.dart
+   exit=1 — شکست‌ها: F184-01، F184-03 NEG، golden home_165_dark، home_165_light،
+   cloud_165_offline_dark، cloud_165_dark، pulse_170_wide، pulse_170_phone
+   (دقیقاً همان ۸ شکست روی HEAD — پس پیش‌موجودِ محیطی‌اند: رندر فونت/چیدمان این ماشین)
+نکته: اجرای سرتاسری app با coverage روی HEAD: exit=1 فقط با همین ۸؛ +391 -8.
+نتیجه: هیچ رگرسیونی از این PR در suite اپ نیست؛ شکست‌ها NOT RUN/PASSED ادعا نمی‌شوند.

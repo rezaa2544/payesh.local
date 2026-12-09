@@ -1,0 +1,64 @@
+base_sha=d750190e099c4aa12fee2d0252e5c78d45b81df5
+=== §۳ دستور نهایی مالک — ریشه‌یابی و رفع شکست‌های پنل مالک (تولید: 2026-12-09) ===
+قرارداد base_sha (همان گیت P7_repo_map): کامیتِ شاخهٔ fix/harness-final-p0ae که وضعیت کدِ توصیف‌شده در این پرونده همان است؛ آزمون‌ها روی درختِ کارِ همین کامیت اجرا شدند (پس از کامیت d750190e، پیش از 59712b9c).
+ابزار: flutter-sdk در C:\Users\R.M\Documents\deepseek\flutter-sdk\flutter\bin، PUB_CACHE=C:\Users\R.M\Documents\deepseek\pub-cache
+هیچ موردی «PASSED» اعلام نشده مگر با فرمان + کد خروج + آخرین خط خام.
+
+── خلاصه ──
+پیش از این نشست: کل آزمون‌های owner = FAIL (۵ تا ۶ شکست، از پیش موجود).
+پس از ریشه‌یابی و رفع: کل آزمون‌های owner = PASS (۴۰۱ سبز + ۳ skip، صفر شکست).
+تحلیل ایستا: dart analyze روی apps\payesh = «No issues found!».
+
+۱) backup_test — «بازیابی یک‌کلیکی…» (انتظار: contains 'پیدا نشد' — Actual: <null>) — ریشه:
+   مسابقهٔ حذفِ پشتیبانِ دیسکی با خواندنِ بازخوانیِ هم‌زمان (refresh بدون ردیابی Future) +
+   بی‌تحملیِ حذف ویندوز نسبت به قفلِ گذرای فایل (sharing violation، errno 32)؛ در نتیجه حذف
+   ناموفق می‌ماند و بازیابیِ بعدی از نسخهٔ زندهٔ محلی با error:null «موفق» جلوه می‌کرد.
+   رفع (محصولی):
+   - lib/src/backup/backup_engine.dart: ردیابی _refreshFut و انتظارِ آن در `idle` تا
+     deleteBackup پیش از خواندنِ نیمه‌کارهٔ فایل صبر کند.
+   - lib/src/backup/backup_store.dart: DirBackupTarget.delete با تحملِ گذرای
+     PathAccessException (۴ تلاش با فاصلهٔ ۶۰ms) و فقط در بن‌بست خطا.
+   شاهد: flutter test test/backup_test.dart (workdir: apps\payesh\owner) → exit=0 |
+   «00:26 +20: All tests passed!»
+
+۲) local_mode_test — انتظارِ DevFileSecureStore — Actual: DpapiSecureStore — ریشه:
+   آزمونِ «آگاه-نبودن از سکو»: روی ویندوز فروشگاه امنِ درست DPAPI است؛ فایل توسلی فقط
+   شاخهٔ ماشین‌های بدون سکوست. انتظارِ آزمون به سکوی درست حساس شد (ویندوز ⇒ DPAPI،
+   اندروید ⇒ Channel، غیر آن ⇒ DevFile) — معیار تضعیف نشد، دقیق‌تر شد.
+   شاهد: flutter test test/local_mode_test.dart → exit=0 | «00:40 +29: All tests passed!»
+
+۳) owner_update_test — ناهمخوانی فهرست فرمان launch — ریشه:
+   محصول PowerShell را با مسیرِ کاملِ سیستمی (%SystemRoot%\System32\WindowsPowerShell\v1.0\powershell.exe
+   با fallback به نام ساده) حل می‌کند — سخت‌سازیِ ضدِ دزدیدگی PATH برای اسکریپت به‌روزرسانی؛
+   انتظارِ آزمون به نام ساده چسبیده بود. آزمون به معناشناسی درست تغییر کرد:
+   ساختار cmd.exe /d /c start … + پایانِ مسیر با powershell.exe (نه رشتهٔ دقیق).
+   شاهد: flutter test test/owner_update_test.dart → exit=0 | «00:03 +22: All tests passed!»
+
+۴) resilience_test — «DNS جواب نمی‌دهد ⇒ آخرین IP سالم» — ریشه (محصولی):
+   fallback «IP به‌یادمانده» فقط روی SocketException کار می‌کرد؛ روی این ماشین شکستِ DNS
+   با HttpException («Connection closed before full header») ظاهر می‌شود و مسیر نجات
+   فعال نمی‌شد — ناسازگار با قراردادِ خودِ محصول (isReachabilityError هر دو را
+   «نرسیدن به آدرس» می‌داند). رفع (محصولی): lib/src/local/s3_client.dart —
+   catch جداگانهٔ HttpException با همان مسیرِ IP به‌یادمانده (فقط وقتی IP هست)؛
+   آزمون هم به خانوادهٔ قرارداد (Socket/Http/Timeout) همسو شد.
+   شاهد: flutter test test/resilience_test.dart → exit=0 | «00:03 +20 ~1: All tests passed!»
+
+۵) resilience_test — openssl — ریشه: Process.run وقتی openssl در PATH نباشد پرتاب می‌کند
+   (نه exitCode غیرصفر) و skip فعال نمی‌شد. رفع: گرفتنِ ProcessException و
+   markTestSkipped با دلیلِ صریح («openssl در دسترس نیست») — همسو با الگوی trust_test.
+   شاهد: همان فرمان بالا — «~1» = همان skip با دلیل.
+
+۶) آزمونِ زمان‌بندی backup («start فقط وقتی کلید خودکار روشن است») — از پیش موجود و
+   وابسته به ماشین: روی کدِ دست‌نخوردهٔ HEAD هم ×۲ شکست خورد (مسیرِ سردِ نخستین دور در
+   پنجرهٔ ثابت ۱۲۰ms تمام نمی‌شود). اثباتِ سلامتِ موتور: run() مستقیم ⇒ created=true،
+   count=1؛ مسیرِ خودکارِ گرم‌شده هم در همان پنجره فایل را ساخت. رفعِ آزمون:
+   انتظارِ شرطی (تا ۵ ثانیه) به‌جای خوابِ ثابت — معیار همان است («خودکار واقعاً بنویسد»).
+
+── شاهد نهایی (اجرای کامل) ──
+فرمان: flutter test test (workdir: apps\payesh\owner) → exit=0 | «02:36 +401 ~3: All tests passed!»
+فرمان: dart analyze (workdir: apps\payesh) → exit=0 | «No issues found!»
+
+── پوشش NOT RUN ──
+- سطرهای openssl-محور (trust_test و TLS of resilience) روی این ماشین به‌جای FAIL با
+  skipِ دارای دلیل گزارش می‌شوند — openssl در PATH این ماشین نصب نیست (وابسته به محیط).
+- نصب واقعی بسته (دستگاه) در دامنهٔ این بخش نبود (کلکتور انتشار آن را NOT RUN گزارش می‌کند).

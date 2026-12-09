@@ -317,9 +317,18 @@ void main() {
       final t = IoS3Transport(timeout: const Duration(seconds: 5));
       final url = Uri.parse('http://payesh-db.invalid:$port/');
       try {
+        /* روی برخی ماشین‌ها (DNS محلی/پروکسی) قطعِ جست‌وجوی نام به‌جای
+           SocketException با HttpException ظاهر می‌شود — قراردادِ خودِ
+           محصول (isReachabilityError) هر دو را «نرسیدن به آدرس» می‌داند. */
         await expectLater(
           t.send('GET', url, const {}),
-          throwsA(isA<SocketException>()),
+          throwsA(
+            anyOf(
+              isA<SocketException>(),
+              isA<HttpException>(),
+              isA<TimeoutException>(),
+            ),
+          ),
         );
         IoS3Transport.rememberAddress(
           'payesh-db.invalid',
@@ -338,13 +347,18 @@ void main() {
       () async {
         final dir = Directory.systemTemp.createTempSync('owner-tls-');
         try {
-          final gen = await Process.run('openssl', [
-            'req', '-x509', '-newkey', 'rsa:2048', '-nodes', '-days', '1', //
-            '-subj', '/CN=payesh-db.test',
-            '-addext', 'subjectAltName=DNS:payesh-db.test',
-            '-keyout', '${dir.path}/k.pem', '-out', '${dir.path}/c.pem',
-          ]);
-          if (gen.exitCode != 0) {
+          final gen = await Process.run(
+            'openssl',
+            [
+              'req', '-x509', '-newkey', 'rsa:2048', '-nodes', '-days', '1', //
+              '-subj', '/CN=payesh-db.test',
+              '-addext', 'subjectAltName=DNS:payesh-db.test',
+              '-keyout', '${dir.path}/k.pem', '-out', '${dir.path}/c.pem',
+            ],
+            stdoutEncoding: utf8,
+            stderrEncoding: utf8,
+          ).then<Object?>((p) => p, onError: (Object e) => e);
+          if (gen is! ProcessResult || gen.exitCode != 0) {
             markTestSkipped('openssl در دسترس نیست');
             return;
           }

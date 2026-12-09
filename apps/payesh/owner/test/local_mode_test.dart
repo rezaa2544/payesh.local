@@ -496,7 +496,16 @@ void main() {
       expect(await s.read('owner.local.account'), 'abc');
       await s.delete('owner.local.account');
       expect(await s.read('owner.local.account'), isNull);
-      expect(platformSecureStore(), isA<DevFileSecureStore>());
+      /* انتظارِ آگاه از سکو: روی ویندوز فروشگاه امنِ درست DPAPI است
+         (فقط ماشین‌های بدون سکو به فایل توسلی می‌رسند) — این آزمون هر
+         دو شاخه را می‌پوشاند، نه فقط شاخهٔ ماشین توسعه. */
+      if (Platform.isWindows) {
+        expect(platformSecureStore(), isA<DpapiSecureStore>());
+      } else if (Platform.isAndroid) {
+        expect(platformSecureStore(), isA<ChannelSecureStore>());
+      } else {
+        expect(platformSecureStore(), isA<DevFileSecureStore>());
+      }
     });
   });
 

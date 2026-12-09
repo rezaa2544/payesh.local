@@ -34,6 +34,8 @@ s3mem.put = async (c, key, text, opts) => {
   puts.push(key); objs.set(key, text); etags.set(key, etag); return { key, etag, status: 200 };
 };
 s3mem.get = async (c, key) => { if (!objs.has(key)) { const e = new Error('NoSuchKey'); e.status = 404; throw e; } return objs.get(key); };
+/* P0-C: خواندن بایت‌به‌بیت در فیک — وگرنه مسیر واقعی fetch می‌رود */
+s3mem.getRaw = async (c, key) => { if (!objs.has(key)) { const e = new Error('NoSuchKey'); e.status = 404; throw e; } const bytes = Buffer.from(String(objs.get(key)), 'utf8'); return { bytes: new Uint8Array(bytes), text: bytes.toString('utf8'), etag: etags.get(key) || null, status: 200 }; };
 s3mem.getWithMeta = async (c, key) => { if (!objs.has(key)) { const e = new Error('NoSuchKey'); e.status = 404; throw e; } return { text: objs.get(key), etag: etags.get(key) || null, status: 200 }; };
 s3mem.remove = async (c, key) => { objs.delete(key); etags.delete(key); return { key }; };
 s3mem.ensureBucket = async () => cfg;

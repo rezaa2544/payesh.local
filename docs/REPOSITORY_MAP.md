@@ -60,6 +60,7 @@
 | PR‑5 لینک‌های README | ۱۰۰ | #166 → `3696837` | [owner-panel-pr5-100-readme.txt](cloud/reports/evidence/owner-panel-pr5-100-readme.txt) | Done |
 | PR‑6 نقشه/ROADMAP/Ground Truth | ۱۰۱ | #167 → `4821842` | [owner-panel-pr6-101-map.txt](cloud/reports/evidence/owner-panel-pr6-101-map.txt) | Done |
 | گیت بازبینی پنل مالک و بازیابی (§۳ دستور ۲۰۲۶-۱۲-۰۸) | — | `fix/p0-pilot-five` → `129ae0f7` | [owner-panel-p0-verify.txt](cloud/reports/evidence/owner-panel-p0-verify.txt) | Done (گیت بازیابی PASS؛ کل مجموعه owner ۵ شکست قطعی محیطی موجود) |
+| ریشه‌یابی و رفع ۵ شکست پنل مالک (§۳ دستور نهایی ۲۰۲۶-۱۲-۰۹) | — | `fix/harness-final-p0ae` → `d750190e` | [owner-panel-final-directive.txt](cloud/reports/evidence/owner-panel-final-directive.txt) | Done (کل مجموعه owner +401 ~3 سبز؛ dart analyze پاک) |
 | آزمون محلی loopback (`local-up`) | ۱۰۲ | #182 | `docs/cloud/102-owner-local-up.md` (در همان PR) | در صف ادغام |
 
 ## ۴. Ground Truth — پنل مالک (فقط آنچه شاهد دارد)

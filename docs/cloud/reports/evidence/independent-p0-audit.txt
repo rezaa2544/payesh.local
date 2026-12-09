@@ -1,0 +1,27 @@
+شاهد پروب مستقل P0 — HEAD: dd01780d3b8f849ec7b8fd40ffd872a45093550b
+فرمان: node --experimental-sqlite --disable-warning=ExperimentalWarning tests/independent-p0-audit.cjs  (سه اجرا)
+
+== اجرا 1 — exit=0
+ok   IND-1 (P0-A): دو پردازهٔ واقعی روی HTTP واقعی — دقیقاً یک برندهٔ fenced
+ok   IND-2 (P0-B): آشتی سرتاسری با HTTP واقعی — نشانِ سرور دیگر، اثر این‌جا
+ok   IND-3 (P0-C): بایت نامعتبر UTF-8 از HTTP واقعی ⇒ قرنطینهٔ بیت‌به‌بیت
+     native-continuous: payesh-native.apk (33501576 بایت) hash مستقل MATCH
+     owner-continuous: payesh-owner.apk (28407833 بایت) hash مستقل MATCH
+ok   IND-4 (P0-E): راستی‌آزمایی مستقلِ کانال زنده — بدون کدِ کلکتور
+INDP0-AUDIT total=4 fail=0
+== اجرا 2 — exit=0
+ok   IND-1 (P0-A): دو پردازهٔ واقعی روی HTTP واقعی — دقیقاً یک برندهٔ fenced
+ok   IND-2 (P0-B): آشتی سرتاسری با HTTP واقعی — نشانِ سرور دیگر، اثر این‌جا
+ok   IND-3 (P0-C): بایت نامعتبر UTF-8 از HTTP واقعی ⇒ قرنطینهٔ بیت‌به‌بیت
+     native-continuous: payesh-native.apk (33501576 بایت) hash مستقل MATCH
+     owner-continuous: payesh-owner.apk (28407833 بایت) hash مستقل MATCH
+ok   IND-4 (P0-E): راستی‌آزمایی مستقلِ کانال زنده — بدون کدِ کلکتور
+INDP0-AUDIT total=4 fail=0
+== اجرا 3 — exit=0
+ok   IND-1 (P0-A): دو پردازهٔ واقعی روی HTTP واقعی — دقیقاً یک برندهٔ fenced
+ok   IND-2 (P0-B): آشتی سرتاسری با HTTP واقعی — نشانِ سرور دیگر، اثر این‌جا
+ok   IND-3 (P0-C): بایت نامعتبر UTF-8 از HTTP واقعی ⇒ قرنطینهٔ بیت‌به‌بیت
+     native-continuous: payesh-native.apk (33501576 بایت) hash مستقل MATCH
+     owner-continuous: payesh-owner.apk (28407833 بایت) hash مستقل MATCH
+ok   IND-4 (P0-E): راستی‌آزمایی مستقلِ کانال زنده — بدون کدِ کلکتور
+INDP0-AUDIT total=4 fail=0

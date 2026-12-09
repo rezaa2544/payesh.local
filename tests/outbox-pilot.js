@@ -62,6 +62,14 @@ s3mem.get = async (c, key) => {
   if (!objs.has(key)) { const e = new Error('NoSuchKey'); e.status = 404; throw e; }
   return objs.get(key);
 };
+/* P0-C: خواندن بایت‌به‌بیت — فیک هم باید بدهد وگرنه مسیر واقعی fetch می‌رود */
+s3mem.getRaw = async (c, key) => {
+  reqs.push({ m: 'GET-RAW', k: key });
+  if (getGate) await getGate(key);
+  if (!objs.has(key)) { const e = new Error('NoSuchKey'); e.status = 404; throw e; }
+  const bytes = Buffer.from(String(objs.get(key)), 'utf8');
+  return { bytes: new Uint8Array(bytes), text: bytes.toString('utf8'), etag: etags.get(key) || null, status: 200 };
+};
 s3mem.getWithMeta = async (c, key) => {
   reqs.push({ m: 'GET', k: key });
   if (getGate) await getGate(key);
@@ -261,10 +269,13 @@ const clearBucket = () => { for (const k of [...pendingKeys(), ...quarantine()])
     clearBucket();
     await outbox.mirror(A, actor, flat(items(2, 'l3')), { device_id: 'dev-1' });
     // اجاره از دور قبل مال همین سرور است (وضعیت پایدارِ ردیف ۱۹۸)
+    // P0-A (قرارداد نو): اجارهٔ reuse فقط با نشانِ صریح fenced:true — و
+    // etag در فیک (چون objs.set مستقیم است، etags را جدا ست می‌کنیم)
     objs.set('payesh/outbox/leader.json', JSON.stringify({
       v: 1, server_id: leader.serverIdOf(A), acquired_at: Date.now() - 30_000,
-      heartbeat_at: Date.now() - 30_000, ttl_ms: 600000,
+      heartbeat_at: Date.now() - 30_000, ttl_ms: 600000, fenced: true,
     }));
+    etags.set('payesh/outbox/leader.json', 'eL3');
     let stolen = false;
     let heldGets = 0;
     getGate = async (key) => {

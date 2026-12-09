@@ -182,7 +182,7 @@
     const native = nativeBridge();
     if (native) {
       const r = await nativeRequest(method, signed.url, signed.headers, body);
-      if (r.status >= 200 && r.status < 300) return { status: r.status, text: r.text };
+      if (r.status >= 200 && r.status < 300) return { status: r.status, text: r.text, bytes: opts.binary ? null : undefined };
       const err = new Error(hint(r.status, r.text));
       err.kind = 'http'; err.status = r.status; err.detail = r.text.slice(0, 300);
       throw err;
@@ -195,6 +195,7 @@
     for (let attempt = 0; attempt < 2; attempt++) {
       let res = null;
       let text = null;
+      let bytes = undefined;
       try {
         res = await doFetch(signed.url, {
           method,
@@ -203,7 +204,15 @@
           mode: 'cors',
           signal: typeof AbortSignal !== 'undefined' && AbortSignal.timeout ? AbortSignal.timeout(30000) : undefined,
         });
-        text = await res.text();
+        if (opts.binary) {
+          /* خواندن بایت‌به‌بایت — برای قرنطینهٔ خام (P0-C): متن‌گشایی UTF-8
+             بایت‌های نامعتبر را خراب می‌کند؛ بایت باید پیش از هر تفسیر حفظ شود. */
+          const ab = await res.arrayBuffer();
+          bytes = new Uint8Array(ab);
+          text = new TextDecoder('utf-8', { fatal: false }).decode(bytes);
+        } else {
+          text = await res.text();
+        }
       } catch (e) {
         lastErr = e; res = null;
         if (attempt === 0 && typeof setTimeout === 'function') await new Promise(r => setTimeout(r, 700));
@@ -219,7 +228,7 @@
         err.kind = 'http'; err.status = res.status; err.detail = String(text).slice(0, 300);
         throw err;
       }
-      return { status: res.status, text, etag: res.headers && typeof res.headers.get === 'function' ? res.headers.get('etag') : null };
+      return { status: res.status, text, bytes, etag: res.headers && typeof res.headers.get === 'function' ? res.headers.get('etag') : null };
     }
     {
       const err = new Error('به صندوقچه نرسیدیم — آدرس/اینترنت/CORS را بررسی کنید');
@@ -287,6 +296,12 @@
     return { text: r.text, etag: r.etag || null, status: r.status };
   };
   const get = async (cfg, key) => (await call(cfg, { method: 'GET', key })).text;
+  /* خواندن بایت‌به‌بایت (P0-C): بایت‌های خام پیش از هر تفسیر متنی — برای
+     قرنطینهٔ پاکت خراب؛ در مسیر پل بومی bytes=null (تخریب مستندشده). */
+  const getRaw = async (cfg, key) => {
+    const r = await call(cfg, { method: 'GET', key, binary: true });
+    return { bytes: r.bytes || null, text: r.text, etag: r.etag || null, status: r.status };
+  };
   const remove = async (cfg, key) => { await call(cfg, { method: 'DELETE', key }); return { key }; };
 
   /* ── CORS صندوقچه ─────────────────────────────────────────────── */
@@ -397,5 +412,5 @@
     return out;
   }
 
-  return { DEFAULTS, setFetch, normalize, smartParse, regionOf, buildRequest, call, list, listBuckets, put, get, getWithMeta, remove, setCors, getCors, corsProbe, nativeBridge, PHONE_ORIGIN, test, presign };
+  return { DEFAULTS, setFetch, normalize, smartParse, regionOf, buildRequest, call, list, listBuckets, put, get, getWithMeta, getRaw, remove, setCors, getCors, corsProbe, nativeBridge, PHONE_ORIGIN, test, presign };
 });
