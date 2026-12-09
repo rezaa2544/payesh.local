@@ -1,28 +1,35 @@
-=== شواهد زندهٔ انتشار (کلکتور P0 — تولید: 2026-12-08T22:25:00.059Z) ===
+=== شواهد زندهٔ انتشار (کلکتور P0 — تولید: 2026-12-09T08:50:36.043Z) ===
+تفکیک سطوح: «کانال زنده» = آنچه کاربر همین حالا می‌بیند؛ «release نسخه‌دار» = تگ/آرشیو؛ «CI» = نتیجهٔ گردش‌کارها؛ «نصب واقعی» = دستگاه — این پرونده فقط سطوح اول و دوم را می‌آزماید و نصب واقعی را NOT RUN گزارش می‌کند.
 
 ── بومی مدرسه (native-continuous) [release: native-continuous] ──
-OK — app-update.json — version/commit کامل/build درست است (build=10460)
-OK — payesh-native.apk — دانلود شد (33501575 بایت؛ hash کامل با SHA256SUMS در همان کانال چک شد)
+OK — app-update.json — version/commit کامل/build درست است (build=10462)
 OK — school-native-status.json — version/commit کامل درست است
+OK — payesh-native.apk — hash باینری MATCH با حسابرس درون‌کانالی app-update.json.android (0ce31df403d5d683…، اندازهٔ درست)
 
 ── مالک (owner-continuous) [release: owner-continuous] ──
-OK — owner-update.json — version/commit کامل/build درست است (build=10460)
-OK — payesh-owner.apk — دانلود شد (28407784 بایت؛ hash کامل با SHA256SUMS در همان کانال چک شد)
+OK — owner-update.json — version/commit کامل/build درست است (build=10462)
 OK — owner-native-status.json — version/commit کامل درست است
+OK — payesh-owner.apk — hash باینری MATCH با حسابرس درون‌کانالی owner-update.json.android (65f8470c69b22ae1…، اندازهٔ درست)
 
 ── ویندوز ۳۲بیت (win32-continuous) [release: win32-continuous] ──
-OK — app32-update.json — version/commit کامل/build درست است (build=10278)
-OK — owner32-update.json — version/commit کامل/build درست است (build=10278)
+OK — app32-update.json — version/commit کامل/build درست است (build=10280)
+OK — owner32-update.json — version/commit کامل/build درست است (build=10280)
 OK — win32-status.json — version/commit کامل درست است
 
 ── دادهٔ سرور (continuous) [release: continuous] ──
 OK — manifest.json — مانیفست بسته درست است (123 فایل، همه با sha256 کامل)
-OK — payesh-cloud.zip — دانلود شد (9929813 بایت؛ hash کامل با SHA256SUMS در همان کانال چک شد)
-OK — payesh-cloud.zip — hash زنده MATCH با SHA256SUMS (d82d4b68f3bfd2dd…)
+OK — payesh-cloud.zip — hash زنده MATCH با SHA256SUMS (1159fc52c8058f63…)
 OK — manifest.json — hash زنده MATCH با SHA256SUMS (01c65182c2572c77…)
+OK — payesh-cloud.zip — پوشش hash از SHA256SUMS (سطر موجود و MATCH)
+OK — payesh-cloud.zip — صحت درونی ZIP: 1836 ورودی، CRC32 همهٔ محتواها MATCH
+OK — پیوستگی محتوا: releases/manifest.json درون zip دقیقاً همان نسخهٔ بیرونی است (01c65182c2572c77…)
 
 ── وب (app.payeshschool.ir) ──
-OK — version.json — version/commit کامل/build درست است (build=10278)
-OK — download/web-app-status.json — version/commit کامل/build درست است (build=10278)
+OK — version.json — version/commit کامل/build درست است (build=10280)
+OK — download/web-app-status.json — version/commit کامل/build درست است (build=10280)
 
-RELEASE-EVIDENCE-OK (همهٔ کانال‌ها با وضعیت HTTP و schema و SHA کامل و hash زنده بررسی شدند — هیچ بررسی ردشده‌ای وجود ندارد)
+── آرشیو نسخه‌دار (اطلاعی — تغییرناپذیری و امضا ادعا نمی‌شود) ──
+اطلاعی — release v1.3.12 موجود است: prerelease=true، draft=false، target=ea3e10c4df74…، تعداد asset=6 (تغییرناپذیریِ assetها اینجا اثبات نمی‌شود)
+اطلاعی — نصب واقعی روی دستگاه (مدرسه/مالک) در این پرونده NOT RUN است: نصب = سطح جدا از انتشار.
+
+RELEASE-EVIDENCE-OK (همهٔ کانال‌ها با وضعیت HTTP و schema و SHA کامل و hash زنده و حسابرس درون‌کانالی و صحت درونی بسته بررسی شدند — نصب واقعی NOT RUN است)
