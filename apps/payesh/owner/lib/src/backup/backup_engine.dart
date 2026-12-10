@@ -270,7 +270,14 @@ class OwnerBackupEngine extends ChangeNotifier {
   Future<void> _auto() async {
     if (_disposed) return;
     await _load();
-    if (autoOn) await run();
+    if (!autoOn) return;
+    /* قطعی‌سازی گیت زمان‌بندی (flake آزمون ردیف ۱۷۷ روی رانر کند CI):
+       تیکی که با دورِ درجریان هم‌پوشان می‌شود «رد» می‌شود نه صف — دورِ
+       درجریان همین بازه را پوشش داده و دورِ صف‌شده ممکن است پس از
+       خاموش‌شدن کلید یا تغییر صندوقچه اجرا شود (رفتار نامعین).
+       به‌طور طبیعی فاصلهٔ خودکار ۱۵ دقیقه است و هم‌پوشانی رخ نمی‌دهد. */
+    if (_inflight != null) return;
+    await run();
   }
 
   Future<S3Settings?> _s3() async {
