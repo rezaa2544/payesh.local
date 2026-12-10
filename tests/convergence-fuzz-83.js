@@ -95,13 +95,13 @@ function makeOracle() {
     if (o.type === 'del') {
       if (!live) return 'rejected';
       if (o.base_version != null && o.base_version !== r.version) {
-        conflicts.push({ collection: o.collection, record_id: o.id, local: {} });
+        conflicts.push({ collection: o.collection, record_id: o.id, local: {}, serverVersion: r.version });
         return 'conflict';
       }
       r.deleted = true; r.version++; seen.add(o.uid); return 'deleted';
     }
     if (!live) {
-      if (o.base_version > 0) { conflicts.push({ collection: o.collection, record_id: o.id, local: o.data }); return 'conflict'; }
+      if (o.base_version > 0) { conflicts.push({ collection: o.collection, record_id: o.id, local: o.data, serverVersion: r ? r.version : null }); return 'conflict'; }
       if (r) return 'rejected';    /* id of a tombstone: insert hits the primary key */
       rows.set(k, { doc: Object.assign({}, o.data, { id: o.id }), version: 1, deleted: false });
       seen.add(o.uid); return 'applied';
@@ -112,15 +112,28 @@ function makeOracle() {
     const changed = Object.keys(o.data).filter(f => !META.has(f) && !same(r.doc[f], o.data[f]));
     if (!changed.length) { seen.add(o.uid); return 'noop'; }
     if (changed.some(f => specClass(o.collection, f) === 'manual')) {
-      conflicts.push({ collection: o.collection, record_id: o.id, local: o.data }); return 'conflict';
+      conflicts.push({ collection: o.collection, record_id: o.id, local: o.data, serverVersion: r.version }); return 'conflict';
     }
     for (const f of changed) r.doc[f] = o.data[f];
     r.version++; seen.add(o.uid); return 'merged';
   }
   function batch(idemKey, ops) {
-    if (idem.has(idemKey)) return { replayed: true, outcomes: idem.get(idemKey) };
+    /* قرارداد رسید v2 سرور (sync.push): رسیدِ کلید فقط تا وقتی «current» است
+       بازپخش می‌شود — هیچ تعارضِ ثبت‌شده در رسید نباید نسخهٔ ردیف سرورش را
+       عوض کرده باشد (حل تعارض با «local» نسخه را می‌بندد ⇒ رسید کهنه ⇒
+       پردازشِ دوباره؛ تصمیم «server» نسخه را ثابت نگه می‌دارد ⇒ رسید زنده
+       می‌ماند). مدلِ قبلی اوراکل «بازپخشِ همیشگی» بود که با این قرارداد
+       تضمین‌شده (سند بالای sync.push) واگرایی می‌ساخت — سه شکست FZ-01/03/08.
+       اوراکل اکنون همین current-بودن را مدل می‌کند (دقیق‌تر، نه ضعیف‌تر). */
+    const rec = idem.get(idemKey);
+    const current = rec && rec.conflictRefs.every(c => {
+      const r = rows.get(key(c.collection, c.record_id));
+      return r && r.version === c.serverVersion;
+    });
+    if (current) return { replayed: true, outcomes: rec.outcomes };
+    const from = conflicts.length;
     const outcomes = ops.map(op);
-    idem.set(idemKey, outcomes);
+    idem.set(idemKey, { outcomes, conflictRefs: conflicts.slice(from) });
     return { replayed: false, outcomes };
   }
   function resolve(i, decision) {
