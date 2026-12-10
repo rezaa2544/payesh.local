@@ -1,50 +1,44 @@
 # HANDOVER — نقطهٔ شروع نشست بعدی
 
 > این فایل **در جای خود بازنویسی می‌شود** و فقط «آنچه الان درست است» را می‌گوید؛ تاریخچهٔ انتشارها پایین، با برچسبِ «تاریخچه»، جدا از وضعیت تأییدشدهٔ امروز نگه داشته شده است.
-> زمان نگارش: ۲۰۲۶-۱۲-۰۹ (نشست «رفع نواقص و تکمیل بازبینی PR #250») · وضعیتِ زیر با شاهدِ همان روز است.
+> زمان نگارش: ۲۰۲۶-۱۲-۰۹ (نشست «انتشار ۱.۳.۱۳ برای همهٔ پلتفرم‌ها») · وضعیتِ زیر با شاهدِ همان روز است.
 
 ## الان کجاست (وضعیت تأییدشده)
-- **دستور «رفع نواقص PR #250» اجرا شد؛ CI روی HEAD نهایی کامل سبز است — merge/انتشار فقط با تصمیم صریح مالک.** شاخهٔ `fix/harness-final-p0ae` (پایه = main `1a0cb719`)، HEAD = `d600eb38` — **PR #250** (OPEN، merge‌نشده): https://github.com/rezaa2544/payesh.local/pull/250 — همهٔ ۲۳ چک CI سبز/پرش (DevOps/node و Flutter ردیف ۶۹ که قرمز بودند سبز شدند؛ منتشرکننده‌ها SKIPPED = درست).
-- **دو شکست قطعی CI رفع شد:** (۱) `DevOps/node` — قرارداد گیت P7_repo_map: خط نخست شاهدِ `owner-panel-final-directive.txt` حالا `base_sha=d750190e…` است (کامیتِ وضعیتِ توصیف‌شده) + پیوند در `docs/REPOSITORY_MAP.md` ⇒ packaging.test.js سبز (rules=9 mutations=39)؛ (۲) `Flutter/row-69` — `dart format` سه فایل را اصلاح کرد (فرمت‌خروجی 0 changed، exit=0)؛ تحلیل دقیق CI (app/owner/packages/tool با --fatal-infos) همه «No issues found!»؛ owner با پوشش +401 ~3 سبز.
-- **بازبینی مستقل واقعی (مدل دوم، فقط‌خواندنی) این بار انجام شد** — روی diff هسته (leader/outbox/s3mini/collector بین base و HEAD): **هیچ یافتهٔ P0**؛ ۳ یافتهٔ P1 + ۵ P2 + ۶ نوت. رفع ریشه‌ای با بازتولید آزمونی:
-  - P1-1 شکستِ آشتیِ تغییر رمز که بی‌سروصدا بلعیده و پاکت آزاد می‌شد ⇒ اکنون reconcile_failed + ok:false + حفظ پاکت (IND-5: دور بعد با تراکنش سالم اعمال می‌شود).
-  - P1-2 حلقهٔ آشتیِ همیشه‌ناموفق که هر دور ردیف تعارض تازه می‌ساخت و صف را قحطی می‌کرد ⇒ سقف تلاش ۳ دور با شمارندهٔ پایدار؛ پس از آن reconcile_exhausted + ok:false بدون push جدید (IND-6: ۵ دور ⇒ دقیقاً ۳ ردیف، نه بی‌کران). سعی اول با dedupe در sync.js بود که اوراکل fuzz-83 را قرمز کرد — **sync.js به وضعیت HEAD بازگشت** و فاز با بازگشت هم قرمز بود ⇒ شکست fuzz پیش‌موجودِ محیطی است (روی base هم همان ۳ شکست: FZ-01/03/08 — شاهد `fuzz83-prefailure.txt`)؛ قرارداد اوراکل دست‌نخورده ماند.
-  - P1-3 پوشش کلکتور: win32-continuous حالا SHA256SUMS + هر چهار باینری (۲ setup.exe + ۲ zip) را ممیزی می‌کند؛ کانال school-server-continuous اضافه شد (NEG-20). **یافتهٔ صادقانهٔ زنده:** sums فعلی win32-continuous سطر `win32-status.json` را ندارد ⇒ اجرای زندهٔ بعدیِ کلکتور روی همین نقطه FAIL می‌دهد تا مالک بازنشر کند (FAIL درست است، نه نقص ابزار).
-  - P2: ورودی هم‌نام تکراری zip = FAIL (NEG-21) · برابری بایت دو دانلود همان asset = بستن TOCTOU (NEG-22) · مقایسهٔ hash/اندازهٔ files[] مانیفست با بایت واقعی zip (NEG-23) · نوشتن اجاره همیشه با شرط در دسترس (بستن پنجرهٔ دو-رهبر در خطای گذرای پروب) · کلید کش توانایی با prefix · نسل پروب.
-- **پروب مستقل نو** (`tests/independent-p0-audit.cjs`، ۶ بررسی) — بیرون از آزمون‌های خود PR، با صندوقچهٔ HTTP واقعی (نه s3mem جعلی): IND-1 رقابت دو پردازهٔ واقعی (دقیقاً یک برندهٔ fenced) · IND-2 آشتی سرتاسری · IND-3 قرنطینهٔ بیت‌به‌بیت از HTTP واقعی · IND-4 hash خودکامهٔ APKهای زنده (MATCH هر دو) · IND-5/6 بازتولید و اثباتِ رفع دو P1. شاهد سه اجرا: `independent-p0-audit.txt`.
-- **رگرسیون Node روی HEAD نهایی:** run.js = ۲۰۸/۷ (همان ۷ محیطی) + پریب ۴۶/۴۶ + منفیِ کلکتور ۲۳/۲۳ + مستقل ۶/۶ + pilot ۱۶/۱۶ + 212 ۶/۶ + 198 ۵/۵ + 177 ۱۹/۱۹ + outbox-40 + 41 + PA230 ۳۴/۳۴ + PT227 ۲۹/۲۹ + packaging ۹/۳۹/۱۵. **suite اپ:** ۸ شکست (۶ گلدن + F184-01/03) با اجرای روی درخت base اثبات شد که پیش‌موجودِ محیطی‌اند (app/packages در PR دست‌نخورده — شاهد `app-suite-env-failures.txt`).
-- **بازسازی release (با دلیل فنی):** بار اول (۱.۳.۱۲ با محتوای رفع‌شدهٔ PR) و بار دوم پس از اصلاحات بازبینی — `build-release.mjs FORCE=1` ⇒ manifest/history = HEAD (۱۲۳ فایل) + دو آرشیو بازساخت (zip با tar — zip CLI نبود؛ inspectZip = ok، ۱۶۶۷ ورودی). آزمون «هش مانیفست = منبع» در run.js سبز شد.
-- **NOT RUN / BLOCKED (این نشست):** merge/انتشار/تگ (تصمیم مالک) · نصب واقعی دستگاه · CAS واقعی B2 (کلید اپ نیست) · بازنشر win32 sums (منتشرکردن ممنوع — اقدام مالک). شبکهٔ این ماشین دو خطای گذرا داد (قطع دانلود DLL و یک fetch گیت‌هاب) که با retry حل شد — در شواهد ثبت است.
-- **نوشن:** ردیف هارنس پس از پایان این نشست با واقعیت نهایی + لینک شواهد به‌روز شد (گزارش نهایی = پیام گزارش).
+- **۱.۳.۱۳ روی همهٔ پلتفرم‌ها منتشر و زنده راستی‌آزمایی شد — قانون انتشار برقرار است.** main = `040aa993` (ادغام PR #251 از `release/1.3.13`؛ خودِ مالک PR #250 را مرج کرده بود = `a4cc4d09`). زنجیرهٔ انتشار خودکار CI همه سبز: data-service-publish · native-client → school-native-publish · owner-native-publish · win32-edition → win32-publish · web-app-publish · downloads-page (آخرین اجرای هر کدام success؛ یک downloads-page تکراری با concurrency کنسل شد — طبیعی).
+- **وارسی زندهٔ مستقل (کلکتور P0، exit=0):** پنج کانال OK — native-continuous (app-update.json build=10473 + APK hash MATCH + school-native-status) · owner-continuous (build=10473 + APK hash MATCH + owner-native-status) · win32-continuous (**هر ۷ فایل hash MATCH با sums — پوشش win32-status.json اکنون برقرار = بستن زندهٔ P1-3**) · school-server-continuous (data-service + sums) · continuous (manifest ۱۲۳ فایله + cloud.zip + sums). شاهد: `release-1313-live.txt`.
+- **وب (Pages):** `version.json` = 1.3.13 با commit کامل `040aa993…` + `web-app-status.json` run=291 — همان نسخه و همان کامیت با بقیهٔ بسترها (بکرنگی ✓).
+- **نصب واقعی روی دستگاه مالک انجام شد** (اولین بار پس از ماه‌ها NOT RUN — با دستور صریح مالک): پشتیبان کامل ۴ پوشه با وارسی شمارش (مسیر برگشت: `.install-backup-1313` در Documents\deepseek) → ارتقای درجا بی‌صدای سه نصب‌کننده (exit=0 هر سه): اپ مدرسه 0.2.374→1.3.13 · پنل مالک 1.1.196→1.3.13 · سرویس داده 1.3.0→1.3.13 → هر دو اپ با پنجرهٔ واقعی اجرا و تمیز بسته شدند. شاهد: `install-1313-real.txt`.
+- **پروب CAS روی صندوقچهٔ واقعی B2 = BLOCKED (صادقانه):** کلیدهای محلی (`.payesh-arvan\keys.env`) پس از مهاجرت به B2 کهنه‌اند (Access Denied)؛ کلید اپلیکیشن فقط سمت سرور/پنل زنده است. ابزار آماده: `tests/real-cas-probe.cjs` (چرخهٔ ۶ گامی خودپاک‌ساز؛ با کلید واقعی بلافاصله اجرا می‌شود).
+- **رفع ریشه‌ای در خط‌لولهٔ انتشار (بازبینی مستقل مدل دوم: بدون P0/P1):** هر سه workflow انتشار (win32/school/owner) حالا SHA256SUMS را **پس از** نوشتن فایل status بازتولید می‌کنند ⇒ sums هر کانال همهٔ دارایی‌هایش را می‌پوشاند و بازخوانیِ `sha256sum -c` کامل است. سه P2 بهداشت ابزار هم بسته شد: پیش‌فرض کهنهٔ SHA/نسخهٔ کلکتور حذف (SHA صریح الزامی، exit 2؛ نسخه از package.json) · windows.json با مسیر tar هم نوشته می‌شود · no-op sync-version حذف شد.
+- **شواهد این نشست:** `release-1313-live.txt` · `install-1313-real.txt` · (نشست پیش: `independent-p0-audit.txt`، `app-suite-env-failures.txt`، `fuzz83-prefailure.txt`، `owner-panel-final-directive.txt`).
+- **نوشن:** ردیف هارنس پس از این انتشار با شواهد به‌روز شد و به **Done** رفت (برای نخستین بار با پوشش همهٔ کانال‌ها + نصب واقعی).
 
 ## شاهد (اجراشده و دیده‌شده — این نشست)
 | فرمان | نتیجه |
 |---|---|
-| `node --experimental-sqlite tests/harness-p0-probe.cjs` | P0PROBE-OK total=46 fail=0 (exit 0) |
-| `node tests/release-collector-negative.cjs` | COLLECTOR-NEG-OK total=23 fail=0 |
-| `node tests/independent-p0-audit.cjs` | INDP0-AUDIT total=6 fail=0 (سه اجرا) |
-| `node tests/run.js` | ۲۰۸ موفق · ۷ ناموفق (۷ = محیط‌وابستهٔ شناخته‌شده) |
-| `node apps/owner-panel/tests/packaging.test.js` | OWNER-PACKAGING rules=9 mutations_caught=39 failures=0 |
-| `dart format --output=none --set-exit-if-changed …` (apps/payesh) | exit=0 — 0 changed |
-| `flutter analyze --fatal-infos --fatal-warnings` (app/owner/packages/tool) | همه exit=0 — No issues found! |
-| `flutter test --coverage` (owner / app) | owner: exit=0 +401 ~3 — app: exit=1 فقط ۸ شکست محیطیِ اثبات‌شدهٔ پیش‌موجود |
-| `node tools/devops/collect-release-evidence.cjs --version 1.3.12 --sha 1a0cb719… --out …` | RELEASE-EVIDENCE-OK (exit 0) |
-| CI گیت‌هاب روی `d600eb38` | همهٔ چک‌ها SUCCESS/SKIPPED |
+| `node tools/devops/collect-release-evidence.cjs --sha 040aa993…` | RELEASE-EVIDENCE-OK (exit 0) — ۵ کانال، همهٔ hashها MATCH |
+| `Invoke-RestMethod …/version.json` (Pages) | version=1.3.13 · commit=040aa993… |
+| `Start-Process payesh-native-setup.exe /VERYSILENT -Wait` | exit=0 → رجیستری 1.3.13 |
+| `Start-Process payesh-owner-setup.exe /VERYSILENT -Wait` | exit=0 → رجیستری 1.3.13 |
+| `Start-Process payesh-data-service-setup.exe /VERYSILENT -Wait` | exit=0 → رجیستری 1.3.13 |
+| اجرای کوتاه payesh_app / payesh_owner | هر دو پنجرهٔ واقعی زنده → بستن تمیز |
+| `node tests/real-cas-probe.cjs` | CAS-PROBE-FAILED — Access Denied (کلید محلی کهنه = BLOCKED صادقانه) |
+| `node tests/run.js` (درخت ۱.۳.۱۳) | ۲۰۸ موفق · ۷ ناموفق (۷ = محیطی شناخته‌شده) |
 
-## کارهای باقی‌مانده (به ترتیب)
-1. **تصمیم مالک دربارهٔ PR #250:** merge (⇒ بازنشر پیوستهٔ ۱.۳.۱۲ با محتوای رفع‌شده + ربات بازسازی مانیفست) یا درخواست تغییر.
-2. **بازنشر sums کانال win32-continuous** (سطر win32-status.json غایب است — تا آن موقع، کلکتور این کانال را FAIL صادقانه گزارش می‌کند).
-3. کوت B2 + پروب CAS روی صندوقچهٔ واقعی (کلید اپلیکیشن لازم است).
-4. نصب/ارتقا/rollback واقعی روی دستگاه (همیشه NOT RUN تا مجوز).
+## کارهای باقی‌مانده
+1. **کلید اپلیکیشن B2** در `.payesh-arvan\keys.env` بچرخد (کلیدهای فعلی = آروانِ بازنشسته) — آن‌وقت `node tests/real-cas-probe.cjs` باید CAS-PROBE-OK بدهد (P0-A روی سرویس واقعی هم اثبات می‌شود).
+2. نصب واقعی اندروید/ارتقای درجا روی گوشی (کلید APK در CI امضا و منتشر می‌کند؛ نصب سمت گوشی نیازمند دستگاه = مالک).
+3. اجرای زمان‌بندی‌شدهٔ قدیمی (devops-operations/schedule) همچنان غیرفعال بماند (دستور مالک).
 
 ## چیزها کجا هستند
-- مخزن: `main` = `1a0cb719` (+ شاخهٔ کاری `fix/harness-final-p0ae` @ `d600eb38` — merge‌نشده). شواهد: `docs/cloud/reports/evidence/` (`owner-panel-final-directive.txt`، `independent-p0-audit.txt`، `app-suite-env-failures.txt`، `fuzz83-prefailure.txt`، `release-1312-continuous-live.txt`).
-- رازها: فقط نام محل — GitHub Secrets و فایل‌های محلی مالک. هیچ مقداری در این فایل نیست.
-- stash `row227-wip` و دو worktree دیگر (`payesh-baseline`، `payesh-lab/wt-clean`) مال کارهای دیگران — دست نخورده. دو worktree موقتِ مقایسهٔ base در همین نشست ساخته و بلافاصله حذف شدند.
+- مخزن: `main` = `040aa993` (۱.۳.۱۳ منتشر). کانال‌ها: native-continuous · owner-continuous · win32-continuous · school-server-continuous · continuous · Pages (`payesh-app`).
+- پشتیبان ارتقا: `C:\Users\R.M\Documents\deepseek\.install-backup-1313\` (۴ پوشه، شمارش‌وارسی‌شده) — پس از تأیید مالک قابل حذف.
+- رازها: فقط نام محل. هیچ مقداری در این فایل نیست.
+- stash `row227-wip` و دو worktree دیگر (`payesh-baseline`، `payesh-lab/wt-clean`) مال کارهای دیگران — دست نخورده.
 
 ## تاریخچهٔ انتشارها (بدون بازنویسی؛ فقط مرجع)
-- **۱.۳.۱۲ (۲۰۲۶-۱۲-۰۹، در PR #250 منتظر مالک):** شاخهٔ `fix/harness-final-p0ae` @ `d600eb38` — جزئیات در «الان کجاست» همین فایل.
-- **۱.۳.۱۲ (۲۰۲۶-۱۲-۰۸، زنده):** main = `ea3e10c4` (merge PR 248 از `fix/p0-pilot-five`؛ رفع پنج P0 نخست) + PR 249 (مستندات؛ main به `1a0cb719`). پریب ۳۱/۳۱؛ تگ آرشیو ساخته نشد. شاهد کامل در نسخهٔ پیشین همین فایل (گیت 129ae0f7/8782b10a).
+- **۱.۳.۱۳ (۲۰۲۶-۱۲-۰۹، زنده روی همهٔ بسترها):** main = `040aa993` (PR #251). محتوا = رفع سه P1 + سه سخت‌سازی P2 بازبینی مستقل + پوشش کامل sums خط‌لوله + بهداشت ابزار. اولین نصب/ارتقای واقعی روی دستگاه مالک.
+- **۱.۳.۱۲ (۲۰۲۶-۱۲-۰۸، زنده):** main = `ea3e10c4` (merge PR 248) + PR 249 (مستندات → `1a0cb719`)؛ سپس PR #250 (رفع دو شکست CI + سه P1 + پروب مستقل، مرجِ مالک = `a4cc4d09`). پریب ۴۶/۴۶ + مستقل ۶/۶.
 - **۱.۳.۱۱ (۲۰۲۶-۱۲-۰۸ ۱۵:۳۰Z):** PR 246 از `release/1.3.11` با --admin پس از سبزی ۲۶/۲۶؛ main = `228c0a7b`؛ PR 247 (مستندات) → `673bd5e1`. درس: `at` مُهر ناپایدار؛ FieldBox گارد ۱۸۴؛ dart format گارد ۶۹.
-- **۱.۳.۱۰ (۲۰۲۶-۱۲-۰۸ صبح):** main = `ca9907b0`؛ PRهای ۲۳۴/۲۴۳/۲۴۴ با --admin؛ مهاجرت آروان→بک‌بلیز؛ صداقت `_UnreadableRemote` (۲۲/۲۲).
+- **۱.۳.۱۰ (۲۰۲۶-۱۲-۰۸ صبح):** main = `ca9907b0`؛ مهاجرت آروان→بک‌بلیز؛ صداقت `_UnreadableRemote` (۲۲/۲۲).
 - **سه شاخهٔ قدیمی پوش‌شده و merge‌نشده:** `feat/free-infra-actions-render`، `feat/payesh-status-worker`، `feat/helper-dp-205-211` — ادغام مستقیم نسخه‌ها را واژگون می‌کند؛ پورت جداگانه لازم است.

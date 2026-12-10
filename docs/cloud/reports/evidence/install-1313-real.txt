@@ -1,0 +1,43 @@
+شاهد: نصب/ارتقای واقعی ۱.۳.۱۳ روی دستگاه مالک (دستور مالک ۲۰۲۶-۱۲-۰۹: «هر کاری که ناتمام مانده را به اتمام برسان… نسخه جدید را انتشار بده»)
+base_sha=040aa993cfb3d7d398338775aaf6b244631016c6 (main پس از ادغام PR #251)
+
+── ۱) پیش‌از-install: پشتیبان کامل (ابزار برگشت) ──
+ robocopy × ۴ → خروجی خالی و نامطمئن ⇒ بازانجام با Copy-Item و وارسی شمارش:
+  PayeshNative (اپ مدرسه): src=70 dst=70 MATCH
+  PayeshOwner-app (اپ مالک): src=68 dst=68 MATCH
+  payesh (دادهٔ محلی): src=385 dst=385 MATCH
+  PayeshOwner-data: src=116 dst=116 MATCH
+ مسیر برگشت: بازگردانی پوشه از C:\Users\R.M\Documents\deepseek\.install-backup-1313\
+
+── ۲) دانلود از کانال‌های زنده + راستی‌آزمایی هش ──
+ فرمان: Invoke-WebRequest از releases/download/<tag>/<file> + Get-FileHash SHA256
+  payesh-native-setup.exe (52.5MB) — MATCH با native-continuous/SHA256SUMS (۵ سطر — سطر status.json اضافه شد ✓)
+  payesh-owner-setup.exe (12.3MB) — MATCH با owner-continuous/SHA256SUMS (۵ سطر — پیش از fix چهار سطر بود ✓)
+  payesh-data-service-setup.exe (39.8MB) — MATCH با school-server-continuous/SHA256SUMS (۱ سطر)
+
+── ۳) ارتقای درجا بی‌صدا (Inno Setup) ──
+ Start-Process -FilePath .\payesh-native-setup.exe -ArgumentList /VERYSILENT,/SUPPRESSMSGBOXES,/NORESTART -Wait
+  → installer exit=0 → رجیستری: «Payesh (native) نسخهٔ 1.3.13» (قبلاً 0.2.374)
+  → payesh_app.exe VersionInfo.ProductVersion = 1.3.13
+ Start-Process .\payesh-owner-setup.exe (همان پرچم‌ها) → exit=0
+  → رجیستری: «Payesh Owner Panel (native) نسخهٔ 1.3.13» (قبلاً 1.1.196)
+  → payesh_owner.exe ProductVersion = 1.3.13
+ Start-Process .\payesh-data-service-setup.exe (همان پرچم‌ها) → exit=0
+  → رجیستری: «Payesh Data Service نسخهٔ 1.3.13» (قبلاً 1.3.0)
+ سرویس داده پیش از install: هیچ سرویس/پردازهٔ payesh در حال اجرا نبود (خاموش = ارتقای امن)
+
+── ۴) اجرای واقعی (پنجرهٔ واقعی، سپس بستن تمیز) ──
+ payesh_app.exe → pid=11484 زنده (window=payesh_app) → Stop-Process ⇒ «بسته شد»
+ payesh_owner.exe → pid=6460 زنده (window=پنل مالک پایش) → Stop-Process ⇒ «بسته شد»
+
+── ۵) پروب CAS روی صندوقچهٔ واقعی B2 = BLOCKED (صادقانه) ──
+ فرمان: node tests/tmp-real-cas-probe.cjs (کلید از C:\Users\R.M\.payesh-arvan\keys.env)
+ خروجی: «Access Denied» در PUT اول — کلیدهای محلی = کلیدهای کهنهٔ آروان‌اند
+ (پس از مهاجرت ۱.۳.۱۰ به B2 بازنچرخیده‌اند)؛ کلید اپلیکیشن B2 فقط سمت
+ سرور/پنل مالک زنده است ⇒ وضعیت: NOT RUN/BLOCKED با شاهد — نقص ابزار نیست.
+ چرخهٔ کامل پروب (۶ گام: ایجاد شرطی/فنس ۴۱۲/CAS درست و غلط/حذف) آماده و
+ بی‌خطر است؛ با کلید واقعی بلافاصله اجرا می‌شود.
+
+── ۶) یادداشت ──
+ نسخهٔ قبلیِ دادهٔ کاربر دست‌نخورده و حفظ شد (ارتقای درجا = همان مسیر طراحی‌شده
+ در CI؛ دادهٔ محلی payesh 385 فایل پس از ارتقا پابرجاست).
