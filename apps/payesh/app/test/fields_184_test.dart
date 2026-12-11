@@ -55,7 +55,10 @@ List<String> unsized(String dir) {
        allowlist و انتظارهای آزمون (جداکنندهٔ اریب) یکی باشد — روی
        لینوکس/CI بی‌اثر است (ردیف ۱۹۷-Q14: این آزمون روی ویندوز به‌خاطر
        جداکنندهٔ مسیر قرمز می‌شد نه به‌خاطر نقص محصول). */
-    final rel = f.path.replaceAll('\\', '/').split(RegExp(r'(^|/)lib/src/')).last;
+    final rel = f.path
+        .replaceAll('\\', '/')
+        .split(RegExp(r'(^|/)lib/src/'))
+        .last;
     final s = f.readAsStringSync();
     for (final m in _field.allMatches(s)) {
       final before = s.substring(m.start < 200 ? 0 : m.start - 200, m.start);
