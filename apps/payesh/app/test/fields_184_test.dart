@@ -51,7 +51,14 @@ List<String> unsized(String dir) {
   final bad = <String>[];
   for (final f in Directory(dir).listSync(recursive: true).whereType<File>()) {
     if (!f.path.endsWith('.dart')) continue;
-    final rel = f.path.split(RegExp(r'(^|/)lib/src/')).last;
+    /* پورتاپل: جداسازهای ویندوزی را نرمال کن تا rel همیشه با قالب
+       allowlist و انتظارهای آزمون (جداکنندهٔ اریب) یکی باشد — روی
+       لینوکس/CI بی‌اثر است (ردیف ۱۹۷-Q14: این آزمون روی ویندوز به‌خاطر
+       جداکنندهٔ مسیر قرمز می‌شد نه به‌خاطر نقص محصول). */
+    final rel = f.path
+        .replaceAll('\\', '/')
+        .split(RegExp(r'(^|/)lib/src/'))
+        .last;
     final s = f.readAsStringSync();
     for (final m in _field.allMatches(s)) {
       final before = s.substring(m.start < 200 ? 0 : m.start - 200, m.start);
