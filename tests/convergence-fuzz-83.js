@@ -101,7 +101,9 @@ function makeOracle() {
       r.deleted = true; r.version++; seen.add(o.uid); return 'deleted';
     }
     if (!live) {
-      if (o.base_version > 0) { conflicts.push({ collection: o.collection, record_id: o.id, local: o.data, serverVersion: r ? r.version : null }); return 'conflict'; }
+      /* سرور برای ردیفِ زنده-ناموجود (ناموجود مطلق یا تومب‌سون): server:null و
+         server_version:0 — snapshotِ رسید «زنده-ناموجود بودن» است نه نسخه (sync.push). */
+      if (o.base_version > 0) { conflicts.push({ collection: o.collection, record_id: o.id, local: o.data, serverAbsent: true }); return 'conflict'; }
       if (r) return 'rejected';    /* id of a tombstone: insert hits the primary key */
       rows.set(k, { doc: Object.assign({}, o.data, { id: o.id }), version: 1, deleted: false });
       seen.add(o.uid); return 'applied';
@@ -119,16 +121,23 @@ function makeOracle() {
   }
   function batch(idemKey, ops) {
     /* قرارداد رسید v2 سرور (sync.push): رسیدِ کلید فقط تا وقتی «current» است
-       بازپخش می‌شود — هیچ تعارضِ ثبت‌شده در رسید نباید نسخهٔ ردیف سرورش را
-       عوض کرده باشد (حل تعارض با «local» نسخه را می‌بندد ⇒ رسید کهنه ⇒
-       پردازشِ دوباره؛ تصمیم «server» نسخه را ثابت نگه می‌دارد ⇒ رسید زنده
-       می‌ماند). مدلِ قبلی اوراکل «بازپخشِ همیشگی» بود که با این قرارداد
-       تضمین‌شده (سند بالای sync.push) واگرایی می‌ساخت — سه شکست FZ-01/03/08.
-       اوراکل اکنون همین current-بودن را مدل می‌کند (دقیق‌تر، نه ضعیف‌تر). */
+       بازپخش می‌شود — هیچ تعارضِ ثبت‌شده در رسید نباید وضعیت ردیف سرورش را
+       عوض کرده باشد. دو حالت، مطابق کنترل current سرور:
+       • تعارض «ویرایش-در-برابر-ویرایش/حذف-در-برابر-ویرایش» روی ردیفِ زنده:
+         snapshot = server_version ⇒ current تا وقتی ردیفِ زنده همان نسخه است
+         (حل تعارض با «local» نسخه را می‌بندد ⇒ پردازشِ دوباره؛ «server» ⇒ زنده).
+       • تعارض روی ردیفِ «زنده-ناموجود» (هرگز ساخته‌نشده یا حذف‌شده):
+         سرور snapshot = server:null و server_version:0 می‌فرستد (sync.push
+         خطِ openConflict) و current یعنی «store.get هنوز null» — یعنی ردیف
+         هنوز زنده نیست (ناموجود یا تومب‌سون). مدلِ قبلی هر دو حالت را
+         «نسخهٔ ردیف» می‌گرفت و برای رکورد ناموجود/حذف‌شده با سرور اختلاف
+         داشت (یافتهٔ بازبینی مالک روی 9467cbd). اوراکل اکنون دقیقاً همان
+         دو حالت را مدل می‌کند (دقیق‌تر، نه ضعیف‌تر). */
     const rec = idem.get(idemKey);
     const current = rec && rec.conflictRefs.every(c => {
       const r = rows.get(key(c.collection, c.record_id));
-      return r && r.version === c.serverVersion;
+      if (c.serverAbsent) return !r || r.deleted;
+      return !!(r && !r.deleted && r.version === c.serverVersion);
     });
     if (current) return { replayed: true, outcomes: rec.outcomes };
     const from = conflicts.length;
@@ -141,8 +150,20 @@ function makeOracle() {
     if (c.resolved) return;
     c.resolved = decision;
     if (decision !== 'local') return;
-    const r = rows.get(key(c.collection, c.record_id));
+    const k = key(c.collection, c.record_id);
+    const r = rows.get(k);
     const patch = Object.assign({}, c.local); delete patch._version;
+    /* توجه: سرور برای تعارضِ «ردیف حذف‌شده» با تصمیم local شکست می‌خورد
+       (get زنده-فقط است ⇒ cur=null ⇒ insert با شناسهٔ موجود = تضاد کلید
+       اصلی) — fuzz هرگز این مسیر را صدا نمی‌زند (تصمیم local فقط وقتی
+       ردیف زنده است انتخاب می‌شود)؛ پس اینجا فقط حالتِ ناموجود-مطلق و
+       زنده مدل می‌شود. */
+    if (!r) {
+      /* سرور برای تعارضِ ردیفِ زنده-ناموجود با تصمیم local: «درج» می‌کند
+         (resolveConflictTx: cur=null ⇒ store.insert با همان record_id). */
+      rows.set(k, { doc: Object.assign({}, patch, { id: c.record_id }), version: 1, deleted: false });
+      return;
+    }
     Object.assign(r.doc, patch); r.version++;
   }
   return { rows, conflicts, batch, resolve, key };
@@ -441,6 +462,67 @@ function withMutation(apply, fn) {
     const clean = runAll(NEG, { tag: 'm4b' });
     assert(clean.every(r => !r.p1.length && !r.divergence), 'baseline not clean');
     return `detected seed=${hit.seed}: ${hit.p1[0]} · baseline clean`;
+  });
+
+  /* تست‌های هدفمند رسید v2 برای دو حالتِ «زنده-ناموجود» (یافتهٔ بازبینی مالک) */
+  await check('FZ-09', 'targeted (receipt v2): a conflict on a never-created record is replayed while it stays absent, and goes stale (re-processed) once the record is created', async () => {
+    const store = openStore(path.join(TMP, 't9-' + Date.now() + '.sqlite'));
+    const mgr = store.insert('users', { name: 'مدیر', role: 'manager', active: true });
+    const actor = { user: mgr, role: 'manager', device: null };
+    const oracle = makeOracle();
+    const op1 = { uid: 't9-a', collection: 'grades', type: 'put', id: 9001, data: { student_id: 1, subject_id: 2, term: 1, score: 18, note: '', teacher_note: '' }, base_version: 3 };
+    const body1 = { ops: [op1], idempotency_key: 't9-key' };
+    const r1 = sync.push(store, actor, body1, { device_id: 'dev-1' });
+    const e1 = oracle.batch('t9-key', [op1]);
+    assert(!r1.replayed && e1.replayed === false, 'first push must not be a replay');
+    assert(outcomeOf(r1, 't9-a') === 'conflict' && e1.outcomes[0] === 'conflict', 'stale edit on an absent record must conflict');
+    const r2 = sync.push(store, actor, body1, { device_id: 'dev-1' });
+    const e2 = oracle.batch('t9-key', [op1]);
+    assert(r2.replayed === true && e2.replayed === true, 'same-key retry with the record still absent must replay (server + oracle)');
+    assert(outcomeOf(r2, 't9-a') === 'conflict', 'replayed response keeps the recorded conflict');
+    const opC = { uid: 't9-c', collection: 'grades', type: 'put', id: 9001, data: { student_id: 1, subject_id: 2, term: 1, score: 10, note: '', teacher_note: '' }, base_version: 0 };
+    const r3 = sync.push(store, actor, { ops: [opC], idempotency_key: 't9-create' }, { device_id: 'dev-2' });
+    oracle.batch('t9-create', [opC]);
+    assert(outcomeOf(r3, 't9-c') === 'ok', 'create must apply');
+    const r4 = sync.push(store, actor, body1, { device_id: 'dev-1' });
+    const e4 = oracle.batch('t9-key', [op1]);
+    assert(r4.replayed !== true && e4.replayed === false, 'receipt must go stale once the record exists (server + oracle agree)');
+    const got4 = outcomeOf(r4, 't9-a'), want4 = OK_SET.has(e4.outcomes[0]) ? 'ok' : e4.outcomes[0];
+    assert(got4 === want4, 're-evaluated outcome matches the oracle: server=' + got4 + ' spec=' + e4.outcomes[0]);
+    try { store.close && store.close(); } catch (e) { /* ignore */ }
+    return 'absent-conflict: replay=ok · after create: stale→reprocessed, outcome=' + got4;
+  });
+
+  await check('FZ-10', 'targeted (receipt v2): a conflict against a tombstoned record replays while it stays deleted; the tombstone is permanent (re-create rejected) so the receipt stays current', async () => {
+    const store = openStore(path.join(TMP, 't10-' + Date.now() + '.sqlite'));
+    const mgr = store.insert('users', { name: 'مدیر', role: 'manager', active: true });
+    const actor = { user: mgr, role: 'manager', device: null };
+    const oracle = makeOracle();
+    const seed0 = { uid: 't10-s', collection: 'grades', type: 'put', id: 9002, data: { student_id: 2, subject_id: 2, term: 1, score: 12, note: '', teacher_note: '' }, base_version: 0 };
+    const rs = sync.push(store, actor, { ops: [seed0], idempotency_key: 't10-seed' }, { device_id: 'dev-1' });
+    oracle.batch('t10-seed', [seed0]);
+    assert(outcomeOf(rs, 't10-s') === 'ok', 'seed apply');
+    const del0 = { uid: 't10-d', collection: 'grades', type: 'del', id: 9002, data: {}, base_version: 1 };
+    const rd = sync.push(store, actor, { ops: [del0], idempotency_key: 't10-del' }, { device_id: 'dev-1' });
+    oracle.batch('t10-del', [del0]);
+    assert(outcomeOf(rd, 't10-d') === 'deleted', 'delete must apply');
+    const op1 = { uid: 't10-a', collection: 'grades', type: 'put', id: 9002, data: { student_id: 2, subject_id: 2, term: 1, score: 19, note: '', teacher_note: '' }, base_version: 2 };
+    const body1 = { ops: [op1], idempotency_key: 't10-key' };
+    const r1 = sync.push(store, actor, body1, { device_id: 'dev-1' });
+    const e1 = oracle.batch('t10-key', [op1]);
+    assert(outcomeOf(r1, 't10-a') === 'conflict' && e1.outcomes[0] === 'conflict', 'stale edit on a tombstone must conflict (server snapshot = null)');
+    const r2 = sync.push(store, actor, body1, { device_id: 'dev-1' });
+    const e2 = oracle.batch('t10-key', [op1]);
+    assert(r2.replayed === true && e2.replayed === true, 'same-key retry with the record still deleted must replay (server + oracle)');
+    const re0 = { uid: 't10-r', collection: 'grades', type: 'put', id: 9002, data: { student_id: 2, subject_id: 2, term: 1, score: 14, note: '', teacher_note: '' }, base_version: 0 };
+    const rr = sync.push(store, actor, { ops: [re0], idempotency_key: 't10-re' }, { device_id: 'dev-2' });
+    const er = oracle.batch('t10-re', [re0]);
+    assert(outcomeOf(rr, 't10-r') === 'rejected' && er.outcomes[0] === 'rejected', 're-creating a tombstoned id is rejected (the tombstone is permanent — server + oracle agree)');
+    const r5 = sync.push(store, actor, body1, { device_id: 'dev-1' });
+    const e5 = oracle.batch('t10-key', [op1]);
+    assert(r5.replayed === true && e5.replayed === true, 'receipt stays current while the record stays deleted');
+    try { store.close && store.close(); } catch (e) { /* ignore */ }
+    return 'tombstone-conflict: replay=ok · re-create=rejected (permanent tombstone) · receipt stays current';
   });
 
   try { fs.rmSync(TMP, { recursive: true, force: true }); } catch (e) { /* ignore */ }
