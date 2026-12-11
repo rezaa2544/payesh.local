@@ -1,13 +1,14 @@
 // Row 227 — preschool level: the shared vectors (docs/cloud/contracts/school-structure-227-vectors.json)
 // run against BOTH sides: this Dart test and tests/school-structure-227.js (Node).
 // The preschool is class-based and always descriptive — no numeric grade, no exam, no exam schedule.
+// Convention of this package: `package:test`, not flutter_test.
 import 'dart:convert';
 import 'dart:io';
 
-import 'package:flutter_test/flutter_test.dart';
 import 'package:payesh_sync/src/classes.dart';
-import 'package:payesh_sync/src/school_structure.dart';
 import 'package:payesh_sync/src/school_import.dart';
+import 'package:payesh_sync/src/school_structure.dart';
+import 'package:test/test.dart';
 
 const vectors =
     '../../../../docs/cloud/contracts/school-structure-227-vectors.json';
@@ -49,7 +50,7 @@ void main() {
     // همین آزمون با حذف گارد باید قرمز شود (کنترل منفی با جهش کد).
     expect(gradeLevel('پیش‌دبستانی اول'), isNot(1));
     expect(gradeLevel('پیش‌دبستانی اول'), isNot(2));
-    final s = SchoolStructure(level: 'پیش‌دبستانی', fieldBased: false);
+    const s = SchoolStructure(level: 'پیش‌دبستانی', fieldBased: false);
     expect(s.fieldBased, false, reason: 'پیش‌دبستانی همیشه کلاس‌محور است');
     expect(s.modeFa, 'کلاس‌محور');
     expect(s.grades, ['پیش‌دبستانی اول', 'پیش‌دبستانی دوم']);
@@ -58,10 +59,10 @@ void main() {
   });
 
   test('F227-NEG واردسازی: importGradeCanon با فهرست پیش‌دبستانی، پایه را می‌شناسد', () {
-    final canon = importGradeCanon('دانش‌آموز پیش‌دبستانی دوم شعبه ۲', [
-      'پیش‌دبستانی اول',
-      'پیش‌دبستانی دوم',
-    ]);
+    final canon = importGradeCanon(
+      'دانش‌آموز پیش‌دبستانی دوم شعبه ۲',
+      ['پیش‌دبستانی اول', 'پیش‌دبستانی دوم'],
+    );
     expect(canon, 'پیش‌دبستانی دوم');
   });
 }
