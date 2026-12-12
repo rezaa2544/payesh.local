@@ -215,6 +215,11 @@ function impGradeLevel(txt) {
   const t = impNorm(txt).replace(/[۰-۹]/g, d => String('۰۱۲۳۴۵۶۷۸۹'.indexOf(d)))
     .replace(/[٠-٩]/g, d => String('٠١٢٣٤٥٦٧٨٩'.indexOf(d)));
   if (!t) return 0;
+  /* ردیف ۲۲۷: پیش‌دبستانی با کد −۱/−۲ تا با «اول»/«دوم» اشتباه نشود؛
+     «پیش‌دانشگاهی» مشمول نیست. همان قرارداد Dart gradeLevel است. */
+  if (t.indexOf('پیش') > -1 && (t.indexOf('دبست') > -1 || t.indexOf('دونست') > -1)) {
+    return t.indexOf('دوم') > -1 ? -2 : -1;
+  }
   const fa = { 'اول': 1, 'دوم': 2, 'سوم': 3, 'چهارم': 4, 'پنجم': 5, 'ششم': 6, 'هفتم': 7, 'هشتم': 8, 'نهم': 9, 'دهم': 10, 'یازدهم': 11, 'دوازدهم': 12 };
   /* ردیف ۲۰۴: بلندترین واژه اول — «یازدهم» و «دوازدهم» شامل «دهم»اند و ۱۰ شمرده می‌شدند */
   for (const w of Object.keys(fa).sort((x, y) => y.length - x.length)) if (t === w || t.indexOf(w) > -1) return fa[w];
@@ -232,8 +237,15 @@ function impGradeCanon(txt, known) {
   for (const g of IMP_GRADE_WORDS) cands.push({ src: impNorm(g) === 'پیش دانشگاهی' ? 'پیش‌دانشگاهی' : g, key: impNorm(g) });
   cands.sort((a, b) => b.key.length - a.key.length);
   const tokens = t.split(' ');
-  for (const c of cands) if (c.key && tokens.indexOf(c.key) > -1) return c.src;
-  for (const c of cands) if (c.key && c.key.length > 2 && t.indexOf(c.key) > -1) return c.src;
+  /* ردیف ۲۲۷: بلندترین انطباق می‌برد — «دوم» (واژهٔ ساده) نباید «پیش‌دبستانی دوم» را
+     بدزدد؛ انطباق کامل‌واژه (توکن) و انطباق درون‌متن با هم می‌سنجند. */
+  let best = '', bestLen = 0;
+  for (const c of cands) {
+    if (!c.key || c.key.length <= 2) continue;
+    const hit = tokens.indexOf(c.key) > -1 || t.indexOf(c.key) > -1;
+    if (hit && c.key.length > bestLen) { best = c.src; bestLen = c.key.length; }
+  }
+  if (best) return best;
   const m = t.match(/(?:^|\s)(\d{1,2})(?:\s|$)/);
   if (m && IMP_GRADE_NUM[Number(m[1])]) return IMP_GRADE_NUM[Number(m[1])];
   return '';

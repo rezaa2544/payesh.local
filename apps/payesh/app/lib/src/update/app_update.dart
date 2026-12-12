@@ -16,7 +16,7 @@ const int appBuild = int.fromEnvironment('PAYESH_APP_BUILD');
 
 /// نسخهٔ یکپارچهٔ همهٔ نصب‌کننده‌ها (همان `version:` در pubspec.yaml و ریشه‌ی package.json).
 /// از ردیف ۱۹۲ («همه چیز یک نسخه»): نسخه هر جا و برای همه همین است؛ به‌روزرسانی با شمارهٔ ساخت CI سنجیده می‌شود.
-const String appVersionBase = '1.3.13';
+const String appVersionBase = '1.3.14';
 
 const UpdateChannel appChannel = UpdateChannel(
   id: 'app',
