@@ -37,13 +37,13 @@ jobs:
       - name: Run isolated synthetic suite
         env:
           SUITE: ${{ matrix.group }}
-        run: node tools/devops/run-suite.mjs "$SUITE" "$RUNNER_TEMP/devops-evidence"
+        run: node tools/devops/run-suite.mjs "$SUITE" "$RUNNER_TEMP/devops-evidence-${{ matrix.group }}"
       - name: Keep receipt and synthetic logs even on failure
         if: always()
         uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
         with:
           name: devops-${{ matrix.group }}-${{ github.run_id }}
-          path: ${{ runner.temp }}/devops-evidence/
+          path: ${{ runner.temp }}/devops-evidence-${{ matrix.group }}/
           if-no-files-found: error
           retention-days: 14
 
@@ -80,12 +80,12 @@ jobs:
         run: |
           test -x "$PAYESH_PG_BIN/initdb"
           test -x "$PAYESH_PG_CLIENT_BIN/pg_dump"
-          node tools/devops/run-suite.mjs postgres "$RUNNER_TEMP/devops-evidence"
+          node tools/devops/run-suite.mjs postgres "$RUNNER_TEMP/devops-evidence-postgres"
       - if: always()
         uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
         with:
           name: devops-postgres-${{ github.run_id }}
-          path: ${{ runner.temp }}/devops-evidence/
+          path: ${{ runner.temp }}/devops-evidence-postgres/
           if-no-files-found: error
           retention-days: 14
 
