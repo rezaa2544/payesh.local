@@ -130,9 +130,9 @@ String studentBranchOf(Map<String, Object?> u, Map<String, Object?>? cls) {
   return b.isNotEmpty ? b : studentBranch(u);
 }
 
-/// Grade number 1..12 of a grade text, 0 = not a grade (web `impGradeLevel`). The longest word
-/// is matched first, so «یازدهم» is 11 (the web loop answered 10 for it because «دهم» comes
-/// first in its table; both are ≥ 10, so the class mode is the same).
+/// Grade number of a grade text: 1..12 = the grades, −۱/−۲ = پیش‌دبستانی اول/دوم (row 227:
+/// the preschool codes are negative so «پیش‌دبستانی اول» can never collide with «اول» = 1),
+/// 0 = not a grade (web `impGradeLevel`). The longest word is matched first, so «یازدهم» is 11.
 int gradeLevel(Object? text) {
   final t = normName(
     '${text ?? ''}'.replaceAllMapped(
@@ -141,6 +141,11 @@ int gradeLevel(Object? text) {
     ),
   );
   if (t.isEmpty) return 0;
+  /* ردیف ۲۲۷: پیش‌دبستانی (پیش‌دبستانی، پیش‌دبستان، پیش‌دونستی) — پیش از جدول واژه‌ها،
+     وگرنه «اول»/«دوم» داخل نامش می‌گیرد و 1/2 می‌شود. «پیش‌دانشگاهی» مشمول نیست. */
+  if (t.contains('پیش') && (t.contains('دبست') || t.contains('دونست'))) {
+    return t.contains('دوم') ? -2 : -1;
+  }
   const words = {
     'دوازدهم': 12,
     'یازدهم': 11,
@@ -162,6 +167,10 @@ int gradeLevel(Object? text) {
   final n = m == null ? 0 : int.parse(m[1]!);
   return n >= 1 && n <= 12 ? n : 0;
 }
+
+/// ردیف ۲۲۷: آیا این عددِ پایه شناخته‌شده است؟ پیش‌دبستانی (−۱/−۲) هم پایهٔ واقعی است —
+/// برای سنجش اعتبار پایه به‌جای «> 0» از همین helper استفاده شود.
+bool isKnownGradeLevel(int n) => n != 0;
 
 final class ClassRow {
   const ClassRow({

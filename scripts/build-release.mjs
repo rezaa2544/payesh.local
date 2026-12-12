@@ -155,9 +155,21 @@ for (const f of fs.readdirSync(RELEASES)) {
 const zipName = `payesh-local-windows-${VERSION}.zip`;
 const zipPath = path.join(RELEASES, zipName);
 fs.rmSync(zipPath, { force: true });
-const r = spawnSync('zip', ['-r', '-q', '-9', zipPath, '.'], { cwd: stage });
-if (r.status !== 0) {
-  console.warn('⚠️  zip در دسترس نیست؛ بستهٔ ویندوز ساخته نشد.');
+let r = spawnSync('zip', ['-r', '-q', '-9', zipPath, '.'], { cwd: stage });
+/* ردیف ۱۲۵/۲۲۷ (یافتهٔ هارنس): در ویندوز باینری zip نیست؛ بستهٔ ویندوزیِ ثبت‌شده
+   در رجیستری نصبی‌ها الزامی است — بدون آن رجیستری ناهمگام و CI قرمز می‌شود.
+   پس fallback ویندوزی (Compress-Archive) و اگر هیچ‌کدام نبود، شکست صریح (fail-closed)
+   نه پرش بی‌صدا. */
+if (!(r.status === 0 && fs.existsSync(zipPath)) && process.platform === 'win32') {
+  const ps = spawnSync('powershell', [
+    '-NoProfile', '-Command',
+    `Compress-Archive -Path (Join-Path '${stage.replace(/'/g, "''")}' '*') -DestinationPath '${zipPath.replace(/'/g, "''")}' -Force`,
+  ], { stdio: 'inherit' });
+  if (ps.status !== 0) console.warn('هشدار: Compress-Archive هم شکست خورد.');
+}
+if (!fs.existsSync(zipPath)) {
+  console.error('⛔ بستهٔ ویندوزی ساخته نشد (zip در دسترس نبود و جایگزین هم شکست خورد) — بستهٔ ناقص منتشر نمی‌شود.');
+  process.exit(1);
 }
 /* بازبینی مستقل ۱.۳.۱۳ (P2): راهنمای نسخه‌ها وقتی هم نوشته شود که zip با
    مسیر جایگزین (مثل tar) بیرون از این اسکریپت ساخته شده باشد — شرط = وجود فایل */

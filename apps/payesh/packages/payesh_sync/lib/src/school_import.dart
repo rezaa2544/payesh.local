@@ -19,7 +19,8 @@
 import 'package:payesh_data/payesh_data.dart';
 
 import 'attendance.dart' show AttendanceBook;
-import 'classes.dart' show gradeLevel, groupKey, normName, sameGrade;
+import 'classes.dart'
+    show gradeLevel, isKnownGradeLevel, groupKey, normName, sameGrade;
 import 'grades.dart' show GradeBook, GradeTerm;
 import 'records.dart';
 import 'school_structure.dart' show SchoolStructure;
@@ -395,17 +396,24 @@ String importGradeCanon(Object? text, List<String> known) {
   if (t.isEmpty) return '';
   final cands = <(String, String)>[
     for (final g in known)
-      if (gradeLevel(g) > 0) (g, normName(g)),
+      if (isKnownGradeLevel(gradeLevel(g))) (g, normName(g)),
     for (final g in [...importGrades, 'پیش دانشگاهی'])
       (g == 'پیش دانشگاهی' ? 'پیش‌دانشگاهی' : g, normName(g)),
   ]..sort((a, b) => b.$2.length.compareTo(a.$2.length));
   final tokens = t.split(' ');
+  /* ردیف ۲۲۷: بلندترین انطباق می‌برد — «دوم» (واژهٔ ساده) نباید «پیش‌دبستانی دوم» را
+     بدزدد؛ انطباق کامل‌واژه (توکن) و انطباق درون‌متن با هم می‌سنجند. */
+  String best = '';
+  var bestLen = 0;
   for (final c in cands) {
-    if (c.$2.isNotEmpty && tokens.contains(c.$2)) return c.$1;
+    if (c.$2.length <= 2) continue;
+    final hit = tokens.contains(c.$2) || t.contains(c.$2);
+    if (hit && c.$2.length > bestLen) {
+      best = c.$1;
+      bestLen = c.$2.length;
+    }
   }
-  for (final c in cands) {
-    if (c.$2.length > 2 && t.contains(c.$2)) return c.$1;
-  }
+  if (best.isNotEmpty) return best;
   final m = RegExp(r'(?:^|\s)(\d{1,2})(?:\s|$)').firstMatch(_latin(t));
   return m == null ? '' : _gradeNum[int.parse(m[1]!)] ?? '';
 }
@@ -1123,7 +1131,7 @@ Map<int, String> importContentMap(
       // پایه («دهم») / کلاس («دهم الکترونیک ۲»)
       final gradeOnly = ratio(v, (x) {
         final t = _cv(x).replaceAll('پایه', '').trim();
-        return gradeLevel(t) > 0 &&
+        return isKnownGradeLevel(gradeLevel(t)) &&
             t.split(' ').length <= 1 &&
             (grades.isEmpty ||
                 importGradeCanon(t, grades).isNotEmpty ||
@@ -1151,7 +1159,7 @@ Map<int, String> importContentMap(
       if (ratio(
                 v,
                 (x) =>
-                    gradeLevel(_cv(x)) > 0 &&
+                    isKnownGradeLevel(gradeLevel(_cv(x))) &&
                     branchy(
                       x.replaceAll(
                         RegExp('دهم|یازدهم|دوازدهم|نهم|هشتم|هفتم'),
@@ -1163,7 +1171,7 @@ Map<int, String> importContentMap(
           ratio(
                 v,
                 (x) =>
-                    gradeLevel(_cv(x)) > 0 &&
+                    isKnownGradeLevel(gradeLevel(_cv(x))) &&
                     RegExp(r'\d').hasMatch(_latin(x)) &&
                     _cv(x).split(' ').length >= 2,
               ) >=

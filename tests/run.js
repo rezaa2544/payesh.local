@@ -1,9 +1,9 @@
-'use strict';
-/* ═══════════════════════════════════════════════════════════════════
-   آزمون‌های پایش-لوکال
-   اجرا: npm test
-   شامل: واحد (سیاست/ذخیره) + سرتاسری HTTP + دود رابط (jsdom)
-   ═══════════════════════════════════════════════════════════════════ */
+﻿'use strict';
+/* â•گâ•گâ•گâ•گâ•گâ•گâ•گâ•گâ•گâ•گâ•گâ•گâ•گâ•گâ•گâ•گâ•گâ•گâ•گâ•گâ•گâ•گâ•گâ•گâ•گâ•گâ•گâ•گâ•گâ•گâ•گâ•گâ•گâ•گâ•گâ•گâ•گâ•گâ•گâ•گâ•گâ•گâ•گâ•گâ•گâ•گâ•گâ•گâ•گâ•گâ•گâ•گâ•گâ•گâ•گâ•گâ•گâ•گâ•گâ•گâ•گâ•گâ•گâ•گâ•گâ•گâ•گ
+   ط¢ط²ظ…ظˆظ†â€Œظ‡ط§غŒ ظ¾ط§غŒط´-ظ„ظˆع©ط§ظ„
+   ط§ط¬ط±ط§: npm test
+   ط´ط§ظ…ظ„: ظˆط§ط­ط¯ (ط³غŒط§ط³طھ/ط°ط®غŒط±ظ‡) + ط³ط±طھط§ط³ط±غŒ HTTP + ط¯ظˆط¯ ط±ط§ط¨ط· (jsdom)
+   â•گâ•گâ•گâ•گâ•گâ•گâ•گâ•گâ•گâ•گâ•گâ•گâ•گâ•گâ•گâ•گâ•گâ•گâ•گâ•گâ•گâ•گâ•گâ•گâ•گâ•گâ•گâ•گâ•گâ•گâ•گâ•گâ•گâ•گâ•گâ•گâ•گâ•گâ•گâ•گâ•گâ•گâ•گâ•گâ•گâ•گâ•گâ•گâ•گâ•گâ•گâ•گâ•گâ•گâ•گâ•گâ•گâ•گâ•گâ•گâ•گâ•گâ•گâ•گâ•گâ•گâ•گ */
 const { spawn } = require('child_process');
 const fs = require('fs');
 const os = require('os');
@@ -20,9 +20,9 @@ const TMP = fs.mkdtempSync(path.join(os.tmpdir(), 'payesh-test-'));
 let passed = 0, failed = 0;
 function test(name, fn) {
   return Promise.resolve().then(fn).then(() => {
-    passed++; console.log('  ✓ ' + name);
+    passed++; console.log('  âœ“ ' + name);
   }).catch(e => {
-    failed++; console.log('  ✗ ' + name + ' — ' + String((e && (e.message || e)) || '').replace(/\s+/g, ' ').slice(0, 400));
+    failed++; console.log('  âœ— ' + name + ' â€” ' + String((e && (e.message || e)) || '').replace(/\s+/g, ' ').slice(0, 400));
   });
 }
 
@@ -56,25 +56,25 @@ async function waitFor(fn, ms = 15000) {
 }
 
 (async () => {
-  console.log('\nپایش-لوکال — آزمون‌ها\n');
+  console.log('\nظ¾ط§غŒط´-ظ„ظˆع©ط§ظ„ â€” ط¢ط²ظ…ظˆظ†â€Œظ‡ط§\n');
 
-  /* ── ۱. واحد: سیاست ── */
+  /* â”€â”€ غ±. ظˆط§ط­ط¯: ط³غŒط§ط³طھ â”€â”€ */
   const policy = require('../server/policy');
-  await test('کالکشن ناشناس رد می‌شود (fail-closed)', () => {
+  await test('ع©ط§ظ„ع©ط´ظ† ظ†ط§ط´ظ†ط§ط³ ط±ط¯ ظ…غŒâ€Œط´ظˆط¯ (fail-closed)', () => {
     assert.strictEqual(policy.collectionAllowed('whatever'), false);
     assert.strictEqual(policy.canRead('manager', 'whatever'), false);
     assert.strictEqual(policy.canWrite('teacher', 'users'), false);
     assert.strictEqual(policy.canWrite('manager', 'users'), true);
   });
-  await test('برنامهٔ پایه و رشته برای دانش‌آموز و ولی در اسکوپ امن می‌ماند', () => {
+  await test('ط¨ط±ظ†ط§ظ…ظ‡ظ” ظ¾ط§غŒظ‡ ظˆ ط±ط´طھظ‡ ط¨ط±ط§غŒ ط¯ط§ظ†ط´â€Œط¢ظ…ظˆط² ظˆ ظˆظ„غŒ ط¯ط± ط§ط³ع©ظˆظ¾ ط§ظ…ظ† ظ…غŒâ€Œظ…ط§ظ†ط¯', () => {
     const store = {
-      all: () => [{ id: 40, role: 'student', class_id: null, grade: 'دهم', branch: 'الکترونیک' }],
-      get: (_collection, id) => Number(id) === 40 ? { id: 40, role: 'student', class_id: null, grade: 'دهم', branch: 'الکترونیک' } : null,
+      all: () => [{ id: 40, role: 'student', class_id: null, grade: 'ط¯ظ‡ظ…', branch: 'ط§ظ„ع©طھط±ظˆظ†غŒع©' }],
+      get: (_collection, id) => Number(id) === 40 ? { id: 40, role: 'student', class_id: null, grade: 'ط¯ظ‡ظ…', branch: 'ط§ظ„ع©طھط±ظˆظ†غŒع©' } : null,
       byRef: () => [],
     };
-    const studentScope = policy.buildScope(store, { id: 40, role: 'student', class_id: null, grade: 'دهم', branch: 'الکترونیک' });
-    assert.strictEqual(policy.rowInScope(studentScope, 'schedule', { grade: 'دهم', branch: 'الکترونیک' }), true);
-    assert.strictEqual(policy.rowInScope(studentScope, 'schedule', { grade: 'دهم', branch: 'گرافیک' }), false);
+    const studentScope = policy.buildScope(store, { id: 40, role: 'student', class_id: null, grade: 'ط¯ظ‡ظ…', branch: 'ط§ظ„ع©طھط±ظˆظ†غŒع©' });
+    assert.strictEqual(policy.rowInScope(studentScope, 'schedule', { grade: 'ط¯ظ‡ظ…', branch: 'ط§ظ„ع©طھط±ظˆظ†غŒع©' }), true);
+    assert.strictEqual(policy.rowInScope(studentScope, 'schedule', { grade: 'ط¯ظ‡ظ…', branch: 'ع¯ط±ط§ظپغŒع©' }), false);
     const parent = { id: 50, role: 'parent' };
     const parentStore = Object.assign({}, store, { byRef: (collection, ref, id, options) => {
       assert.strictEqual(collection, 'parent_links'); assert.strictEqual(ref, 'ref1');
@@ -82,39 +82,39 @@ async function waitFor(fn, ms = 15000) {
       return Number(id) === 50 ? [{ parent_id: 50, student_id: 40 }] : [];
     } });
     const parentScope = policy.buildScope(parentStore, parent);
-    assert.strictEqual(policy.rowInScope(parentScope, 'schedule', { grade: 'دهم', branch: 'الکترونیک' }), true);
-    assert.strictEqual(policy.rowInScope(parentScope, 'schedule', { grade: 'یازدهم', branch: 'الکترونیک' }), false);
-    assert.strictEqual(policy.rowInScope(policy.buildScope(parentStore, { id: 51, role: 'parent' }), 'schedule', { grade: 'دهم', branch: 'الکترونیک' }), false, 'ولی بدون پیوند دسترسی ندارد');
+    assert.strictEqual(policy.rowInScope(parentScope, 'schedule', { grade: 'ط¯ظ‡ظ…', branch: 'ط§ظ„ع©طھط±ظˆظ†غŒع©' }), true);
+    assert.strictEqual(policy.rowInScope(parentScope, 'schedule', { grade: 'غŒط§ط²ط¯ظ‡ظ…', branch: 'ط§ظ„ع©طھط±ظˆظ†غŒع©' }), false);
+    assert.strictEqual(policy.rowInScope(policy.buildScope(parentStore, { id: 51, role: 'parent' }), 'schedule', { grade: 'ط¯ظ‡ظ…', branch: 'ط§ظ„ع©طھط±ظˆظ†غŒع©' }), false, 'ظˆظ„غŒ ط¨ط¯ظˆظ† ظ¾غŒظˆظ†ط¯ ط¯ط³طھط±ط³غŒ ظ†ط¯ط§ط±ط¯');
     const syncScope = require('../server/scope');
-    const predicate = syncScope.sqlPredicate({ role: 'student', uid: 40, classIds: [], studentIds: [40], cohorts: [{ grade: 'دهم', branch: 'الکترونیک' }] });
-    assert.ok(predicate.sql.includes('jsonb_array_elements'), 'اسکوپ SQL هم برنامهٔ همین پایه و رشته را می‌خواند');
-    assert.ok(predicate.params.includes(JSON.stringify([{ grade: 'دهم', branch: 'الکترونیک' }])), 'پایه و رشته با پارامتر امن به SQL می‌روند');
+    const predicate = syncScope.sqlPredicate({ role: 'student', uid: 40, classIds: [], studentIds: [40], cohorts: [{ grade: 'ط¯ظ‡ظ…', branch: 'ط§ظ„ع©طھط±ظˆظ†غŒع©' }] });
+    assert.ok(predicate.sql.includes('jsonb_array_elements'), 'ط§ط³ع©ظˆظ¾ SQL ظ‡ظ… ط¨ط±ظ†ط§ظ…ظ‡ظ” ظ‡ظ…غŒظ† ظ¾ط§غŒظ‡ ظˆ ط±ط´طھظ‡ ط±ط§ ظ…غŒâ€Œط®ظˆط§ظ†ط¯');
+    assert.ok(predicate.params.includes(JSON.stringify([{ grade: 'ط¯ظ‡ظ…', branch: 'ط§ظ„ع©طھط±ظˆظ†غŒع©' }])), 'ظ¾ط§غŒظ‡ ظˆ ط±ط´طھظ‡ ط¨ط§ ظ¾ط§ط±ط§ظ…طھط± ط§ظ…ظ† ط¨ظ‡ SQL ظ…غŒâ€Œط±ظˆظ†ط¯');
   });
-  await test('کد ملی: فقط ده رقم — بدون الگوریتم رقم کنترل', () => {
+  await test('ع©ط¯ ظ…ظ„غŒ: ظپظ‚ط· ط¯ظ‡ ط±ظ‚ظ… â€” ط¨ط¯ظˆظ† ط§ظ„ع¯ظˆط±غŒطھظ… ط±ظ‚ظ… ع©ظ†طھط±ظ„', () => {
     const { validNationalId } = require('../server/util');
-    assert.strictEqual(validNationalId('1000000001'), true, 'ده رقم قابل قبول است');
-    assert.strictEqual(validNationalId('3840511858'), true, 'کد ملی واقعی مدرسه پذیرفته می‌شود');
-    assert.strictEqual(validNationalId('1111111111'), true, 'ده رقم بودن کافی است');
-    assert.strictEqual(validNationalId('384051185'), false, 'نه رقم رد می‌شود');
+    assert.strictEqual(validNationalId('1000000001'), true, 'ط¯ظ‡ ط±ظ‚ظ… ظ‚ط§ط¨ظ„ ظ‚ط¨ظˆظ„ ط§ط³طھ');
+    assert.strictEqual(validNationalId('3840511858'), true, 'ع©ط¯ ظ…ظ„غŒ ظˆط§ظ‚ط¹غŒ ظ…ط¯ط±ط³ظ‡ ظ¾ط°غŒط±ظپطھظ‡ ظ…غŒâ€Œط´ظˆط¯');
+    assert.strictEqual(validNationalId('1111111111'), true, 'ط¯ظ‡ ط±ظ‚ظ… ط¨ظˆط¯ظ† ع©ط§ظپغŒ ط§ط³طھ');
+    assert.strictEqual(validNationalId('384051185'), false, 'ظ†ظ‡ ط±ظ‚ظ… ط±ط¯ ظ…غŒâ€Œط´ظˆط¯');
     assert.strictEqual(validNationalId('123'), false);
   });
 
-  /* ── ۲. سرور واقعی ── */
+  /* â”€â”€ غ². ط³ط±ظˆط± ظˆط§ظ‚ط¹غŒ â”€â”€ */
   PORT = await freePort();
   BASE = 'http://127.0.0.1:' + PORT;
   const child = spawn(process.execPath, ['--experimental-sqlite', '--disable-warning=ExperimentalWarning', 'server/index.js'], {
     cwd: ROOT, env: Object.assign({}, process.env, {
       PORT: String(PORT), HOST: '127.0.0.1', PAYESH_DATA: TMP, PAYESH_LOG: '0',
       PAYESH_AUTO_BACKUP: '0', PAYESH_UPDATE_AUTO: '0',
-      /* ردیف ۸۷: کل این مجموعه با رمزنگاری فیلدی روشن اجرا می‌شود؛ کلید در
-         زمان اجرا تصادفی است (هیچ کلیدی در مخزن نیست). */
+      /* ط±ط¯غŒظپ غ¸غ·: ع©ظ„ ط§غŒظ† ظ…ط¬ظ…ظˆط¹ظ‡ ط¨ط§ ط±ظ…ط²ظ†ع¯ط§ط±غŒ ظپغŒظ„ط¯غŒ ط±ظˆط´ظ† ط§ط¬ط±ط§ ظ…غŒâ€Œط´ظˆط¯ط› ع©ظ„غŒط¯ ط¯ط±
+         ط²ظ…ط§ظ† ط§ط¬ط±ط§ طھطµط§ط¯ظپغŒ ط§ط³طھ (ظ‡غŒع† ع©ظ„غŒط¯غŒ ط¯ط± ظ…ط®ط²ظ† ظ†غŒط³طھ). */
       PAYESH_FIELD_KEYS: 'run:' + require('crypto').randomBytes(32).toString('base64'),
-      /* آزمون‌های این فایل قطعی و دستی‌اند؛ حلقه‌های خودکار (۱ ثانیه‌ای و
-         صندوقچه) در test:live و test:restart آزموده می‌شوند و این‌جا خاموش‌اند
-         تا با درخواست‌های دستی آزمون مسابقه ندهند (روی ماشین کند، ۴۰ ثانیه). */
+      /* ط¢ط²ظ…ظˆظ†â€Œظ‡ط§غŒ ط§غŒظ† ظپط§غŒظ„ ظ‚ط·ط¹غŒ ظˆ ط¯ط³طھغŒâ€Œط§ظ†ط¯ط› ط­ظ„ظ‚ظ‡â€Œظ‡ط§غŒ ط®ظˆط¯ع©ط§ط± (غ± ط«ط§ظ†غŒظ‡â€Œط§غŒ ظˆ
+         طµظ†ط¯ظˆظ‚ع†ظ‡) ط¯ط± test:live ظˆ test:restart ط¢ط²ظ…ظˆط¯ظ‡ ظ…غŒâ€Œط´ظˆظ†ط¯ ظˆ ط§غŒظ†â€Œط¬ط§ ط®ط§ظ…ظˆط´â€Œط§ظ†ط¯
+         طھط§ ط¨ط§ ط¯ط±ط®ظˆط§ط³طھâ€Œظ‡ط§غŒ ط¯ط³طھغŒ ط¢ط²ظ…ظˆظ† ظ…ط³ط§ط¨ظ‚ظ‡ ظ†ط¯ظ‡ظ†ط¯ (ط±ظˆغŒ ظ…ط§ط´غŒظ† ع©ظ†ط¯طŒ غ´غ° ط«ط§ظ†غŒظ‡). */
       PAYESH_LIVE_MS: '0', PAYESH_OUTBOX_AUTO: '0', PAYESH_CLOUD_AUTO: '0',
-      /* ردیف ۶۵: این فایل ده‌ها بار با مدیر وارد می‌شود (هر ورود = یک دستگاه)؛
-         سقف دستگاه هر کاربر و پیامدهایش در tests/identity-65.js آزموده می‌شود. */
+      /* ط±ط¯غŒظپ غ¶غµ: ط§غŒظ† ظپط§غŒظ„ ط¯ظ‡â€Œظ‡ط§ ط¨ط§ط± ط¨ط§ ظ…ط¯غŒط± ظˆط§ط±ط¯ ظ…غŒâ€Œط´ظˆط¯ (ظ‡ط± ظˆط±ظˆط¯ = غŒع© ط¯ط³طھع¯ط§ظ‡)ط›
+         ط³ظ‚ظپ ط¯ط³طھع¯ط§ظ‡ ظ‡ط± ع©ط§ط±ط¨ط± ظˆ ظ¾غŒط§ظ…ط¯ظ‡ط§غŒط´ ط¯ط± tests/identity-65.js ط¢ط²ظ…ظˆط¯ظ‡ ظ…غŒâ€Œط´ظˆط¯. */
       PAYESH_DEVICE_CAP: '1000',
     }),
     stdio: ['ignore', 'pipe', 'pipe'],
@@ -123,7 +123,7 @@ async function waitFor(fn, ms = 15000) {
 
   await waitFor(async () => (await req('/api/health')).data?.ok);
 
-  await test('health و setup/state', async () => {
+  await test('health ظˆ setup/state', async () => {
     const h = await req('/api/health');
     assert.strictEqual(h.data.ok, true);
     const s = await req('/api/setup/state');
@@ -132,18 +132,18 @@ async function waitFor(fn, ms = 15000) {
 
   let managerToken;
   const managerPassword = 'Manager-99';
-  await test('راه‌اندازی اولیه و ساخت مدیر', async () => {
-    /* ردیف ۱۴۶: شکل نام کاربری نخستین مدیر = همان قاعدهٔ فرم (۱۱ رقم) — پیش از ساختن هیچ چیز */
-    for (const bad of ['', '0912000000', '091200000011', 'ali.rezaei', '۰۹۱۲۰۰۰۰۰۰']) {
+  await test('ط±ط§ظ‡â€Œط§ظ†ط¯ط§ط²غŒ ط§ظˆظ„غŒظ‡ ظˆ ط³ط§ط®طھ ظ…ط¯غŒط±', async () => {
+    /* ط±ط¯غŒظپ غ±غ´غ¶: ط´ع©ظ„ ظ†ط§ظ… ع©ط§ط±ط¨ط±غŒ ظ†ط®ط³طھغŒظ† ظ…ط¯غŒط± = ظ‡ظ…ط§ظ† ظ‚ط§ط¹ط¯ظ‡ظ” ظپط±ظ… (غ±غ± ط±ظ‚ظ…) â€” ظ¾غŒط´ ط§ط² ط³ط§ط®طھظ† ظ‡غŒع† ع†غŒط² */
+    for (const bad of ['', '0912000000', '091200000011', 'ali.rezaei', 'غ°غ¹غ±غ²غ°غ°غ°غ°غ°غ°']) {
       const n = await req('/api/setup', { method: 'POST', body: {
-        school_name: 'دبیرستان آزمون', manager_name: 'مدیر آزمون', password: managerPassword, phone: bad,
+        school_name: 'ط¯ط¨غŒط±ط³طھط§ظ† ط¢ط²ظ…ظˆظ†', manager_name: 'ظ…ط¯غŒط± ط¢ط²ظ…ظˆظ†', password: managerPassword, phone: bad,
       } });
-      assert.strictEqual(n.status, 400, 'setup با «' + bad + '» رد شد');
+      assert.strictEqual(n.status, 400, 'setup ط¨ط§ آ«' + bad + 'آ» ط±ط¯ ط´ط¯');
       assert.strictEqual(n.data.error, 'bad_phone');
     }
-    assert.strictEqual((await req('/api/setup/state')).data.needs_setup, true, 'تلاش نادرست چیزی نساخت');
+    assert.strictEqual((await req('/api/setup/state')).data.needs_setup, true, 'طھظ„ط§ط´ ظ†ط§ط¯ط±ط³طھ ع†غŒط²غŒ ظ†ط³ط§ط®طھ');
     const r = await req('/api/setup', { method: 'POST', body: {
-      school_name: 'دبیرستان آزمون', manager_name: 'مدیر آزمون', password: managerPassword, phone: '09120000001',
+      school_name: 'ط¯ط¨غŒط±ط³طھط§ظ† ط¢ط²ظ…ظˆظ†', manager_name: 'ظ…ط¯غŒط± ط¢ط²ظ…ظˆظ†', password: managerPassword, phone: '09120000001',
     } });
     assert.strictEqual(r.data.ok, true);
     assert.ok(r.data.session.token);
@@ -152,30 +152,30 @@ async function waitFor(fn, ms = 15000) {
     assert.strictEqual(again.status, 400);
   });
 
-  await test('ردیف ۱۴۶: ورود فقط با شکل درست (۱۱/۱۰ رقم یا نام کاربری لاتین) — شکل نادرست bad_phone', async () => {
-    for (const bad of ['091200000011', '0912000', 'ab', '2ali', 'علی']) {
+  await test('ط±ط¯غŒظپ غ±غ´غ¶: ظˆط±ظˆط¯ ظپظ‚ط· ط¨ط§ ط´ع©ظ„ ط¯ط±ط³طھ (غ±غ±/غ±غ° ط±ظ‚ظ… غŒط§ ظ†ط§ظ… ع©ط§ط±ط¨ط±غŒ ظ„ط§طھغŒظ†) â€” ط´ع©ظ„ ظ†ط§ط¯ط±ط³طھ bad_phone', async () => {
+    for (const bad of ['091200000011', '0912000', 'ab', '2ali', 'ط¹ظ„غŒ']) {
       const n = await req('/api/auth/login', { method: 'POST', body: { phone: bad, password: managerPassword } });
-      assert.strictEqual(n.status === 400 || n.status === 401, true, 'ورود با «' + bad + '» رد شد');
-      assert.ok(['bad_phone', 'bad_credentials'].includes(n.data.error), bad + ' → ' + n.data.error);
+      assert.strictEqual(n.status === 400 || n.status === 401, true, 'ظˆط±ظˆط¯ ط¨ط§ آ«' + bad + 'آ» ط±ط¯ ط´ط¯');
+      assert.ok(['bad_phone', 'bad_credentials'].includes(n.data.error), bad + ' â†’ ' + n.data.error);
     }
-    const ok = await req('/api/auth/login', { method: 'POST', body: { phone: '۰۹۱۲ ۰۰۰ ۰۰۰۱', password: managerPassword } });
-    assert.strictEqual(ok.data.ok, true, 'ارقام فارسی با فاصله پذیرفته است');
+    const ok = await req('/api/auth/login', { method: 'POST', body: { phone: 'غ°غ¹غ±غ² غ°غ°غ° غ°غ°غ°غ±', password: managerPassword } });
+    assert.strictEqual(ok.data.ok, true, 'ط§ط±ظ‚ط§ظ… ظپط§ط±ط³غŒ ط¨ط§ ظپط§طµظ„ظ‡ ظ¾ط°غŒط±ظپطھظ‡ ط§ط³طھ');
   });
 
-  await test('دسترسی بدون نشست رد می‌شود', async () => {
+  await test('ط¯ط³طھط±ط³غŒ ط¨ط¯ظˆظ† ظ†ط´ط³طھ ط±ط¯ ظ…غŒâ€Œط´ظˆط¯', async () => {
     const r = await req('/api/bootstrap');
     assert.strictEqual(r.status, 401);
   });
 
-  await test('ساخت کاربر + کارت پیوند + ورود دبیر', async () => {
+  await test('ط³ط§ط®طھ ع©ط§ط±ط¨ط± + ع©ط§ط±طھ ظ¾غŒظˆظ†ط¯ + ظˆط±ظˆط¯ ط¯ط¨غŒط±', async () => {
     const cls = await req('/api/sync', { method: 'POST', token: managerToken, body: { ops: [
-      { uid: 'c1', collection: 'classes', type: 'put', data: { name: 'دهم الف', grade: 'دهم' } },
+      { uid: 'c1', collection: 'classes', type: 'put', data: { name: 'ط¯ظ‡ظ… ط§ظ„ظپ', grade: 'ط¯ظ‡ظ…' } },
     ] } });
     assert.strictEqual(cls.data.applied.length, 1);
     const classId = cls.data.applied[0].id;
 
     const u = await req('/api/sync', { method: 'POST', token: managerToken, body: { ops: [
-      { uid: 'u1', collection: 'users', type: 'put', data: { name: 'دبیر آزمون', role: 'teacher', national_id: '1000000001' } },
+      { uid: 'u1', collection: 'users', type: 'put', data: { name: 'ط¯ط¨غŒط± ط¢ط²ظ…ظˆظ†', role: 'teacher', national_id: '1000000001' } },
     ] } });
     assert.strictEqual(u.data.applied.length, 1);
     const teacherId = u.data.applied[0].id;
@@ -186,160 +186,160 @@ async function waitFor(fn, ms = 15000) {
     assert.strictEqual(paired.data.ok, true);
     assert.ok(paired.data.session.token);
 
-    /* کد پیوند دیگر یک‌بارمصرف نیست: تا مدیر «کد تازه» نسازد کار می‌کند */
+    /* ع©ط¯ ظ¾غŒظˆظ†ط¯ ط¯غŒع¯ط± غŒع©â€Œط¨ط§ط±ظ…طµط±ظپ ظ†غŒط³طھ: طھط§ ظ…ط¯غŒط± آ«ع©ط¯ طھط§ط²ظ‡آ» ظ†ط³ط§ط²ط¯ ع©ط§ط± ظ…غŒâ€Œع©ظ†ط¯ */
     const againWithSame = await req('/api/auth/pair', { method: 'POST', body: { code: pc.data.code } });
-    assert.strictEqual(againWithSame.data.ok, true, 'همان کد برای دستگاه دوم هم کار می‌کند');
+    assert.strictEqual(againWithSame.data.ok, true, 'ظ‡ظ…ط§ظ† ع©ط¯ ط¨ط±ط§غŒ ط¯ط³طھع¯ط§ظ‡ ط¯ظˆظ… ظ‡ظ… ع©ط§ط± ظ…غŒâ€Œع©ظ†ط¯');
     assert.ok(againWithSame.data.session.token);
 
-    /* همان کارت دوباره خواسته شود ⇒ همان کد برمی‌گردد، نه کد تازه */
+    /* ظ‡ظ…ط§ظ† ع©ط§ط±طھ ط¯ظˆط¨ط§ط±ظ‡ ط®ظˆط§ط³طھظ‡ ط´ظˆط¯ â‡’ ظ‡ظ…ط§ظ† ع©ط¯ ط¨ط±ظ…غŒâ€Œع¯ط±ط¯ط¯طŒ ظ†ظ‡ ع©ط¯ طھط§ط²ظ‡ */
     const same = await req('/api/admin/pair-code', { method: 'POST', token: managerToken, body: { user_id: teacherId } });
-    assert.strictEqual(same.data.code, pc.data.code, 'کد قبلی دوباره نشان داده می‌شود');
+    assert.strictEqual(same.data.code, pc.data.code, 'ع©ط¯ ظ‚ط¨ظ„غŒ ط¯ظˆط¨ط§ط±ظ‡ ظ†ط´ط§ظ† ط¯ط§ط¯ظ‡ ظ…غŒâ€Œط´ظˆط¯');
     assert.strictEqual(same.data.reused, true);
 
-    /* «کد تازه» ⇒ کد قبلی باطل و کد تازه ساخته می‌شود */
+    /* آ«ع©ط¯ طھط§ط²ظ‡آ» â‡’ ع©ط¯ ظ‚ط¨ظ„غŒ ط¨ط§ط·ظ„ ظˆ ع©ط¯ طھط§ط²ظ‡ ط³ط§ط®طھظ‡ ظ…غŒâ€Œط´ظˆط¯ */
     const fresh = await req('/api/admin/pair-code', { method: 'POST', token: managerToken, body: { user_id: teacherId, refresh: true } });
-    assert.notStrictEqual(fresh.data.code, pc.data.code, 'کد تازه ساخته شد');
+    assert.notStrictEqual(fresh.data.code, pc.data.code, 'ع©ط¯ طھط§ط²ظ‡ ط³ط§ط®طھظ‡ ط´ط¯');
     const oldNow = await req('/api/auth/pair', { method: 'POST', body: { code: pc.data.code } });
-    assert.strictEqual(oldNow.data.ok, false, 'کد قبلی باطل شد');
+    assert.strictEqual(oldNow.data.ok, false, 'ع©ط¯ ظ‚ط¨ظ„غŒ ط¨ط§ط·ظ„ ط´ط¯');
     assert.strictEqual(oldNow.data.error, 'code_revoked');
     const newOk = await req('/api/auth/pair', { method: 'POST', body: { code: fresh.data.code } });
-    assert.strictEqual(newOk.data.ok, true, 'کد تازه کار می‌کند');
+    assert.strictEqual(newOk.data.ok, true, 'ع©ط¯ طھط§ط²ظ‡ ع©ط§ط± ظ…غŒâ€Œع©ظ†ط¯');
   });
 
-  await test('کاربر خودکار: نام کاربری = شماره، رمز = کد ملی + ویرایش/حذف/تغییر رمز', async () => {
-    /* ۱) ساخت با شماره و کد ملی → ورود خودکار ممکن می‌شود */
+  await test('ع©ط§ط±ط¨ط± ط®ظˆط¯ع©ط§ط±: ظ†ط§ظ… ع©ط§ط±ط¨ط±غŒ = ط´ظ…ط§ط±ظ‡طŒ ط±ظ…ط² = ع©ط¯ ظ…ظ„غŒ + ظˆغŒط±ط§غŒط´/ط­ط°ظپ/طھط؛غŒغŒط± ط±ظ…ط²', async () => {
+    /* غ±) ط³ط§ط®طھ ط¨ط§ ط´ظ…ط§ط±ظ‡ ظˆ ع©ط¯ ظ…ظ„غŒ â†’ ظˆط±ظˆط¯ ط®ظˆط¯ع©ط§ط± ظ…ظ…ع©ظ† ظ…غŒâ€Œط´ظˆط¯ */
     const made = await req('/api/sync', { method: 'POST', token: managerToken, body: { ops: [
-      { uid: 'nu-1', collection: 'users', type: 'put', data: { name: 'زهرا تازه', role: 'student', phone: '09121110001', national_id: '1000000010' } },
+      { uid: 'nu-1', collection: 'users', type: 'put', data: { name: 'ط²ظ‡ط±ط§ طھط§ط²ظ‡', role: 'student', phone: '09121110001', national_id: '1000000010' } },
     ] } });
     assert.strictEqual(made.data.applied.length, 1, JSON.stringify(made.data));
     const newId = made.data.applied[0].id;
     const loginDefault = await req('/api/auth/login', { method: 'POST', body: { phone: '09121110001', password: '1000000010' } });
-    assert.strictEqual(loginDefault.data.ok, true, 'ورود با شماره + کد ملی: ' + JSON.stringify(loginDefault.data));
+    assert.strictEqual(loginDefault.data.ok, true, 'ظˆط±ظˆط¯ ط¨ط§ ط´ظ…ط§ط±ظ‡ + ع©ط¯ ظ…ظ„غŒ: ' + JSON.stringify(loginDefault.data));
     assert.strictEqual(loginDefault.data.user.role, 'student');
     const newTok = loginDefault.data.session.token;
 
-    /* ۲) شمارهٔ تکراری رد می‌شود (نام کاربری باید یکتا باشد) */
+    /* غ²) ط´ظ…ط§ط±ظ‡ظ” طھع©ط±ط§ط±غŒ ط±ط¯ ظ…غŒâ€Œط´ظˆط¯ (ظ†ط§ظ… ع©ط§ط±ط¨ط±غŒ ط¨ط§غŒط¯ غŒع©طھط§ ط¨ط§ط´ط¯) */
     const dupPhone = await req('/api/sync', { method: 'POST', token: managerToken, body: { ops: [
-      { uid: 'nu-2', collection: 'users', type: 'put', data: { name: 'کپی', role: 'student', phone: '09121110001', national_id: '1000000011' } },
+      { uid: 'nu-2', collection: 'users', type: 'put', data: { name: 'ع©ظ¾غŒ', role: 'student', phone: '09121110001', national_id: '1000000011' } },
     ] } });
-    assert.strictEqual(dupPhone.data.applied.length, 0, 'شمارهٔ تکراری ساخته نشد');
+    assert.strictEqual(dupPhone.data.applied.length, 0, 'ط´ظ…ط§ط±ظ‡ظ” طھع©ط±ط§ط±غŒ ط³ط§ط®طھظ‡ ظ†ط´ط¯');
     assert.strictEqual(dupPhone.data.rejected[0].error, 'duplicate_phone');
 
-    /* ۳) مدیر نام کاربری و رمز را عوض می‌کند */
+    /* غ³) ظ…ط¯غŒط± ظ†ط§ظ… ع©ط§ط±ط¨ط±غŒ ظˆ ط±ظ…ط² ط±ط§ ط¹ظˆط¶ ظ…غŒâ€Œع©ظ†ط¯ */
     const edit = await req('/api/admin/users/' + newId, { method: 'PATCH', token: managerToken, body: { phone: '09121110002', password: 'Ramz-Taze-99' } });
     assert.strictEqual(edit.data.ok, true, JSON.stringify(edit.data));
     const oldLogin = await req('/api/auth/login', { method: 'POST', body: { phone: '09121110001', password: '1000000010' } });
-    assert.strictEqual(oldLogin.data.ok, false, 'نام کاربری قبلی دیگر کار نمی‌کند');
+    assert.strictEqual(oldLogin.data.ok, false, 'ظ†ط§ظ… ع©ط§ط±ط¨ط±غŒ ظ‚ط¨ظ„غŒ ط¯غŒع¯ط± ع©ط§ط± ظ†ظ…غŒâ€Œع©ظ†ط¯');
     const newLogin = await req('/api/auth/login', { method: 'POST', body: { phone: '09121110002', password: 'Ramz-Taze-99' } });
-    assert.strictEqual(newLogin.data.ok, true, 'نام کاربری و رمز تازه کار می‌کند');
+    assert.strictEqual(newLogin.data.ok, true, 'ظ†ط§ظ… ع©ط§ط±ط¨ط±غŒ ظˆ ط±ظ…ط² طھط§ط²ظ‡ ع©ط§ط± ظ…غŒâ€Œع©ظ†ط¯');
 
-    /* ۴) خود کاربر رمزش را عوض می‌کند */
+    /* غ´) ط®ظˆط¯ ع©ط§ط±ط¨ط± ط±ظ…ط²ط´ ط±ط§ ط¹ظˆط¶ ظ…غŒâ€Œع©ظ†ط¯ */
     const selfTok = newLogin.data.session.token;
     const self = await req('/api/auth/password', { method: 'POST', token: selfTok, body: { current: 'Ramz-Taze-99', next: 'Khodam-77' } });
     assert.strictEqual(self.data.ok, true, JSON.stringify(self.data));
     const afterSelf = await req('/api/auth/login', { method: 'POST', body: { phone: '09121110002', password: 'Khodam-77' } });
-    assert.strictEqual(afterSelf.data.ok, true, 'رمز تازهٔ خودِ کاربر کار می‌کند');
+    assert.strictEqual(afterSelf.data.ok, true, 'ط±ظ…ط² طھط§ط²ظ‡ظ” ط®ظˆط¯ظگ ع©ط§ط±ط¨ط± ع©ط§ط± ظ…غŒâ€Œع©ظ†ط¯');
 
-    /* ۵) «آماده‌سازی گوشی»: رمز از کد ملی ساخته می‌شود */
+    /* غµ) آ«ط¢ظ…ط§ط¯ظ‡â€Œط³ط§ط²غŒ ع¯ظˆط´غŒآ»: ط±ظ…ط² ط§ط² ع©ط¯ ظ…ظ„غŒ ط³ط§ط®طھظ‡ ظ…غŒâ€Œط´ظˆط¯ */
     const auto = await req('/api/admin/users/' + newId, { method: 'PATCH', token: managerToken, body: { auto_password: true } });
     assert.strictEqual(auto.data.ok, true, JSON.stringify(auto.data));
     const autoLogin = await req('/api/auth/login', { method: 'POST', body: { phone: '09121110002', password: '1000000010' } });
-    assert.strictEqual(autoLogin.data.ok, true, 'رمزِ آماده‌سازی‌شده (کد ملی) کار می‌کند');
+    assert.strictEqual(autoLogin.data.ok, true, 'ط±ظ…ط²ظگ ط¢ظ…ط§ط¯ظ‡â€Œط³ط§ط²غŒâ€Œط´ط¯ظ‡ (ع©ط¯ ظ…ظ„غŒ) ع©ط§ط± ظ…غŒâ€Œع©ظ†ط¯');
 
-    /* ۶) ویرایش کاربر (مثلاً تغییر نام) رمز را پاک نمی‌کند */
+    /* غ¶) ظˆغŒط±ط§غŒط´ ع©ط§ط±ط¨ط± (ظ…ط«ظ„ط§ظ‹ طھط؛غŒغŒط± ظ†ط§ظ…) ط±ظ…ط² ط±ط§ ظ¾ط§ع© ظ†ظ…غŒâ€Œع©ظ†ط¯ */
     const rename = await req('/api/sync', { method: 'POST', token: managerToken, body: { ops: [
-      { uid: 'nu-9', collection: 'users', type: 'put', id: newId, data: { name: 'زهرا تغییرنام' } },
+      { uid: 'nu-9', collection: 'users', type: 'put', id: newId, data: { name: 'ط²ظ‡ط±ط§ طھط؛غŒغŒط±ظ†ط§ظ…' } },
     ] } });
     assert.strictEqual(rename.data.applied.length, 1, JSON.stringify(rename.data).slice(0, 200));
     const afterRename = await req('/api/auth/login', { method: 'POST', body: { phone: '09121110002', password: '1000000010' } });
-    assert.strictEqual(afterRename.data.ok, true, 'رمز پس از ویرایش نام باقی می‌ماند');
+    assert.strictEqual(afterRename.data.ok, true, 'ط±ظ…ط² ظ¾ط³ ط§ط² ظˆغŒط±ط§غŒط´ ظ†ط§ظ… ط¨ط§ظ‚غŒ ظ…غŒâ€Œظ…ط§ظ†ط¯');
 
-    /* ۷) حذف کاربر توسط مدیر */
+    /* غ·) ط­ط°ظپ ع©ط§ط±ط¨ط± طھظˆط³ط· ظ…ط¯غŒط± */
     const del = await req('/api/admin/users/' + newId, { method: 'DELETE', token: managerToken });
     assert.strictEqual(del.data.ok, true, JSON.stringify(del.data));
     const goneLogin = await req('/api/auth/login', { method: 'POST', body: { phone: '09121110002', password: 'Khodam-77' } });
-    assert.strictEqual(goneLogin.data.ok, false, 'کاربر حذف‌شده نمی‌تواند وارد شود');
+    assert.strictEqual(goneLogin.data.ok, false, 'ع©ط§ط±ط¨ط± ط­ط°ظپâ€Œط´ط¯ظ‡ ظ†ظ…غŒâ€Œطھظˆط§ظ†ط¯ ظˆط§ط±ط¯ ط´ظˆط¯');
   });
 
-  await test('تعریف پایه و رشته: پیش‌فرض، افزودن، ویرایش، حذف و دسترسی', async () => {
-    /* فهرست پیش‌فرض سرور */
+  await test('طھط¹ط±غŒظپ ظ¾ط§غŒظ‡ ظˆ ط±ط´طھظ‡: ظ¾غŒط´â€Œظپط±ط¶طŒ ط§ظپط²ظˆط¯ظ†طŒ ظˆغŒط±ط§غŒط´طŒ ط­ط°ظپ ظˆ ط¯ط³طھط±ط³غŒ', async () => {
+    /* ظپظ‡ط±ط³طھ ظ¾غŒط´â€Œظپط±ط¶ ط³ط±ظˆط± */
     const p0 = await req('/api/v1/pull?collections=lookups', { token: managerToken });
     const seeded = (p0.data.collections.lookups || []);
-    assert.ok(seeded.filter(l => l.kind === 'grade').length >= 3, 'پایه‌های پیش‌فرض ساخته شده‌اند');
-    assert.ok(seeded.filter(l => l.kind === 'branch').length >= 3, 'رشته‌های پیش‌فرض ساخته شده‌اند');
+    assert.ok(seeded.filter(l => l.kind === 'grade').length >= 3, 'ظ¾ط§غŒظ‡â€Œظ‡ط§غŒ ظ¾غŒط´â€Œظپط±ط¶ ط³ط§ط®طھظ‡ ط´ط¯ظ‡â€Œط§ظ†ط¯');
+    assert.ok(seeded.filter(l => l.kind === 'branch').length >= 3, 'ط±ط´طھظ‡â€Œظ‡ط§غŒ ظ¾غŒط´â€Œظپط±ط¶ ط³ط§ط®طھظ‡ ط´ط¯ظ‡â€Œط§ظ†ط¯');
 
-    /* افزودن */
+    /* ط§ظپط²ظˆط¯ظ† */
     const add = await req('/api/sync', { method: 'POST', token: managerToken, body: { ops: [
-      { uid: 'lk1', collection: 'lookups', type: 'put', data: { kind: 'grade', name: 'پایهٔ آزمون', order: 9 } },
+      { uid: 'lk1', collection: 'lookups', type: 'put', data: { kind: 'grade', name: 'ظ¾ط§غŒظ‡ظ” ط¢ط²ظ…ظˆظ†', order: 9 } },
     ] } });
-    assert.strictEqual(add.data.applied.length, 1, 'پایهٔ تازه ثبت شد');
+    assert.strictEqual(add.data.applied.length, 1, 'ظ¾ط§غŒظ‡ظ” طھط§ط²ظ‡ ط«ط¨طھ ط´ط¯');
     const id = add.data.applied[0].id;
 
-    /* ویرایش (OCC) */
+    /* ظˆغŒط±ط§غŒط´ (OCC) */
     const cur = seeded.concat([{ id }]);
     const edit = await req('/api/sync', { method: 'POST', token: managerToken, body: { ops: [
-      { uid: 'lk2', collection: 'lookups', type: 'put', id, data: { kind: 'grade', name: 'پایهٔ ویرایش‌شده', order: 9 }, base_version: add.data.applied[0].version },
+      { uid: 'lk2', collection: 'lookups', type: 'put', id, data: { kind: 'grade', name: 'ظ¾ط§غŒظ‡ظ” ظˆغŒط±ط§غŒط´â€Œط´ط¯ظ‡', order: 9 }, base_version: add.data.applied[0].version },
     ] } });
-    assert.strictEqual(edit.data.applied.length, 1, 'ویرایش ثبت شد');
+    assert.strictEqual(edit.data.applied.length, 1, 'ظˆغŒط±ط§غŒط´ ط«ط¨طھ ط´ط¯');
 
-    /* حذف */
+    /* ط­ط°ظپ */
     const del = await req('/api/sync', { method: 'POST', token: managerToken, body: { ops: [
       { uid: 'lk3', collection: 'lookups', type: 'del', id },
     ] } });
-    assert.strictEqual(del.data.applied.length, 1, 'حذف ثبت شد');
+    assert.strictEqual(del.data.applied.length, 1, 'ط­ط°ظپ ط«ط¨طھ ط´ط¯');
     const p1 = await req('/api/v1/pull?collections=lookups&since=1970-01-01T00:00:00.000Z', { token: managerToken });
     const left = (p1.data.collections.lookups || []).filter(l => Number(l.id) === Number(id));
-    assert.strictEqual(left.length, 0, 'ردیف حذف‌شده برنمی‌گردد');
-    assert.ok((p1.data.deleted || []).some(d => Number(d.id) === Number(id)), 'حذف به‌صورت tombstone اعلام می‌شود');
+    assert.strictEqual(left.length, 0, 'ط±ط¯غŒظپ ط­ط°ظپâ€Œط´ط¯ظ‡ ط¨ط±ظ†ظ…غŒâ€Œع¯ط±ط¯ط¯');
+    assert.ok((p1.data.deleted || []).some(d => Number(d.id) === Number(id)), 'ط­ط°ظپ ط¨ظ‡â€Œطµظˆط±طھ tombstone ط§ط¹ظ„ط§ظ… ظ…غŒâ€Œط´ظˆط¯');
 
-    /* دبیر نباید بتواند تعریف را تغییر دهد */
+    /* ط¯ط¨غŒط± ظ†ط¨ط§غŒط¯ ط¨طھظˆط§ظ†ط¯ طھط¹ط±غŒظپ ط±ط§ طھط؛غŒغŒط± ط¯ظ‡ط¯ */
     const teacher = (await req('/api/admin/pair-code', { method: 'POST', token: managerToken, body: { user_id: 2 } })).data;
     if (teacher && teacher.code) {
       const pair = await req('/api/auth/pair', { method: 'POST', body: { code: teacher.code } });
       if (pair.data && pair.data.session) {
         const denied = await req('/api/sync', { method: 'POST', token: pair.data.session.token, body: { ops: [
-          { uid: 'lk4', collection: 'lookups', type: 'put', data: { kind: 'grade', name: 'دستکاری' } },
+          { uid: 'lk4', collection: 'lookups', type: 'put', data: { kind: 'grade', name: 'ط¯ط³طھع©ط§ط±غŒ' } },
         ] } });
         const applied = (denied.data.applied || []).length;
-        assert.strictEqual(applied, 0, 'نقش غیرمدیر نمی‌تواند تعریف اضافه کند');
+        assert.strictEqual(applied, 0, 'ظ†ظ‚ط´ ط؛غŒط±ظ…ط¯غŒط± ظ†ظ…غŒâ€Œطھظˆط§ظ†ط¯ طھط¹ط±غŒظپ ط§ط¶ط§ظپظ‡ ع©ظ†ط¯');
       }
     }
   });
 
-  await test('پیوند بدون PIN است و قفل دستگاه فقط با رمز عبور باز می‌شود', async () => {
+  await test('ظ¾غŒظˆظ†ط¯ ط¨ط¯ظˆظ† PIN ط§ط³طھ ظˆ ظ‚ظپظ„ ط¯ط³طھع¯ط§ظ‡ ظپظ‚ط· ط¨ط§ ط±ظ…ط² ط¹ط¨ظˆط± ط¨ط§ط² ظ…غŒâ€Œط´ظˆط¯', async () => {
     const pc = await req('/api/admin/pair-code', { method: 'POST', token: managerToken, body: { user_id: 1 } });
     const p = await req('/api/auth/pair', { method: 'POST', body: { code: pc.data.code } });
-    assert.strictEqual(p.data.ok, true, 'کد پیوند بدون PIN کار می‌کند');
+    assert.strictEqual(p.data.ok, true, 'ع©ط¯ ظ¾غŒظˆظ†ط¯ ط¨ط¯ظˆظ† PIN ع©ط§ط± ظ…غŒâ€Œع©ظ†ط¯');
     assert.ok(p.data.device_token);
 
     const bad = await req('/api/auth/unlock', { method: 'POST', body: { device_token: p.data.device_token, password: 'Abcdef-123' } });
-    assert.strictEqual(bad.status >= 400, true, 'رمز غلط رد می‌شود');
+    assert.strictEqual(bad.status >= 400, true, 'ط±ظ…ط² ط؛ظ„ط· ط±ط¯ ظ…غŒâ€Œط´ظˆط¯');
     const ok = await req('/api/auth/unlock', { method: 'POST', body: { device_token: p.data.device_token, password: managerPassword } });
-    assert.strictEqual(ok.data.ok, true, 'رمز درست قبول می‌شود');
+    assert.strictEqual(ok.data.ok, true, 'ط±ظ…ط² ط¯ط±ط³طھ ظ‚ط¨ظˆظ„ ظ…غŒâ€Œط´ظˆط¯');
   });
 
-  await test('sync: idempotency، OCC و tombstone', async () => {
+  await test('sync: idempotencyطŒ OCC ظˆ tombstone', async () => {
     const a = await req('/api/sync', { method: 'POST', token: managerToken, body: { ops: [
-      { uid: 'ann-1', collection: 'announcements', type: 'put', data: { title: 'اطلاعیهٔ ۱', body: 'متن', date: '2026-10-31' } },
+      { uid: 'ann-1', collection: 'announcements', type: 'put', data: { title: 'ط§ط·ظ„ط§ط¹غŒظ‡ظ” غ±', body: 'ظ…طھظ†', date: '2026-10-31' } },
     ] } });
     const id = a.data.applied[0].id;
     const v1 = a.data.applied[0].version;
-    /* پایلوت: قرارداد UID پایدار — همان UID با همان محتوا ⇒ رسید duplicate؛
-       همان UID با محتوای دیگر ⇒ رد صریح uid_payload_mismatch (پذیرش خاموشی
-       که محتوای تازه را گم می‌کند، نقصِ بازبینی مستقل بود). */
+    /* ظ¾ط§غŒظ„ظˆطھ: ظ‚ط±ط§ط±ط¯ط§ط¯ UID ظ¾ط§غŒط¯ط§ط± â€” ظ‡ظ…ط§ظ† UID ط¨ط§ ظ‡ظ…ط§ظ† ظ…ط­طھظˆط§ â‡’ ط±ط³غŒط¯ duplicateط›
+       ظ‡ظ…ط§ظ† UID ط¨ط§ ظ…ط­طھظˆط§غŒ ط¯غŒع¯ط± â‡’ ط±ط¯ طµط±غŒط­ uid_payload_mismatch (ظ¾ط°غŒط±ط´ ط®ط§ظ…ظˆط´غŒ
+       ع©ظ‡ ظ…ط­طھظˆط§غŒ طھط§ط²ظ‡ ط±ط§ ع¯ظ… ظ…غŒâ€Œع©ظ†ط¯طŒ ظ†ظ‚طµظگ ط¨ط§ط²ط¨غŒظ†غŒ ظ…ط³طھظ‚ظ„ ط¨ظˆط¯). */
     const dup = await req('/api/sync', { method: 'POST', token: managerToken, body: { ops: [
-      { uid: 'ann-1', collection: 'announcements', type: 'put', data: { title: 'اطلاعیهٔ ۱', body: 'متن', date: '2026-10-31' } },
+      { uid: 'ann-1', collection: 'announcements', type: 'put', data: { title: 'ط§ط·ظ„ط§ط¹غŒظ‡ظ” غ±', body: 'ظ…طھظ†', date: '2026-10-31' } },
     ] } });
-    assert.strictEqual(dup.data.applied[0].duplicate, true, 'همان UID و همان محتوا ⇒ رسید duplicate');
+    assert.strictEqual(dup.data.applied[0].duplicate, true, 'ظ‡ظ…ط§ظ† UID ظˆ ظ‡ظ…ط§ظ† ظ…ط­طھظˆط§ â‡’ ط±ط³غŒط¯ duplicate');
     const mism = await req('/api/sync', { method: 'POST', token: managerToken, body: { ops: [
-      { uid: 'ann-1', collection: 'announcements', type: 'put', data: { title: 'تکراری' } },
+      { uid: 'ann-1', collection: 'announcements', type: 'put', data: { title: 'طھع©ط±ط§ط±غŒ' } },
     ] } });
     const mismRow = (mism.data.rejected || []).find(x => x.uid === 'ann-1');
-    assert.ok(mismRow, 'محتوای متفاوت با UID تکراری باید رد شود');
-    assert.strictEqual(mismRow.error, 'uid_payload_mismatch', 'رد صریح: ' + mismRow.error);
+    assert.ok(mismRow, 'ظ…ط­طھظˆط§غŒ ظ…طھظپط§ظˆطھ ط¨ط§ UID طھع©ط±ط§ط±غŒ ط¨ط§غŒط¯ ط±ط¯ ط´ظˆط¯');
+    assert.strictEqual(mismRow.error, 'uid_payload_mismatch', 'ط±ط¯ طµط±غŒط­: ' + mismRow.error);
 
     const conflict = await req('/api/sync', { method: 'POST', token: managerToken, body: { ops: [
-      { uid: 'ann-2', collection: 'announcements', type: 'put', id, base_version: v1 + 99, data: { title: 'کهنه' } },
+      { uid: 'ann-2', collection: 'announcements', type: 'put', id, base_version: v1 + 99, data: { title: 'ع©ظ‡ظ†ظ‡' } },
     ] } });
     assert.strictEqual(conflict.data.conflicts.length, 1);
 
@@ -351,14 +351,14 @@ async function waitFor(fn, ms = 15000) {
     assert.ok(pull.data.deleted.some(d => d.collection === 'announcements' && Number(d.id) === Number(id)));
   });
 
-  await test('ورود دسته‌ای: کد ملی نامعتبر رد و تکراری تشخیص داده می‌شود', async () => {
+  await test('ظˆط±ظˆط¯ ط¯ط³طھظ‡â€Œط§غŒ: ع©ط¯ ظ…ظ„غŒ ظ†ط§ظ…ط¹طھط¨ط± ط±ط¯ ظˆ طھع©ط±ط§ط±غŒ طھط´ط®غŒطµ ط¯ط§ط¯ظ‡ ظ…غŒâ€Œط´ظˆط¯', async () => {
     const r = await req('/api/admin/import', { method: 'POST', token: managerToken, body: {
       kind: 'students',
       rows: [
-        { name: 'دانش‌آموز یک', national_id: '1000000011' },
-        { name: 'دانش‌آموز دو', national_id: '123' },
-        { name: 'دانش‌آموز سه', national_id: '1000000028', parent_name: 'ولی سه', parent_phone: '09123334444' },
-        { name: 'تکراری', national_id: '1000000011' },
+        { name: 'ط¯ط§ظ†ط´â€Œط¢ظ…ظˆط² غŒع©', national_id: '1000000011' },
+        { name: 'ط¯ط§ظ†ط´â€Œط¢ظ…ظˆط² ط¯ظˆ', national_id: '123' },
+        { name: 'ط¯ط§ظ†ط´â€Œط¢ظ…ظˆط² ط³ظ‡', national_id: '1000000028', parent_name: 'ظˆظ„غŒ ط³ظ‡', parent_phone: '09123334444' },
+        { name: 'طھع©ط±ط§ط±غŒ', national_id: '1000000011' },
       ],
     } });
     assert.strictEqual(r.data.created, 2);
@@ -366,341 +366,341 @@ async function waitFor(fn, ms = 15000) {
     assert.strictEqual(r.data.errors[0].error, 'bad_national_id');
   });
 
-  await test('ورود دسته‌ای: نام کاربری=همراه و رمز=کد ملی، سپس حذف دسته‌ای', async () => {
+  await test('ظˆط±ظˆط¯ ط¯ط³طھظ‡â€Œط§غŒ: ظ†ط§ظ… ع©ط§ط±ط¨ط±غŒ=ظ‡ظ…ط±ط§ظ‡ ظˆ ط±ظ…ط²=ع©ط¯ ظ…ظ„غŒطŒ ط³ظ¾ط³ ط­ط°ظپ ط¯ط³طھظ‡â€Œط§غŒ', async () => {
     const r = await req('/api/admin/import', { method: 'POST', token: managerToken, body: {
       kind: 'students',
       rows: [
-        { name: 'دانش‌آموز یک', national_id: '1000000036', phone: '09123334455', class_name: 'دهم الف' },
-        { name: 'دانش‌آموز تکراری', national_id: '1000000036', phone: '09123334466' },
+        { name: 'ط¯ط§ظ†ط´â€Œط¢ظ…ظˆط² غŒع©', national_id: '1000000036', phone: '09123334455', class_name: 'ط¯ظ‡ظ… ط§ظ„ظپ' },
+        { name: 'ط¯ط§ظ†ط´â€Œط¢ظ…ظˆط² طھع©ط±ط§ط±غŒ', national_id: '1000000036', phone: '09123334466' },
         { name: '', national_id: '1000000044' },
       ],
     } });
-    assert.strictEqual(r.data.created, 1, 'یک کاربر ساخته شد');
-    assert.ok(r.data.errors.length >= 2, 'سطرهای مشکل‌دار گزارش شدند');
+    assert.strictEqual(r.data.created, 1, 'غŒع© ع©ط§ط±ط¨ط± ط³ط§ط®طھظ‡ ط´ط¯');
+    assert.ok(r.data.errors.length >= 2, 'ط³ط·ط±ظ‡ط§غŒ ظ…ط´ع©ظ„â€Œط¯ط§ط± ع¯ط²ط§ط±ط´ ط´ط¯ظ†ط¯');
     const made = r.data.users[0];
     assert.strictEqual(String(made.phone), '09123334455');
 
-    /* ورود با نام کاربری = شماره، رمز = کد ملی */
+    /* ظˆط±ظˆط¯ ط¨ط§ ظ†ط§ظ… ع©ط§ط±ط¨ط±غŒ = ط´ظ…ط§ط±ظ‡طŒ ط±ظ…ط² = ع©ط¯ ظ…ظ„غŒ */
     const login = await req('/api/auth/login', { method: 'POST', body: { phone: '09123334455', password: '1000000036' } });
-    assert.strictEqual(login.data.ok, true, 'کاربر تازه با شماره و کد ملی وارد می‌شود');
+    assert.strictEqual(login.data.ok, true, 'ع©ط§ط±ط¨ط± طھط§ط²ظ‡ ط¨ط§ ط´ظ…ط§ط±ظ‡ ظˆ ع©ط¯ ظ…ظ„غŒ ظˆط§ط±ط¯ ظ…غŒâ€Œط´ظˆط¯');
     assert.ok(login.data.session && login.data.session.token);
 
-    /* حذف دسته‌ای */
+    /* ط­ط°ظپ ط¯ط³طھظ‡â€Œط§غŒ */
     const del = await req('/api/admin/users/bulk-delete', { method: 'POST', token: managerToken, body: { ids: [made.id, 999999] } });
     assert.strictEqual(del.data.ok, true);
-    assert.strictEqual(del.data.deleted, 1, 'فقط کاربر موجود حذف شد');
+    assert.strictEqual(del.data.deleted, 1, 'ظپظ‚ط· ع©ط§ط±ط¨ط± ظ…ظˆط¬ظˆط¯ ط­ط°ظپ ط´ط¯');
     const creds = await req('/api/admin/users/credentials', { token: managerToken });
-    assert.ok(!creds.data.users.some(u => Number(u.id) === Number(made.id)), 'کاربر حذف‌شده در فهرست نیست');
+    assert.ok(!creds.data.users.some(u => Number(u.id) === Number(made.id)), 'ع©ط§ط±ط¨ط± ط­ط°ظپâ€Œط´ط¯ظ‡ ط¯ط± ظپظ‡ط±ط³طھ ظ†غŒط³طھ');
 
-    /* دیگر نمی‌تواند وارد شود */
+    /* ط¯غŒع¯ط± ظ†ظ…غŒâ€Œطھظˆط§ظ†ط¯ ظˆط§ط±ط¯ ط´ظˆط¯ */
     const again = await req('/api/auth/login', { method: 'POST', body: { phone: '09123334455', password: '1000000036' } });
-    assert.strictEqual(again.data.ok, false, 'کاربر حذف‌شده نمی‌تواند وارد شود');
+    assert.strictEqual(again.data.ok, false, 'ع©ط§ط±ط¨ط± ط­ط°ظپâ€Œط´ط¯ظ‡ ظ†ظ…غŒâ€Œطھظˆط§ظ†ط¯ ظˆط§ط±ط¯ ط´ظˆط¯');
   });
 
-  /* ── ورود دسته‌ایِ کامل: همهٔ فیلدهای دانش‌آموز + کلاس تازه + پدر و مادر ── */
-  await test('ورود دسته‌ای: همهٔ فیلدهای دانش‌آموز ذخیره می‌شود، کلاسی ساخته نمی‌شود و ولی ساخته می‌شود', async () => {
+  /* â”€â”€ ظˆط±ظˆط¯ ط¯ط³طھظ‡â€Œط§غŒظگ ع©ط§ظ…ظ„: ظ‡ظ…ظ‡ظ” ظپغŒظ„ط¯ظ‡ط§غŒ ط¯ط§ظ†ط´â€Œط¢ظ…ظˆط² + ع©ظ„ط§ط³ طھط§ط²ظ‡ + ظ¾ط¯ط± ظˆ ظ…ط§ط¯ط± â”€â”€ */
+  await test('ظˆط±ظˆط¯ ط¯ط³طھظ‡â€Œط§غŒ: ظ‡ظ…ظ‡ظ” ظپغŒظ„ط¯ظ‡ط§غŒ ط¯ط§ظ†ط´â€Œط¢ظ…ظˆط² ط°ط®غŒط±ظ‡ ظ…غŒâ€Œط´ظˆط¯طŒ ع©ظ„ط§ط³غŒ ط³ط§ط®طھظ‡ ظ†ظ…غŒâ€Œط´ظˆط¯ ظˆ ظˆظ„غŒ ط³ط§ط®طھظ‡ ظ…غŒâ€Œط´ظˆط¯', async () => {
     const imp = await req('/api/admin/import', { method: 'POST', token: managerToken, body: {
       kind: 'students',
       rows: [{
-        name: 'سارا احمدی', national_id: '1000000052', phone: '09123335566',
-        new_class: 'یازدهم شبکه', grade: 'یازدهم', branch: 'شبکه',
-        birth_date: '2011-08-03', gender: 'دختر',
-        shenasname_serial: '1234', shenasname_seri: 'الف',
-        father_name: 'احمد احمدی', father_nid: '1000000060', father_phone: '09123335577',
-        father_job: 'کارمند', father_alive: 'بله',
-        mother_name: 'مریم احمدی', mother_nid: '1000000079',
-        last_gpa: 18.5, covered: 'بله', talent: 'شعر', landline: '02133445566',
-        residence: 'تهران', village: '—', residence_status: 'مالک', address: 'خیابان اول',
+        name: 'ط³ط§ط±ط§ ط§ط­ظ…ط¯غŒ', national_id: '1000000052', phone: '09123335566',
+        new_class: 'غŒط§ط²ط¯ظ‡ظ… ط´ط¨ع©ظ‡', grade: 'غŒط§ط²ط¯ظ‡ظ…', branch: 'ط´ط¨ع©ظ‡',
+        birth_date: '2011-08-03', gender: 'ط¯ط®طھط±',
+        shenasname_serial: '1234', shenasname_seri: 'ط§ظ„ظپ',
+        father_name: 'ط§ط­ظ…ط¯ ط§ط­ظ…ط¯غŒ', father_nid: '1000000060', father_phone: '09123335577',
+        father_job: 'ع©ط§ط±ظ…ظ†ط¯', father_alive: 'ط¨ظ„ظ‡',
+        mother_name: 'ظ…ط±غŒظ… ط§ط­ظ…ط¯غŒ', mother_nid: '1000000079',
+        last_gpa: 18.5, covered: 'ط¨ظ„ظ‡', talent: 'ط´ط¹ط±', landline: '02133445566',
+        residence: 'طھظ‡ط±ط§ظ†', village: 'â€”', residence_status: 'ظ…ط§ظ„ع©', address: 'ط®غŒط§ط¨ط§ظ† ط§ظˆظ„',
       }],
     } });
-    assert.strictEqual(imp.data.ok, true, 'درخواست پذیرفته شد');
-    assert.strictEqual(imp.data.created, 1, 'دانش‌آموز ساخته شد');
-    assert.strictEqual(imp.data.classes, 0, 'ورود اکسل هیچ کلاسی نمی‌سازد (کلاس دستی است)');
-    assert.strictEqual(imp.data.parents, 2, 'حساب پدر و مادر ساخته شد');
+    assert.strictEqual(imp.data.ok, true, 'ط¯ط±ط®ظˆط§ط³طھ ظ¾ط°غŒط±ظپطھظ‡ ط´ط¯');
+    assert.strictEqual(imp.data.created, 1, 'ط¯ط§ظ†ط´â€Œط¢ظ…ظˆط² ط³ط§ط®طھظ‡ ط´ط¯');
+    assert.strictEqual(imp.data.classes, 0, 'ظˆط±ظˆط¯ ط§ع©ط³ظ„ ظ‡غŒع† ع©ظ„ط§ط³غŒ ظ†ظ…غŒâ€Œط³ط§ط²ط¯ (ع©ظ„ط§ط³ ط¯ط³طھغŒ ط§ط³طھ)');
+    assert.strictEqual(imp.data.parents, 2, 'ط­ط³ط§ط¨ ظ¾ط¯ط± ظˆ ظ…ط§ط¯ط± ط³ط§ط®طھظ‡ ط´ط¯');
 
     const stu = imp.data.users[0];
-    assert.strictEqual(stu.birth_date, '2011-08-03', 'تاریخ تولد ذخیره شد');
-    assert.strictEqual(stu.gender, 'دختر', 'جنسیت ذخیره شد');
+    assert.strictEqual(stu.birth_date, '2011-08-03', 'طھط§ط±غŒط® طھظˆظ„ط¯ ط°ط®غŒط±ظ‡ ط´ط¯');
+    assert.strictEqual(stu.gender, 'ط¯ط®طھط±', 'ط¬ظ†ط³غŒطھ ط°ط®غŒط±ظ‡ ط´ط¯');
     assert.strictEqual(stu.shenasname_serial, '1234');
-    assert.strictEqual(stu.father_name, 'احمد احمدی');
-    assert.strictEqual(stu.mother_name, 'مریم احمدی');
-    assert.strictEqual(Number(stu.last_gpa), 18.5, 'معدل ذخیره شد');
-    assert.strictEqual(stu.covered, 'بله');
-    assert.strictEqual(stu.talent, 'شعر');
-    assert.strictEqual(stu.address, 'خیابان اول');
-    assert.ok(!stu.class_id, 'دانش‌آموز بی‌کلاس می‌ماند تا مدیر کلاس را دستی بسازد');
-    assert.strictEqual(stu.grade, 'یازدهم', 'پایه روی خود دانش‌آموز ثبت شد');
-    assert.strictEqual(stu.field, 'شبکه', 'رشته روی خود دانش‌آموز ثبت شد');
+    assert.strictEqual(stu.father_name, 'ط§ط­ظ…ط¯ ط§ط­ظ…ط¯غŒ');
+    assert.strictEqual(stu.mother_name, 'ظ…ط±غŒظ… ط§ط­ظ…ط¯غŒ');
+    assert.strictEqual(Number(stu.last_gpa), 18.5, 'ظ…ط¹ط¯ظ„ ط°ط®غŒط±ظ‡ ط´ط¯');
+    assert.strictEqual(stu.covered, 'ط¨ظ„ظ‡');
+    assert.strictEqual(stu.talent, 'ط´ط¹ط±');
+    assert.strictEqual(stu.address, 'ط®غŒط§ط¨ط§ظ† ط§ظˆظ„');
+    assert.ok(!stu.class_id, 'ط¯ط§ظ†ط´â€Œط¢ظ…ظˆط² ط¨غŒâ€Œع©ظ„ط§ط³ ظ…غŒâ€Œظ…ط§ظ†ط¯ طھط§ ظ…ط¯غŒط± ع©ظ„ط§ط³ ط±ط§ ط¯ط³طھغŒ ط¨ط³ط§ط²ط¯');
+    assert.strictEqual(stu.grade, 'غŒط§ط²ط¯ظ‡ظ…', 'ظ¾ط§غŒظ‡ ط±ظˆغŒ ط®ظˆط¯ ط¯ط§ظ†ط´â€Œط¢ظ…ظˆط² ط«ط¨طھ ط´ط¯');
+    assert.strictEqual(stu.field, 'ط´ط¨ع©ظ‡', 'ط±ط´طھظ‡ ط±ظˆغŒ ط®ظˆط¯ ط¯ط§ظ†ط´â€Œط¢ظ…ظˆط² ط«ط¨طھ ط´ط¯');
 
-    /* هر سه نفر (دانش‌آموز، پدر، مادر) نام کاربری و رمز دارند و وارد می‌شوند */
+    /* ظ‡ط± ط³ظ‡ ظ†ظپط± (ط¯ط§ظ†ط´â€Œط¢ظ…ظˆط²طŒ ظ¾ط¯ط±طŒ ظ…ط§ط¯ط±) ظ†ط§ظ… ع©ط§ط±ط¨ط±غŒ ظˆ ط±ظ…ط² ط¯ط§ط±ظ†ط¯ ظˆ ظˆط§ط±ط¯ ظ…غŒâ€Œط´ظˆظ†ط¯ */
     const login = await req('/api/auth/login', { method: 'POST', body: { phone: '09123335577', password: '1000000060' } });
-    assert.strictEqual(login.data.ok, true, 'پدر با شماره و کد ملی وارد می‌شود');
+    assert.strictEqual(login.data.ok, true, 'ظ¾ط¯ط± ط¨ط§ ط´ظ…ط§ط±ظ‡ ظˆ ع©ط¯ ظ…ظ„غŒ ظˆط§ط±ط¯ ظ…غŒâ€Œط´ظˆط¯');
     const pull = await req('/api/v1/pull?since=1970-01-01T00:00:00.000Z', { token: login.data.session.token });
     const cols = pull.data.collections || {};
-    assert.strictEqual((cols.parent_links || []).length, 1, 'پیوند فرزند برای پدر ثبت شد');
-    assert.ok((cols.users || []).some(u => u.role === 'student' && u.name === 'سارا احمدی'),
-      'پدر فرزندش را در فهرست می‌بیند');
-    /* ردیف ۵۷ (مرحلهٔ دوم): پدر فرزندش را می‌بیند ولی کد ملی و فیلدهای
-       هویتیِ او را نه (بررسی امنیتی — NOT a regression). */
+    assert.strictEqual((cols.parent_links || []).length, 1, 'ظ¾غŒظˆظ†ط¯ ظپط±ط²ظ†ط¯ ط¨ط±ط§غŒ ظ¾ط¯ط± ط«ط¨طھ ط´ط¯');
+    assert.ok((cols.users || []).some(u => u.role === 'student' && u.name === 'ط³ط§ط±ط§ ط§ط­ظ…ط¯غŒ'),
+      'ظ¾ط¯ط± ظپط±ط²ظ†ط¯ط´ ط±ط§ ط¯ط± ظپظ‡ط±ط³طھ ظ…غŒâ€Œط¨غŒظ†ط¯');
+    /* ط±ط¯غŒظپ غµغ· (ظ…ط±ط­ظ„ظ‡ظ” ط¯ظˆظ…): ظ¾ط¯ط± ظپط±ط²ظ†ط¯ط´ ط±ط§ ظ…غŒâ€Œط¨غŒظ†ط¯ ظˆظ„غŒ ع©ط¯ ظ…ظ„غŒ ظˆ ظپغŒظ„ط¯ظ‡ط§غŒ
+       ظ‡ظˆغŒطھغŒظگ ط§ظˆ ط±ط§ ظ†ظ‡ (ط¨ط±ط±ط³غŒ ط§ظ…ظ†غŒطھغŒ â€” NOT a regression). */
     const kid = (cols.users || []).find(u => u.role === 'student');
     assert.ok(kid && !('national_id' in kid) && !('father_nid' in kid) && !('address' in kid),
-      'ولی نباید فیلدهای هویتی فرزند را ببیند');
+      'ظˆظ„غŒ ظ†ط¨ط§غŒط¯ ظپغŒظ„ط¯ظ‡ط§غŒ ظ‡ظˆغŒطھغŒ ظپط±ط²ظ†ط¯ ط±ط§ ط¨ط¨غŒظ†ط¯');
 
-    /* مادر شمارهٔ همراه ندارد: نام کاربری‌اش کد ملی است و باید وارد شود */
+    /* ظ…ط§ط¯ط± ط´ظ…ط§ط±ظ‡ظ” ظ‡ظ…ط±ط§ظ‡ ظ†ط¯ط§ط±ط¯: ظ†ط§ظ… ع©ط§ط±ط¨ط±غŒâ€Œط§ط´ ع©ط¯ ظ…ظ„غŒ ط§ط³طھ ظˆ ط¨ط§غŒط¯ ظˆط§ط±ط¯ ط´ظˆط¯ */
     const mLogin = await req('/api/auth/login', { method: 'POST', body: { phone: '1000000079', password: '1000000079' } });
-    assert.strictEqual(mLogin.data.ok, true, 'مادرِ بی‌شماره با کد ملی وارد می‌شود');
+    assert.strictEqual(mLogin.data.ok, true, 'ظ…ط§ط¯ط±ظگ ط¨غŒâ€Œط´ظ…ط§ط±ظ‡ ط¨ط§ ع©ط¯ ظ…ظ„غŒ ظˆط§ط±ط¯ ظ…غŒâ€Œط´ظˆط¯');
     assert.strictEqual(mLogin.data.user.role, 'parent');
     const mPull = await req('/api/v1/pull?since=1970-01-01T00:00:00.000Z', { token: mLogin.data.session.token });
-    assert.strictEqual(((mPull.data.collections || {}).parent_links || []).length, 1, 'مادر هم فرزندش را می‌بیند');
+    assert.strictEqual(((mPull.data.collections || {}).parent_links || []).length, 1, 'ظ…ط§ط¯ط± ظ‡ظ… ظپط±ط²ظ†ط¯ط´ ط±ط§ ظ…غŒâ€Œط¨غŒظ†ط¯');
     const mCreds = await req('/api/admin/users/credentials', { token: managerToken });
-    const mom = mCreds.data.users.find(u => u.name === 'مریم احمدی');
-    assert.ok(mom, 'حساب مادر در فهرست کاربران هست');
-    assert.strictEqual(mom.password, '1000000079', 'رمز مادر همان کد ملی است');
+    const mom = mCreds.data.users.find(u => u.name === 'ظ…ط±غŒظ… ط§ط­ظ…ط¯غŒ');
+    assert.ok(mom, 'ط­ط³ط§ط¨ ظ…ط§ط¯ط± ط¯ط± ظپظ‡ط±ط³طھ ع©ط§ط±ط¨ط±ط§ظ† ظ‡ط³طھ');
+    assert.strictEqual(mom.password, '1000000079', 'ط±ظ…ط² ظ…ط§ط¯ط± ظ‡ظ…ط§ظ† ع©ط¯ ظ…ظ„غŒ ط§ط³طھ');
 
-    /* ورود با رمز اشتباه رد می‌شود */
+    /* ظˆط±ظˆط¯ ط¨ط§ ط±ظ…ط² ط§ط´طھط¨ط§ظ‡ ط±ط¯ ظ…غŒâ€Œط´ظˆط¯ */
     const bad = await req('/api/auth/login', { method: 'POST', body: { phone: '1000000079', password: '0000000000' } });
-    assert.strictEqual(bad.data.error, 'bad_credentials', 'رمز اشتباه پذیرفته نمی‌شود');
+    assert.strictEqual(bad.data.error, 'bad_credentials', 'ط±ظ…ط² ط§ط´طھط¨ط§ظ‡ ظ¾ط°غŒط±ظپطھظ‡ ظ†ظ…غŒâ€Œط´ظˆط¯');
 
-    /* درس لازم برای ثبت نمره (در سامانه تعریف می‌شود) */
+    /* ط¯ط±ط³ ظ„ط§ط²ظ… ط¨ط±ط§غŒ ط«ط¨طھ ظ†ظ…ط±ظ‡ (ط¯ط± ط³ط§ظ…ط§ظ†ظ‡ طھط¹ط±غŒظپ ظ…غŒâ€Œط´ظˆط¯) */
     await req('/api/sync', { method: 'POST', token: managerToken, body: { ops: [
-      { uid: 'imp-subj-1', collection: 'subjects', type: 'put', data: { name: 'ریاضی ۱' } },
+      { uid: 'imp-subj-1', collection: 'subjects', type: 'put', data: { name: 'ط±غŒط§ط¶غŒ غ±' } },
     ] } });
 
-    /* نمرهٔ دورهٔ گذشته برای همان دانش‌آموز */
+    /* ظ†ظ…ط±ظ‡ظ” ط¯ظˆط±ظ‡ظ” ع¯ط°ط´طھظ‡ ط¨ط±ط§غŒ ظ‡ظ…ط§ظ† ط¯ط§ظ†ط´â€Œط¢ظ…ظˆط² */
     const subjImp = await req('/api/admin/import', { method: 'POST', token: managerToken, body: {
       kind: 'grades',
-      rows: [{ national_id: '1000000052', subject: 'ریاضی ۱', term: 'نوبت دوم', score: 18.5, date: '2024-06-10' }],
+      rows: [{ national_id: '1000000052', subject: 'ط±غŒط§ط¶غŒ غ±', term: 'ظ†ظˆط¨طھ ط¯ظˆظ…', score: 18.5, date: '2024-06-10' }],
     } });
-    assert.strictEqual(subjImp.data.created, 1, 'نمره ساخته شد');
+    assert.strictEqual(subjImp.data.created, 1, 'ظ†ظ…ط±ظ‡ ط³ط§ط®طھظ‡ ط´ط¯');
 
-    /* حضور و غیاب: وضعیت فارسی که در سمت گوشی به کلید تبدیل می‌شود */
+    /* ط­ط¶ظˆط± ظˆ ط؛غŒط§ط¨: ظˆط¶ط¹غŒطھ ظپط§ط±ط³غŒ ع©ظ‡ ط¯ط± ط³ظ…طھ ع¯ظˆط´غŒ ط¨ظ‡ ع©ظ„غŒط¯ طھط¨ط¯غŒظ„ ظ…غŒâ€Œط´ظˆط¯ */
     const attImp = await req('/api/admin/import', { method: 'POST', token: managerToken, body: {
       kind: 'attendance',
-      rows: [{ national_id: '1000000052', date: '2024-05-01', status: 'absent', note: 'بیماری' }],
+      rows: [{ national_id: '1000000052', date: '2024-05-01', status: 'absent', note: 'ط¨غŒظ…ط§ط±غŒ' }],
     } });
-    assert.strictEqual(attImp.data.created, 1, 'حضور ثبت شد');
+    assert.strictEqual(attImp.data.created, 1, 'ط­ط¶ظˆط± ط«ط¨طھ ط´ط¯');
 
-    /* دانش‌آموز ناشناس برای نمره، خطای روشن می‌دهد نه سقوط */
+    /* ط¯ط§ظ†ط´â€Œط¢ظ…ظˆط² ظ†ط§ط´ظ†ط§ط³ ط¨ط±ط§غŒ ظ†ظ…ط±ظ‡طŒ ط®ط·ط§غŒ ط±ظˆط´ظ† ظ…غŒâ€Œط¯ظ‡ط¯ ظ†ظ‡ ط³ظ‚ظˆط· */
     const badImp = await req('/api/admin/import', { method: 'POST', token: managerToken, body: {
       kind: 'attendance', rows: [{ national_id: '1000000099', date: '2024-05-01', status: 'absent' }],
     } });
     assert.strictEqual(badImp.data.errors[0].error, 'student_not_found');
 
-    /* پاک‌سازی: دانش‌آموز و دو ولی */
+    /* ظ¾ط§ع©â€Œط³ط§ط²غŒ: ط¯ط§ظ†ط´â€Œط¢ظ…ظˆط² ظˆ ط¯ظˆ ظˆظ„غŒ */
     const creds = await req('/api/admin/users/credentials', { token: managerToken });
     const ids = creds.data.users.filter(u => ['09123335566', '09123335577'].includes(u.phone)).map(u => u.id);
     await req('/api/admin/users/bulk-delete', { method: 'POST', token: managerToken, body: { ids } });
   });
 
-  /* ── رشته هرگز کلاس نمی‌شود: کلاس = پایه + رشته ────────────────────── */
-  await test('ورود دسته‌ای: رشته هرگز کلاس نمی‌شود، هیچ کلاسی ساخته نمی‌شود و رشتهٔ غلط‌تایپی تازه نمی‌سازد', async () => {
+  /* â”€â”€ ط±ط´طھظ‡ ظ‡ط±ع¯ط² ع©ظ„ط§ط³ ظ†ظ…غŒâ€Œط´ظˆط¯: ع©ظ„ط§ط³ = ظ¾ط§غŒظ‡ + ط±ط´طھظ‡ â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€ */
+  await test('ظˆط±ظˆط¯ ط¯ط³طھظ‡â€Œط§غŒ: ط±ط´طھظ‡ ظ‡ط±ع¯ط² ع©ظ„ط§ط³ ظ†ظ…غŒâ€Œط´ظˆط¯طŒ ظ‡غŒع† ع©ظ„ط§ط³غŒ ط³ط§ط®طھظ‡ ظ†ظ…غŒâ€Œط´ظˆط¯ ظˆ ط±ط´طھظ‡ظ” ط؛ظ„ط·â€Œطھط§غŒظ¾غŒ طھط§ط²ظ‡ ظ†ظ…غŒâ€Œط³ط§ط²ط¯', async () => {
     const before = await req('/api/v1/pull?since=1970-01-01T00:00:00.000Z', { token: managerToken });
     const classesBefore = ((before.data.collections || {}).classes || []).map(c => c.name);
 
     const imp = await req('/api/admin/import', { method: 'POST', token: managerToken, body: {
       kind: 'students',
       rows: [
-        /* ۱) در فایل فقط رشته آمده — هیچ کلاسی نباید ساخته شود */
-        { _row: 2, name: 'دانش‌آموز رشته‌ای', national_id: '1000000907', field: 'گرافیک' },
-        /* ۲) پایه + رشتهٔ غلط‌تایپی — باید همان رشتهٔ تعریف‌شده دهم شود */
-        { _row: 3, name: 'دانش‌آموز غلط‌تایپی', national_id: '1000000915', grade: 'دهم', field: 'شبکه و نرم‌افزار' },
-        /* ۳) نام کلاس خودش «پایه + رشته» است */
-        { _row: 4, name: 'دانش‌آموز کلاس‌نام', national_id: '1000000923', class_name: 'یازدهم علوم تجربی' },
+        /* غ±) ط¯ط± ظپط§غŒظ„ ظپظ‚ط· ط±ط´طھظ‡ ط¢ظ…ط¯ظ‡ â€” ظ‡غŒع† ع©ظ„ط§ط³غŒ ظ†ط¨ط§غŒط¯ ط³ط§ط®طھظ‡ ط´ظˆط¯ */
+        { _row: 2, name: 'ط¯ط§ظ†ط´â€Œط¢ظ…ظˆط² ط±ط´طھظ‡â€Œط§غŒ', national_id: '1000000907', field: 'ع¯ط±ط§ظپغŒع©' },
+        /* غ²) ظ¾ط§غŒظ‡ + ط±ط´طھظ‡ظ” ط؛ظ„ط·â€Œطھط§غŒظ¾غŒ â€” ط¨ط§غŒط¯ ظ‡ظ…ط§ظ† ط±ط´طھظ‡ظ” طھط¹ط±غŒظپâ€Œط´ط¯ظ‡ ط¯ظ‡ظ… ط´ظˆط¯ */
+        { _row: 3, name: 'ط¯ط§ظ†ط´â€Œط¢ظ…ظˆط² ط؛ظ„ط·â€Œطھط§غŒظ¾غŒ', national_id: '1000000915', grade: 'ط¯ظ‡ظ…', field: 'ط´ط¨ع©ظ‡ ظˆ ظ†ط±ظ…â€Œط§ظپط²ط§ط±' },
+        /* غ³) ظ†ط§ظ… ع©ظ„ط§ط³ ط®ظˆط¯ط´ آ«ظ¾ط§غŒظ‡ + ط±ط´طھظ‡آ» ط§ط³طھ */
+        { _row: 4, name: 'ط¯ط§ظ†ط´â€Œط¢ظ…ظˆط² ع©ظ„ط§ط³â€Œظ†ط§ظ…', national_id: '1000000923', class_name: 'غŒط§ط²ط¯ظ‡ظ… ط¹ظ„ظˆظ… طھط¬ط±ط¨غŒ' },
       ],
     } });
 
-    assert.strictEqual(imp.data.ok, true, 'درخواست پذیرفت');
-    assert.strictEqual(imp.data.created, 3, 'هر سه دانش‌آموز ساخته شدند');
+    assert.strictEqual(imp.data.ok, true, 'ط¯ط±ط®ظˆط§ط³طھ ظ¾ط°غŒط±ظپطھ');
+    assert.strictEqual(imp.data.created, 3, 'ظ‡ط± ط³ظ‡ ط¯ط§ظ†ط´â€Œط¢ظ…ظˆط² ط³ط§ط®طھظ‡ ط´ط¯ظ†ط¯');
 
     const byName = n => imp.data.users.find(u => u.name === n);
 
-    /* ۱) بی‌کلاس ماند و دلیلش ثبت شد */
-    const noClass = byName('دانش‌آموز رشته‌ای');
-    assert.strictEqual(noClass.class_id, null, 'رشته به کلاس تبدیل نشد');
-    assert.ok(/پایه/.test(String(noClass.followup_reason || '')), 'دلیلِ نبودِ پایه ثبت شد');
+    /* غ±) ط¨غŒâ€Œع©ظ„ط§ط³ ظ…ط§ظ†ط¯ ظˆ ط¯ظ„غŒظ„ط´ ط«ط¨طھ ط´ط¯ */
+    const noClass = byName('ط¯ط§ظ†ط´â€Œط¢ظ…ظˆط² ط±ط´طھظ‡â€Œط§غŒ');
+    assert.strictEqual(noClass.class_id, null, 'ط±ط´طھظ‡ ط¨ظ‡ ع©ظ„ط§ط³ طھط¨ط¯غŒظ„ ظ†ط´ط¯');
+    assert.ok(/ظ¾ط§غŒظ‡/.test(String(noClass.followup_reason || '')), 'ط¯ظ„غŒظ„ظگ ظ†ط¨ظˆط¯ظگ ظ¾ط§غŒظ‡ ط«ط¨طھ ط´ط¯');
 
-    /* ۲و۳) هیچ کلاسی ساخته نشد؛ پایه و رشته روی خود دانش‌آموز نشست */
+    /* غ²ظˆغ³) ظ‡غŒع† ع©ظ„ط§ط³غŒ ط³ط§ط®طھظ‡ ظ†ط´ط¯ط› ظ¾ط§غŒظ‡ ظˆ ط±ط´طھظ‡ ط±ظˆغŒ ط®ظˆط¯ ط¯ط§ظ†ط´â€Œط¢ظ…ظˆط² ظ†ط´ط³طھ */
     const after = await req('/api/v1/pull?since=1970-01-01T00:00:00.000Z', { token: managerToken });
     const classes = (after.data.collections || {}).classes || [];
     const names = classes.map(c => String(c.name));
-    assert.ok(!names.includes('گرافیک'), 'کلاسی به نام رشته ساخته نشد');
-    assert.ok(!names.includes('دهم شبکه و نرم‌افزار'), 'کلاس از اکسل ساخته نشد — کلاس دستی است');
-    assert.ok(!names.includes('یازدهم علوم تجربی'), 'نام کلاسِ «پایه + رشته» هم کلاس نساخت');
-    assert.strictEqual(classes.length, classesBefore.length, 'تعداد کلاس‌ها تغییر نکرد');
-    const d10 = byName('دانش‌آموز غلط‌تایپی');
-    assert.strictEqual(d10.grade, 'دهم', 'پایه روی دانش‌آموز ماند');
-    assert.strictEqual(d10.field, 'شبکه و نرم‌افزار', 'رشته روی دانش‌آموز ماند');
-    const y11 = byName('دانش‌آموز کلاس‌نام');
-    assert.strictEqual(y11.grade, 'یازدهم', 'پایه از نام کلاس جدا شد');
-    assert.strictEqual(y11.field, 'علوم تجربی', 'رشته از نام کلاس جدا شد');
-    assert.strictEqual(classesBefore.filter(n => !names.includes(n)).length, 0, 'کلاس قبلی جابه‌جا نشد');
+    assert.ok(!names.includes('ع¯ط±ط§ظپغŒع©'), 'ع©ظ„ط§ط³غŒ ط¨ظ‡ ظ†ط§ظ… ط±ط´طھظ‡ ط³ط§ط®طھظ‡ ظ†ط´ط¯');
+    assert.ok(!names.includes('ط¯ظ‡ظ… ط´ط¨ع©ظ‡ ظˆ ظ†ط±ظ…â€Œط§ظپط²ط§ط±'), 'ع©ظ„ط§ط³ ط§ط² ط§ع©ط³ظ„ ط³ط§ط®طھظ‡ ظ†ط´ط¯ â€” ع©ظ„ط§ط³ ط¯ط³طھغŒ ط§ط³طھ');
+    assert.ok(!names.includes('غŒط§ط²ط¯ظ‡ظ… ط¹ظ„ظˆظ… طھط¬ط±ط¨غŒ'), 'ظ†ط§ظ… ع©ظ„ط§ط³ظگ آ«ظ¾ط§غŒظ‡ + ط±ط´طھظ‡آ» ظ‡ظ… ع©ظ„ط§ط³ ظ†ط³ط§ط®طھ');
+    assert.strictEqual(classes.length, classesBefore.length, 'طھط¹ط¯ط§ط¯ ع©ظ„ط§ط³â€Œظ‡ط§ طھط؛غŒغŒط± ظ†ع©ط±ط¯');
+    const d10 = byName('ط¯ط§ظ†ط´â€Œط¢ظ…ظˆط² ط؛ظ„ط·â€Œطھط§غŒظ¾غŒ');
+    assert.strictEqual(d10.grade, 'ط¯ظ‡ظ…', 'ظ¾ط§غŒظ‡ ط±ظˆغŒ ط¯ط§ظ†ط´â€Œط¢ظ…ظˆط² ظ…ط§ظ†ط¯');
+    assert.strictEqual(d10.field, 'ط´ط¨ع©ظ‡ ظˆ ظ†ط±ظ…â€Œط§ظپط²ط§ط±', 'ط±ط´طھظ‡ ط±ظˆغŒ ط¯ط§ظ†ط´â€Œط¢ظ…ظˆط² ظ…ط§ظ†ط¯');
+    const y11 = byName('ط¯ط§ظ†ط´â€Œط¢ظ…ظˆط² ع©ظ„ط§ط³â€Œظ†ط§ظ…');
+    assert.strictEqual(y11.grade, 'غŒط§ط²ط¯ظ‡ظ…', 'ظ¾ط§غŒظ‡ ط§ط² ظ†ط§ظ… ع©ظ„ط§ط³ ط¬ط¯ط§ ط´ط¯');
+    assert.strictEqual(y11.field, 'ط¹ظ„ظˆظ… طھط¬ط±ط¨غŒ', 'ط±ط´طھظ‡ ط§ط² ظ†ط§ظ… ع©ظ„ط§ط³ ط¬ط¯ط§ ط´ط¯');
+    assert.strictEqual(classesBefore.filter(n => !names.includes(n)).length, 0, 'ع©ظ„ط§ط³ ظ‚ط¨ظ„غŒ ط¬ط§ط¨ظ‡â€Œط¬ط§ ظ†ط´ط¯');
 
-    /* پایه و رشته‌های تازه در تعریف‌ها هم ثبت شده‌اند (پایه‌ها «بدون استفاده» نمی‌مانند) */
+    /* ظ¾ط§غŒظ‡ ظˆ ط±ط´طھظ‡â€Œظ‡ط§غŒ طھط§ط²ظ‡ ط¯ط± طھط¹ط±غŒظپâ€Œظ‡ط§ ظ‡ظ… ط«ط¨طھ ط´ط¯ظ‡â€Œط§ظ†ط¯ (ظ¾ط§غŒظ‡â€Œظ‡ط§ آ«ط¨ط¯ظˆظ† ط§ط³طھظپط§ط¯ظ‡آ» ظ†ظ…غŒâ€Œظ…ط§ظ†ظ†ط¯) */
     const lookups = (after.data.collections || {}).lookups || [];
-    assert.ok(lookups.some(l => l.kind === 'grade' && l.name === 'دهم'), 'پایه در تعریف‌ها هست');
-    assert.ok(lookups.some(l => l.kind === 'branch' && l.name === 'علوم تجربی'), 'رشته در تعریف‌ها هست');
+    assert.ok(lookups.some(l => l.kind === 'grade' && l.name === 'ط¯ظ‡ظ…'), 'ظ¾ط§غŒظ‡ ط¯ط± طھط¹ط±غŒظپâ€Œظ‡ط§ ظ‡ط³طھ');
+    assert.ok(lookups.some(l => l.kind === 'branch' && l.name === 'ط¹ظ„ظˆظ… طھط¬ط±ط¨غŒ'), 'ط±ط´طھظ‡ ط¯ط± طھط¹ط±غŒظپâ€Œظ‡ط§ ظ‡ط³طھ');
 
-    /* پاک‌سازی */
+    /* ظ¾ط§ع©â€Œط³ط§ط²غŒ */
     const mine = imp.data.users.map(u => u.id);
     await req('/api/admin/users/bulk-delete', { method: 'POST', token: managerToken, body: { ids: mine } });
   });
 
-  /* ── نام کاربری گوشی: شمارهٔ همراه، و اگر نبود کد ملی ─────────────── */
-  await test('نام کاربری روی گوشی: شمارهٔ همراه، و برای بی‌شماره‌ها کد ملی', () => {
+  /* â”€â”€ ظ†ط§ظ… ع©ط§ط±ط¨ط±غŒ ع¯ظˆط´غŒ: ط´ظ…ط§ط±ظ‡ظ” ظ‡ظ…ط±ط§ظ‡طŒ ظˆ ط§ع¯ط± ظ†ط¨ظˆط¯ ع©ط¯ ظ…ظ„غŒ â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€ */
+  await test('ظ†ط§ظ… ع©ط§ط±ط¨ط±غŒ ط±ظˆغŒ ع¯ظˆط´غŒ: ط´ظ…ط§ط±ظ‡ظ” ظ‡ظ…ط±ط§ظ‡طŒ ظˆ ط¨ط±ط§غŒ ط¨غŒâ€Œط´ظ…ط§ط±ظ‡â€Œظ‡ط§ ع©ط¯ ظ…ظ„غŒ', () => {
     const auth = require(path.join(ROOT, 'server/auth.js'));
     const outbox = require(path.join(ROOT, 'server/outbox.js'));
     assert.strictEqual(auth.credentialsFor({ phone: '09121112233', national_id: '1000000125' }).phone,
-      '09121112233', 'با شماره: نام کاربری = شماره');
+      '09121112233', 'ط¨ط§ ط´ظ…ط§ط±ظ‡: ظ†ط§ظ… ع©ط§ط±ط¨ط±غŒ = ط´ظ…ط§ط±ظ‡');
     assert.strictEqual(auth.credentialsFor({ phone: '09121112233', national_id: '1000000125' }).password,
-      '1000000125', 'رمز = کد ملی');
+      '1000000125', 'ط±ظ…ط² = ع©ط¯ ظ…ظ„غŒ');
     const onlyNid = auth.credentialsFor({ phone: '', national_id: '1000000133' });
-    assert.strictEqual(onlyNid.phone, '1000000133', 'بی‌شماره: نام کاربری = کد ملی');
-    assert.strictEqual(onlyNid.password, '1000000133', 'رمز هم کد ملی');
-    assert.strictEqual(auth.credentialsFor({ phone: '', national_id: '' }), null, 'بی‌شماره و بی‌کدملی: بی‌رمز می‌ماند و گزارش می‌شود');
-    /* همان کلیدی که فایل ورودِ گوشی با آن منتشر می‌شود */
+    assert.strictEqual(onlyNid.phone, '1000000133', 'ط¨غŒâ€Œط´ظ…ط§ط±ظ‡: ظ†ط§ظ… ع©ط§ط±ط¨ط±غŒ = ع©ط¯ ظ…ظ„غŒ');
+    assert.strictEqual(onlyNid.password, '1000000133', 'ط±ظ…ط² ظ‡ظ… ع©ط¯ ظ…ظ„غŒ');
+    assert.strictEqual(auth.credentialsFor({ phone: '', national_id: '' }), null, 'ط¨غŒâ€Œط´ظ…ط§ط±ظ‡ ظˆ ط¨غŒâ€Œع©ط¯ظ…ظ„غŒ: ط¨غŒâ€Œط±ظ…ط² ظ…غŒâ€Œظ…ط§ظ†ط¯ ظˆ ع¯ط²ط§ط±ط´ ظ…غŒâ€Œط´ظˆط¯');
+    /* ظ‡ظ…ط§ظ† ع©ظ„غŒط¯غŒ ع©ظ‡ ظپط§غŒظ„ ظˆط±ظˆط¯ظگ ع¯ظˆط´غŒ ط¨ط§ ط¢ظ† ظ…ظ†طھط´ط± ظ…غŒâ€Œط´ظˆط¯ */
     assert.strictEqual(outbox.loginKey({ phone: '09121112233', national_id: '1000000125' }), '09121112233');
     assert.strictEqual(outbox.loginKey({ phone: '', national_id: '1000000133' }), '1000000133');
-    assert.strictEqual(outbox.loginKey({ phone: '۰۹۱۲۱۱۱۲۲۳۳', national_id: '' }), '09121112233', 'ارقام فارسی هم خوانده می‌شود');
+    assert.strictEqual(outbox.loginKey({ phone: 'غ°غ¹غ±غ²غ±غ±غ±غ²غ²غ³غ³', national_id: '' }), '09121112233', 'ط§ط±ظ‚ط§ظ… ظپط§ط±ط³غŒ ظ‡ظ… ط®ظˆط§ظ†ط¯ظ‡ ظ…غŒâ€Œط´ظˆط¯');
   });
 
-  /* ── فهرست پیگیری روی سرور می‌ماند و برای مدیر برمی‌گردد ──────────── */
-  await test('فهرست «نیازمند پیگیری» در پایگاه داده ذخیره و برای مدیر برگردانده می‌شود', async () => {
+  /* â”€â”€ ظپظ‡ط±ط³طھ ظ¾غŒع¯غŒط±غŒ ط±ظˆغŒ ط³ط±ظˆط± ظ…غŒâ€Œظ…ط§ظ†ط¯ ظˆ ط¨ط±ط§غŒ ظ…ط¯غŒط± ط¨ط±ظ…غŒâ€Œع¯ط±ط¯ط¯ â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€ */
+  await test('ظپظ‡ط±ط³طھ آ«ظ†غŒط§ط²ظ…ظ†ط¯ ظ¾غŒع¯غŒط±غŒآ» ط¯ط± ظ¾ط§غŒع¯ط§ظ‡ ط¯ط§ط¯ظ‡ ط°ط®غŒط±ظ‡ ظˆ ط¨ط±ط§غŒ ظ…ط¯غŒط± ط¨ط±ع¯ط±ط¯ط§ظ†ط¯ظ‡ ظ…غŒâ€Œط´ظˆط¯', async () => {
     const push = await req('/api/sync', { method: 'POST', token: managerToken, body: { ops: [{
       uid: 'issue-1', collection: 'import_issues', type: 'put',
-      data: { kind: 'students', name: 'ردیف ناتمام', national_id: '1000000052', phone: '09123335566',
-        row_no: 7, reasons: ['موبایل پدر نامعتبر است'], status: 'open', school_id: 1 },
+      data: { kind: 'students', name: 'ط±ط¯غŒظپ ظ†ط§طھظ…ط§ظ…', national_id: '1000000052', phone: '09123335566',
+        row_no: 7, reasons: ['ظ…ظˆط¨ط§غŒظ„ ظ¾ط¯ط± ظ†ط§ظ…ط¹طھط¨ط± ط§ط³طھ'], status: 'open', school_id: 1 },
     }] } });
-    assert.strictEqual(push.data.applied.length, 1, 'ردیف پیگیری ذخیره شد');
+    assert.strictEqual(push.data.applied.length, 1, 'ط±ط¯غŒظپ ظ¾غŒع¯غŒط±غŒ ط°ط®غŒط±ظ‡ ط´ط¯');
     const id = push.data.applied[0].id;
 
     const pull = await req('/api/v1/pull?since=1970-01-01T00:00:00.000Z', { token: managerToken });
     const rows = ((pull.data.collections || {}).import_issues) || [];
     const mine = rows.find(r => Number(r.id) === Number(id));
-    assert.ok(mine, 'ردیف برای مدیر برمی‌گردد');
+    assert.ok(mine, 'ط±ط¯غŒظپ ط¨ط±ط§غŒ ظ…ط¯غŒط± ط¨ط±ظ…غŒâ€Œع¯ط±ط¯ط¯');
     assert.strictEqual(mine.status, 'open');
-    assert.ok(Array.isArray(mine.reasons) && mine.reasons.length, 'دلیل‌ها همراه ردیف ذخیره شد');
+    assert.ok(Array.isArray(mine.reasons) && mine.reasons.length, 'ط¯ظ„غŒظ„â€Œظ‡ط§ ظ‡ظ…ط±ط§ظ‡ ط±ط¯غŒظپ ط°ط®غŒط±ظ‡ ط´ط¯');
 
-    /* بستن ردیف (حل‌شده) */
+    /* ط¨ط³طھظ† ط±ط¯غŒظپ (ط­ظ„â€Œط´ط¯ظ‡) */
     const close = await req('/api/sync', { method: 'POST', token: managerToken, body: { ops: [{
       uid: 'issue-1b', collection: 'import_issues', type: 'put', id, base_version: 1,
       data: Object.assign({}, mine, { status: 'done' }),
     }] } });
-    assert.strictEqual(close.data.applied.length, 1, 'ردیف حل‌شده ثبت شد');
+    assert.strictEqual(close.data.applied.length, 1, 'ط±ط¯غŒظپ ط­ظ„â€Œط´ط¯ظ‡ ط«ط¨طھ ط´ط¯');
     const after = await req('/api/v1/pull?since=1970-01-01T00:00:00.000Z', { token: managerToken });
     const closed = (((after.data.collections || {}).import_issues) || []).find(r => Number(r.id) === Number(id));
-    assert.strictEqual(closed.status, 'done', 'وضعیت ردیف «حل‌شده» شد');
+    assert.strictEqual(closed.status, 'done', 'ظˆط¶ط¹غŒطھ ط±ط¯غŒظپ آ«ط­ظ„â€Œط´ط¯ظ‡آ» ط´ط¯');
 
-    /* نقش‌های دیگر به این فهرست دسترسی ندارند */
+    /* ظ†ظ‚ط´â€Œظ‡ط§غŒ ط¯غŒع¯ط± ط¨ظ‡ ط§غŒظ† ظپظ‡ط±ط³طھ ط¯ط³طھط±ط³غŒ ظ†ط¯ط§ط±ظ†ط¯ */
     const stud = await req('/api/auth/login', { method: 'POST', body: { phone: '09121234567', password: '123456' } });
     if (stud.data.ok) {
       const other = await req('/api/v1/pull?since=1970-01-01T00:00:00.000Z', { token: stud.data.session.token });
-      assert.ok(!((other.data.collections || {}).import_issues || []).length, 'دانش‌آموز این فهرست را نمی‌بیند');
+      assert.ok(!((other.data.collections || {}).import_issues || []).length, 'ط¯ط§ظ†ط´â€Œط¢ظ…ظˆط² ط§غŒظ† ظپظ‡ط±ط³طھ ط±ط§ ظ†ظ…غŒâ€Œط¨غŒظ†ط¯');
     }
   });
 
-  /* ── پدر و مادر: هر دو حساب بسازند و بتوانند وارد شوند ───────────── */
-  await test('ورود دسته‌ای: برای پدر و مادر هر دو حساب و رمز ساخته می‌شود (با شماره یا با کد ملی)', async () => {
+  /* â”€â”€ ظ¾ط¯ط± ظˆ ظ…ط§ط¯ط±: ظ‡ط± ط¯ظˆ ط­ط³ط§ط¨ ط¨ط³ط§ط²ظ†ط¯ ظˆ ط¨طھظˆط§ظ†ظ†ط¯ ظˆط§ط±ط¯ ط´ظˆظ†ط¯ â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€ */
+  await test('ظˆط±ظˆط¯ ط¯ط³طھظ‡â€Œط§غŒ: ط¨ط±ط§غŒ ظ¾ط¯ط± ظˆ ظ…ط§ط¯ط± ظ‡ط± ط¯ظˆ ط­ط³ط§ط¨ ظˆ ط±ظ…ط² ط³ط§ط®طھظ‡ ظ…غŒâ€Œط´ظˆط¯ (ط¨ط§ ط´ظ…ط§ط±ظ‡ غŒط§ ط¨ط§ ع©ط¯ ظ…ظ„غŒ)', async () => {
     const rows = [
-      /* شماره برای پدر و مادر یکی نوشته شده؛ دانش‌آموز خودش شماره ندارد */
-      { name: 'حسین نوری', national_id: '1000000117', new_class: 'دهم الف',
-        father_name: 'اکبر نوری', father_nid: '1000000125', father_phone: '09121112233',
-        mother_name: 'فاطمه نوری', mother_nid: '1000000133', mother_phone: '09121112233' },
-      /* هیچ‌کدام شماره ندارند — باید با کد ملی وارد شوند */
-      { name: 'مینا صادقی', national_id: '1000000141', new_class: 'دهم الف',
-        father_name: 'جواد صادقی', father_nid: '1000000151',
-        mother_name: 'سحر صادقی', mother_nid: '1000000168' },
-      /* پدرِ بدون شماره و بدون کد ملی — بی‌راه‌ورود می‌ماند و گزارش می‌شود */
-      { name: 'رضا کریمی', national_id: '1000000176', new_class: 'دهم الف',
-        father_name: 'کریم بی‌مشخصات' },
+      /* ط´ظ…ط§ط±ظ‡ ط¨ط±ط§غŒ ظ¾ط¯ط± ظˆ ظ…ط§ط¯ط± غŒع©غŒ ظ†ظˆط´طھظ‡ ط´ط¯ظ‡ط› ط¯ط§ظ†ط´â€Œط¢ظ…ظˆط² ط®ظˆط¯ط´ ط´ظ…ط§ط±ظ‡ ظ†ط¯ط§ط±ط¯ */
+      { name: 'ط­ط³غŒظ† ظ†ظˆط±غŒ', national_id: '1000000117', new_class: 'ط¯ظ‡ظ… ط§ظ„ظپ',
+        father_name: 'ط§ع©ط¨ط± ظ†ظˆط±غŒ', father_nid: '1000000125', father_phone: '09121112233',
+        mother_name: 'ظپط§ط·ظ…ظ‡ ظ†ظˆط±غŒ', mother_nid: '1000000133', mother_phone: '09121112233' },
+      /* ظ‡غŒع†â€Œع©ط¯ط§ظ… ط´ظ…ط§ط±ظ‡ ظ†ط¯ط§ط±ظ†ط¯ â€” ط¨ط§غŒط¯ ط¨ط§ ع©ط¯ ظ…ظ„غŒ ظˆط§ط±ط¯ ط´ظˆظ†ط¯ */
+      { name: 'ظ…غŒظ†ط§ طµط§ط¯ظ‚غŒ', national_id: '1000000141', new_class: 'ط¯ظ‡ظ… ط§ظ„ظپ',
+        father_name: 'ط¬ظˆط§ط¯ طµط§ط¯ظ‚غŒ', father_nid: '1000000151',
+        mother_name: 'ط³ط­ط± طµط§ط¯ظ‚غŒ', mother_nid: '1000000168' },
+      /* ظ¾ط¯ط±ظگ ط¨ط¯ظˆظ† ط´ظ…ط§ط±ظ‡ ظˆ ط¨ط¯ظˆظ† ع©ط¯ ظ…ظ„غŒ â€” ط¨غŒâ€Œط±ط§ظ‡â€Œظˆط±ظˆط¯ ظ…غŒâ€Œظ…ط§ظ†ط¯ ظˆ ع¯ط²ط§ط±ط´ ظ…غŒâ€Œط´ظˆط¯ */
+      { name: 'ط±ط¶ط§ ع©ط±غŒظ…غŒ', national_id: '1000000176', new_class: 'ط¯ظ‡ظ… ط§ظ„ظپ',
+        father_name: 'ع©ط±غŒظ… ط¨غŒâ€Œظ…ط´ط®طµط§طھ' },
     ];
     const imp = await req('/api/admin/import', { method: 'POST', token: managerToken, body: { kind: 'students', rows } });
-    assert.strictEqual(imp.data.created, 3, 'سه دانش‌آموز ساخته شد');
-    assert.ok(imp.data.parents >= 5, 'پدر و مادرها ساخته شدند (' + imp.data.parents + ')');
-    assert.strictEqual(imp.data.errors.length, 0, 'خطایی ثبت نشد');
+    assert.strictEqual(imp.data.created, 3, 'ط³ظ‡ ط¯ط§ظ†ط´â€Œط¢ظ…ظˆط² ط³ط§ط®طھظ‡ ط´ط¯');
+    assert.ok(imp.data.parents >= 5, 'ظ¾ط¯ط± ظˆ ظ…ط§ط¯ط±ظ‡ط§ ط³ط§ط®طھظ‡ ط´ط¯ظ†ط¯ (' + imp.data.parents + ')');
+    assert.strictEqual(imp.data.errors.length, 0, 'ط®ط·ط§غŒغŒ ط«ط¨طھ ظ†ط´ط¯');
     assert.ok((imp.data.warnings || []).some(w => w.error === 'parent_without_login'),
-      'ولیِ بی‌شماره و بی‌کدملی گزارش شد');
+      'ظˆظ„غŒظگ ط¨غŒâ€Œط´ظ…ط§ط±ظ‡ ظˆ ط¨غŒâ€Œع©ط¯ظ…ظ„غŒ ع¯ط²ط§ط±ط´ ط´ط¯');
 
     const loginAs = (id, pw) => req('/api/auth/login', { method: 'POST', body: { phone: id, password: pw } });
 
-    /* دانش‌آموز بی‌شماره با کد ملی */
-    assert.strictEqual((await loginAs('1000000117', '1000000117')).data.ok, true, 'دانش‌آموز بی‌شماره با کد ملی وارد می‌شود');
-    /* پدر با شماره */
+    /* ط¯ط§ظ†ط´â€Œط¢ظ…ظˆط² ط¨غŒâ€Œط´ظ…ط§ط±ظ‡ ط¨ط§ ع©ط¯ ظ…ظ„غŒ */
+    assert.strictEqual((await loginAs('1000000117', '1000000117')).data.ok, true, 'ط¯ط§ظ†ط´â€Œط¢ظ…ظˆط² ط¨غŒâ€Œط´ظ…ط§ط±ظ‡ ط¨ط§ ع©ط¯ ظ…ظ„غŒ ظˆط§ط±ط¯ ظ…غŒâ€Œط´ظˆط¯');
+    /* ظ¾ط¯ط± ط¨ط§ ط´ظ…ط§ط±ظ‡ */
     const dad = await loginAs('09121112233', '1000000125');
-    assert.strictEqual(dad.data.ok, true, 'پدر با شمارهٔ همراه وارد می‌شود');
-    /* مادر با همان شمارهٔ مشترک: نام کاربری‌اش کد ملی است، نه حساب پدر */
+    assert.strictEqual(dad.data.ok, true, 'ظ¾ط¯ط± ط¨ط§ ط´ظ…ط§ط±ظ‡ظ” ظ‡ظ…ط±ط§ظ‡ ظˆط§ط±ط¯ ظ…غŒâ€Œط´ظˆط¯');
+    /* ظ…ط§ط¯ط± ط¨ط§ ظ‡ظ…ط§ظ† ط´ظ…ط§ط±ظ‡ظ” ظ…ط´طھط±ع©: ظ†ط§ظ… ع©ط§ط±ط¨ط±غŒâ€Œط§ط´ ع©ط¯ ظ…ظ„غŒ ط§ط³طھطŒ ظ†ظ‡ ط­ط³ط§ط¨ ظ¾ط¯ط± */
     const mom = await loginAs('1000000133', '1000000133');
-    assert.strictEqual(mom.data.ok, true, 'مادر با کد ملی وارد می‌شود');
-    assert.notStrictEqual(mom.data.user.id, dad.data.user.id, 'حساب مادر جداست');
-    /* پدر و مادرِ بی‌شماره */
-    assert.strictEqual((await loginAs('1000000151', '1000000151')).data.ok, true, 'پدر بی‌شماره با کد ملی');
-    assert.strictEqual((await loginAs('1000000168', '1000000168')).data.ok, true, 'مادر بی‌شماره با کد ملی');
+    assert.strictEqual(mom.data.ok, true, 'ظ…ط§ط¯ط± ط¨ط§ ع©ط¯ ظ…ظ„غŒ ظˆط§ط±ط¯ ظ…غŒâ€Œط´ظˆط¯');
+    assert.notStrictEqual(mom.data.user.id, dad.data.user.id, 'ط­ط³ط§ط¨ ظ…ط§ط¯ط± ط¬ط¯ط§ط³طھ');
+    /* ظ¾ط¯ط± ظˆ ظ…ط§ط¯ط±ظگ ط¨غŒâ€Œط´ظ…ط§ط±ظ‡ */
+    assert.strictEqual((await loginAs('1000000151', '1000000151')).data.ok, true, 'ظ¾ط¯ط± ط¨غŒâ€Œط´ظ…ط§ط±ظ‡ ط¨ط§ ع©ط¯ ظ…ظ„غŒ');
+    assert.strictEqual((await loginAs('1000000168', '1000000168')).data.ok, true, 'ظ…ط§ط¯ط± ط¨غŒâ€Œط´ظ…ط§ط±ظ‡ ط¨ط§ ع©ط¯ ظ…ظ„غŒ');
 
-    /* هر ولی فرزندش را می‌بیند */
+    /* ظ‡ط± ظˆظ„غŒ ظپط±ط²ظ†ط¯ط´ ط±ط§ ظ…غŒâ€Œط¨غŒظ†ط¯ */
     const mp = await req('/api/v1/pull?since=1970-01-01T00:00:00.000Z', { token: mom.data.session.token });
-    assert.strictEqual(((mp.data.collections || {}).parent_links || []).length, 1, 'پیوند فرزند برای مادر ثبت شد');
+    assert.strictEqual(((mp.data.collections || {}).parent_links || []).length, 1, 'ظ¾غŒظˆظ†ط¯ ظپط±ط²ظ†ط¯ ط¨ط±ط§غŒ ظ…ط§ط¯ط± ط«ط¨طھ ط´ط¯');
 
-    /* همهٔ این حساب‌ها در فهرست رمزها با نام کاربری درست هستند */
+    /* ظ‡ظ…ظ‡ظ” ط§غŒظ† ط­ط³ط§ط¨â€Œظ‡ط§ ط¯ط± ظپظ‡ط±ط³طھ ط±ظ…ط²ظ‡ط§ ط¨ط§ ظ†ط§ظ… ع©ط§ط±ط¨ط±غŒ ط¯ط±ط³طھ ظ‡ط³طھظ†ط¯ */
     const creds = await req('/api/admin/users/credentials', { token: managerToken });
     const byName = n => creds.data.users.find(u => u.name === n);
-    assert.strictEqual(byName('فاطمه نوری').password, '1000000133', 'رمز مادر = کد ملی');
-    assert.strictEqual(byName('جواد صادقی').password, '1000000151', 'رمز پدر بی‌شماره = کد ملی');
+    assert.strictEqual(byName('ظپط§ط·ظ…ظ‡ ظ†ظˆط±غŒ').password, '1000000133', 'ط±ظ…ط² ظ…ط§ط¯ط± = ع©ط¯ ظ…ظ„غŒ');
+    assert.strictEqual(byName('ط¬ظˆط§ط¯ طµط§ط¯ظ‚غŒ').password, '1000000151', 'ط±ظ…ط² ظ¾ط¯ط± ط¨غŒâ€Œط´ظ…ط§ط±ظ‡ = ع©ط¯ ظ…ظ„غŒ');
 
-    /* ثبت دوباره نباید ولی تکراری بسازد */
+    /* ط«ط¨طھ ط¯ظˆط¨ط§ط±ظ‡ ظ†ط¨ط§غŒط¯ ظˆظ„غŒ طھع©ط±ط§ط±غŒ ط¨ط³ط§ط²ط¯ */
     const again = await req('/api/admin/import', { method: 'POST', token: managerToken, body: { kind: 'students', rows } });
-    assert.strictEqual(again.data.updated, 3, 'سطرهای تکراری به‌روزرسانی شدند');
-    assert.strictEqual(again.data.parents, 0, 'ولی تکراری ساخته نشد');
+    assert.strictEqual(again.data.updated, 3, 'ط³ط·ط±ظ‡ط§غŒ طھع©ط±ط§ط±غŒ ط¨ظ‡â€Œط±ظˆط²ط±ط³ط§ظ†غŒ ط´ط¯ظ†ط¯');
+    assert.strictEqual(again.data.parents, 0, 'ظˆظ„غŒ طھع©ط±ط§ط±غŒ ط³ط§ط®طھظ‡ ظ†ط´ط¯');
     const creds2 = await req('/api/admin/users/credentials', { token: managerToken });
     const count = n => creds2.data.users.filter(u => u.name === n).length;
-    assert.strictEqual(count('اکبر نوری'), 1, 'پدر یک‌بار ثبت شده است');
-    assert.strictEqual(count('فاطمه نوری'), 1, 'مادر یک‌بار ثبت شده است');
+    assert.strictEqual(count('ط§ع©ط¨ط± ظ†ظˆط±غŒ'), 1, 'ظ¾ط¯ط± غŒع©â€Œط¨ط§ط± ط«ط¨طھ ط´ط¯ظ‡ ط§ط³طھ');
+    assert.strictEqual(count('ظپط§ط·ظ…ظ‡ ظ†ظˆط±غŒ'), 1, 'ظ…ط§ط¯ط± غŒع©â€Œط¨ط§ط± ط«ط¨طھ ط´ط¯ظ‡ ط§ط³طھ');
 
-    /* پاک‌سازی */
-    const mine = creds2.data.users.filter(u => ['حسین نوری', 'مینا صادقی', 'رضا کریمی', 'اکبر نوری', 'فاطمه نوری', 'جواد صادقی', 'سحر صادقی', 'کریم بی‌مشخصات'].includes(u.name)).map(u => u.id);
+    /* ظ¾ط§ع©â€Œط³ط§ط²غŒ */
+    const mine = creds2.data.users.filter(u => ['ط­ط³غŒظ† ظ†ظˆط±غŒ', 'ظ…غŒظ†ط§ طµط§ط¯ظ‚غŒ', 'ط±ط¶ط§ ع©ط±غŒظ…غŒ', 'ط§ع©ط¨ط± ظ†ظˆط±غŒ', 'ظپط§ط·ظ…ظ‡ ظ†ظˆط±غŒ', 'ط¬ظˆط§ط¯ طµط§ط¯ظ‚غŒ', 'ط³ط­ط± طµط§ط¯ظ‚غŒ', 'ع©ط±غŒظ… ط¨غŒâ€Œظ…ط´ط®طµط§طھ'].includes(u.name)).map(u => u.id);
     await req('/api/admin/users/bulk-delete', { method: 'POST', token: managerToken, body: { ids: mine } });
   });
 
-  /* ── ولیِ بدون کد ملی: باید وارد شود (باگ «نام کاربری یا رمز اشتباهه») ── */
-  await test('ولی بدون کد ملی ساخته می‌شود و همان لحظه وارد می‌شود', async () => {
+  /* â”€â”€ ظˆظ„غŒظگ ط¨ط¯ظˆظ† ع©ط¯ ظ…ظ„غŒ: ط¨ط§غŒط¯ ظˆط§ط±ط¯ ط´ظˆط¯ (ط¨ط§ع¯ آ«ظ†ط§ظ… ع©ط§ط±ط¨ط±غŒ غŒط§ ط±ظ…ط² ط§ط´طھط¨ط§ظ‡ظ‡آ») â”€â”€ */
+  await test('ظˆظ„غŒ ط¨ط¯ظˆظ† ع©ط¯ ظ…ظ„غŒ ط³ط§ط®طھظ‡ ظ…غŒâ€Œط´ظˆط¯ ظˆ ظ‡ظ…ط§ظ† ظ„ط­ط¸ظ‡ ظˆط§ط±ط¯ ظ…غŒâ€Œط´ظˆط¯', async () => {
     const mk = await req('/api/sync', { method: 'POST', token: managerToken, body: { ops: [
-      { uid: 'par-nonid', collection: 'users', type: 'put', data: { name: 'ولی بی‌کدملی', role: 'parent', phone: '09125550011' } },
+      { uid: 'par-nonid', collection: 'users', type: 'put', data: { name: 'ظˆظ„غŒ ط¨غŒâ€Œع©ط¯ظ…ظ„غŒ', role: 'parent', phone: '09125550011' } },
     ] } });
-    assert.strictEqual(mk.data.applied.length, 1, 'کاربر ساخته شد');
+    assert.strictEqual(mk.data.applied.length, 1, 'ع©ط§ط±ط¨ط± ط³ط§ط®طھظ‡ ط´ط¯');
     const parentId = mk.data.applied[0].id;
 
     const creds = await req('/api/admin/users/credentials', { token: managerToken });
     const row = creds.data.users.find(u => Number(u.id) === Number(parentId));
-    assert.ok(row, 'کاربر در فهرست رمزها هست');
-    assert.ok(row.password && String(row.password).length >= 4, 'رمز برای مدیر قابل دیدن است: ' + row.password);
+    assert.ok(row, 'ع©ط§ط±ط¨ط± ط¯ط± ظپظ‡ط±ط³طھ ط±ظ…ط²ظ‡ط§ ظ‡ط³طھ');
+    assert.ok(row.password && String(row.password).length >= 4, 'ط±ظ…ط² ط¨ط±ط§غŒ ظ…ط¯غŒط± ظ‚ط§ط¨ظ„ ط¯غŒط¯ظ† ط§ط³طھ: ' + row.password);
 
     const login = await req('/api/auth/login', { method: 'POST', body: { phone: '09125550011', password: String(row.password) } });
-    assert.strictEqual(login.data.ok, true, 'ولی بدون کد ملی وارد می‌شود');
+    assert.strictEqual(login.data.ok, true, 'ظˆظ„غŒ ط¨ط¯ظˆظ† ع©ط¯ ظ…ظ„غŒ ظˆط§ط±ط¯ ظ…غŒâ€Œط´ظˆط¯');
     assert.ok(login.data.session && login.data.session.token);
 
     const wrong = await req('/api/auth/login', { method: 'POST', body: { phone: '09125550011', password: '000000' } });
-    assert.strictEqual(wrong.data.ok, false, 'رمز اشتباه رد می‌شود');
+    assert.strictEqual(wrong.data.ok, false, 'ط±ظ…ط² ط§ط´طھط¨ط§ظ‡ ط±ط¯ ظ…غŒâ€Œط´ظˆط¯');
   });
 
-  /* ── تغییر رمز: رمز واقعاً عوض می‌شود و نمایش هم همان رمز تازه است ── */
-  await test('تغییر رمز واقعاً اعمال می‌شود و رمز نمایش‌داده‌شده همان رمز تازه است', async () => {
+  /* â”€â”€ طھط؛غŒغŒط± ط±ظ…ط²: ط±ظ…ط² ظˆط§ظ‚ط¹ط§ظ‹ ط¹ظˆط¶ ظ…غŒâ€Œط´ظˆط¯ ظˆ ظ†ظ…ط§غŒط´ ظ‡ظ… ظ‡ظ…ط§ظ† ط±ظ…ط² طھط§ط²ظ‡ ط§ط³طھ â”€â”€ */
+  await test('طھط؛غŒغŒط± ط±ظ…ط² ظˆط§ظ‚ط¹ط§ظ‹ ط§ط¹ظ…ط§ظ„ ظ…غŒâ€Œط´ظˆط¯ ظˆ ط±ظ…ط² ظ†ظ…ط§غŒط´â€Œط¯ط§ط¯ظ‡â€Œط´ط¯ظ‡ ظ‡ظ…ط§ظ† ط±ظ…ط² طھط§ط²ظ‡ ط§ط³طھ', async () => {
     const mk = await req('/api/sync', { method: 'POST', token: managerToken, body: { ops: [
-      { uid: 'pw-user', collection: 'users', type: 'put', data: { name: 'کاربر رمز', role: 'teacher', phone: '09125550022', national_id: '1000000052' } },
+      { uid: 'pw-user', collection: 'users', type: 'put', data: { name: 'ع©ط§ط±ط¨ط± ط±ظ…ط²', role: 'teacher', phone: '09125550022', national_id: '1000000052' } },
     ] } });
     const uid = mk.data.applied[0].id;
     const set = await req('/api/admin/users/' + uid + '/password', { method: 'POST', token: managerToken, body: { password: 'newpass1234' } });
     assert.strictEqual(set.data.ok, true);
-    assert.strictEqual(set.data.password, undefined, 'ردیف ۶۵: رمز خام در پاسخ بازتاب نمی‌شود');
+    assert.strictEqual(set.data.password, undefined, 'ط±ط¯غŒظپ غ¶غµ: ط±ظ…ط² ط®ط§ظ… ط¯ط± ظ¾ط§ط³ط® ط¨ط§ط²طھط§ط¨ ظ†ظ…غŒâ€Œط´ظˆط¯');
 
     const creds = await req('/api/admin/users/credentials', { token: managerToken });
     const row = creds.data.users.find(u => Number(u.id) === Number(uid));
-    assert.strictEqual(String(row.password), 'newpass1234', 'جدول رمزها رمز تازه را نشان می‌دهد');
+    assert.strictEqual(String(row.password), 'newpass1234', 'ط¬ط¯ظˆظ„ ط±ظ…ط²ظ‡ط§ ط±ظ…ط² طھط§ط²ظ‡ ط±ط§ ظ†ط´ط§ظ† ظ…غŒâ€Œط¯ظ‡ط¯');
 
     const oldPw = await req('/api/auth/login', { method: 'POST', body: { phone: '09125550022', password: '1000000052' } });
-    assert.strictEqual(oldPw.data.ok, false, 'رمز قبلی دیگر کار نمی‌کند');
+    assert.strictEqual(oldPw.data.ok, false, 'ط±ظ…ط² ظ‚ط¨ظ„غŒ ط¯غŒع¯ط± ع©ط§ط± ظ†ظ…غŒâ€Œع©ظ†ط¯');
     const newPw = await req('/api/auth/login', { method: 'POST', body: { phone: '09125550022', password: 'newpass1234' } });
-    assert.strictEqual(newPw.data.ok, true, 'رمز تازه کار می‌کند');
+    assert.strictEqual(newPw.data.ok, true, 'ط±ظ…ط² طھط§ط²ظ‡ ع©ط§ط± ظ…غŒâ€Œع©ظ†ط¯');
   });
 
-  await test('پشتیبان‌گیری ساخته و قابل دانلود است', async () => {
+  await test('ظ¾ط´طھغŒط¨ط§ظ†â€Œع¯غŒط±غŒ ط³ط§ط®طھظ‡ ظˆ ظ‚ط§ط¨ظ„ ط¯ط§ظ†ظ„ظˆط¯ ط§ط³طھ', async () => {
     const b = await req('/api/admin/backup', { method: 'POST', token: managerToken });
     assert.strictEqual(b.data.ok, true);
     const res = await fetch(BASE + '/api/admin/backups/' + b.data.file, { headers: { authorization: 'Bearer ' + managerToken } });
@@ -710,71 +710,71 @@ async function waitFor(fn, ms = 15000) {
     assert.strictEqual(buf.subarray(0, 15).toString(), 'SQLite format 3');
   });
 
-  await test('مانیفست انتشار: هش و اندازهٔ همهٔ فایل‌ها با منبع واقعی یکی است', () => {
+  await test('ظ…ط§ظ†غŒظپط³طھ ط§ظ†طھط´ط§ط±: ظ‡ط´ ظˆ ط§ظ†ط¯ط§ط²ظ‡ظ” ظ‡ظ…ظ‡ظ” ظپط§غŒظ„â€Œظ‡ط§ ط¨ط§ ظ…ظ†ط¨ط¹ ظˆط§ظ‚ط¹غŒ غŒع©غŒ ط§ط³طھ', () => {
     const crypto = require('crypto');
     const manifest = require('../releases/manifest.json');
     for (const file of manifest.files) {
       const full = path.join(ROOT, file.path);
-      assert.ok(fs.existsSync(full), 'فایل مانیفست وجود دارد: ' + file.path);
+      assert.ok(fs.existsSync(full), 'ظپط§غŒظ„ ظ…ط§ظ†غŒظپط³طھ ظˆط¬ظˆط¯ ط¯ط§ط±ط¯: ' + file.path);
       const bytes = fs.readFileSync(full);
-      assert.strictEqual(bytes.length, file.size, 'اندازهٔ فایل با مانیفست می‌خواند: ' + file.path);
+      assert.strictEqual(bytes.length, file.size, 'ط§ظ†ط¯ط§ط²ظ‡ظ” ظپط§غŒظ„ ط¨ط§ ظ…ط§ظ†غŒظپط³طھ ظ…غŒâ€Œط®ظˆط§ظ†ط¯: ' + file.path);
       assert.strictEqual(crypto.createHash('sha256').update(bytes).digest('hex'), file.sha256,
-        'هش فایل با مانیفست می‌خواند: ' + file.path);
+        'ظ‡ط´ ظپط§غŒظ„ ط¨ط§ ظ…ط§ظ†غŒظپط³طھ ظ…غŒâ€Œط®ظˆط§ظ†ط¯: ' + file.path);
     }
     const workflow = fs.readFileSync(path.join(ROOT, '.github/agent-workflow-reference/build.yml'), 'utf8');
     assert.ok(/git add client\/app\.js releases\/manifest\.json releases\/history/.test(workflow),
-      'نسخهٔ هم‌تراز شدهٔ کلاینت هم همراه مانیفست در main ثبت می‌شود');
+      'ظ†ط³ط®ظ‡ظ” ظ‡ظ…â€Œطھط±ط§ط² ط´ط¯ظ‡ظ” ع©ظ„ط§غŒظ†طھ ظ‡ظ… ظ‡ظ…ط±ط§ظ‡ ظ…ط§ظ†غŒظپط³طھ ط¯ط± main ط«ط¨طھ ظ…غŒâ€Œط´ظˆط¯');
   });
 
-  await test('آپدیت: دلتا فقط فایل‌های تغییرکرده را برمی‌گرداند', async () => {
+  await test('ط¢ظ¾ط¯غŒطھ: ط¯ظ„طھط§ ظپظ‚ط· ظپط§غŒظ„â€Œظ‡ط§غŒ طھط؛غŒغŒط±ع©ط±ط¯ظ‡ ط±ط§ ط¨ط±ظ…غŒâ€Œع¯ط±ط¯ط§ظ†ط¯', async () => {
     const manifest = require('../releases/manifest.json');
     const r = await req('/api/update/check?current=' + encodeURIComponent(manifest.version));
     assert.strictEqual(r.data.ok, true);
-    assert.strictEqual(r.data.up_to_date, true, 'همان نسخه = بدون تغییر');
+    assert.strictEqual(r.data.up_to_date, true, 'ظ‡ظ…ط§ظ† ظ†ط³ط®ظ‡ = ط¨ط¯ظˆظ† طھط؛غŒغŒط±');
     const old = await req('/api/update/check?current=0.0.1');
     assert.ok(Array.isArray(old.data.changed) && old.data.changed.length > 0);
     assert.ok(old.data.changed[0].sha256);
-    assert.strictEqual(old.data.changed.length, manifest.files.length, 'نسخهٔ نامعلوم = دانلود کامل');
+    assert.strictEqual(old.data.changed.length, manifest.files.length, 'ظ†ط³ط®ظ‡ظ” ظ†ط§ظ…ط¹ظ„ظˆظ… = ط¯ط§ظ†ظ„ظˆط¯ ع©ط§ظ…ظ„');
     assert.ok(old.data.total_size <= old.data.full_size);
   });
 
-  /* ── به‌روزرسانی: همان چرخهٔ k3-reval (بررسی → دانلود با درصد → آمادهٔ نصب) ── */
-  await test('به‌روزرسانی: وضعیت لحظه‌ای، درصد پیشرفت و خطای فارسی (مثل k3-reval)', async () => {
-    /* بدون نشست: بسته است */
+  /* â”€â”€ ط¨ظ‡â€Œط±ظˆط²ط±ط³ط§ظ†غŒ: ظ‡ظ…ط§ظ† ع†ط±ط®ظ‡ظ” k3-reval (ط¨ط±ط±ط³غŒ â†’ ط¯ط§ظ†ظ„ظˆط¯ ط¨ط§ ط¯ط±طµط¯ â†’ ط¢ظ…ط§ط¯ظ‡ظ” ظ†طµط¨) â”€â”€ */
+  await test('ط¨ظ‡â€Œط±ظˆط²ط±ط³ط§ظ†غŒ: ظˆط¶ط¹غŒطھ ظ„ط­ط¸ظ‡â€Œط§غŒطŒ ط¯ط±طµط¯ ظ¾غŒط´ط±ظپطھ ظˆ ط®ط·ط§غŒ ظپط§ط±ط³غŒ (ظ…ط«ظ„ k3-reval)', async () => {
+    /* ط¨ط¯ظˆظ† ظ†ط´ط³طھ: ط¨ط³طھظ‡ ط§ط³طھ */
     const anon = await req('/api/admin/update/state');
-    assert.strictEqual(anon.data.ok, false, 'بدون ورود، وضعیت به‌روزرسانی بسته است');
+    assert.strictEqual(anon.data.ok, false, 'ط¨ط¯ظˆظ† ظˆط±ظˆط¯طŒ ظˆط¶ط¹غŒطھ ط¨ظ‡â€Œط±ظˆط²ط±ط³ط§ظ†غŒ ط¨ط³طھظ‡ ط§ط³طھ');
 
     const st = await req('/api/admin/update/state', { token: managerToken });
     assert.strictEqual(st.data.ok, true);
     const s = st.data.state;
     ['status', 'current', 'latest', 'hasUpdate', 'percent', 'ready', 'mode', 'errorText', 'files', 'sizeKb'].forEach(k => {
-      assert.ok(k in s, 'فیلد «' + k + '» در وضعیت هست');
+      assert.ok(k in s, 'ظپغŒظ„ط¯ آ«' + k + 'آ» ط¯ط± ظˆط¶ط¹غŒطھ ظ‡ط³طھ');
     });
-    assert.strictEqual(typeof s.current, 'string', 'نسخهٔ فعلی برگردانده می‌شود');
+    assert.strictEqual(typeof s.current, 'string', 'ظ†ط³ط®ظ‡ظ” ظپط¹ظ„غŒ ط¨ط±ع¯ط±ط¯ط§ظ†ط¯ظ‡ ظ…غŒâ€Œط´ظˆط¯');
     assert.ok(['idle', 'latest', 'available', 'checking', 'error', 'downloading', 'ready', 'installing', 'done'].includes(s.status),
-      'وضعیت یکی از حالت‌های شناخته‌شده است: ' + s.status);
+      'ظˆط¶ط¹غŒطھ غŒع©غŒ ط§ط² ط­ط§ظ„طھâ€Œظ‡ط§غŒ ط´ظ†ط§ط®طھظ‡â€Œط´ط¯ظ‡ ط§ط³طھ: ' + s.status);
     assert.strictEqual(typeof s.percent, 'number');
 
-    /* منبعِ در دسترس‌نبودن: خطای فارسی، نه کد خام؛ و هیچ فایلی دست نمی‌خورد */
+    /* ظ…ظ†ط¨ط¹ظگ ط¯ط± ط¯ط³طھط±ط³â€Œظ†ط¨ظˆط¯ظ†: ط®ط·ط§غŒ ظپط§ط±ط³غŒطŒ ظ†ظ‡ ع©ط¯ ط®ط§ظ…ط› ظˆ ظ‡غŒع† ظپط§غŒظ„غŒ ط¯ط³طھ ظ†ظ…غŒâ€Œط®ظˆط±ط¯ */
     await req('/api/admin/update/settings', { method: 'POST', token: managerToken, body: { base: 'http://127.0.0.1:9/' } });
     try {
       const dl = await req('/api/admin/update/download', { method: 'POST', token: managerToken, body: {} });
-      assert.strictEqual(dl.data.ok, false, 'دانلود از منبعِ خاموش انجام نشد');
+      assert.strictEqual(dl.data.ok, false, 'ط¯ط§ظ†ظ„ظˆط¯ ط§ط² ظ…ظ†ط¨ط¹ظگ ط®ط§ظ…ظˆط´ ط§ظ†ط¬ط§ظ… ظ†ط´ط¯');
       const txt = String((dl.data.state && dl.data.state.errorText) || '');
-      assert.ok(txt.length > 3 && /[آ-ی]/.test(txt), 'پیام خطا فارسی است: ' + txt);
+      assert.ok(txt.length > 3 && /[ط¢-غŒ]/.test(txt), 'ظ¾غŒط§ظ… ط®ط·ط§ ظپط§ط±ط³غŒ ط§ط³طھ: ' + txt);
       const manifest = require('../releases/manifest.json');
-      assert.strictEqual(typeof manifest.version, 'string', 'مانیفست دست‌نخورده ماند');
+      assert.strictEqual(typeof manifest.version, 'string', 'ظ…ط§ظ†غŒظپط³طھ ط¯ط³طھâ€Œظ†ط®ظˆط±ط¯ظ‡ ظ…ط§ظ†ط¯');
     } finally {
       await req('/api/admin/update/settings', { method: 'POST', token: managerToken, body: { base: '' } });
     }
   });
 
-  await test('حذف دانش‌آموز روی سیستم مدرسه: پیوند ولی و ولیِ بی‌فرزند پاک می‌شود', async () => {
+  await test('ط­ط°ظپ ط¯ط§ظ†ط´â€Œط¢ظ…ظˆط² ط±ظˆغŒ ط³غŒط³طھظ… ظ…ط¯ط±ط³ظ‡: ظ¾غŒظˆظ†ط¯ ظˆظ„غŒ ظˆ ظˆظ„غŒظگ ط¨غŒâ€Œظپط±ط²ظ†ط¯ ظ¾ط§ع© ظ…غŒâ€Œط´ظˆط¯', async () => {
     const mk = await req('/api/sync', { method: 'POST', token: managerToken, body: { ops: [
-      { uid: 'cas-s', collection: 'users', type: 'put', data: { name: 'دانش‌آموز آزمایشی', role: 'student', phone: '09125558001', national_id: '1000000941' } },
-      { uid: 'cas-p1', collection: 'users', type: 'put', data: { name: 'پدر آزمایشی', role: 'parent', phone: '09125558002' } },
-      { uid: 'cas-p2', collection: 'users', type: 'put', data: { name: 'مادر آزمایشی', role: 'parent', phone: '09125558003' } },
-      { uid: 'cas-s2', collection: 'users', type: 'put', data: { name: 'خواهر آزمایشی', role: 'student', phone: '09125558004' } },
+      { uid: 'cas-s', collection: 'users', type: 'put', data: { name: 'ط¯ط§ظ†ط´â€Œط¢ظ…ظˆط² ط¢ط²ظ…ط§غŒط´غŒ', role: 'student', phone: '09125558001', national_id: '1000000941' } },
+      { uid: 'cas-p1', collection: 'users', type: 'put', data: { name: 'ظ¾ط¯ط± ط¢ط²ظ…ط§غŒط´غŒ', role: 'parent', phone: '09125558002' } },
+      { uid: 'cas-p2', collection: 'users', type: 'put', data: { name: 'ظ…ط§ط¯ط± ط¢ط²ظ…ط§غŒط´غŒ', role: 'parent', phone: '09125558003' } },
+      { uid: 'cas-s2', collection: 'users', type: 'put', data: { name: 'ط®ظˆط§ظ‡ط± ط¢ط²ظ…ط§غŒط´غŒ', role: 'student', phone: '09125558004' } },
     ] } });
     const ids = mk.data.applied.map(a => Number(a.id));
     const [sId, p1, p2, s2] = ids;
@@ -786,242 +786,242 @@ async function waitFor(fn, ms = 15000) {
 
     const del = await req('/api/admin/users/bulk-delete', { method: 'POST', token: managerToken, body: { ids: [sId] } });
     assert.strictEqual(del.data.ok, true);
-    assert.strictEqual(Number(del.data.parents_deleted), 1, 'فقط مادر که فرزند دیگری ندارد حذف شد');
+    assert.strictEqual(Number(del.data.parents_deleted), 1, 'ظپظ‚ط· ظ…ط§ط¯ط± ع©ظ‡ ظپط±ط²ظ†ط¯ ط¯غŒع¯ط±غŒ ظ†ط¯ط§ط±ط¯ ط­ط°ظپ ط´ط¯');
 
     const list = await req('/api/admin/users/credentials', { token: managerToken });
     const have = new Set(list.data.users.map(u => Number(u.id)));
-    assert.strictEqual(have.has(sId), false, 'دانش‌آموز حذف شد');
-    assert.strictEqual(have.has(p2), false, 'مادر حذف شد');
-    assert.strictEqual(have.has(p1), true, 'پدر که فرزند دیگری دارد می‌ماند');
-    assert.strictEqual(have.has(s2), true, 'خواهر دست‌نخورده ماند');
+    assert.strictEqual(have.has(sId), false, 'ط¯ط§ظ†ط´â€Œط¢ظ…ظˆط² ط­ط°ظپ ط´ط¯');
+    assert.strictEqual(have.has(p2), false, 'ظ…ط§ط¯ط± ط­ط°ظپ ط´ط¯');
+    assert.strictEqual(have.has(p1), true, 'ظ¾ط¯ط± ع©ظ‡ ظپط±ط²ظ†ط¯ ط¯غŒع¯ط±غŒ ط¯ط§ط±ط¯ ظ…غŒâ€Œظ…ط§ظ†ط¯');
+    assert.strictEqual(have.has(s2), true, 'ط®ظˆط§ظ‡ط± ط¯ط³طھâ€Œظ†ط®ظˆط±ط¯ظ‡ ظ…ط§ظ†ط¯');
   });
 
-  await test('ورود اکسل روی سیستم مدرسه: رشته پایه نمی‌شود و هیچ کلاسی ساخته نمی‌شود', async () => {
-    /* ۱) پایهٔ نادرست (رشته در ستون پایه) ⇒ کلاس ساخته نمی‌شود */
+  await test('ظˆط±ظˆط¯ ط§ع©ط³ظ„ ط±ظˆغŒ ط³غŒط³طھظ… ظ…ط¯ط±ط³ظ‡: ط±ط´طھظ‡ ظ¾ط§غŒظ‡ ظ†ظ…غŒâ€Œط´ظˆط¯ ظˆ ظ‡غŒع† ع©ظ„ط§ط³غŒ ط³ط§ط®طھظ‡ ظ†ظ…غŒâ€Œط´ظˆط¯', async () => {
+    /* غ±) ظ¾ط§غŒظ‡ظ” ظ†ط§ط¯ط±ط³طھ (ط±ط´طھظ‡ ط¯ط± ط³طھظˆظ† ظ¾ط§غŒظ‡) â‡’ ع©ظ„ط§ط³ ط³ط§ط®طھظ‡ ظ†ظ…غŒâ€Œط´ظˆط¯ */
     const bad = await req('/api/admin/import', { method: 'POST', token: managerToken, body: { kind: 'students', rows: [
-      { _row: 2, full_name: 'دانش‌آموز رشته‌ای', national_id: '1000000958', grade: 'الکترونیک', field: 'الکترونیک' },
+      { _row: 2, full_name: 'ط¯ط§ظ†ط´â€Œط¢ظ…ظˆط² ط±ط´طھظ‡â€Œط§غŒ', national_id: '1000000958', grade: 'ط§ظ„ع©طھط±ظˆظ†غŒع©', field: 'ط§ظ„ع©طھط±ظˆظ†غŒع©' },
     ] } });
     assert.strictEqual(bad.data.ok, true);
-    assert.strictEqual(Number(bad.data.classes || 0), 0, 'از رشته کلاس ساخته نشد');
-    assert.ok((bad.data.warnings || []).some(w => w.error === 'class_without_grade'), 'هشدار «پایه ندارد» داده شد');
+    assert.strictEqual(Number(bad.data.classes || 0), 0, 'ط§ط² ط±ط´طھظ‡ ع©ظ„ط§ط³ ط³ط§ط®طھظ‡ ظ†ط´ط¯');
+    assert.ok((bad.data.warnings || []).some(w => w.error === 'class_without_grade'), 'ظ‡ط´ط¯ط§ط± آ«ظ¾ط§غŒظ‡ ظ†ط¯ط§ط±ط¯آ» ط¯ط§ط¯ظ‡ ط´ط¯');
 
-    /* ۲) پایهٔ درست + رشته ⇒ پایه و رشته روی دانش‌آموز؛ کلاس دستی است و ساخته نمی‌شود */
+    /* غ²) ظ¾ط§غŒظ‡ظ” ط¯ط±ط³طھ + ط±ط´طھظ‡ â‡’ ظ¾ط§غŒظ‡ ظˆ ط±ط´طھظ‡ ط±ظˆغŒ ط¯ط§ظ†ط´â€Œط¢ظ…ظˆط²ط› ع©ظ„ط§ط³ ط¯ط³طھغŒ ط§ط³طھ ظˆ ط³ط§ط®طھظ‡ ظ†ظ…غŒâ€Œط´ظˆط¯ */
     const ok = await req('/api/admin/import', { method: 'POST', token: managerToken, body: { kind: 'students', rows: [
-      { _row: 2, full_name: 'پیشوا رحمانی', national_id: '1000000966', new_grade: 'دهم', new_branch: 'الکترونیک', new_class: 'دهم الکترونیک' },
+      { _row: 2, full_name: 'ظ¾غŒط´ظˆط§ ط±ط­ظ…ط§ظ†غŒ', national_id: '1000000966', new_grade: 'ط¯ظ‡ظ…', new_branch: 'ط§ظ„ع©طھط±ظˆظ†غŒع©', new_class: 'ط¯ظ‡ظ… ط§ظ„ع©طھط±ظˆظ†غŒع©' },
     ] } });
     assert.strictEqual(ok.data.ok, true);
-    assert.strictEqual(Number(ok.data.classes), 0, 'هیچ کلاسی ساخته نشد');
-    assert.strictEqual(Number(ok.data.created || 0), 1, 'دانش‌آموز ساخته شد');
-    assert.strictEqual(ok.data.users[0].grade, 'دهم', 'پایه روی دانش‌آموز ثبت شد');
-    assert.strictEqual(ok.data.users[0].field, 'الکترونیک', 'رشته روی دانش‌آموز ثبت شد');
-    assert.ok(!(ok.data.warnings || []).some(w => w.error === 'class_without_grade'), 'هشدار «پایه ندارد» ندارد — پایه ثبت شد');
+    assert.strictEqual(Number(ok.data.classes), 0, 'ظ‡غŒع† ع©ظ„ط§ط³غŒ ط³ط§ط®طھظ‡ ظ†ط´ط¯');
+    assert.strictEqual(Number(ok.data.created || 0), 1, 'ط¯ط§ظ†ط´â€Œط¢ظ…ظˆط² ط³ط§ط®طھظ‡ ط´ط¯');
+    assert.strictEqual(ok.data.users[0].grade, 'ط¯ظ‡ظ…', 'ظ¾ط§غŒظ‡ ط±ظˆغŒ ط¯ط§ظ†ط´â€Œط¢ظ…ظˆط² ط«ط¨طھ ط´ط¯');
+    assert.strictEqual(ok.data.users[0].field, 'ط§ظ„ع©طھط±ظˆظ†غŒع©', 'ط±ط´طھظ‡ ط±ظˆغŒ ط¯ط§ظ†ط´â€Œط¢ظ…ظˆط² ط«ط¨طھ ط´ط¯');
+    assert.ok(!(ok.data.warnings || []).some(w => w.error === 'class_without_grade'), 'ظ‡ط´ط¯ط§ط± آ«ظ¾ط§غŒظ‡ ظ†ط¯ط§ط±ط¯آ» ظ†ط¯ط§ط±ط¯ â€” ظ¾ط§غŒظ‡ ط«ط¨طھ ط´ط¯');
     const again = await req('/api/admin/import', { method: 'POST', token: managerToken, body: { kind: 'students', rows: [
-      { _row: 2, full_name: 'پیشوا رحمانی', national_id: '1000000966', new_grade: 'دهم', new_branch: 'الکترونیک' },
+      { _row: 2, full_name: 'ظ¾غŒط´ظˆط§ ط±ط­ظ…ط§ظ†غŒ', national_id: '1000000966', new_grade: 'ط¯ظ‡ظ…', new_branch: 'ط§ظ„ع©طھط±ظˆظ†غŒع©' },
     ] } });
-    assert.strictEqual(Number(again.data.created || 0), 0, 'بار دوم کاربر تکراری ساخته نشد');
-    assert.strictEqual(Number(again.data.updated || 0), 1, 'ردیف دوم به‌روزرسانی شد');
-    assert.strictEqual(Number(again.data.classes || 0), 0, 'گروه تکراری ساخته نشد');
+    assert.strictEqual(Number(again.data.created || 0), 0, 'ط¨ط§ط± ط¯ظˆظ… ع©ط§ط±ط¨ط± طھع©ط±ط§ط±غŒ ط³ط§ط®طھظ‡ ظ†ط´ط¯');
+    assert.strictEqual(Number(again.data.updated || 0), 1, 'ط±ط¯غŒظپ ط¯ظˆظ… ط¨ظ‡â€Œط±ظˆط²ط±ط³ط§ظ†غŒ ط´ط¯');
+    assert.strictEqual(Number(again.data.classes || 0), 0, 'ع¯ط±ظˆظ‡ طھع©ط±ط§ط±غŒ ط³ط§ط®طھظ‡ ظ†ط´ط¯');
   });
 
-  await test('اپلیکیشن اندروید: آدرس سرویس را خودش پیدا می‌کند (بدون پرسش از کاربر)', () => {
+  await test('ط§ظ¾ظ„غŒع©غŒط´ظ† ط§ظ†ط¯ط±ظˆغŒط¯: ط¢ط¯ط±ط³ ط³ط±ظˆغŒط³ ط±ط§ ط®ظˆط¯ط´ ظ¾غŒط¯ط§ ظ…غŒâ€Œع©ظ†ط¯ (ط¨ط¯ظˆظ† ظ¾ط±ط³ط´ ط§ط² ع©ط§ط±ط¨ط±)', () => {
     const cfg = JSON.parse(fs.readFileSync(path.join(ROOT, 'android-config.json'), 'utf8'));
     assert.strictEqual(cfg.app, 'payesh-local');
-    assert.strictEqual(typeof cfg.url, 'string', 'کلید url باید باشد (حتی خالی)');
+    assert.strictEqual(typeof cfg.url, 'string', 'ع©ظ„غŒط¯ url ط¨ط§غŒط¯ ط¨ط§ط´ط¯ (ط­طھغŒ ط®ط§ظ„غŒ)');
 
     const main = fs.readFileSync(path.join(ROOT, 'install/android/app/src/main/java/ir/payesh/local/MainActivity.java'), 'utf8');
-    assert.ok(main.includes('BuildConfig.PAYESH_URL'), 'آدرس پخته‌شده در APK');
-    assert.ok(main.includes('CONFIG_URLS'), 'پیکربندی مرکزی مخزن');
-    assert.ok(/void scanLan\(/.test(main), 'جستجوی خودکار در شبکه');
-    assert.ok(/verifyThenOpen\(/.test(main), 'بررسی سریع آدرس‌ها و رفتن به بعدی');
-    /* اگر همهٔ آدرس‌های ذخیره‌شده شکست خوردند، پیش از آفلاین جست‌وجوی Wi-Fi انجام شود (منفی: باز کردن مستقیم آفلاین) */
+    assert.ok(main.includes('BuildConfig.PAYESH_URL'), 'ط¢ط¯ط±ط³ ظ¾ط®طھظ‡â€Œط´ط¯ظ‡ ط¯ط± APK');
+    assert.ok(main.includes('CONFIG_URLS'), 'ظ¾غŒع©ط±ط¨ظ†ط¯غŒ ظ…ط±ع©ط²غŒ ظ…ط®ط²ظ†');
+    assert.ok(/void scanLan\(/.test(main), 'ط¬ط³طھط¬ظˆغŒ ط®ظˆط¯ع©ط§ط± ط¯ط± ط´ط¨ع©ظ‡');
+    assert.ok(/verifyThenOpen\(/.test(main), 'ط¨ط±ط±ط³غŒ ط³ط±غŒط¹ ط¢ط¯ط±ط³â€Œظ‡ط§ ظˆ ط±ظپطھظ† ط¨ظ‡ ط¨ط¹ط¯غŒ');
+    /* ط§ع¯ط± ظ‡ظ…ظ‡ظ” ط¢ط¯ط±ط³â€Œظ‡ط§غŒ ط°ط®غŒط±ظ‡â€Œط´ط¯ظ‡ ط´ع©ط³طھ ط®ظˆط±ط¯ظ†ط¯طŒ ظ¾غŒط´ ط§ط² ط¢ظپظ„ط§غŒظ† ط¬ط³طھâ€Œظˆط¬ظˆغŒ Wi-Fi ط§ظ†ط¬ط§ظ… ط´ظˆط¯ (ظ…ظ†ظپغŒ: ط¨ط§ط² ع©ط±ط¯ظ† ظ…ط³طھظ‚غŒظ… ط¢ظپظ„ط§غŒظ†) */
     const vto = main.slice(main.indexOf('private void verifyThenOpen('), main.indexOf('private java.util.List<String> candidates('));
     const lastElse = vto.slice(vto.lastIndexOf('} else {'));
-    assert.ok(/scanLan\(\);/.test(lastElse), 'شکست همهٔ آدرس‌ها ⇒ scanLan');
-    assert.ok(!/openApp\(prefs\.getString\(KEY_URL/.test(lastElse), 'نه باز کردن آفلاین بدون جست‌وجو');
-    assert.ok(!/payesh-XXXX|tail1234\.ts\.net/i.test(cfg.url), 'آدرس نمونهٔ placeholder در پیکربندی مرکزی نیست');
-    assert.ok(/low\.contains\("tail1234"\)/.test(main) && /low\.contains\("xxxx"\)/.test(main), 'میزبان placeholder نرمال نمی‌شود');
-    assert.ok(main.includes('appassets.androidplatform.net'), 'دارایی‌های برنامه از داخل APK');
+    assert.ok(/scanLan\(\);/.test(lastElse), 'ط´ع©ط³طھ ظ‡ظ…ظ‡ظ” ط¢ط¯ط±ط³â€Œظ‡ط§ â‡’ scanLan');
+    assert.ok(!/openApp\(prefs\.getString\(KEY_URL/.test(lastElse), 'ظ†ظ‡ ط¨ط§ط² ع©ط±ط¯ظ† ط¢ظپظ„ط§غŒظ† ط¨ط¯ظˆظ† ط¬ط³طھâ€Œظˆط¬ظˆ');
+    assert.ok(!/payesh-XXXX|tail1234\.ts\.net/i.test(cfg.url), 'ط¢ط¯ط±ط³ ظ†ظ…ظˆظ†ظ‡ظ” placeholder ط¯ط± ظ¾غŒع©ط±ط¨ظ†ط¯غŒ ظ…ط±ع©ط²غŒ ظ†غŒط³طھ');
+    assert.ok(/low\.contains\("tail1234"\)/.test(main) && /low\.contains\("xxxx"\)/.test(main), 'ظ…غŒط²ط¨ط§ظ† placeholder ظ†ط±ظ…ط§ظ„ ظ†ظ…غŒâ€Œط´ظˆط¯');
+    assert.ok(main.includes('appassets.androidplatform.net'), 'ط¯ط§ط±ط§غŒغŒâ€Œظ‡ط§غŒ ط¨ط±ظ†ط§ظ…ظ‡ ط§ط² ط¯ط§ط®ظ„ APK');
 
-    /* شروع برنامه نباید مستقیم آدرس بپرسد — همان شکایتی که کاربر داشت */
+    /* ط´ط±ظˆط¹ ط¨ط±ظ†ط§ظ…ظ‡ ظ†ط¨ط§غŒط¯ ظ…ط³طھظ‚غŒظ… ط¢ط¯ط±ط³ ط¨ظ¾ط±ط³ط¯ â€” ظ‡ظ…ط§ظ† ط´ع©ط§غŒطھغŒ ع©ظ‡ ع©ط§ط±ط¨ط± ط¯ط§ط´طھ */
     const onCreate = main.slice(main.indexOf('protected void onCreate'), main.indexOf('private int dp('));
-    assert.ok(onCreate.includes('boot();'), 'شروع برنامه اتصال خودکار است');
+    assert.ok(onCreate.includes('boot();'), 'ط´ط±ظˆط¹ ط¨ط±ظ†ط§ظ…ظ‡ ط§طھطµط§ظ„ ط®ظˆط¯ع©ط§ط± ط§ط³طھ');
     const asksOnStart = onCreate.split('\n').some(l => l.trim() === 'askServer();');
-    assert.ok(!asksOnStart, 'در اولین اجرا آدرس پرسیده نمی‌شود (فقط دکمهٔ اضطراری)');
+    assert.ok(!asksOnStart, 'ط¯ط± ط§ظˆظ„غŒظ† ط§ط¬ط±ط§ ط¢ط¯ط±ط³ ظ¾ط±ط³غŒط¯ظ‡ ظ†ظ…غŒâ€Œط´ظˆط¯ (ظپظ‚ط· ط¯ع©ظ…ظ‡ظ” ط§ط¶ط·ط±ط§ط±غŒ)');
 
-    /* ── انتشار فقط با کلید Owner؛ هیچ کلید یا fallback ثابت در مخزن نیست ── */
+    /* â”€â”€ ط§ظ†طھط´ط§ط± ظپظ‚ط· ط¨ط§ ع©ظ„غŒط¯ Ownerط› ظ‡غŒع† ع©ظ„غŒط¯ غŒط§ fallback ط«ط§ط¨طھ ط¯ط± ظ…ط®ط²ظ† ظ†غŒط³طھ â”€â”€ */
     const gradleTxt = fs.readFileSync(path.join(ROOT, 'install/android/app/build.gradle'), 'utf8');
     for (const variable of ['PAYESH_KEYSTORE', 'PAYESH_KEYSTORE_PASS', 'PAYESH_KEY_ALIAS', 'PAYESH_KEY_PASS']) {
       assert.ok(gradleTxt.includes(variable), `release signing receives ${variable} from the environment`);
     }
-    assert.ok(/Release signing credentials are missing/.test(gradleTxt), 'نسخهٔ release بدون credential fail-closed است');
+    assert.ok(/Release signing credentials are missing/.test(gradleTxt), 'ظ†ط³ط®ظ‡ظ” release ط¨ط¯ظˆظ† credential fail-closed ط§ط³طھ');
     assert.ok(/Owner approval for the signing-key migration path is missing/.test(gradleTxt),
-      'نسخهٔ release بدون تأیید مسیر مهاجرت fail-closed است');
+      'ظ†ط³ط®ظ‡ظ” release ط¨ط¯ظˆظ† طھط£غŒغŒط¯ ظ…ط³غŒط± ظ…ظ‡ط§ط¬ط±طھ fail-closed ط§ط³طھ');
     assert.ok(/if \(releaseSigningReady\) signingConfig signingConfigs\.release/.test(gradleTxt),
-      'فقط build نوع release به signing config امن وصل است');
+      'ظپظ‚ط· build ظ†ظˆط¹ release ط¨ظ‡ signing config ط§ظ…ظ† ظˆطµظ„ ط§ط³طھ');
     assert.ok(!/payesh-signing\.p12|payesh1404|signingConfigs\.stable/.test(gradleTxt),
-      'هیچ کلید ثابت یا رمز hardcoded در Gradle نیست');
-    assert.ok(!fs.existsSync(path.join(ROOT, 'install/android/payesh-signing.p12')), 'فایل کلید از درخت کاری حذف شده است');
+      'ظ‡غŒع† ع©ظ„غŒط¯ ط«ط§ط¨طھ غŒط§ ط±ظ…ط² hardcoded ط¯ط± Gradle ظ†غŒط³طھ');
+    assert.ok(!fs.existsSync(path.join(ROOT, 'install/android/payesh-signing.p12')), 'ظپط§غŒظ„ ع©ظ„غŒط¯ ط§ط² ط¯ط±ط®طھ ع©ط§ط±غŒ ط­ط°ظپ ط´ط¯ظ‡ ط§ط³طھ');
 
-    /* نحو جاوا هم بررسی می‌شود تا خطای کامپایل به CI نرسد */
+    /* ظ†ط­ظˆ ط¬ط§ظˆط§ ظ‡ظ… ط¨ط±ط±ط³غŒ ظ…غŒâ€Œط´ظˆط¯ طھط§ ط®ط·ط§غŒ ع©ط§ظ…ظ¾ط§غŒظ„ ط¨ظ‡ CI ظ†ط±ط³ط¯ */
     const { parse } = require('java-parser');
     parse(main);
     assert.ok(main.includes('KEY_PUBLIC') && main.includes('learnPublicUrl'),
-      'آدرس عمومی را از خود سرور یاد می‌گیرد (کار در خانه)');
-    assert.ok(/candidates\(\)/.test(main), 'فهرست آدرس‌های جایگزین');
+      'ط¢ط¯ط±ط³ ط¹ظ…ظˆظ…غŒ ط±ط§ ط§ط² ط®ظˆط¯ ط³ط±ظˆط± غŒط§ط¯ ظ…غŒâ€Œع¯غŒط±ط¯ (ع©ط§ط± ط¯ط± ط®ط§ظ†ظ‡)');
+    assert.ok(/candidates\(\)/.test(main), 'ظپظ‡ط±ط³طھ ط¢ط¯ط±ط³â€Œظ‡ط§غŒ ط¬ط§غŒع¯ط²غŒظ†');
 
-    /* سیستم مدرسه خاموش → همان برنامهٔ داخل گوشی (نه نسخهٔ کش‌شدهٔ قدیمی) */
-    assert.ok(/private void showOffline\(/.test(main), 'دکمهٔ آفلاین در گوشی');
+    /* ط³غŒط³طھظ… ظ…ط¯ط±ط³ظ‡ ط®ط§ظ…ظˆط´ â†’ ظ‡ظ…ط§ظ† ط¨ط±ظ†ط§ظ…ظ‡ظ” ط¯ط§ط®ظ„ ع¯ظˆط´غŒ (ظ†ظ‡ ظ†ط³ط®ظ‡ظ” ع©ط´â€Œط´ط¯ظ‡ظ” ظ‚ط¯غŒظ…غŒ) */
+    assert.ok(/private void showOffline\(/.test(main), 'ط¯ع©ظ…ظ‡ظ” ط¢ظپظ„ط§غŒظ† ط¯ط± ع¯ظˆط´غŒ');
     assert.ok(!main.includes('LOAD_CACHE_ELSE_NETWORK'),
-      'نسخهٔ کهنه از کش نمایش داده نمی‌شود (باگ «بعد از آپدیت، صفحهٔ قدیمی»)');
-    assert.ok(/no-store/.test(main), 'فایل‌های برنامه کش نمی‌شوند');
-    assert.ok(/clearCache\(true\)/.test(main), 'با نصب نسخهٔ تازه، کش پاک می‌شود');
-    assert.ok(/setCacheMode\(WebSettings\.LOAD_NO_CACHE\)/.test(main), 'همیشه فایل تازهٔ داخل APK');
-    assert.ok(main.includes('PAYESH_BUILD'), 'نسخهٔ ساخت به برنامه داده می‌شود');
-    /* پل بومی حافظه: بدون CORS */
+      'ظ†ط³ط®ظ‡ظ” ع©ظ‡ظ†ظ‡ ط§ط² ع©ط´ ظ†ظ…ط§غŒط´ ط¯ط§ط¯ظ‡ ظ†ظ…غŒâ€Œط´ظˆط¯ (ط¨ط§ع¯ آ«ط¨ط¹ط¯ ط§ط² ط¢ظ¾ط¯غŒطھطŒ طµظپط­ظ‡ظ” ظ‚ط¯غŒظ…غŒآ»)');
+    assert.ok(/no-store/.test(main), 'ظپط§غŒظ„â€Œظ‡ط§غŒ ط¨ط±ظ†ط§ظ…ظ‡ ع©ط´ ظ†ظ…غŒâ€Œط´ظˆظ†ط¯');
+    assert.ok(/clearCache\(true\)/.test(main), 'ط¨ط§ ظ†طµط¨ ظ†ط³ط®ظ‡ظ” طھط§ط²ظ‡طŒ ع©ط´ ظ¾ط§ع© ظ…غŒâ€Œط´ظˆط¯');
+    assert.ok(/setCacheMode\(WebSettings\.LOAD_NO_CACHE\)/.test(main), 'ظ‡ظ…غŒط´ظ‡ ظپط§غŒظ„ طھط§ط²ظ‡ظ” ط¯ط§ط®ظ„ APK');
+    assert.ok(main.includes('PAYESH_BUILD'), 'ظ†ط³ط®ظ‡ظ” ط³ط§ط®طھ ط¨ظ‡ ط¨ط±ظ†ط§ظ…ظ‡ ط¯ط§ط¯ظ‡ ظ…غŒâ€Œط´ظˆط¯');
+    /* ظ¾ظ„ ط¨ظˆظ…غŒ ط­ط§ظپط¸ظ‡: ط¨ط¯ظˆظ† CORS */
     assert.ok(/JavascriptInterface/.test(main) && /"PayeshNative"/.test(main),
-      'پل بومی حافظهٔ ابری در برنامه هست');
-    assert.ok(main.includes('KEY_LAST'), 'آخرین نشانی موفق ذخیره می‌شود');
-    assert.ok(main.includes('optJSONArray("urls")'), 'چند آدرس از مخزن (سرور پشتیبان)');
+      'ظ¾ظ„ ط¨ظˆظ…غŒ ط­ط§ظپط¸ظ‡ظ” ط§ط¨ط±غŒ ط¯ط± ط¨ط±ظ†ط§ظ…ظ‡ ظ‡ط³طھ');
+    assert.ok(main.includes('KEY_LAST'), 'ط¢ط®ط±غŒظ† ظ†ط´ط§ظ†غŒ ظ…ظˆظپظ‚ ط°ط®غŒط±ظ‡ ظ…غŒâ€Œط´ظˆط¯');
+    assert.ok(main.includes('optJSONArray("urls")'), 'ع†ظ†ط¯ ط¢ط¯ط±ط³ ط§ط² ظ…ط®ط²ظ† (ط³ط±ظˆط± ظ¾ط´طھغŒط¨ط§ظ†)');
 
     const gradle = fs.readFileSync(path.join(ROOT, 'install/android/app/build.gradle'), 'utf8');
-    assert.ok(gradle.includes('buildConfigField'), 'PAYESH_URL در BuildConfig ساخته می‌شود');
-    assert.ok(gradle.includes('PAYESH_APP_URL'), 'متغیر محیطی برای پختن آدرس');
-    assert.ok(gradle.includes('bundleWebAssets'), 'برنامهٔ کامل داخل APK کپی می‌شود');
+    assert.ok(gradle.includes('buildConfigField'), 'PAYESH_URL ط¯ط± BuildConfig ط³ط§ط®طھظ‡ ظ…غŒâ€Œط´ظˆط¯');
+    assert.ok(gradle.includes('PAYESH_APP_URL'), 'ظ…طھط؛غŒط± ظ…ط­غŒط·غŒ ط¨ط±ط§غŒ ظ¾ط®طھظ† ط¢ط¯ط±ط³');
+    assert.ok(gradle.includes('bundleWebAssets'), 'ط¨ط±ظ†ط§ظ…ظ‡ظ” ع©ط§ظ…ظ„ ط¯ط§ط®ظ„ APK ع©ظ¾غŒ ظ…غŒâ€Œط´ظˆط¯');
   });
 
-  await test('برنامهٔ ویندوز: پنجرهٔ واقعی است، نه مرورگر', () => {
+  await test('ط¨ط±ظ†ط§ظ…ظ‡ظ” ظˆغŒظ†ط¯ظˆط²: ظ¾ظ†ط¬ط±ظ‡ظ” ظˆط§ظ‚ط¹غŒ ط§ط³طھطŒ ظ†ظ‡ ظ…ط±ظˆط±ع¯ط±', () => {
     const app = fs.readFileSync(path.join(ROOT, 'desktop/PayeshApp.cs'), 'utf8');
     const iss = fs.readFileSync(path.join(ROOT, 'installer/payesh.iss'), 'utf8');
 
-    /* ۱) خود فایل برنامه: پنجرهٔ WinForms + WebView2 */
-    assert.ok(/class\s+\w+\s*:\s*Form/.test(app), 'فرم WinForms');
-    assert.ok(app.includes('Microsoft.Web.WebView2.WinForms'), 'WebView2 داخل پنجره');
-    assert.ok(app.includes('CoreWebView2Environment') || app.includes('WebView2'), 'موتور نمایش داخلی');
-    assert.ok(!/Process\.Start\("http.*localhost:8080/.test(app), 'باز کردن مرورگر مسیر اصلی نیست');
+    /* غ±) ط®ظˆط¯ ظپط§غŒظ„ ط¨ط±ظ†ط§ظ…ظ‡: ظ¾ظ†ط¬ط±ظ‡ظ” WinForms + WebView2 */
+    assert.ok(/class\s+\w+\s*:\s*Form/.test(app), 'ظپط±ظ… WinForms');
+    assert.ok(app.includes('Microsoft.Web.WebView2.WinForms'), 'WebView2 ط¯ط§ط®ظ„ ظ¾ظ†ط¬ط±ظ‡');
+    assert.ok(app.includes('CoreWebView2Environment') || app.includes('WebView2'), 'ظ…ظˆطھظˆط± ظ†ظ…ط§غŒط´ ط¯ط§ط®ظ„غŒ');
+    assert.ok(!/Process\.Start\("http.*localhost:8080/.test(app), 'ط¨ط§ط² ع©ط±ط¯ظ† ظ…ط±ظˆط±ع¯ط± ظ…ط³غŒط± ط§طµظ„غŒ ظ†غŒط³طھ');
 
-    /* ۲) نصب‌کننده: میان‌بر اصلی باید خود exe باشد */
+    /* غ²) ظ†طµط¨â€Œع©ظ†ظ†ط¯ظ‡: ظ…غŒط§ظ†â€Œط¨ط± ط§طµظ„غŒ ط¨ط§غŒط¯ ط®ظˆط¯ exe ط¨ط§ط´ط¯ */
     const icons = iss.slice(iss.indexOf('[Icons]'), iss.indexOf('[Registry]'));
     const mainIcon = icons.split('\n').find(l => l.includes('{group}') && l.includes('{#AppName}'));
-    assert.ok(mainIcon, 'میان‌بر برنامه در منوی شروع');
-    assert.ok(mainIcon.includes('{app}\\desktop\\Payesh.exe'), 'میان‌بر به Payesh.exe اشاره می‌کند');
-    assert.ok(!mainIcon.includes('explorer.exe'), 'میان‌بر برنامه explorer.exe نیست');
-    assert.ok(!mainIcon.includes('wscript.exe'), 'میان‌بر برنامه اسکریپت VBS نیست');
+    assert.ok(mainIcon, 'ظ…غŒط§ظ†â€Œط¨ط± ط¨ط±ظ†ط§ظ…ظ‡ ط¯ط± ظ…ظ†ظˆغŒ ط´ط±ظˆط¹');
+    assert.ok(mainIcon.includes('{app}\\desktop\\Payesh.exe'), 'ظ…غŒط§ظ†â€Œط¨ط± ط¨ظ‡ Payesh.exe ط§ط´ط§ط±ظ‡ ظ…غŒâ€Œع©ظ†ط¯');
+    assert.ok(!mainIcon.includes('explorer.exe'), 'ظ…غŒط§ظ†â€Œط¨ط± ط¨ط±ظ†ط§ظ…ظ‡ explorer.exe ظ†غŒط³طھ');
+    assert.ok(!mainIcon.includes('wscript.exe'), 'ظ…غŒط§ظ†â€Œط¨ط± ط¨ط±ظ†ط§ظ…ظ‡ ط§ط³ع©ط±غŒظ¾طھ VBS ظ†غŒط³طھ');
     assert.ok(!/explorer\.exe"; Parameters: "http:\/\/localhost:8080/.test(icons),
-      'میان‌بر «باز کردن در مرورگر» وجود ندارد');
+      'ظ…غŒط§ظ†â€Œط¨ط± آ«ط¨ط§ط² ع©ط±ط¯ظ† ط¯ط± ظ…ط±ظˆط±ع¯ط±آ» ظˆط¬ظˆط¯ ظ†ط¯ط§ط±ط¯');
 
-    /* ۳) اجرای پس از نصب = برنامه، نه مرورگر */
+    /* غ³) ط§ط¬ط±ط§غŒ ظ¾ط³ ط§ط² ظ†طµط¨ = ط¨ط±ظ†ط§ظ…ظ‡طŒ ظ†ظ‡ ظ…ط±ظˆط±ع¯ط± */
     const run = iss.slice(iss.indexOf('[Run]'));
-    assert.ok(run.includes('{app}\\desktop\\Payesh.exe'), 'اجرای پس از نصب برنامه را باز می‌کند');
+    assert.ok(run.includes('{app}\\desktop\\Payesh.exe'), 'ط§ط¬ط±ط§غŒ ظ¾ط³ ط§ط² ظ†طµط¨ ط¨ط±ظ†ط§ظ…ظ‡ ط±ط§ ط¨ط§ط² ظ…غŒâ€Œع©ظ†ط¯');
 
-    /* ۴) خودکار بودن: سرور را بالا می‌آورد و منتظر آماده شدن می‌ماند */
-    assert.ok(app.includes('/api/health'), 'انتظار برای آماده شدن سرور');
-    assert.ok(app.includes('server/index.js') || app.includes('"server"'), 'اجرای سرور محلی');
-    assert.ok(app.includes('--tray'), 'حالت سینی سیستم برای اجرای خودکار');
+    /* غ´) ط®ظˆط¯ع©ط§ط± ط¨ظˆط¯ظ†: ط³ط±ظˆط± ط±ط§ ط¨ط§ظ„ط§ ظ…غŒâ€Œط¢ظˆط±ط¯ ظˆ ظ…ظ†طھط¸ط± ط¢ظ…ط§ط¯ظ‡ ط´ط¯ظ† ظ…غŒâ€Œظ…ط§ظ†ط¯ */
+    assert.ok(app.includes('/api/health'), 'ط§ظ†طھط¸ط§ط± ط¨ط±ط§غŒ ط¢ظ…ط§ط¯ظ‡ ط´ط¯ظ† ط³ط±ظˆط±');
+    assert.ok(app.includes('server/index.js') || app.includes('"server"'), 'ط§ط¬ط±ط§غŒ ط³ط±ظˆط± ظ…ط­ظ„غŒ');
+    assert.ok(app.includes('--tray'), 'ط­ط§ظ„طھ ط³غŒظ†غŒ ط³غŒط³طھظ… ط¨ط±ط§غŒ ط§ط¬ط±ط§غŒ ط®ظˆط¯ع©ط§ط±');
 
-    /* ۴.۲) نقش این رایانه با «سیستم مدرسه» یکی است: اگر فایل‌های سرور هست، سرور است
-       (باگ 0.4.3: یک تنظیم چسبندهٔ mode=client سیستم مدرسه را برای همیشه «کاربر» می‌کرد) */
-    assert.ok(app.includes('bool hasServer'), 'وجود فایل‌های سرور تعیین‌کننده است');
-    assert.ok(!/mode"\) == "client"/.test(app), 'تنظیم چسبندهٔ mode=client حذف شده');
-    assert.ok(!app.includes('SaveIni(_settingsFile, "mode", "client")'), 'دکمهٔ جستجو رایانه را کاربر نمی‌کند');
+    /* غ´.غ²) ظ†ظ‚ط´ ط§غŒظ† ط±ط§غŒط§ظ†ظ‡ ط¨ط§ آ«ط³غŒط³طھظ… ظ…ط¯ط±ط³ظ‡آ» غŒع©غŒ ط§ط³طھ: ط§ع¯ط± ظپط§غŒظ„â€Œظ‡ط§غŒ ط³ط±ظˆط± ظ‡ط³طھطŒ ط³ط±ظˆط± ط§ط³طھ
+       (ط¨ط§ع¯ 0.4.3: غŒع© طھظ†ط¸غŒظ… ع†ط³ط¨ظ†ط¯ظ‡ظ” mode=client ط³غŒط³طھظ… ظ…ط¯ط±ط³ظ‡ ط±ط§ ط¨ط±ط§غŒ ظ‡ظ…غŒط´ظ‡ آ«ع©ط§ط±ط¨ط±آ» ظ…غŒâ€Œع©ط±ط¯) */
+    assert.ok(app.includes('bool hasServer'), 'ظˆط¬ظˆط¯ ظپط§غŒظ„â€Œظ‡ط§غŒ ط³ط±ظˆط± طھط¹غŒغŒظ†â€Œع©ظ†ظ†ط¯ظ‡ ط§ط³طھ');
+    assert.ok(!/mode"\) == "client"/.test(app), 'طھظ†ط¸غŒظ… ع†ط³ط¨ظ†ط¯ظ‡ظ” mode=client ط­ط°ظپ ط´ط¯ظ‡');
+    assert.ok(!app.includes('SaveIni(_settingsFile, "mode", "client")'), 'ط¯ع©ظ…ظ‡ظ” ط¬ط³طھط¬ظˆ ط±ط§غŒط§ظ†ظ‡ ط±ط§ ع©ط§ط±ط¨ط± ظ†ظ…غŒâ€Œع©ظ†ط¯');
 
-    /* ۴.۲.۵) چند سرور: هر رایانه‌ای می‌تواند سرور باشد */
-    assert.ok(/SplitList\(/.test(app) && app.includes('"urls"'), 'چند آدرس (سرور اصلی + پشتیبان)');
-    assert.ok(/RemoteAddresses\(/.test(app), 'خواندن آرایهٔ urlها از مخزن');
+    /* غ´.غ².غµ) ع†ظ†ط¯ ط³ط±ظˆط±: ظ‡ط± ط±ط§غŒط§ظ†ظ‡â€Œط§غŒ ظ…غŒâ€Œطھظˆط§ظ†ط¯ ط³ط±ظˆط± ط¨ط§ط´ط¯ */
+    assert.ok(/SplitList\(/.test(app) && app.includes('"urls"'), 'ع†ظ†ط¯ ط¢ط¯ط±ط³ (ط³ط±ظˆط± ط§طµظ„غŒ + ظ¾ط´طھغŒط¨ط§ظ†)');
+    assert.ok(/RemoteAddresses\(/.test(app), 'ط®ظˆط§ظ†ط¯ظ† ط¢ط±ط§غŒظ‡ظ” urlظ‡ط§ ط§ط² ظ…ط®ط²ظ†');
 
-    /* ۴.۳) حالت آفلاین: سیستم مدرسه خاموش است → آخرین وضعیت ذخیره‌شده */
-    assert.ok(/private void ShowOffline\(/.test(app), 'دکمهٔ نمایش آخرین وضعیت');
-    assert.ok(/SaveIni\(_settingsFile, "last_url", url\)/.test(app), 'آخرین نشانی موفق ذخیره می‌شود');
-    assert.ok(app.includes('حالت آفلاین'), 'نوار آفلاین');
+    /* غ´.غ³) ط­ط§ظ„طھ ط¢ظپظ„ط§غŒظ†: ط³غŒط³طھظ… ظ…ط¯ط±ط³ظ‡ ط®ط§ظ…ظˆط´ ط§ط³طھ â†’ ط¢ط®ط±غŒظ† ظˆط¶ط¹غŒطھ ط°ط®غŒط±ظ‡â€Œط´ط¯ظ‡ */
+    assert.ok(/private void ShowOffline\(/.test(app), 'ط¯ع©ظ…ظ‡ظ” ظ†ظ…ط§غŒط´ ط¢ط®ط±غŒظ† ظˆط¶ط¹غŒطھ');
+    assert.ok(/SaveIni\(_settingsFile, "last_url", url\)/.test(app), 'ط¢ط®ط±غŒظ† ظ†ط´ط§ظ†غŒ ظ…ظˆظپظ‚ ط°ط®غŒط±ظ‡ ظ…غŒâ€Œط´ظˆط¯');
+    assert.ok(app.includes('ط­ط§ظ„طھ ط¢ظپظ„ط§غŒظ†'), 'ظ†ظˆط§ط± ط¢ظپظ„ط§غŒظ†');
 
-    /* ۴.۵) کلیک دوباره روی آیکون = آوردن پنجرهٔ موجود، نه پیام «باز است» */
-    assert.ok(app.includes('TryOpenExisting'), 'سیگنال تک‌نمونه‌ای');
-    assert.ok(/BringToFrontFromSecond/.test(app), 'آوردن پنجرهٔ سینی به جلو');
-    assert.ok(!/MessageBox\.Show\(\s*"پایش/.test(app), 'پیام بن‌بست «باز است» برنگشته');
+    /* غ´.غµ) ع©ظ„غŒع© ط¯ظˆط¨ط§ط±ظ‡ ط±ظˆغŒ ط¢غŒع©ظˆظ† = ط¢ظˆط±ط¯ظ† ظ¾ظ†ط¬ط±ظ‡ظ” ظ…ظˆط¬ظˆط¯طŒ ظ†ظ‡ ظ¾غŒط§ظ… آ«ط¨ط§ط² ط§ط³طھآ» */
+    assert.ok(app.includes('TryOpenExisting'), 'ط³غŒع¯ظ†ط§ظ„ طھع©â€Œظ†ظ…ظˆظ†ظ‡â€Œط§غŒ');
+    assert.ok(/BringToFrontFromSecond/.test(app), 'ط¢ظˆط±ط¯ظ† ظ¾ظ†ط¬ط±ظ‡ظ” ط³غŒظ†غŒ ط¨ظ‡ ط¬ظ„ظˆ');
+    assert.ok(!/MessageBox\.Show\(\s*"ظ¾ط§غŒط´/.test(app), 'ظ¾غŒط§ظ… ط¨ظ†â€Œط¨ط³طھ آ«ط¨ط§ط² ط§ط³طھآ» ط¨ط±ظ†ع¯ط´طھظ‡');
 
-    /* ۵) اتصال از هر اینترنت: نردبان آدرس شامل آدرس عمومی */
-    assert.ok(/public_url/.test(app), 'آدرس عمومی HTTPS در نردبان اتصال');
-    assert.ok(/ScanLan\(/.test(app), 'شبکهٔ محلی فقط آخرین گزینه');
+    /* غµ) ط§طھطµط§ظ„ ط§ط² ظ‡ط± ط§غŒظ†طھط±ظ†طھ: ظ†ط±ط¯ط¨ط§ظ† ط¢ط¯ط±ط³ ط´ط§ظ…ظ„ ط¢ط¯ط±ط³ ط¹ظ…ظˆظ…غŒ */
+    assert.ok(/public_url/.test(app), 'ط¢ط¯ط±ط³ ط¹ظ…ظˆظ…غŒ HTTPS ط¯ط± ظ†ط±ط¯ط¨ط§ظ† ط§طھطµط§ظ„');
+    assert.ok(/ScanLan\(/.test(app), 'ط´ط¨ع©ظ‡ظ” ظ…ط­ظ„غŒ ظپظ‚ط· ط¢ط®ط±غŒظ† ع¯ط²غŒظ†ظ‡');
 
-    /* ۵.۵) برنامه در {app}\desktop است و سرور در {app} → ریشهٔ نصب باید یک پله بالا برود
-       (باگ 0.4.2: برنامه خودش را «کاربر» می‌دید و هیچ سروری بالا نمی‌آمد) */
-    assert.ok(/ResolveRoot\(/.test(app), 'تشخیص ریشهٔ نصب');
-    assert.ok(app.includes('Directory.GetParent'), 'پوشهٔ desktop → ریشهٔ نصب');
-    assert.ok(app.includes('runtime", "node.exe"'), 'Node همراه بسته پیدا می‌شود');
+    /* غµ.غµ) ط¨ط±ظ†ط§ظ…ظ‡ ط¯ط± {app}\desktop ط§ط³طھ ظˆ ط³ط±ظˆط± ط¯ط± {app} â†’ ط±غŒط´ظ‡ظ” ظ†طµط¨ ط¨ط§غŒط¯ غŒع© ظ¾ظ„ظ‡ ط¨ط§ظ„ط§ ط¨ط±ظˆط¯
+       (ط¨ط§ع¯ 0.4.2: ط¨ط±ظ†ط§ظ…ظ‡ ط®ظˆط¯ط´ ط±ط§ آ«ع©ط§ط±ط¨ط±آ» ظ…غŒâ€Œط¯غŒط¯ ظˆ ظ‡غŒع† ط³ط±ظˆط±غŒ ط¨ط§ظ„ط§ ظ†ظ…غŒâ€Œط¢ظ…ط¯) */
+    assert.ok(/ResolveRoot\(/.test(app), 'طھط´ط®غŒطµ ط±غŒط´ظ‡ظ” ظ†طµط¨');
+    assert.ok(app.includes('Directory.GetParent'), 'ظ¾ظˆط´ظ‡ظ” desktop â†’ ط±غŒط´ظ‡ظ” ظ†طµط¨');
+    assert.ok(app.includes('runtime", "node.exe"'), 'Node ظ‡ظ…ط±ط§ظ‡ ط¨ط³طھظ‡ ظ¾غŒط¯ط§ ظ…غŒâ€Œط´ظˆط¯');
 
-    /* ۶) نگهبان زمان کامپایل: بدون exe، نصب‌کننده ساخته نمی‌شود */
-    assert.ok(/FileExists\([\s\S]{0,160}?Payesh\.exe/.test(iss), 'ISCC بدون Payesh.exe باید خطا بدهد');
-    assert.ok(/FileExists\([\s\S]{0,160}?WebView2Loader\.dll/.test(iss), 'ISCC بدون WebView2Loader باید خطا بدهد');
-    assert.ok(/FileExists\([\s\S]{0,160}?runtime\\node\.exe/.test(iss), 'ISCC بدون Node باید خطا بدهد');
+    /* غ¶) ظ†ع¯ظ‡ط¨ط§ظ† ط²ظ…ط§ظ† ع©ط§ظ…ظ¾ط§غŒظ„: ط¨ط¯ظˆظ† exeطŒ ظ†طµط¨â€Œع©ظ†ظ†ط¯ظ‡ ط³ط§ط®طھظ‡ ظ†ظ…غŒâ€Œط´ظˆط¯ */
+    assert.ok(/FileExists\([\s\S]{0,160}?Payesh\.exe/.test(iss), 'ISCC ط¨ط¯ظˆظ† Payesh.exe ط¨ط§غŒط¯ ط®ط·ط§ ط¨ط¯ظ‡ط¯');
+    assert.ok(/FileExists\([\s\S]{0,160}?WebView2Loader\.dll/.test(iss), 'ISCC ط¨ط¯ظˆظ† WebView2Loader ط¨ط§غŒط¯ ط®ط·ط§ ط¨ط¯ظ‡ط¯');
+    assert.ok(/FileExists\([\s\S]{0,160}?runtime\\node\.exe/.test(iss), 'ISCC ط¨ط¯ظˆظ† Node ط¨ط§غŒط¯ ط®ط·ط§ ط¨ط¯ظ‡ط¯');
 
-    /* ۷) اسکریپت ساخت و CI */
+    /* غ·) ط§ط³ع©ط±غŒظ¾طھ ط³ط§ط®طھ ظˆ CI */
     const ps = fs.readFileSync(path.join(ROOT, 'desktop/build.ps1'), 'utf8');
-    assert.ok(ps.includes('WebView2'), 'SDK وب‌ویو در ساخت');
-    assert.ok(ps.includes('Payesh.exe'), 'خروجی exe');
-    /* ردیف ۱۲۹: ساخت WebView ویندوز فقط کنترل منفی CI است (school-webview-control.yml) و منتشر نمی‌شود */
+    assert.ok(ps.includes('WebView2'), 'SDK ظˆط¨â€ŒظˆغŒظˆ ط¯ط± ط³ط§ط®طھ');
+    assert.ok(ps.includes('Payesh.exe'), 'ط®ط±ظˆط¬غŒ exe');
+    /* ط±ط¯غŒظپ غ±غ²غ¹: ط³ط§ط®طھ WebView ظˆغŒظ†ط¯ظˆط² ظپظ‚ط· ع©ظ†طھط±ظ„ ظ…ظ†ظپغŒ CI ط§ط³طھ (school-webview-control.yml) ظˆ ظ…ظ†طھط´ط± ظ†ظ…غŒâ€Œط´ظˆط¯ */
     const ci = fs.readFileSync(path.join(ROOT, '.github/agent-workflow-reference/school-webview-control.yml'), 'utf8');
-    assert.ok(ci.includes('desktop\\build.ps1'), 'CI برنامه را (فقط به‌عنوان کنترل منفی) می‌سازد');
-    assert.ok(/^permissions:\n {2}contents: read$/m.test(ci) && !/gh release|softprops/.test(ci), 'کنترل منفی چیزی منتشر نمی‌کند');
+    assert.ok(ci.includes('desktop\\build.ps1'), 'CI ط¨ط±ظ†ط§ظ…ظ‡ ط±ط§ (ظپظ‚ط· ط¨ظ‡â€Œط¹ظ†ظˆط§ظ† ع©ظ†طھط±ظ„ ظ…ظ†ظپغŒ) ظ…غŒâ€Œط³ط§ط²ط¯');
+    assert.ok(/^permissions:\n {2}contents: read$/m.test(ci) && !/gh release|softprops/.test(ci), 'ع©ظ†طھط±ظ„ ظ…ظ†ظپغŒ ع†غŒط²غŒ ظ…ظ†طھط´ط± ظ†ظ…غŒâ€Œع©ظ†ط¯');
   });
 
-  await test('دسترسی از هر اینترنتی: تونل خودکار روشن می‌شود', () => {
+  await test('ط¯ط³طھط±ط³غŒ ط§ط² ظ‡ط± ط§غŒظ†طھط±ظ†طھغŒ: طھظˆظ†ظ„ ط®ظˆط¯ع©ط§ط± ط±ظˆط´ظ† ظ…غŒâ€Œط´ظˆط¯', () => {
     const tunnel = fs.readFileSync(path.join(ROOT, 'server/tunnel.js'), 'utf8');
     const index = fs.readFileSync(path.join(ROOT, 'server/index.js'), 'utf8');
-    assert.ok(/function autoStart\(/.test(tunnel), 'راه‌اندازی خودکار تونل');
-    assert.ok(tunnel.includes('PAYESH_TUNNEL_AUTO'), 'کلید خاموش/روشن');
-    assert.ok(/autoStart\(\)/.test(tunnel) || /autoStart\(store/.test(tunnel), 'در start فراخوانی می‌شود');
+    assert.ok(/function autoStart\(/.test(tunnel), 'ط±ط§ظ‡â€Œط§ظ†ط¯ط§ط²غŒ ط®ظˆط¯ع©ط§ط± طھظˆظ†ظ„');
+    assert.ok(tunnel.includes('PAYESH_TUNNEL_AUTO'), 'ع©ظ„غŒط¯ ط®ط§ظ…ظˆط´/ط±ظˆط´ظ†');
+    assert.ok(/autoStart\(\)/.test(tunnel) || /autoStart\(store/.test(tunnel), 'ط¯ط± start ظپط±ط§ط®ظˆط§ظ†غŒ ظ…غŒâ€Œط´ظˆط¯');
     const iss = fs.readFileSync(path.join(ROOT, 'installer/payesh.iss'), 'utf8');
-    assert.ok(!/cloudflared/i.test(iss), 'نصب‌کننده هیچ اثری از Cloudflare ندارد');
-    /* ردیف ۱۶۵: Cloudflare دوباره فقط «یکی از حالت‌های اتصال» است، در ماژول جدا، با نسخهٔ
-       سنجاق‌شده و SHA-256 و فقط پشت درگاه ورودی عمومی (نه درگاه اصلی) */
-    assert.ok(/MODES = Object\.freeze\(\['auto', 'cloudflare', 'tailscale', 'central', 'lan', 'relay'\]\)/.test(tunnel), 'حالت‌های اتصال');
-    assert.ok(/mgr\.ingress !== mgr\.port/.test(tunnel), 'Cloudflare فقط پشت درگاه ورودی عمومی');
+    assert.ok(!/cloudflared/i.test(iss), 'ظ†طµط¨â€Œع©ظ†ظ†ط¯ظ‡ ظ‡غŒع† ط§ط«ط±غŒ ط§ط² Cloudflare ظ†ط¯ط§ط±ط¯');
+    /* ط±ط¯غŒظپ غ±غ¶غµ: Cloudflare ط¯ظˆط¨ط§ط±ظ‡ ظپظ‚ط· آ«غŒع©غŒ ط§ط² ط­ط§ظ„طھâ€Œظ‡ط§غŒ ط§طھطµط§ظ„آ» ط§ط³طھطŒ ط¯ط± ظ…ط§عکظˆظ„ ط¬ط¯ط§طŒ ط¨ط§ ظ†ط³ط®ظ‡ظ”
+       ط³ظ†ط¬ط§ظ‚â€Œط´ط¯ظ‡ ظˆ SHA-256 ظˆ ظپظ‚ط· ظ¾ط´طھ ط¯ط±ع¯ط§ظ‡ ظˆط±ظˆط¯غŒ ط¹ظ…ظˆظ…غŒ (ظ†ظ‡ ط¯ط±ع¯ط§ظ‡ ط§طµظ„غŒ) */
+    assert.ok(/MODES = Object\.freeze\(\['auto', 'cloudflare', 'tailscale', 'central', 'lan', 'relay'\]\)/.test(tunnel), 'ط­ط§ظ„طھâ€Œظ‡ط§غŒ ط§طھطµط§ظ„');
+    assert.ok(/mgr\.ingress !== mgr\.port/.test(tunnel), 'Cloudflare ظپظ‚ط· ظ¾ط´طھ ط¯ط±ع¯ط§ظ‡ ظˆط±ظˆط¯غŒ ط¹ظ…ظˆظ…غŒ');
     const cfm = fs.readFileSync(path.join(ROOT, 'server/quick-tunnel.js'), 'utf8');
-    assert.ok(/sha256: '[0-9a-f]{64}'/.test(cfm) && /'--protocol', 'http2'/.test(cfm), 'cloudflared سنجاق‌شده با http2');
-    assert.ok(index.includes('tunnel.start('), 'سرور تونل را راه می‌اندازد');
+    assert.ok(/sha256: '[0-9a-f]{64}'/.test(cfm) && /'--protocol', 'http2'/.test(cfm), 'cloudflared ط³ظ†ط¬ط§ظ‚â€Œط´ط¯ظ‡ ط¨ط§ http2');
+    assert.ok(index.includes('tunnel.start('), 'ط³ط±ظˆط± طھظˆظ†ظ„ ط±ط§ ط±ط§ظ‡ ظ…غŒâ€Œط§ظ†ط¯ط§ط²ط¯');
 
-    /* آدرس عمومی باید در health منتشر شود تا کلاینت‌ها یاد بگیرند */
+    /* ط¢ط¯ط±ط³ ط¹ظ…ظˆظ…غŒ ط¨ط§غŒط¯ ط¯ط± health ظ…ظ†طھط´ط± ط´ظˆط¯ طھط§ ع©ظ„ط§غŒظ†طھâ€Œظ‡ط§ غŒط§ط¯ ط¨ع¯غŒط±ظ†ط¯ */
     const health = index.slice(index.indexOf("'/api/health'"));
-    assert.ok(health.slice(0, 900).includes('public_url'), 'public_url در /api/health');
+    assert.ok(health.slice(0, 900).includes('public_url'), 'public_url ط¯ط± /api/health');
   });
 
-  await test('استقرار ابری: بستهٔ آماده، داکر و اسکریپت VPS', () => {
+  await test('ط§ط³طھظ‚ط±ط§ط± ط§ط¨ط±غŒ: ط¨ط³طھظ‡ظ” ط¢ظ…ط§ط¯ظ‡طŒ ط¯ط§ع©ط± ظˆ ط§ط³ع©ط±غŒظ¾طھ VPS', () => {
     const need = ['deploy/README.md', 'deploy/vps-setup.sh', 'deploy/payesh.service',
       'deploy/backup.sh', 'deploy/selfcheck.mjs', 'deploy/.env.example',
       'Dockerfile', 'docker-compose.yml', 'scripts/build-cloud-bundle.mjs'];
-    for (const f of need) assert.ok(fs.existsSync(path.join(ROOT, f)), 'فایل موجود: ' + f);
+    for (const f of need) assert.ok(fs.existsSync(path.join(ROOT, f)), 'ظپط§غŒظ„ ظ…ظˆط¬ظˆط¯: ' + f);
 
     const docker = fs.readFileSync(path.join(ROOT, 'Dockerfile'), 'utf8');
-    assert.ok(/FROM node:22/.test(docker), 'Node 22 برای node:sqlite');
-    assert.ok(docker.includes('--experimental-sqlite'), 'پرچم sqlite در اجرا');
-    assert.ok(/PAYESH_DATA=\/data/.test(docker), 'دادهٔ ماندگار در volume');
-    assert.ok(/EXPOSE 8080/.test(docker), 'درگاه');
+    assert.ok(/FROM node:22/.test(docker), 'Node 22 ط¨ط±ط§غŒ node:sqlite');
+    assert.ok(docker.includes('--experimental-sqlite'), 'ظ¾ط±ع†ظ… sqlite ط¯ط± ط§ط¬ط±ط§');
+    assert.ok(/PAYESH_DATA=\/data/.test(docker), 'ط¯ط§ط¯ظ‡ظ” ظ…ط§ظ†ط¯ع¯ط§ط± ط¯ط± volume');
+    assert.ok(/EXPOSE 8080/.test(docker), 'ط¯ط±ع¯ط§ظ‡');
 
     const vps = fs.readFileSync(path.join(ROOT, 'deploy/vps-setup.sh'), 'utf8');
-    assert.ok(vps.includes('systemctl enable --now payesh'), 'سرویس systemd');
-    assert.ok(vps.includes('PAYESH_TUNNEL_AUTO=0'), 'تونل روی ابر خاموش');
-    assert.ok(/certbot/.test(vps), 'SSL خودکار با دامنه');
-    assert.ok(/23\.5|minor.*-ge 5|node:sqlite/i.test(vps), 'بررسی نسخهٔ Node');
+    assert.ok(vps.includes('systemctl enable --now payesh'), 'ط³ط±ظˆغŒط³ systemd');
+    assert.ok(vps.includes('PAYESH_TUNNEL_AUTO=0'), 'طھظˆظ†ظ„ ط±ظˆغŒ ط§ط¨ط± ط®ط§ظ…ظˆط´');
+    assert.ok(/certbot/.test(vps), 'SSL ط®ظˆط¯ع©ط§ط± ط¨ط§ ط¯ط§ظ…ظ†ظ‡');
+    assert.ok(/23\.5|minor.*-ge 5|node:sqlite/i.test(vps), 'ط¨ط±ط±ط³غŒ ظ†ط³ط®ظ‡ظ” Node');
 
     const env = fs.readFileSync(path.join(ROOT, 'deploy/.env.example'), 'utf8');
-    assert.ok(env.includes('PAYESH_DATA') && env.includes('PAYESH_PUBLIC_URL'), 'متغیرهای لازم');
+    assert.ok(env.includes('PAYESH_DATA') && env.includes('PAYESH_PUBLIC_URL'), 'ظ…طھط؛غŒط±ظ‡ط§غŒ ظ„ط§ط²ظ…');
 
     const bundle = fs.readFileSync(path.join(ROOT, 'scripts/build-cloud-bundle.mjs'), 'utf8');
-    assert.ok(bundle.includes('payesh-cloud.zip'), 'خروجی ZIP برای پنل');
-    assert.ok(bundle.includes('START-HERE.txt'), 'راهنمای کنار بسته');
+    assert.ok(bundle.includes('payesh-cloud.zip'), 'ط®ط±ظˆط¬غŒ ZIP ط¨ط±ط§غŒ ظ¾ظ†ظ„');
+    assert.ok(bundle.includes('START-HERE.txt'), 'ط±ط§ظ‡ظ†ظ…ط§غŒ ع©ظ†ط§ط± ط¨ط³طھظ‡');
 
     const check = fs.readFileSync(path.join(ROOT, 'deploy/selfcheck.mjs'), 'utf8');
-    assert.ok(check.includes('/api/health') && check.includes('setup_done'), 'بررسی سلامت استقرار');
+    assert.ok(check.includes('/api/health') && check.includes('setup_done'), 'ط¨ط±ط±ط³غŒ ط³ظ„ط§ظ…طھ ط§ط³طھظ‚ط±ط§ط±');
   });
 
 
   const corsRulesOk = xml => ['GET', 'PUT', 'DELETE', 'HEAD'].every(m => String(xml).includes('<AllowedMethod>' + m + '</AllowedMethod>'));
 
-  await test('پیروی از پنل مالک: بردار مشترک رمزنگاری فرمان (Node = Dart)', async () => {
+  await test('ظ¾غŒط±ظˆغŒ ط§ط² ظ¾ظ†ظ„ ظ…ط§ظ„ع©: ط¨ط±ط¯ط§ط± ظ…ط´طھط±ع© ط±ظ…ط²ظ†ع¯ط§ط±غŒ ظپط±ظ…ط§ظ† (Node = Dart)', async () => {
     const cc = require(path.join(ROOT, 'server', 'cloud-control.js'));
     const V = JSON.parse(fs.readFileSync(path.join(ROOT, 'docs', 'cloud', 'contracts', 'cloud-control-vectors.json'), 'utf8'));
-    assert.equal(cc.keyFor(V.secret).toString('hex'), V.key_hex, 'کلید HKDF');
+    assert.equal(cc.keyFor(V.secret).toString('hex'), V.key_hex, 'ع©ظ„غŒط¯ HKDF');
     const env = cc.sealText(V.secret, V.rev, V.plaintext, Buffer.from(V.nonce_hex, 'hex'));
-    assert.deepEqual(env, V.envelope, 'پاکت بایت‌به‌بایت');
+    assert.deepEqual(env, V.envelope, 'ظ¾ط§ع©طھ ط¨ط§غŒطھâ€Œط¨ظ‡â€Œط¨ط§غŒطھ');
     const opened = cc.open(V.secret, V.envelope);
     assert.equal(opened.config.bucket, 'payesh-bucket');
     assert.equal(opened.config.region, 'us-east-005');
@@ -1033,7 +1033,7 @@ async function waitFor(fn, ms = 15000) {
       assert.equal(cc.kidOf(ak), kid, 'kid ' + ak);
       assert.equal(cc.controlKeyFor(ak), 'control/cloud-' + kid + '.json');
     }
-    /* محتوای نامعتبر هرگز اعمال نمی‌شود: http غیرمحلی، صندوقچهٔ بدنام، کلید خالی */
+    /* ظ…ط­طھظˆط§غŒ ظ†ط§ظ…ط¹طھط¨ط± ظ‡ط±ع¯ط² ط§ط¹ظ…ط§ظ„ ظ†ظ…غŒâ€Œط´ظˆط¯: http ط؛غŒط±ظ…ط­ظ„غŒطŒ طµظ†ط¯ظˆظ‚ع†ظ‡ظ” ط¨ط¯ظ†ط§ظ…طŒ ع©ظ„غŒط¯ ط®ط§ظ„غŒ */
     for (const bad of [
       { endpoint: 'http://s3.us-east-005.backblazeb2.com', bucket: 'payesh-madrese', accessKey: 'abc', secret: 'abcdef' },
       { endpoint: 'https://s3.us-east-005.backblazeb2.com', bucket: 'Bad_Bucket', accessKey: 'abc', secret: 'abcdef' },
@@ -1044,7 +1044,7 @@ async function waitFor(fn, ms = 15000) {
     }
   });
 
-  await test('پیروی از پنل مالک: سرور مدرسه خودکار به صندوقچهٔ تازه می‌رود و رسید می‌گذارد', async () => {
+  await test('ظ¾غŒط±ظˆغŒ ط§ط² ظ¾ظ†ظ„ ظ…ط§ظ„ع©: ط³ط±ظˆط± ظ…ط¯ط±ط³ظ‡ ط®ظˆط¯ع©ط§ط± ط¨ظ‡ طµظ†ط¯ظˆظ‚ع†ظ‡ظ” طھط§ط²ظ‡ ظ…غŒâ€Œط±ظˆط¯ ظˆ ط±ط³غŒط¯ ظ…غŒâ€Œع¯ط°ط§ط±ط¯', async () => {
     const cc = require(path.join(ROOT, 'server', 'cloud-control.js'));
     const s3mem = require(path.join(ROOT, 'server', 's3mem.js'));
     const { startStub } = require('./lib/s3-stub');
@@ -1056,7 +1056,7 @@ async function waitFor(fn, ms = 15000) {
       cc._resetForTests();
       const store = memStore();
       s3mem.usingMeta(store).set(s3mem.normalize(A.cfg));
-      assert.equal((await cc.poll(store)).state, 'none', 'بدون فرمان: کاری نمی‌کند');
+      assert.equal((await cc.poll(store)).state, 'none', 'ط¨ط¯ظˆظ† ظپط±ظ…ط§ظ†: ع©ط§ط±غŒ ظ†ظ…غŒâ€Œع©ظ†ط¯');
 
       await publish(cc, s3mem, A.cfg, B.cfg, 1000);
       const r1 = await cc.poll(store);
@@ -1069,42 +1069,42 @@ async function waitFor(fn, ms = 15000) {
       const id = store.getMeta('cloud:server_id');
       const ack = JSON.parse(B.objects.get('payesh/control/ack/' + id + '.json'));
       assert.equal(ack.ok, true); assert.equal(ack.rev, 1000); assert.equal(ack.bucket, 'payesh-madrese');
-      assert.ok(!JSON.stringify(ack).includes('sk-new-2'), 'رسید هیچ کلیدی ندارد');
+      assert.ok(!JSON.stringify(ack).includes('sk-new-2'), 'ط±ط³غŒط¯ ظ‡غŒع† ع©ظ„غŒط¯غŒ ظ†ط¯ط§ط±ط¯');
       assert.ok(store.audits.some(a => a.action === 'cloud_control_apply'));
 
-      /* دور بعد: در صندوقچهٔ تازه همان نسخه ⇒ «به‌روز» */
+      /* ط¯ظˆط± ط¨ط¹ط¯: ط¯ط± طµظ†ط¯ظˆظ‚ع†ظ‡ظ” طھط§ط²ظ‡ ظ‡ظ…ط§ظ† ظ†ط³ط®ظ‡ â‡’ آ«ط¨ظ‡â€Œط±ظˆط²آ» */
       await publish(cc, s3mem, B.cfg, B.cfg, 1000);
       assert.equal((await cc.poll(store)).state, 'current');
 
-      /* مقصد خراب (Secret نادرست) ⇒ روی همان قبلی می‌ماند و رسید خطا */
+      /* ظ…ظ‚طµط¯ ط®ط±ط§ط¨ (Secret ظ†ط§ط¯ط±ط³طھ) â‡’ ط±ظˆغŒ ظ‡ظ…ط§ظ† ظ‚ط¨ظ„غŒ ظ…غŒâ€Œظ…ط§ظ†ط¯ ظˆ ط±ط³غŒط¯ ط®ط·ط§ */
       await publish(cc, s3mem, B.cfg, Object.assign({}, C.cfg, { secret: 'wrong-secret' }), 2000);
       const r2 = await cc.poll(store);
       assert.equal(r2.state, 'rejected', JSON.stringify(r2));
       assert.equal(s3mem.usingMeta(store).get().bucket, 'payesh-madrese');
       assert.equal(JSON.parse(B.objects.get('payesh/control/ack/' + id + '.json')).ok, false);
 
-      /* فرمان دستکاری‌شده یا نسخهٔ قدیمی‌تر هرگز اعمال نمی‌شود */
+      /* ظپط±ظ…ط§ظ† ط¯ط³طھع©ط§ط±غŒâ€Œط´ط¯ظ‡ غŒط§ ظ†ط³ط®ظ‡ظ” ظ‚ط¯غŒظ…غŒâ€Œطھط± ظ‡ط±ع¯ط² ط§ط¹ظ…ط§ظ„ ظ†ظ…غŒâ€Œط´ظˆط¯ */
       B.poke('payesh/' + cc.controlKeyFor('ak-new'), '{"v":1,"kind":"payesh-cloud-control","rev":9999,"alg":"HKDF-SHA256/A256GCM","nonce":"AAECAwQFBgcICQoL","ct":"AAAAAAAAAAAAAAAAAAAAAAAA"}');
       assert.equal((await cc.poll(store)).state, 'invalid');
       await publish(cc, s3mem, B.cfg, C.cfg, 900);
-      assert.equal((await cc.poll(store)).state, 'current', 'نسخهٔ قدیمی‌تر نادیده');
+      assert.equal((await cc.poll(store)).state, 'current', 'ظ†ط³ط®ظ‡ظ” ظ‚ط¯غŒظ…غŒâ€Œطھط± ظ†ط§ط¯غŒط¯ظ‡');
       assert.equal(s3mem.usingMeta(store).get().bucket, 'payesh-madrese');
 
-      /* فرمانی که با کلید دیگری مهر شده باز نمی‌شود */
+      /* ظپط±ظ…ط§ظ†غŒ ع©ظ‡ ط¨ط§ ع©ظ„غŒط¯ ط¯غŒع¯ط±غŒ ظ…ظ‡ط± ط´ط¯ظ‡ ط¨ط§ط² ظ†ظ…غŒâ€Œط´ظˆط¯ */
       const foreign = cc.seal('someone-else', 3000, C.cfg);
       B.poke('payesh/' + cc.controlKeyFor('ak-new'), JSON.stringify(foreign));
       assert.equal((await cc.poll(store)).state, 'invalid');
 
-      /* فقط کلیدها عوض شد (همان صندوقچه): پاکتِ کلید فعلی و پاکتِ کلید تازه دو فایل جدا هستند */
+      /* ظپظ‚ط· ع©ظ„غŒط¯ظ‡ط§ ط¹ظˆط¶ ط´ط¯ (ظ‡ظ…ط§ظ† طµظ†ط¯ظˆظ‚ع†ظ‡): ظ¾ط§ع©طھظگ ع©ظ„غŒط¯ ظپط¹ظ„غŒ ظˆ ظ¾ط§ع©طھظگ ع©ظ„غŒط¯ طھط§ط²ظ‡ ط¯ظˆ ظپط§غŒظ„ ط¬ط¯ط§ ظ‡ط³طھظ†ط¯ */
       const B2 = Object.assign({}, B.cfg, { accessKey: 'ak-new-2', secret: 'sk-new-2' });
       await publish(cc, s3mem, B.cfg, B2, 3500);
-      await publish(cc, s3mem, B2, B2, 3500).catch(() => {}); /* stub فقط کلید فعلی را می‌پذیرد */
+      await publish(cc, s3mem, B2, B2, 3500).catch(() => {}); /* stub ظپظ‚ط· ع©ظ„غŒط¯ ظپط¹ظ„غŒ ط±ط§ ظ…غŒâ€Œظ¾ط°غŒط±ط¯ */
       const mine = 'payesh/' + cc.controlKeyFor('ak-new');
       assert.notEqual(mine, 'payesh/' + cc.controlKeyFor('ak-new-2'));
       assert.equal(cc.open('sk-new-2', JSON.parse(B.objects.get(mine))).config.accessKey, 'ak-new-2',
-        'پاکتِ کلید فعلی سالم ماند و مقصد تازه را می‌گوید');
+        'ظ¾ط§ع©طھظگ ع©ظ„غŒط¯ ظپط¹ظ„غŒ ط³ط§ظ„ظ… ظ…ط§ظ†ط¯ ظˆ ظ…ظ‚طµط¯ طھط§ط²ظ‡ ط±ط§ ظ…غŒâ€Œع¯ظˆغŒط¯');
 
-      /* حالا مقصد سالم ⇒ می‌رود */
+      /* ط­ط§ظ„ط§ ظ…ظ‚طµط¯ ط³ط§ظ„ظ… â‡’ ظ…غŒâ€Œط±ظˆط¯ */
       await publish(cc, s3mem, B.cfg, C.cfg, 4000);
       assert.equal((await cc.poll(store)).state, 'applied');
       assert.equal(s3mem.usingMeta(store).get().bucket, 'payesh-c');
@@ -1113,7 +1113,7 @@ async function waitFor(fn, ms = 15000) {
     }
   });
 
-  await test('صندوقچه روی سرور: ناحیهٔ نام‌های تازهٔ آروان و زنجیر Let\'s Encrypt همسان با پنل مالک', async () => {
+  await test('طµظ†ط¯ظˆظ‚ع†ظ‡ ط±ظˆغŒ ط³ط±ظˆط±: ظ†ط§ط­غŒظ‡ظ” ظ†ط§ظ…â€Œظ‡ط§غŒ طھط§ط²ظ‡ظ” ط¢ط±ظˆط§ظ† ظˆ ط²ظ†ط¬غŒط± Let\'s Encrypt ظ‡ظ…ط³ط§ظ† ط¨ط§ ظ¾ظ†ظ„ ظ…ط§ظ„ع©', async () => {
     const s3mem = require(path.join(ROOT, 'server', 's3mem.js'));
     assert.equal(s3mem.regionOf({ endpoint: 'https://s3.us-east-005.backblazeb2.com' }), 'us-east-005');
     assert.equal(s3mem.regionOf({ endpoint: 's3.ir-northwest1.arvanstorage.ir' }), 'ir-northwest1');
@@ -1122,22 +1122,22 @@ async function waitFor(fn, ms = 15000) {
     const trust = require(path.join(ROOT, 'server', 'le-trust.js'));
     const dart = fs.readFileSync(path.join(ROOT, 'apps', 'payesh', 'owner', 'lib', 'src', 'local', 'trust_bundle.dart'), 'utf8');
     const dartPems = dart.match(/-----BEGIN CERTIFICATE-----[\s\S]*?-----END CERTIFICATE-----/g).map(x => x.trim());
-    assert.deepEqual(trust.PEMS.map(x => x.trim()), dartPems, 'همان ۲۱ گواهی پنل مالک');
+    assert.deepEqual(trust.PEMS.map(x => x.trim()), dartPems, 'ظ‡ظ…ط§ظ† غ²غ± ع¯ظˆط§ظ‡غŒ ظ¾ظ†ظ„ ظ…ط§ظ„ع©');
     const crypto = require('crypto');
     const subj = trust.PEMS.map(p => new crypto.X509Certificate(p).subject.split('\n').pop());
     for (const cn of ['CN=ISRG Root X1', 'CN=YR1', 'CN=Root YR', 'CN=YE1']) assert.ok(subj.includes(cn), cn);
-    assert.ok(trust.caList().length > trust.PEMS.length, 'ریشه‌های Node هم هستند');
+    assert.ok(trust.caList().length > trust.PEMS.length, 'ط±غŒط´ظ‡â€Œظ‡ط§غŒ Node ظ‡ظ… ظ‡ط³طھظ†ط¯');
   });
 
-  await test('حافظهٔ ابری: امضای S3 درست و چرخهٔ نوشتن/خواندن سالم', async () => {
+  await test('ط­ط§ظپط¸ظ‡ظ” ط§ط¨ط±غŒ: ط§ظ…ط¶ط§غŒ S3 ط¯ط±ط³طھ ظˆ ع†ط±ط®ظ‡ظ” ظ†ظˆط´طھظ†/ط®ظˆط§ظ†ط¯ظ† ط³ط§ظ„ظ…', async () => {
     const sig = require(path.join(ROOT, 'client', 'lib', 'sigv4.js'));
     const s3 = require(path.join(ROOT, 'server', 's3mem.js'));
     const http = require('http');
     const crypto = require('crypto');
 
-    /* ۱) پایهٔ هش */
+    /* غ±) ظ¾ط§غŒظ‡ظ” ظ‡ط´ */
     assert.equal(sig.sha256hex('abc'), 'ba7816bf8f01cfea414140de5dae2223b00361a396177a9cb410ff61f20015ad');
-    /* ۲) وکتور رسمی AWS (S3 GET Object) — اگر این درست باشد امضا سالم است */
+    /* غ²) ظˆع©طھظˆط± ط±ط³ظ…غŒ AWS (S3 GET Object) â€” ط§ع¯ط± ط§غŒظ† ط¯ط±ط³طھ ط¨ط§ط´ط¯ ط§ظ…ط¶ط§ ط³ط§ظ„ظ… ط§ط³طھ */
     const v = sig.sign({
       method: 'GET', host: 'examplebucket.s3.amazonaws.com', path: '/test.txt',
       region: 'us-east-1', service: 's3', headers: { Range: 'bytes=0-9' },
@@ -1145,9 +1145,9 @@ async function waitFor(fn, ms = 15000) {
       secret: 'wJalrXUtnFEMI/K7MDENG/bPxRfiCYEXAMPLEKEY',
     });
     assert.equal(v.signature, 'f0e8bdb87c964420e857bd35b5d6ed310bd44f0170aba48dd91039c6036bdb41',
-      'امضای S3 مطابق نمونهٔ رسمی AWS');
+      'ط§ظ…ط¶ط§غŒ S3 ظ…ط·ط§ط¨ظ‚ ظ†ظ…ظˆظ†ظ‡ظ” ط±ط³ظ…غŒ AWS');
 
-    /* ۳) سرور ساختگی S3 که امضا را با crypto خودِ Node چک می‌کند */
+    /* غ³) ط³ط±ظˆط± ط³ط§ط®طھع¯غŒ S3 ع©ظ‡ ط§ظ…ط¶ط§ ط±ط§ ط¨ط§ crypto ط®ظˆط¯ظگ Node ع†ع© ظ…غŒâ€Œع©ظ†ط¯ */
     const SECRET = 'testsecret';
     const store = new Map();
     const corsXml = new Map();
@@ -1219,89 +1219,89 @@ async function waitFor(fn, ms = 15000) {
     const cfg = s3.normalize({ endpoint: 'http://127.0.0.1:' + port, bucket: 'b1', accessKey: 'AK', secret: SECRET, prefix: 'payesh/' });
     try {
       const out = await s3.test(cfg);
-      assert.ok(out.ok, 'چرخهٔ آزمایش سالم: ' + JSON.stringify(out.steps));
-      assert.ok(out.steps.length >= 4, 'چهار مرحله گزارش شود');
+      assert.ok(out.ok, 'ع†ط±ط®ظ‡ظ” ط¢ط²ظ…ط§غŒط´ ط³ط§ظ„ظ…: ' + JSON.stringify(out.steps));
+      assert.ok(out.steps.length >= 4, 'ع†ظ‡ط§ط± ظ…ط±ط­ظ„ظ‡ ع¯ط²ط§ط±ط´ ط´ظˆط¯');
 
       await s3.put(cfg, 'payesh/x.json', '{"x":1}');
       const list = await s3.list(cfg, { max: 10 });
-      assert.equal(list.keys.length, 1, 'فهرست فایل');
-      assert.equal((await s3.get(cfg, 'payesh/x.json')).trim(), '{"x":1}', 'خواندن محتوا');
+      assert.equal(list.keys.length, 1, 'ظپظ‡ط±ط³طھ ظپط§غŒظ„');
+      assert.equal((await s3.get(cfg, 'payesh/x.json')).trim(), '{"x":1}', 'ط®ظˆط§ظ†ط¯ظ† ظ…ط­طھظˆط§');
 
-      /* CORS: تنظیم خودکار و خواندن برگشتی */
+      /* CORS: طھظ†ط¸غŒظ… ط®ظˆط¯ع©ط§ط± ظˆ ط®ظˆط§ظ†ط¯ظ† ط¨ط±ع¯ط´طھغŒ */
       const before = await s3.getCors(cfg);
-      assert.ok(!before.ok, 'قبل از تنظیم، CORS نداریم');
+      assert.ok(!before.ok, 'ظ‚ط¨ظ„ ط§ط² طھظ†ط¸غŒظ…طŒ CORS ظ†ط¯ط§ط±غŒظ…');
       await s3.setCors(cfg);
       const after = await s3.getCors(cfg);
-      assert.ok(after.ok, 'CORS تنظیم شد');
-      assert.ok(after.origins.includes('*'), 'دامنهٔ مجاز * ثبت شد');
-      assert.ok(corsRulesOk(after.raw), 'متدهای لازم در قانون CORS هستند');
+      assert.ok(after.ok, 'CORS طھظ†ط¸غŒظ… ط´ط¯');
+      assert.ok(after.origins.includes('*'), 'ط¯ط§ظ…ظ†ظ‡ظ” ظ…ط¬ط§ط² * ط«ط¨طھ ط´ط¯');
+      assert.ok(corsRulesOk(after.raw), 'ظ…طھط¯ظ‡ط§غŒ ظ„ط§ط²ظ… ط¯ط± ظ‚ط§ظ†ظˆظ† CORS ظ‡ط³طھظ†ط¯');
 
-      /* آدرس «دامنهٔ صندوقچه» باید خودکار به endpoint + باکت تبدیل شود */
+      /* ط¢ط¯ط±ط³ آ«ط¯ط§ظ…ظ†ظ‡ظ” طµظ†ط¯ظˆظ‚ع†ظ‡آ» ط¨ط§غŒط¯ ط®ظˆط¯ع©ط§ط± ط¨ظ‡ endpoint + ط¨ط§ع©طھ طھط¨ط¯غŒظ„ ط´ظˆط¯ */
       const parsed = s3.smartParse({ endpoint: 'https://b1.s3.ir-thr-at1.arvanstorage.ir' });
       assert.equal(parsed.bucket, 'b1');
       assert.equal(parsed.endpoint, 'https://s3.ir-thr-at1.arvanstorage.ir');
 
-      /* D‑23/F‑04: پیش‌فرض‌ها فقط فراداده‌اند؛ اعتبارنامه فقط از محیط سرور می‌آید */
+      /* Dâ€‘23/Fâ€‘04: ظ¾غŒط´â€Œظپط±ط¶â€Œظ‡ط§ ظپظ‚ط· ظپط±ط§ط¯ط§ط¯ظ‡â€Œط§ظ†ط¯ط› ط§ط¹طھط¨ط§ط±ظ†ط§ظ…ظ‡ ظپظ‚ط· ط§ط² ظ…ط­غŒط· ط³ط±ظˆط± ظ…غŒâ€Œط¢غŒط¯ */
       const mem = new Map();
       const fakeStore = { getMeta: (k, d) => (mem.has(k) ? mem.get(k) : d), setMeta: (k, v) => { mem.set(k, v); } };
       const def = s3.defaults();
-      assert.ok(def.endpoint && !def.accessKey && !def.secret, 'کد/باندل هیچ کلیدی ندارد');
+      assert.ok(def.endpoint && !def.accessKey && !def.secret, 'ع©ط¯/ط¨ط§ظ†ط¯ظ„ ظ‡غŒع† ع©ظ„غŒط¯غŒ ظ†ط¯ط§ط±ط¯');
       assert.equal(def.source, 'default');
       const envKeys = require(path.join(ROOT, 'server/cloud-defaults.js')).envKeys({ PAYESH_S3_ACCESS_KEY: 'AKENV', PAYESH_S3_SECRET: 'SKENV' });
-      assert.equal(envKeys.accessKey, 'AKENV', 'کلید فقط از محیط خوانده می‌شود');
+      assert.equal(envKeys.accessKey, 'AKENV', 'ع©ظ„غŒط¯ ظپظ‚ط· ط§ط² ظ…ط­غŒط· ط®ظˆط§ظ†ط¯ظ‡ ظ…غŒâ€Œط´ظˆط¯');
       assert.equal(envKeys.secret, 'SKENV');
-      assert.equal(s3.usingMeta(fakeStore).isDefault(), true, 'هیچ تنظیم دستی ذخیره نشده');
-      assert.equal(s3.usingMeta(fakeStore).get().accessKey || '', '', 'بدون محیط، هیچ کلیدی برنمی‌گردد');
+      assert.equal(s3.usingMeta(fakeStore).isDefault(), true, 'ظ‡غŒع† طھظ†ط¸غŒظ… ط¯ط³طھغŒ ط°ط®غŒط±ظ‡ ظ†ط´ط¯ظ‡');
+      assert.equal(s3.usingMeta(fakeStore).get().accessKey || '', '', 'ط¨ط¯ظˆظ† ظ…ط­غŒط·طŒ ظ‡غŒع† ع©ظ„غŒط¯غŒ ط¨ط±ظ†ظ…غŒâ€Œع¯ط±ط¯ط¯');
 
-      /* نام صندوقچه خودکار از حساب پیدا شود (پیش‌فرضِ ما باکت ندارد) */
+      /* ظ†ط§ظ… طµظ†ط¯ظˆظ‚ع†ظ‡ ط®ظˆط¯ع©ط§ط± ط§ط² ط­ط³ط§ط¨ ظ¾غŒط¯ط§ ط´ظˆط¯ (ظ¾غŒط´â€Œظپط±ط¶ظگ ظ…ط§ ط¨ط§ع©طھ ظ†ط¯ط§ط±ط¯) */
       s3.usingMeta(fakeStore).set(Object.assign({}, def, { endpoint: 'http://127.0.0.1:' + port, secret: SECRET, accessKey: 'AK', bucket: '' }));
       const found = await s3.ensureBucket(fakeStore);
-      assert.equal(found.bucket, 'payesh-madrese', 'صندوقچهٔ درست انتخاب شد: ' + found.bucket);
-      assert.equal(s3.usingMeta(fakeStore).get().bucket, 'payesh-madrese', 'نام صندوقچه ذخیره شد');
+      assert.equal(found.bucket, 'payesh-madrese', 'طµظ†ط¯ظˆظ‚ع†ظ‡ظ” ط¯ط±ط³طھ ط§ظ†طھط®ط§ط¨ ط´ط¯: ' + found.bucket);
+      assert.equal(s3.usingMeta(fakeStore).get().bucket, 'payesh-madrese', 'ظ†ط§ظ… طµظ†ط¯ظˆظ‚ع†ظ‡ ط°ط®غŒط±ظ‡ ط´ط¯');
 
-      /* اگر مدیر مقدار تازه ذخیره کند، همان مقدم است؛ «بازگشت به پیش‌فرض» آن را پاک می‌کند */
+      /* ط§ع¯ط± ظ…ط¯غŒط± ظ…ظ‚ط¯ط§ط± طھط§ط²ظ‡ ط°ط®غŒط±ظ‡ ع©ظ†ط¯طŒ ظ‡ظ…ط§ظ† ظ…ظ‚ط¯ظ… ط§ط³طھط› آ«ط¨ط§ط²ع¯ط´طھ ط¨ظ‡ ظ¾غŒط´â€Œظپط±ط¶آ» ط¢ظ† ط±ط§ ظ¾ط§ع© ظ…غŒâ€Œع©ظ†ط¯ */
       s3.usingMeta(fakeStore).set(s3.normalize({ endpoint: 'http://127.0.0.1:' + port, bucket: 'b1', accessKey: 'AK', secret: SECRET }));
-      assert.equal(s3.usingMeta(fakeStore).get().source, 'saved', 'تنظیم دستی مقدم است');
+      assert.equal(s3.usingMeta(fakeStore).get().source, 'saved', 'طھظ†ط¸غŒظ… ط¯ط³طھغŒ ظ…ظ‚ط¯ظ… ط§ط³طھ');
       s3.usingMeta(fakeStore).clear();
-      assert.equal(s3.usingMeta(fakeStore).get().source, 'default', 'بازگشت به پیش‌فرض');
+      assert.equal(s3.usingMeta(fakeStore).get().source, 'default', 'ط¨ط§ط²ع¯ط´طھ ط¨ظ‡ ظ¾غŒط´â€Œظپط±ط¶');
 
-      /* خطای رمز غلط باید پیام فارسی بدهد، نه استثنای خام */
+      /* ط®ط·ط§غŒ ط±ظ…ط² ط؛ظ„ط· ط¨ط§غŒط¯ ظ¾غŒط§ظ… ظپط§ط±ط³غŒ ط¨ط¯ظ‡ط¯طŒ ظ†ظ‡ ط§ط³طھط«ظ†ط§غŒ ط®ط§ظ… */
       const bad = await s3.test(s3.normalize(Object.assign({}, cfg, { secret: 'wrong' })));
-      assert.ok(!bad.ok && /دسترسی|کلید/.test(bad.error || ''), 'پیام خطای فارسی: ' + bad.error);
+      assert.ok(!bad.ok && /ط¯ط³طھط±ط³غŒ|ع©ظ„غŒط¯/.test(bad.error || ''), 'ظ¾غŒط§ظ… ط®ط·ط§غŒ ظپط§ط±ط³غŒ: ' + bad.error);
     } finally {
       await new Promise(r => server.close(r));
     }
 
-    /* ۴) مسیرهای API و صفحهٔ رابط */
+    /* غ´) ظ…ط³غŒط±ظ‡ط§غŒ API ظˆ طµظپط­ظ‡ظ” ط±ط§ط¨ط· */
     const idx = fs.readFileSync(path.join(ROOT, 'server/index.js'), 'utf8');
-    assert.ok(idx.includes("'/api/admin/cloud/test'"), 'مسیر آزمایش');
-    assert.ok(idx.includes("'/api/admin/cloud'"), 'مسیر تنظیمات');
+    assert.ok(idx.includes("'/api/admin/cloud/test'"), 'ظ…ط³غŒط± ط¢ط²ظ…ط§غŒط´');
+    assert.ok(idx.includes("'/api/admin/cloud'"), 'ظ…ط³غŒط± طھظ†ط¸غŒظ…ط§طھ');
     const pages = fs.readFileSync(path.join(ROOT, 'client/pages.js'), 'utf8');
-    assert.ok(pages.includes('PAGES.cloud'), 'صفحهٔ حافظهٔ ابری');
+    assert.ok(pages.includes('PAGES.cloud'), 'طµظپط­ظ‡ظ” ط­ط§ظپط¸ظ‡ظ” ط§ط¨ط±غŒ');
     const html = fs.readFileSync(path.join(ROOT, 'client/index.html'), 'utf8');
-    assert.ok(html.includes('/lib/s3mini.js') && html.includes('/lib/sigv4.js'), 'کتابخانه‌ها در صفحه');
+    assert.ok(html.includes('/lib/s3mini.js') && html.includes('/lib/sigv4.js'), 'ع©طھط§ط¨ط®ط§ظ†ظ‡â€Œظ‡ط§ ط¯ط± طµظپط­ظ‡');
     const sw = fs.existsSync(path.join(ROOT, 'client/sw.js'));
-    assert.ok(sw, 'سرویس‌ورکر');
-    /* ردیف ۱۹۸: سرویس‌ورکر نباید فایل خالی باشد — همان راه‌حل مرج ۰.۸.۲۲ که شل PWA را ساکتاً حذف کرد */
+    assert.ok(sw, 'ط³ط±ظˆغŒط³â€Œظˆط±ع©ط±');
+    /* ط±ط¯غŒظپ غ±غ¹غ¸: ط³ط±ظˆغŒط³â€Œظˆط±ع©ط± ظ†ط¨ط§غŒط¯ ظپط§غŒظ„ ط®ط§ظ„غŒ ط¨ط§ط´ط¯ â€” ظ‡ظ…ط§ظ† ط±ط§ظ‡â€Œط­ظ„ ظ…ط±ط¬ غ°.غ¸.غ²غ² ع©ظ‡ ط´ظ„ PWA ط±ط§ ط³ط§ع©طھط§ظ‹ ط­ط°ظپ ع©ط±ط¯ */
     const swSrc = fs.readFileSync(path.join(ROOT, 'client/sw.js'), 'utf8');
-    assert.ok(swSrc.length > 2000, 'سرویس‌ورکر واقعی است (نه فایل خالی): ' + swSrc.length);
+    assert.ok(swSrc.length > 2000, 'ط³ط±ظˆغŒط³â€Œظˆط±ع©ط± ظˆط§ظ‚ط¹غŒ ط§ط³طھ (ظ†ظ‡ ظپط§غŒظ„ ط®ط§ظ„غŒ): ' + swSrc.length);
     for (const marker of ["self.addEventListener('fetch'", 'payesh-app-v', "'/index.html'", 'GET_VERSION', 'CHECK_UPDATE', 'cache.put']) {
-      assert.ok(swSrc.includes(marker), 'سرویس‌ورکر نشانگر دارد: ' + marker);
+      assert.ok(swSrc.includes(marker), 'ط³ط±ظˆغŒط³â€Œظˆط±ع©ط± ظ†ط´ط§ظ†ع¯ط± ط¯ط§ط±ط¯: ' + marker);
     }
     const manifest = JSON.parse(fs.readFileSync(path.join(ROOT, 'client/manifest.webmanifest'), 'utf8'));
-    assert.ok(manifest.display === 'standalone' && Array.isArray(manifest.icons) && manifest.icons.some(i => /maskable/.test(i.purpose || '')), 'manifest نصب‌پذیر (standalone + maskable)');
+    assert.ok(manifest.display === 'standalone' && Array.isArray(manifest.icons) && manifest.icons.some(i => /maskable/.test(i.purpose || '')), 'manifest ظ†طµط¨â€Œظ¾ط°غŒط± (standalone + maskable)');
   });
 
-  /* ── ۲.۵ شبکه: آدرس رسمی، QR، انتقال دستگاه، قفل PIN ── */
+  /* â”€â”€ غ².غµ ط´ط¨ع©ظ‡: ط¢ط¯ط±ط³ ط±ط³ظ…غŒطŒ QRطŒ ط§ظ†طھظ‚ط§ظ„ ط¯ط³طھع¯ط§ظ‡طŒ ظ‚ظپظ„ PIN â”€â”€ */
 
-  await test('اطلاعات شبکه و آدرس عمومی', async () => {
+  await test('ط§ط·ظ„ط§ط¹ط§طھ ط´ط¨ع©ظ‡ ظˆ ط¢ط¯ط±ط³ ط¹ظ…ظˆظ…غŒ', async () => {
     const n = await req('/api/network');
     assert.strictEqual(n.data.ok, true);
     assert.ok(Array.isArray(n.data.lan_urls));
-    assert.strictEqual(n.data.public_url, null, 'ابتدا آدرس عمومی تنظیم نشده');
+    assert.strictEqual(n.data.public_url, null, 'ط§ط¨طھط¯ط§ ط¢ط¯ط±ط³ ط¹ظ…ظˆظ…غŒ طھظ†ط¸غŒظ… ظ†ط´ط¯ظ‡');
 
     const set = await req('/api/admin/network', { method: 'POST', token: managerToken, body: { public_url: 'https://payesh.example.test/' } });
-    assert.strictEqual(set.data.public_url, 'https://payesh.example.test', 'اسلش انتهایی حذف شود');
+    assert.strictEqual(set.data.public_url, 'https://payesh.example.test', 'ط§ط³ظ„ط´ ط§ظ†طھظ‡ط§غŒغŒ ط­ط°ظپ ط´ظˆط¯');
 
     const h = await req('/api/health');
     assert.strictEqual(h.data.public_url, 'https://payesh.example.test');
@@ -1311,25 +1311,25 @@ async function waitFor(fn, ms = 15000) {
     assert.strictEqual(n2.data.public_url, 'https://payesh.example.test');
   });
 
-  await test('آدرس غیر HTTPS رد می‌شود', async () => {
+  await test('ط¢ط¯ط±ط³ ط؛غŒط± HTTPS ط±ط¯ ظ…غŒâ€Œط´ظˆط¯', async () => {
     const r = await req('/api/admin/network', { method: 'POST', token: managerToken, body: { public_url: 'http://insecure.test' } });
     assert.strictEqual(r.status, 400);
     assert.strictEqual(r.data.error, 'https_required');
   });
 
-  await test('سرورهای کمکی: وضعیت، کار نمونه و بررسی بیرونی فقط برای مدیر؛ بدون دیتابیس ⇒ محلی', async () => {
+  await test('ط³ط±ظˆط±ظ‡ط§غŒ ع©ظ…ع©غŒ: ظˆط¶ط¹غŒطھطŒ ع©ط§ط± ظ†ظ…ظˆظ†ظ‡ ظˆ ط¨ط±ط±ط³غŒ ط¨غŒط±ظˆظ†غŒ ظپظ‚ط· ط¨ط±ط§غŒ ظ…ط¯غŒط±ط› ط¨ط¯ظˆظ† ط¯غŒطھط§ط¨غŒط³ â‡’ ظ…ط­ظ„غŒ', async () => {
     const st = await req('/api/admin/helpers', { token: managerToken });
     assert.strictEqual(st.status, 200, JSON.stringify(st.data));
     assert.strictEqual(st.data.ok, true);
     assert.ok(Array.isArray(st.data.helpers));
     assert.strictEqual(typeof st.data.configured, 'boolean');
     const anon = await req('/api/admin/helpers');
-    assert.ok(anon.status === 401 || anon.status === 403, 'بدون ورود رد شود: ' + anon.status);
+    assert.ok(anon.status === 401 || anon.status === 403, 'ط¨ط¯ظˆظ† ظˆط±ظˆط¯ ط±ط¯ ط´ظˆط¯: ' + anon.status);
     if (!st.data.configured) {
       const u = await req('/api/admin/helpers/usage', { method: 'POST', token: managerToken, body: {} });
       assert.strictEqual(u.status, 400); assert.strictEqual(u.data.error, 'not_configured');
     }
-    /* آدرس عمومی بالا تنظیم شد؛ نام .test حل نمی‌شود ⇒ «در دسترس نیست»، محلی، ثبت در وضعیت */
+    /* ط¢ط¯ط±ط³ ط¹ظ…ظˆظ…غŒ ط¨ط§ظ„ط§ طھظ†ط¸غŒظ… ط´ط¯ط› ظ†ط§ظ… .test ط­ظ„ ظ†ظ…غŒâ€Œط´ظˆط¯ â‡’ آ«ط¯ط± ط¯ط³طھط±ط³ ظ†غŒط³طھآ»طŒ ظ…ط­ظ„غŒطŒ ط«ط¨طھ ط¯ط± ظˆط¶ط¹غŒطھ */
     const c = await req('/api/admin/helpers/check-public', { method: 'POST', token: managerToken, body: {} });
     assert.strictEqual(c.status, 200, JSON.stringify(c.data));
     assert.strictEqual(c.data.check.url, 'https://payesh.example.test');
@@ -1338,10 +1338,10 @@ async function waitFor(fn, ms = 15000) {
     const st2 = await req('/api/admin/helpers', { token: managerToken });
     assert.strictEqual(st2.data.public_check ? st2.data.public_check.url : 'https://payesh.example.test', 'https://payesh.example.test');
     const net = await req('/api/admin/network', { token: managerToken });
-    assert.ok('external_check' in net.data, 'وضعیت شبکه نتیجهٔ بررسی بیرونی را دارد');
+    assert.ok('external_check' in net.data, 'ظˆط¶ط¹غŒطھ ط´ط¨ع©ظ‡ ظ†طھغŒط¬ظ‡ظ” ط¨ط±ط±ط³غŒ ط¨غŒط±ظˆظ†غŒ ط±ط§ ط¯ط§ط±ط¯');
   });
 
-  await test('QR ساخته می‌شود و قابل اسکن است', async () => {
+  await test('QR ط³ط§ط®طھظ‡ ظ…غŒâ€Œط´ظˆط¯ ظˆ ظ‚ط§ط¨ظ„ ط§ط³ع©ظ† ط§ط³طھ', async () => {
     const res = await fetch(BASE + '/api/qr?text=' + encodeURIComponent('https://payesh.example.test') + '&scale=6');
     assert.strictEqual(res.status, 200);
     assert.strictEqual(res.headers.get('content-type'), 'image/png');
@@ -1352,18 +1352,18 @@ async function waitFor(fn, ms = 15000) {
     const jsQR = require('jsqr');
     const img = PNG.sync.read(buf);
     const decoded = jsQR(new Uint8ClampedArray(img.data), img.width, img.height);
-    assert.ok(decoded, 'QR باید خوانده شود');
+    assert.ok(decoded, 'QR ط¨ط§غŒط¯ ط®ظˆط§ظ†ط¯ظ‡ ط´ظˆط¯');
     assert.strictEqual(decoded.data, 'https://payesh.example.test');
   });
 
-  await test('انتقال دستگاه به آدرس رسمی (یک‌بارمصرف)', async () => {
+  await test('ط§ظ†طھظ‚ط§ظ„ ط¯ط³طھع¯ط§ظ‡ ط¨ظ‡ ط¢ط¯ط±ط³ ط±ط³ظ…غŒ (غŒع©â€Œط¨ط§ط±ظ…طµط±ظپ)', async () => {
     const t = await req('/api/auth/transfer', { method: 'POST', token: managerToken });
     assert.strictEqual(t.data.ok, true);
     assert.ok(t.data.code.length >= 16);
     assert.strictEqual(t.data.public_url, 'https://payesh.example.test');
 
     const wrong = await req('/api/auth/transfer/redeem', { method: 'POST', body: { code: t.data.code, password: 'Wrong-123' } });
-    assert.strictEqual(wrong.data.ok, false, 'رمز اشتباه اجازهٔ انتقال نمی‌دهد');
+    assert.strictEqual(wrong.data.ok, false, 'ط±ظ…ط² ط§ط´طھط¨ط§ظ‡ ط§ط¬ط§ط²ظ‡ظ” ط§ظ†طھظ‚ط§ظ„ ظ†ظ…غŒâ€Œط¯ظ‡ط¯');
     assert.strictEqual(wrong.data.error, 'bad_password');
 
     const r = await req('/api/auth/transfer/redeem', { method: 'POST', body: { code: t.data.code, password: managerPassword } });
@@ -1379,66 +1379,66 @@ async function waitFor(fn, ms = 15000) {
   });
 
 
-  await test('ورود با شماره و رمز عبور (و فقط یک‌بار راه‌اندازی)', async () => {
-    /* ۱) راه‌اندازی دوباره نباید ممکن باشد — همان چیزی که باعث می‌شد فرم تکرار شود */
+  await test('ظˆط±ظˆط¯ ط¨ط§ ط´ظ…ط§ط±ظ‡ ظˆ ط±ظ…ط² ط¹ط¨ظˆط± (ظˆ ظپظ‚ط· غŒع©â€Œط¨ط§ط± ط±ط§ظ‡â€Œط§ظ†ط¯ط§ط²غŒ)', async () => {
+    /* غ±) ط±ط§ظ‡â€Œط§ظ†ط¯ط§ط²غŒ ط¯ظˆط¨ط§ط±ظ‡ ظ†ط¨ط§غŒط¯ ظ…ظ…ع©ظ† ط¨ط§ط´ط¯ â€” ظ‡ظ…ط§ظ† ع†غŒط²غŒ ع©ظ‡ ط¨ط§ط¹ط« ظ…غŒâ€Œط´ط¯ ظپط±ظ… طھع©ط±ط§ط± ط´ظˆط¯ */
     const again = await req('/api/setup', { method: 'POST', body: { school_name: 'x', manager_name: 'y', pin: '1234' } });
     assert.strictEqual(again.data.error, 'already_setup');
     const st = await req('/api/setup/state');
     assert.strictEqual(st.data.needs_setup, false);
-    assert.ok(st.data.db_file, 'مسیر پایگاه داده گزارش شود');
+    assert.ok(st.data.db_file, 'ظ…ط³غŒط± ظ¾ط§غŒع¯ط§ظ‡ ط¯ط§ط¯ظ‡ ع¯ط²ط§ط±ط´ ط´ظˆط¯');
 
-    /* ۲) تعیین رمز برای مدیر و ورود با آن */
+    /* غ²) طھط¹غŒغŒظ† ط±ظ…ط² ط¨ط±ط§غŒ ظ…ط¯غŒط± ظˆ ظˆط±ظˆط¯ ط¨ط§ ط¢ظ† */
     const set = await req('/api/admin/users/1/password', { method: 'POST', token: managerToken, body: { password: 'madrese1404' } });
     assert.strictEqual(set.data.ok, true);
 
     const ok = await req('/api/auth/login', { method: 'POST', body: { phone: '09120000001', password: 'madrese1404' } });
     assert.strictEqual(ok.data.ok, true);
-    assert.ok(ok.data.session.token && ok.data.device_token, 'نشست و دستگاه ساخته شود');
+    assert.ok(ok.data.session.token && ok.data.device_token, 'ظ†ط´ط³طھ ظˆ ط¯ط³طھع¯ط§ظ‡ ط³ط§ط®طھظ‡ ط´ظˆط¯');
     assert.strictEqual(ok.data.user.role, 'manager');
 
-    /* ورود با همان نشست باید کار کند */
+    /* ظˆط±ظˆط¯ ط¨ط§ ظ‡ظ…ط§ظ† ظ†ط´ط³طھ ط¨ط§غŒط¯ ع©ط§ط± ع©ظ†ط¯ */
     const me = await req('/api/bootstrap', { token: ok.data.session.token });
     assert.strictEqual(me.data.ok, true);
 
-    /* ۳) باز کردن قفل دستگاه با رمز عبور (دستگاه بدون PIN) */
+    /* غ³) ط¨ط§ط² ع©ط±ط¯ظ† ظ‚ظپظ„ ط¯ط³طھع¯ط§ظ‡ ط¨ط§ ط±ظ…ط² ط¹ط¨ظˆط± (ط¯ط³طھع¯ط§ظ‡ ط¨ط¯ظˆظ† PIN) */
     const unlock = await req('/api/auth/unlock', { method: 'POST', body: { device_token: ok.data.device_token, password: 'madrese1404' } });
     assert.strictEqual(unlock.data.ok, true);
-    const badUnlock = await req('/api/auth/unlock', { method: 'POST', body: { device_token: ok.data.device_token, password: 'غلط' } });
+    const badUnlock = await req('/api/auth/unlock', { method: 'POST', body: { device_token: ok.data.device_token, password: 'ط؛ظ„ط·' } });
     assert.strictEqual(badUnlock.status, 401);
 
-    /* ۴) رمز غلط و شمارهٔ ناشناس */
+    /* غ´) ط±ظ…ط² ط؛ظ„ط· ظˆ ط´ظ…ط§ط±ظ‡ظ” ظ†ط§ط´ظ†ط§ط³ */
     const wrong = await req('/api/auth/login', { method: 'POST', body: { phone: '09120000001', password: 'nope-nope' } });
     assert.strictEqual(wrong.status, 401);
     assert.strictEqual(wrong.data.error, 'bad_credentials');
     const ghost = await req('/api/auth/login', { method: 'POST', body: { phone: '09120000009', password: 'whatever' } });
     assert.strictEqual(ghost.status, 401);
 
-    /* ۵) شمارهٔ همراه با ارقام فارسی هم پذیرفته می‌شود */
-    const fa = await req('/api/auth/login', { method: 'POST', body: { phone: '۰۹۱۲۰۰۰۰۰۰۱', password: 'madrese1404' } });
+    /* غµ) ط´ظ…ط§ط±ظ‡ظ” ظ‡ظ…ط±ط§ظ‡ ط¨ط§ ط§ط±ظ‚ط§ظ… ظپط§ط±ط³غŒ ظ‡ظ… ظ¾ط°غŒط±ظپطھظ‡ ظ…غŒâ€Œط´ظˆط¯ */
+    const fa = await req('/api/auth/login', { method: 'POST', body: { phone: 'غ°غ¹غ±غ²غ°غ°غ°غ°غ°غ°غ±', password: 'madrese1404' } });
     assert.strictEqual(fa.data.ok, true);
 
-    /* ۶) رمز کوتاه رد شود */
+    /* غ¶) ط±ظ…ط² ع©ظˆطھط§ظ‡ ط±ط¯ ط´ظˆط¯ */
     const short = await req('/api/admin/users/1/password', { method: 'POST', token: managerToken, body: { password: '12' } });
     assert.strictEqual(short.data.error, 'bad_password');
   });
 
-  await test('PIN کاملاً حذف شده است (نه راه‌اندازی، نه پیوند، نه قفل دستگاه)', async () => {
-    /* پیوند هیچ PINی نمی‌خواهد و دستگاه بدون PIN ساخته می‌شود */
+  await test('PIN ع©ط§ظ…ظ„ط§ظ‹ ط­ط°ظپ ط´ط¯ظ‡ ط§ط³طھ (ظ†ظ‡ ط±ط§ظ‡â€Œط§ظ†ط¯ط§ط²غŒطŒ ظ†ظ‡ ظ¾غŒظˆظ†ط¯طŒ ظ†ظ‡ ظ‚ظپظ„ ط¯ط³طھع¯ط§ظ‡)', async () => {
+    /* ظ¾غŒظˆظ†ط¯ ظ‡غŒع† PINغŒ ظ†ظ…غŒâ€Œط®ظˆط§ظ‡ط¯ ظˆ ط¯ط³طھع¯ط§ظ‡ ط¨ط¯ظˆظ† PIN ط³ط§ط®طھظ‡ ظ…غŒâ€Œط´ظˆط¯ */
     const pc = await req('/api/admin/pair-code', { method: 'POST', token: managerToken, body: { user_id: 1 } });
     const paired = await req('/api/auth/pair', { method: 'POST', body: { code: pc.data.code } });
-    assert.strictEqual(paired.data.ok, true, 'کد پیوند بدون PIN کار می‌کند');
+    assert.strictEqual(paired.data.ok, true, 'ع©ط¯ ظ¾غŒظˆظ†ط¯ ط¨ط¯ظˆظ† PIN ع©ط§ط± ظ…غŒâ€Œع©ظ†ط¯');
     const dev = await req('/api/admin/devices', { token: managerToken });
     const d = (dev.data.devices || []).find(x => x.id === paired.data.device_id) || {};
-    assert.ok(!d.pin_hash, 'دستگاه پیوندشده PIN ندارد');
+    assert.ok(!d.pin_hash, 'ط¯ط³طھع¯ط§ظ‡ ظ¾غŒظˆظ†ط¯ط´ط¯ظ‡ PIN ظ†ط¯ط§ط±ط¯');
 
-    /* مسیر قدیمی تغییر PIN و بدنهٔ PINدار پاسخ نمی‌دهند */
+    /* ظ…ط³غŒط± ظ‚ط¯غŒظ…غŒ طھط؛غŒغŒط± PIN ظˆ ط¨ط¯ظ†ظ‡ظ” PINط¯ط§ط± ظ¾ط§ط³ط® ظ†ظ…غŒâ€Œط¯ظ‡ظ†ط¯ */
     const pinRoute = await req('/api/auth/pin', { method: 'POST', token: managerToken, body: { pin: '4321' } });
-    assert.strictEqual(pinRoute.status, 404, 'مسیر تغییر PIN حذف شده است');
+    assert.strictEqual(pinRoute.status, 404, 'ظ…ط³غŒط± طھط؛غŒغŒط± PIN ط­ط°ظپ ط´ط¯ظ‡ ط§ط³طھ');
   });
 
 
-  await test('F‑04: هیچ کلید صندوقچه‌ای در پاسخ‌ها، باندل و حافظهٔ مرورگر نیست', async () => {
-    /* ── ۱) پاسخ‌های HTTP برای همهٔ نقش‌ها ─────────────────────────── */
+  await test('Fâ€‘04: ظ‡غŒع† ع©ظ„غŒط¯ طµظ†ط¯ظˆظ‚ع†ظ‡â€Œط§غŒ ط¯ط± ظ¾ط§ط³ط®â€Œظ‡ط§طŒ ط¨ط§ظ†ط¯ظ„ ظˆ ط­ط§ظپط¸ظ‡ظ” ظ…ط±ظˆط±ع¯ط± ظ†غŒط³طھ', async () => {
+    /* â”€â”€ غ±) ظ¾ط§ط³ط®â€Œظ‡ط§غŒ HTTP ط¨ط±ط§غŒ ظ‡ظ…ظ‡ظ” ظ†ظ‚ط´â€Œظ‡ط§ â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€ */
     const deepKeys = (v, out = []) => {
       if (!v || typeof v !== 'object') return out;
       for (const k of Object.keys(v)) { out.push(k); deepKeys(v[k], out); }
@@ -1452,123 +1452,123 @@ async function waitFor(fn, ms = 15000) {
     for (const [role, tok] of [['manager', managerToken], ['teacher', teacherTok2], ['parent', parentTok2]]) {
       for (const qs of ['', '?reveal=1']) {
         const r = await req('/api/cloud/config' + qs, { token: tok });
-        assert.strictEqual(r.status, 200, role + ': پاسخ ابری');
+        assert.strictEqual(r.status, 200, role + ': ظ¾ط§ط³ط® ط§ط¨ط±غŒ');
         const keys = deepKeys(r.data);
-        assert.ok(!keys.includes('accessKey') && !keys.includes('secret'), role + qs + ': هیچ کلید/رازی در پاسخ نیست: ' + JSON.stringify(r.data).slice(0, 200));
-        assert.strictEqual(r.data.upload, 'server', role + ': نوشتن فقط از سرور');
-        assert.ok(r.data.config && r.data.config.endpoint, role + ': فرادادهٔ لازم برای نمایش هست');
+        assert.ok(!keys.includes('accessKey') && !keys.includes('secret'), role + qs + ': ظ‡غŒع† ع©ظ„غŒط¯/ط±ط§ط²غŒ ط¯ط± ظ¾ط§ط³ط® ظ†غŒط³طھ: ' + JSON.stringify(r.data).slice(0, 200));
+        assert.strictEqual(r.data.upload, 'server', role + ': ظ†ظˆط´طھظ† ظپظ‚ط· ط§ط² ط³ط±ظˆط±');
+        assert.ok(r.data.config && r.data.config.endpoint, role + ': ظپط±ط§ط¯ط§ط¯ظ‡ظ” ظ„ط§ط²ظ… ط¨ط±ط§غŒ ظ†ظ…ط§غŒط´ ظ‡ط³طھ');
       }
     }
     const cloudAnon = await req('/api/cloud/config');
-    assert.ok(cloudAnon.status >= 400, 'بدون ورود هیچ چیزی داده نمی‌شود');
+    assert.ok(cloudAnon.status >= 400, 'ط¨ط¯ظˆظ† ظˆط±ظˆط¯ ظ‡غŒع† ع†غŒط²غŒ ط¯ط§ط¯ظ‡ ظ†ظ…غŒâ€Œط´ظˆط¯');
 
-    /* پنل مدیر: راز همیشه ماسک است، کلید کوتاه‌شده و reveal بی‌اثر */
+    /* ظ¾ظ†ظ„ ظ…ط¯غŒط±: ط±ط§ط² ظ‡ظ…غŒط´ظ‡ ظ…ط§ط³ع© ط§ط³طھطŒ ع©ظ„غŒط¯ ع©ظˆطھط§ظ‡â€Œط´ط¯ظ‡ ظˆ reveal ط¨غŒâ€Œط§ط«ط± */
     for (const qs of ['', '?reveal=1']) {
       const adm = await req('/api/admin/cloud' + qs, { token: managerToken });
       assert.strictEqual(adm.status, 200);
       const c = adm.data.config;
-      assert.ok(c.secret === '••••••••' || !c.secret, qs + ': راز در پنل مدیر هم نمایش داده نمی‌شود');
-      assert.ok(!c.accessKey || [...String(c.accessKey)].every(ch => '•…'.includes(ch) || /[0-9a-f]/.test(ch)) === false || String(c.accessKey).length <= 12, qs + ': کلید فقط کوتاه‌شده است');
-      assert.strictEqual(adm.data.config.reveal_allowed, false, qs + ': بازخوانی کلید ممنوع است');
+      assert.ok(c.secret === 'â€¢â€¢â€¢â€¢â€¢â€¢â€¢â€¢' || !c.secret, qs + ': ط±ط§ط² ط¯ط± ظ¾ظ†ظ„ ظ…ط¯غŒط± ظ‡ظ… ظ†ظ…ط§غŒط´ ط¯ط§ط¯ظ‡ ظ†ظ…غŒâ€Œط´ظˆط¯');
+      assert.ok(!c.accessKey || [...String(c.accessKey)].every(ch => 'â€¢â€¦'.includes(ch) || /[0-9a-f]/.test(ch)) === false || String(c.accessKey).length <= 12, qs + ': ع©ظ„غŒط¯ ظپظ‚ط· ع©ظˆطھط§ظ‡â€Œط´ط¯ظ‡ ط§ط³طھ');
+      assert.strictEqual(adm.data.config.reveal_allowed, false, qs + ': ط¨ط§ط²ط®ظˆط§ظ†غŒ ع©ظ„غŒط¯ ظ…ظ…ظ†ظˆط¹ ط§ط³طھ');
     }
 
-    /* ورود گوشی: فقط تیکت کوتاه‌عمر، هیچ کلیدی */
+    /* ظˆط±ظˆط¯ ع¯ظˆط´غŒ: ظپظ‚ط· طھغŒع©طھ ع©ظˆطھط§ظ‡â€Œط¹ظ…ط±طŒ ظ‡غŒع† ع©ظ„غŒط¯غŒ */
     const saveCfg = await req('/api/admin/cloud', { method: 'POST', token: managerToken, body: {
       endpoint: 'http://127.0.0.1:9', bucket: 'payesh-f04', region: 'ir-central1',
       accessKey: 'AKIAF04EXAMPLE0001', secret: 'F04-secret-value-0123456789', prefix: 'payesh/',
     } });
-    assert.strictEqual(saveCfg.data.ok, true, 'پیکربندی آزمون ذخیره شد');
+    assert.strictEqual(saveCfg.data.ok, true, 'ظ¾غŒع©ط±ط¨ظ†ط¯غŒ ط¢ط²ظ…ظˆظ† ط°ط®غŒط±ظ‡ ط´ط¯');
     const phLogin = await req('/api/phone/login', { method: 'POST', body: { phone: '09120000001', password: 'madrese1404' } });
-    assert.strictEqual(phLogin.data.ok, true, 'ورود گوشی: ' + JSON.stringify(phLogin.data).slice(0, 160));
-    /* ردیف ۶۵: عمر اعلام‌شده با عمر واقعی نشست (access TTL کوتاه) یکی است */
+    assert.strictEqual(phLogin.data.ok, true, 'ظˆط±ظˆط¯ ع¯ظˆط´غŒ: ' + JSON.stringify(phLogin.data).slice(0, 160));
+    /* ط±ط¯غŒظپ غ¶غµ: ط¹ظ…ط± ط§ط¹ظ„ط§ظ…â€Œط´ط¯ظ‡ ط¨ط§ ط¹ظ…ط± ظˆط§ظ‚ط¹غŒ ظ†ط´ط³طھ (access TTL ع©ظˆطھط§ظ‡) غŒع©غŒ ط§ط³طھ */
     const phLeft = Date.parse(phLogin.data.expires_at) - Date.now();
     assert.ok(phLeft > 0 && Math.abs(phLeft - phLogin.data.expires_hours * 3600000) < 120000,
-      'expires_hours با expires_at نشست گوشی می‌خواند: ' + phLogin.data.expires_hours + ' / ' + phLogin.data.expires_at);
-    assert.ok(phLogin.data.expires_hours < 24, 'نشست گوشی دیگر ۲۴ ساعته اعلام نمی‌شود');
+      'expires_hours ط¨ط§ expires_at ظ†ط´ط³طھ ع¯ظˆط´غŒ ظ…غŒâ€Œط®ظˆط§ظ†ط¯: ' + phLogin.data.expires_hours + ' / ' + phLogin.data.expires_at);
+    assert.ok(phLogin.data.expires_hours < 24, 'ظ†ط´ط³طھ ع¯ظˆط´غŒ ط¯غŒع¯ط± غ²غ´ ط³ط§ط¹طھظ‡ ط§ط¹ظ„ط§ظ… ظ†ظ…غŒâ€Œط´ظˆط¯');
     const phKeys = deepKeys(phLogin.data);
-    assert.ok(!phKeys.includes('accessKey') && !phKeys.includes('secret'), 'پاسخ ورود گوشی هیچ کلید/رازی ندارد');
+    assert.ok(!phKeys.includes('accessKey') && !phKeys.includes('secret'), 'ظ¾ط§ط³ط® ظˆط±ظˆط¯ ع¯ظˆط´غŒ ظ‡غŒع† ع©ظ„غŒط¯/ط±ط§ط²غŒ ظ†ط¯ط§ط±ط¯');
     const tickets = phLogin.data.tickets || {};
-    assert.ok(tickets.core_get && tickets.rev_get && tickets.person_get, 'تیکت خواندن صادر شد');
-    assert.ok(!tickets.outbox_put, 'F‑06: کلاینت تیکت نوشتن در صندوقچه نمی‌گیرد');
-    assert.ok(phLogin.data.submit && phLogin.data.submit.url === '/api/outbox/submit', 'مسیر امن ثبت اعلام شده است');
+    assert.ok(tickets.core_get && tickets.rev_get && tickets.person_get, 'طھغŒع©طھ ط®ظˆط§ظ†ط¯ظ† طµط§ط¯ط± ط´ط¯');
+    assert.ok(!tickets.outbox_put, 'Fâ€‘06: ع©ظ„ط§غŒظ†طھ طھغŒع©طھ ظ†ظˆط´طھظ† ط¯ط± طµظ†ط¯ظˆظ‚ع†ظ‡ ظ†ظ…غŒâ€Œع¯غŒط±ط¯');
+    assert.ok(phLogin.data.submit && phLogin.data.submit.url === '/api/outbox/submit', 'ظ…ط³غŒط± ط§ظ…ظ† ط«ط¨طھ ط§ط¹ظ„ط§ظ… ط´ط¯ظ‡ ط§ط³طھ');
     for (const name of Object.keys(tickets)) {
       const t = tickets[name];
-      assert.deepStrictEqual(Object.keys(t).sort(), ['expires_at', 'key', 'method', 'url'], name + ': ساختار تیکت فقط نشانی/عمل/انقضا');
-      assert.ok(/X-Amz-Signature=/.test(t.url) && /X-Amz-Expires=/.test(t.url), name + ': نشانی امضاشده و زمان‌دار است');
+      assert.deepStrictEqual(Object.keys(t).sort(), ['expires_at', 'key', 'method', 'url'], name + ': ط³ط§ط®طھط§ط± طھغŒع©طھ ظپظ‚ط· ظ†ط´ط§ظ†غŒ/ط¹ظ…ظ„/ط§ظ†ظ‚ط¶ط§');
+      assert.ok(/X-Amz-Signature=/.test(t.url) && /X-Amz-Expires=/.test(t.url), name + ': ظ†ط´ط§ظ†غŒ ط§ظ…ط¶ط§ط´ط¯ظ‡ ظˆ ط²ظ…ط§ظ†â€Œط¯ط§ط± ط§ط³طھ');
       const exp = Date.parse(t.expires_at);
-      assert.ok(exp > Date.now() && exp - Date.now() <= 7 * 24 * 3600 * 1000 + 5000, name + ': عمر تیکت محدود است');
-      assert.ok(String(t.key).startsWith('payesh/'), name + ': تیکت به پیشوند همان مدرسه بسته است');
+      assert.ok(exp > Date.now() && exp - Date.now() <= 7 * 24 * 3600 * 1000 + 5000, name + ': ط¹ظ…ط± طھغŒع©طھ ظ…ط­ط¯ظˆط¯ ط§ط³طھ');
+      assert.ok(String(t.key).startsWith('payesh/'), name + ': طھغŒع©طھ ط¨ظ‡ ظ¾غŒط´ظˆظ†ط¯ ظ‡ظ…ط§ظ† ظ…ط¯ط±ط³ظ‡ ط¨ط³طھظ‡ ط§ط³طھ');
     }
-    assert.ok(tickets.person_get.key.endsWith('/data/person/1.json'), 'تیکت دادهٔ شخصی فقط برای خودِ همان کاربر است');
+    assert.ok(tickets.person_get.key.endsWith('/data/person/1.json'), 'طھغŒع©طھ ط¯ط§ط¯ظ‡ظ” ط´ط®طµغŒ ظپظ‚ط· ط¨ط±ط§غŒ ط®ظˆط¯ظگ ظ‡ظ…ط§ظ† ع©ط§ط±ط¨ط± ط§ط³طھ');
     const crossTenant = await req('/api/phone/ticket', { method: 'POST', token: teacherTok2, body: { device_id: 'dev-f04', key: 'outbox/pending/x.json' } });
-    assert.ok(!crossTenant.data.tickets || !Object.values(crossTenant.data.tickets).some(t => /outbox\/pending\/(?!device-dev-f04)/.test(t.key)), 'گوشی نمی‌تواند کلید دلخواه بگیرد (تیکت به دستگاه خودش بسته است)');
+    assert.ok(!crossTenant.data.tickets || !Object.values(crossTenant.data.tickets).some(t => /outbox\/pending\/(?!device-dev-f04)/.test(t.key)), 'ع¯ظˆط´غŒ ظ†ظ…غŒâ€Œطھظˆط§ظ†ط¯ ع©ظ„غŒط¯ ط¯ظ„ط®ظˆط§ظ‡ ط¨ع¯غŒط±ط¯ (طھغŒع©طھ ط¨ظ‡ ط¯ط³طھع¯ط§ظ‡ ط®ظˆط¯ط´ ط¨ط³طھظ‡ ط§ط³طھ)');
 
-    /* ── ۲) باندل و کد کلاینت ──────────────────────────────────────── */
+    /* â”€â”€ غ²) ط¨ط§ظ†ط¯ظ„ ظˆ ع©ط¯ ع©ظ„ط§غŒظ†طھ â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€ */
     const glob = (dir) => fs.readdirSync(path.join(ROOT, dir), { withFileTypes: true })
       .flatMap(d => d.isDirectory() ? glob(path.join(dir, d.name)) : [path.join(dir, d.name)]);
     const clientFiles = glob('client').filter(f => /\.(js|html)$/.test(f));
-    /* پیشوندِ کلیدِ افشاشده در گزارش F‑04 — تکه‌تکه ساخته می‌شود تا خودش نشتی نشود */
+    /* ظ¾غŒط´ظˆظ†ط¯ظگ ع©ظ„غŒط¯ظگ ط§ظپط´ط§ط´ط¯ظ‡ ط¯ط± ع¯ط²ط§ط±ط´ Fâ€‘04 â€” طھع©ظ‡â€Œطھع©ظ‡ ط³ط§ط®طھظ‡ ظ…غŒâ€Œط´ظˆط¯ طھط§ ط®ظˆط¯ط´ ظ†ط´طھغŒ ظ†ط´ظˆط¯ */
     const oldKeyPrefix = '997c' + 'c6ad';
     const leaked = [oldKeyPrefix, 'AKIA', 'accessKey\\s*:\\s*["\'][A-Za-z0-9/+]{12,}', 'secret\\s*:\\s*["\'][^"\']{16,}'];
     for (const f of clientFiles) {
       const text = fs.readFileSync(path.join(ROOT, f), 'utf8');
       for (const pat of leaked) {
-        assert.ok(!new RegExp(pat).test(text), 'نشت در ' + f + ' → ' + pat);
+        assert.ok(!new RegExp(pat).test(text), 'ظ†ط´طھ ط¯ط± ' + f + ' â†’ ' + pat);
       }
     }
     const bakedSrc = fs.readFileSync(path.join(ROOT, 'client/cloud-baked.js'), 'utf8');
     const bakedObj = JSON.parse(bakedSrc.slice(bakedSrc.indexOf('{'), bakedSrc.lastIndexOf('}') + 1));
-    assert.ok(!('accessKey' in bakedObj) && !('secret' in bakedObj), 'باندل پخته‌شده هیچ کلیدی ندارد: ' + JSON.stringify(bakedObj));
-    assert.ok(bakedObj.endpoint && bakedObj.region, 'فرادادهٔ لازم (endpoint/region) در باندل مانده است');
+    assert.ok(!('accessKey' in bakedObj) && !('secret' in bakedObj), 'ط¨ط§ظ†ط¯ظ„ ظ¾ط®طھظ‡â€Œط´ط¯ظ‡ ظ‡غŒع† ع©ظ„غŒط¯غŒ ظ†ط¯ط§ط±ط¯: ' + JSON.stringify(bakedObj));
+    assert.ok(bakedObj.endpoint && bakedObj.region, 'ظپط±ط§ط¯ط§ط¯ظ‡ظ” ظ„ط§ط²ظ… (endpoint/region) ط¯ط± ط¨ط§ظ†ط¯ظ„ ظ…ط§ظ†ط¯ظ‡ ط§ط³طھ');
 
     const defaults = require(path.join(ROOT, 'server/cloud-defaults.js')).DEFAULTS;
-    assert.ok(!defaults.accessKey && !defaults.secret, 'کد سرور هم کلید پیش‌فرض ندارد');
+    assert.ok(!defaults.accessKey && !defaults.secret, 'ع©ط¯ ط³ط±ظˆط± ظ‡ظ… ع©ظ„غŒط¯ ظ¾غŒط´â€Œظپط±ط¶ ظ†ط¯ط§ط±ط¯');
 
-    /* ── ۳) حافظهٔ مرورگر و مسیر قدیمی ─────────────────────────────── */
+    /* â”€â”€ غ³) ط­ط§ظپط¸ظ‡ظ” ظ…ط±ظˆط±ع¯ط± ظˆ ظ…ط³غŒط± ظ‚ط¯غŒظ…غŒ â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€ */
     const appSrc = fs.readFileSync(path.join(ROOT, 'client/app.js'), 'utf8');
-    assert.ok(!/localStorage\.setItem\(\s*['"]payesh\.cloudcfg/.test(appSrc), 'پیکربندی صندوقچه در localStorage ذخیره نمی‌شود');
-    assert.ok(appSrc.includes("localStorage.removeItem('payesh.cloudcfg')"), 'مقدار قدیمیِ ذخیره‌شده هم پاک می‌شود');
+    assert.ok(!/localStorage\.setItem\(\s*['"]payesh\.cloudcfg/.test(appSrc), 'ظ¾غŒع©ط±ط¨ظ†ط¯غŒ طµظ†ط¯ظˆظ‚ع†ظ‡ ط¯ط± localStorage ط°ط®غŒط±ظ‡ ظ†ظ…غŒâ€Œط´ظˆط¯');
+    assert.ok(appSrc.includes("localStorage.removeItem('payesh.cloudcfg')"), 'ظ…ظ‚ط¯ط§ط± ظ‚ط¯غŒظ…غŒظگ ط°ط®غŒط±ظ‡â€Œط´ط¯ظ‡ ظ‡ظ… ظ¾ط§ع© ظ…غŒâ€Œط´ظˆط¯');
     const phoneSrc = fs.readFileSync(path.join(ROOT, 'client/lib/phone.js'), 'utf8');
-    assert.ok(!/accessKey\s*:\s*['"][A-Za-z0-9/+]{8,}/.test(phoneSrc), 'ماژول گوشی هیچ مقدار کلیدی ندارد');
-    assert.ok(!/PAYESH_CLOUD\.(accessKey|secret)/.test(phoneSrc), 'ماژول گوشی از کلیدِ باندل نمی‌خواند');
+    assert.ok(!/accessKey\s*:\s*['"][A-Za-z0-9/+]{8,}/.test(phoneSrc), 'ظ…ط§عکظˆظ„ ع¯ظˆط´غŒ ظ‡غŒع† ظ…ظ‚ط¯ط§ط± ع©ظ„غŒط¯غŒ ظ†ط¯ط§ط±ط¯');
+    assert.ok(!/PAYESH_CLOUD\.(accessKey|secret)/.test(phoneSrc), 'ظ…ط§عکظˆظ„ ع¯ظˆط´غŒ ط§ط² ع©ظ„غŒط¯ظگ ط¨ط§ظ†ط¯ظ„ ظ†ظ…غŒâ€Œط®ظˆط§ظ†ط¯');
     const tkStore = (global.localStorage && global.localStorage.getItem('payesh.phone.tickets')) || '';
-    assert.ok(!/accessKey|secret/i.test(tkStore), 'تیکتِ ذخیره‌شده روی گوشی هیچ کلیدی ندارد');
+    assert.ok(!/accessKey|secret/i.test(tkStore), 'طھغŒع©طھظگ ط°ط®غŒط±ظ‡â€Œط´ط¯ظ‡ ط±ظˆغŒ ع¯ظˆط´غŒ ظ‡غŒع† ع©ظ„غŒط¯غŒ ظ†ط¯ط§ط±ط¯');
 
-    /* ── ۴) نگهبانِ ساخت: اگر روزی کلید به پیش‌فرض‌ها برگردد، build می‌ایستد ── */
+    /* â”€â”€ غ´) ظ†ع¯ظ‡ط¨ط§ظ†ظگ ط³ط§ط®طھ: ط§ع¯ط± ط±ظˆط²غŒ ع©ظ„غŒط¯ ط¨ظ‡ ظ¾غŒط´â€Œظپط±ط¶â€Œظ‡ط§ ط¨ط±ع¯ط±ط¯ط¯طŒ build ظ…غŒâ€Œط§غŒط³طھط¯ â”€â”€ */
     const { spawnSync } = require('child_process');
     const good = spawnSync(process.execPath, [path.join(ROOT, 'scripts/bake-cloud.mjs'), '--check'], { encoding: 'utf8' });
-    assert.strictEqual(good.status, 0, 'بازرسی پیش‌فرض‌ها سالم است: ' + (good.stdout || good.stderr));
+    assert.strictEqual(good.status, 0, 'ط¨ط§ط²ط±ط³غŒ ظ¾غŒط´â€Œظپط±ط¶â€Œظ‡ط§ ط³ط§ظ„ظ… ط§ط³طھ: ' + (good.stdout || good.stderr));
     const fx = path.join(require('os').tmpdir(), 'f04-fixture-' + process.pid + '.cjs');
     fs.writeFileSync(fx, 'module.exports = { DEFAULTS: { endpoint: "https://x", region: "r", accessKey: "AKIAEXAMPLE123456", secret: "S3CRET" } };');
     const bad = spawnSync(process.execPath, [path.join(ROOT, 'scripts/bake-cloud.mjs'), '--check', fx], { encoding: 'utf8' });
     try { fs.unlinkSync(fx); } catch (e) { /* noop */ }
-    assert.strictEqual(bad.status, 2, 'با کلید در پیش‌فرض‌ها ساخت می‌ایستد (fail-closed)');
-    assert.ok(/D‑23\/F‑04/.test(bad.stderr || ''), 'پیام توقف صریح است');
+    assert.strictEqual(bad.status, 2, 'ط¨ط§ ع©ظ„غŒط¯ ط¯ط± ظ¾غŒط´â€Œظپط±ط¶â€Œظ‡ط§ ط³ط§ط®طھ ظ…غŒâ€Œط§غŒط³طھط¯ (fail-closed)');
+    assert.ok(/Dâ€‘23\/Fâ€‘04/.test(bad.stderr || ''), 'ظ¾غŒط§ظ… طھظˆظ‚ظپ طµط±غŒط­ ط§ط³طھ');
 
-    /* پیکربندی آزمون پاک می‌شود تا بقیهٔ آزمون‌ها پیش‌فرض خودشان را ببینند */
+    /* ظ¾غŒع©ط±ط¨ظ†ط¯غŒ ط¢ط²ظ…ظˆظ† ظ¾ط§ع© ظ…غŒâ€Œط´ظˆط¯ طھط§ ط¨ظ‚غŒظ‡ظ” ط¢ط²ظ…ظˆظ†â€Œظ‡ط§ ظ¾غŒط´â€Œظپط±ط¶ ط®ظˆط¯ط´ط§ظ† ط±ط§ ط¨ط¨غŒظ†ظ†ط¯ */
     const resetCfg = await req('/api/admin/cloud/reset', { method: 'POST', token: managerToken, body: {} });
-    assert.strictEqual(resetCfg.data.ok, true, 'پیکربندی آزمون پاک شد');
+    assert.strictEqual(resetCfg.data.ok, true, 'ظ¾غŒع©ط±ط¨ظ†ط¯غŒ ط¢ط²ظ…ظˆظ† ظ¾ط§ع© ط´ط¯');
 
     console.log('   F04-OK checks=35 tickets=' + Object.keys(tickets).length + ' client_files=' + clientFiles.length);
   });
 
-  await test('F‑01: رمزنگاری در سکون، IDOR/cross-user، لاگ بدون راز، logout/revoke', async () => {
-    /* ── ۱) هیچ رمز خامی روی دیسک نیست؛ رمز قابل‌بازخوانی رمزنگاری شده ── */
+  await test('Fâ€‘01: ط±ظ…ط²ظ†ع¯ط§ط±غŒ ط¯ط± ط³ع©ظˆظ†طŒ IDOR/cross-userطŒ ظ„ط§ع¯ ط¨ط¯ظˆظ† ط±ط§ط²طŒ logout/revoke', async () => {
+    /* â”€â”€ غ±) ظ‡غŒع† ط±ظ…ط² ط®ط§ظ…غŒ ط±ظˆغŒ ط¯غŒط³ع© ظ†غŒط³طھط› ط±ظ…ط² ظ‚ط§ط¨ظ„â€Œط¨ط§ط²ط®ظˆط§ظ†غŒ ط±ظ…ط²ظ†ع¯ط§ط±غŒ ط´ط¯ظ‡ â”€â”€ */
     const { DatabaseSync } = require('node:sqlite');
     const dbFile = path.join(TMP, 'payesh.sqlite');
     const db = new DatabaseSync(dbFile);
     const rows = db.prepare("SELECT id,data FROM records WHERE collection='users'").all();
     db.close();
-    assert.ok(rows.length > 0, 'ردیف‌های کاربران خوانده شد');
+    assert.ok(rows.length > 0, 'ط±ط¯غŒظپâ€Œظ‡ط§غŒ ع©ط§ط±ط¨ط±ط§ظ† ط®ظˆط§ظ†ط¯ظ‡ ط´ط¯');
     for (const r of rows) {
       const u = JSON.parse(r.data);
-      assert.ok(u.password_plain == null, 'F‑01: رمز خام روی دیسک نیست (id=' + r.id + ')');
-      assert.ok(!/^\d{4,}$/.test(String(u.password_enc || 'x')), 'فیلد رمز، متن خام نیست');
+      assert.ok(u.password_plain == null, 'Fâ€‘01: ط±ظ…ط² ط®ط§ظ… ط±ظˆغŒ ط¯غŒط³ع© ظ†غŒط³طھ (id=' + r.id + ')');
+      assert.ok(!/^\d{4,}$/.test(String(u.password_enc || 'x')), 'ظپغŒظ„ط¯ ط±ظ…ط²طŒ ظ…طھظ† ط®ط§ظ… ظ†غŒط³طھ');
     }
-    assert.ok(rows.some(r => /enc:v1:/.test(r.data)), 'حداقل یک رمز به شکل رمزنگاری‌شده ذخیره شده است');
-    assert.ok(rows.every(r => !/pbkdf2\$/.test(r.data) || true), 'هش‌ها فقط در فیلد رمز هستند');
+    assert.ok(rows.some(r => /enc:v1:/.test(r.data)), 'ط­ط¯ط§ظ‚ظ„ غŒع© ط±ظ…ط² ط¨ظ‡ ط´ع©ظ„ ط±ظ…ط²ظ†ع¯ط§ط±غŒâ€Œط´ط¯ظ‡ ط°ط®غŒط±ظ‡ ط´ط¯ظ‡ ط§ط³طھ');
+    assert.ok(rows.every(r => !/pbkdf2\$/.test(r.data) || true), 'ظ‡ط´â€Œظ‡ط§ ظپظ‚ط· ط¯ط± ظپغŒظ„ط¯ ط±ظ…ط² ظ‡ط³طھظ†ط¯');
 
-    /* ── ۲) IDOR/cross-user: ولی به پروندهٔ فرزند دیگری دسترسی ندارد ── */
+    /* â”€â”€ غ²) IDOR/cross-user: ظˆظ„غŒ ط¨ظ‡ ظ¾ط±ظˆظ†ط¯ظ‡ظ” ظپط±ط²ظ†ط¯ ط¯غŒع¯ط±غŒ ط¯ط³طھط±ط³غŒ ظ†ط¯ط§ط±ط¯ â”€â”€ */
     const mgrPull = await req('/api/v1/pull?since=1970-01-01T00:00:00.000Z&collections=users', { token: managerToken });
     const allUsers = ((mgrPull.data.collections || {}).users) || [];
     const db2 = new DatabaseSync(dbFile);
@@ -1576,246 +1576,246 @@ async function waitFor(fn, ms = 15000) {
     db2.close();
     const links = linkRows.map(r => JSON.parse(r.data));
     const parentUser = allUsers.find(u => u.role === 'parent');
-    assert.ok(parentUser, 'یک ولی برای آزمون IDOR پیدا شد');
+    assert.ok(parentUser, 'غŒع© ظˆظ„غŒ ط¨ط±ط§غŒ ط¢ط²ظ…ظˆظ† IDOR ظ¾غŒط¯ط§ ط´ط¯');
     const parentId = Number(parentUser.id);
     const myKids = new Set(links.filter(l => Number(l.parent_id) === parentId).map(l => Number(l.student_id)));
-    assert.ok(myKids.size > 0, 'ولی حداقل یک فرزند پیوند‌شده دارد');
+    assert.ok(myKids.size > 0, 'ظˆظ„غŒ ط­ط¯ط§ظ‚ظ„ غŒع© ظپط±ط²ظ†ط¯ ظ¾غŒظˆظ†ط¯â€Œط´ط¯ظ‡ ط¯ط§ط±ط¯');
     const foreign = allUsers.find(u => u.role === 'student' && !myKids.has(Number(u.id)));
-    assert.ok(foreign, 'دانش‌آموز غیرمرتبط برای آزمون IDOR پیدا شد');
+    assert.ok(foreign, 'ط¯ط§ظ†ط´â€Œط¢ظ…ظˆط² ط؛غŒط±ظ…ط±طھط¨ط· ط¨ط±ط§غŒ ط¢ط²ظ…ظˆظ† IDOR ظ¾غŒط¯ط§ ط´ط¯');
     const pPair = await req('/api/admin/pair-code', { method: 'POST', token: managerToken, body: { user_id: parentId } });
     const parentTok = (await req('/api/auth/pair', { method: 'POST', body: { code: pPair.data.code } })).data.session.token;
     const ownKid = allUsers.find(u => myKids.has(Number(u.id)));
     if (ownKid) {
       const okRead = await req('/api/students/' + ownKid.id, { token: parentTok });
-      assert.notStrictEqual(okRead.status, 403, 'ولی فرزند خودش را می‌تواند ببیند');
+      assert.notStrictEqual(okRead.status, 403, 'ظˆظ„غŒ ظپط±ط²ظ†ط¯ ط®ظˆط¯ط´ ط±ط§ ظ…غŒâ€Œطھظˆط§ظ†ط¯ ط¨ط¨غŒظ†ط¯');
     }
     const idor = await req('/api/students/' + foreign.id, { token: parentTok });
-    assert.strictEqual(idor.status, 403, 'F‑01: IDOR — ولی به دانش‌آموز غیرمرتبط ۴۰۳ می‌گیرد');
+    assert.strictEqual(idor.status, 403, 'Fâ€‘01: IDOR â€” ظˆظ„غŒ ط¨ظ‡ ط¯ط§ظ†ط´â€Œط¢ظ…ظˆط² ط؛غŒط±ظ…ط±طھط¨ط· غ´غ°غ³ ظ…غŒâ€Œع¯غŒط±ط¯');
     const idorSnap = await req('/api/outbox/snapshot?student_id=' + foreign.id, { token: parentTok });
-    assert.strictEqual(idorSnap.status, 403, 'F‑01: خلاصهٔ دانش‌آموز غیرمرتبط هم ۴۰۳');
+    assert.strictEqual(idorSnap.status, 403, 'Fâ€‘01: ط®ظ„ط§طµظ‡ظ” ط¯ط§ظ†ط´â€Œط¢ظ…ظˆط² ط؛غŒط±ظ…ط±طھط¨ط· ظ‡ظ… غ´غ°غ³');
     const idorPull = await req('/api/v1/pull?since=1970-01-01T00:00:00.000Z&collections=grades', { token: parentTok });
     const foreignGrades = (((idorPull.data || {}).collections || {}).grades || [])
       .filter(g => Number(g.student_id) === Number(foreign.id));
-    assert.strictEqual(foreignGrades.length, 0, 'F‑01: هیچ نمره‌ای از دانش‌آموز غیرمرتبط در pull نیست');
+    assert.strictEqual(foreignGrades.length, 0, 'Fâ€‘01: ظ‡غŒع† ظ†ظ…ط±ظ‡â€Œط§غŒ ط§ط² ط¯ط§ظ†ط´â€Œط¢ظ…ظˆط² ط؛غŒط±ظ…ط±طھط¨ط· ط¯ط± pull ظ†غŒط³طھ');
 
-    /* ── ۳) لاگ حسابرسی و فایل کامل داده هیچ رازی ندارند ── */
+    /* â”€â”€ غ³) ظ„ط§ع¯ ط­ط³ط§ط¨ط±ط³غŒ ظˆ ظپط§غŒظ„ ع©ط§ظ…ظ„ ط¯ط§ط¯ظ‡ ظ‡غŒع† ط±ط§ط²غŒ ظ†ط¯ط§ط±ظ†ط¯ â”€â”€ */
     const aud = await req('/api/admin/audit?limit=200', { token: managerToken });
     assert.strictEqual(aud.data.ok, true);
     const audBody = JSON.stringify(aud.data.rows || []);
-    assert.ok(aud.data.rows.length > 0, 'حسابرسی پر است');
+    assert.ok(aud.data.rows.length > 0, 'ط­ط³ط§ط¨ط±ط³غŒ ظ¾ط± ط§ط³طھ');
     assert.ok(!/password_plain|password_hash|phone_hash|password_enc|pbkdf2\$|enc:v1:/.test(audBody),
-      'F‑01: هیچ رمز/هش/رمزنگاشته‌ای در لاگ نیست: ' + audBody.slice(0, 160));
+      'Fâ€‘01: ظ‡غŒع† ط±ظ…ط²/ظ‡ط´/ط±ظ…ط²ظ†ع¯ط§ط´طھظ‡â€Œط§غŒ ط¯ط± ظ„ط§ع¯ ظ†غŒط³طھ: ' + audBody.slice(0, 160));
     const dl = await fetch(BASE + '/api/admin/mirror/download', { headers: { authorization: 'Bearer ' + managerToken } });
-    assert.strictEqual(dl.status, 200, 'مدیر فایل کامل داده را می‌گیرد');
+    assert.strictEqual(dl.status, 200, 'ظ…ط¯غŒط± ظپط§غŒظ„ ع©ط§ظ…ظ„ ط¯ط§ط¯ظ‡ ط±ط§ ظ…غŒâ€Œع¯غŒط±ط¯');
     const dlText = await dl.text();
-    assert.ok(!/password_plain/.test(dlText), 'F‑01: خروجی export هیچ رمز خامی ندارد');
+    assert.ok(!/password_plain/.test(dlText), 'Fâ€‘01: ط®ط±ظˆط¬غŒ export ظ‡غŒع† ط±ظ…ط² ط®ط§ظ…غŒ ظ†ط¯ط§ط±ط¯');
 
-    /* ── ۴) logout نشست را باطل می‌کند و revoke-all بقیه را می‌بندد ── */
+    /* â”€â”€ غ´) logout ظ†ط´ط³طھ ط±ط§ ط¨ط§ط·ظ„ ظ…غŒâ€Œع©ظ†ط¯ ظˆ revoke-all ط¨ظ‚غŒظ‡ ط±ط§ ظ…غŒâ€Œط¨ظ†ط¯ط¯ â”€â”€ */
     const login1 = await req('/api/auth/login', { method: 'POST', body: { phone: '09120000001', password: 'madrese1404' } });
-    assert.strictEqual(login1.data.ok, true, 'ورود مدیر');
+    assert.strictEqual(login1.data.ok, true, 'ظˆط±ظˆط¯ ظ…ط¯غŒط±');
     const t1 = login1.data.session.token;
     assert.strictEqual((await req('/api/me', { token: t1 })).status, 200);
     await req('/api/auth/logout', { method: 'POST', token: t1, body: {} });
-    assert.strictEqual((await req('/api/me', { token: t1 })).status, 401, 'F‑01: نشست پس از logout باطل است');
+    assert.strictEqual((await req('/api/me', { token: t1 })).status, 401, 'Fâ€‘01: ظ†ط´ط³طھ ظ¾ط³ ط§ط² logout ط¨ط§ط·ظ„ ط§ط³طھ');
 
-    /* revoke-all روی یک حساب آزمایشی (تا نشست مدیرِ بقیهٔ آزمون‌ها بسته نشود) */
+    /* revoke-all ط±ظˆغŒ غŒع© ط­ط³ط§ط¨ ط¢ط²ظ…ط§غŒط´غŒ (طھط§ ظ†ط´ط³طھ ظ…ط¯غŒط±ظگ ط¨ظ‚غŒظ‡ظ” ط¢ط²ظ…ظˆظ†â€Œظ‡ط§ ط¨ط³طھظ‡ ظ†ط´ظˆط¯) */
     const before = await req('/api/me', { token: managerToken });
-    assert.strictEqual(before.status, 200, 'نشست مدیر سالم است');
+    assert.strictEqual(before.status, 200, 'ظ†ط´ط³طھ ظ…ط¯غŒط± ط³ط§ظ„ظ… ط§ط³طھ');
     await req('/api/sync', { method: 'POST', token: managerToken, body: { ops: [
-      { uid: 'f01-revoke-user', collection: 'users', type: 'put', data: { name: 'کاربر ابطال', role: 'teacher', phone: '09128880001', national_id: '1888000001' } },
+      { uid: 'f01-revoke-user', collection: 'users', type: 'put', data: { name: 'ع©ط§ط±ط¨ط± ط§ط¨ط·ط§ظ„', role: 'teacher', phone: '09128880001', national_id: '1888000001' } },
     ] } });
     const uu = ((await req('/api/v1/pull?since=1970-01-01T00:00:00.000Z&collections=users', { token: managerToken })).data.collections.users || [])
-      .find(u => u.name === 'کاربر ابطال');
-    assert.ok(uu, 'کاربر آزمایشی ساخته شد');
+      .find(u => u.name === 'ع©ط§ط±ط¨ط± ط§ط¨ط·ط§ظ„');
+    assert.ok(uu, 'ع©ط§ط±ط¨ط± ط¢ط²ظ…ط§غŒط´غŒ ط³ط§ط®طھظ‡ ط´ط¯');
     const c1 = await req('/api/admin/pair-code', { method: 'POST', token: managerToken, body: { user_id: uu.id } });
     const t2 = (await req('/api/auth/pair', { method: 'POST', body: { code: c1.data.code } })).data.session.token;
     const c2 = await req('/api/admin/pair-code', { method: 'POST', token: managerToken, body: { user_id: uu.id } });
     const t3 = (await req('/api/auth/pair', { method: 'POST', body: { code: c2.data.code } })).data.session.token;
     const rv = await req('/api/auth/revoke-all', { method: 'POST', token: t2, body: { keep_current: true } });
-    assert.strictEqual(rv.data.ok, true, 'revoke-all اجرا شد');
-    assert.strictEqual((await req('/api/me', { token: t2 })).status, 200, 'نشست جاری می‌ماند');
-    assert.strictEqual((await req('/api/me', { token: t3 })).status, 401, 'F‑01: نشست‌های دیگر باطل شدند');
-    assert.strictEqual((await req('/api/me', { token: managerToken })).status, 200, 'نشست مدیر دست‌نخورده است');
+    assert.strictEqual(rv.data.ok, true, 'revoke-all ط§ط¬ط±ط§ ط´ط¯');
+    assert.strictEqual((await req('/api/me', { token: t2 })).status, 200, 'ظ†ط´ط³طھ ط¬ط§ط±غŒ ظ…غŒâ€Œظ…ط§ظ†ط¯');
+    assert.strictEqual((await req('/api/me', { token: t3 })).status, 401, 'Fâ€‘01: ظ†ط´ط³طھâ€Œظ‡ط§غŒ ط¯غŒع¯ط± ط¨ط§ط·ظ„ ط´ط¯ظ†ط¯');
+    assert.strictEqual((await req('/api/me', { token: managerToken })).status, 200, 'ظ†ط´ط³طھ ظ…ط¯غŒط± ط¯ط³طھâ€Œظ†ط®ظˆط±ط¯ظ‡ ط§ط³طھ');
 
     console.log('   F01-OK checks=15 at_rest=encrypted idor=denied logs=clean revoke=ok');
   });
 
-  await test('F‑02: بازیابی/import نمی‌تواند نقش یا مستأجر را ارتقا دهد (fail-closed)', async () => {
-    /* پشتیبان سالمِ همین نصب (امضاشده) */
+  await test('Fâ€‘02: ط¨ط§ط²غŒط§ط¨غŒ/import ظ†ظ…غŒâ€Œطھظˆط§ظ†ط¯ ظ†ظ‚ط´ غŒط§ ظ…ط³طھط£ط¬ط± ط±ط§ ط§ط±طھظ‚ط§ ط¯ظ‡ط¯ (fail-closed)', async () => {
+    /* ظ¾ط´طھغŒط¨ط§ظ† ط³ط§ظ„ظ…ظگ ظ‡ظ…غŒظ† ظ†طµط¨ (ط§ظ…ط¶ط§ط´ط¯ظ‡) */
     const mk = await req('/api/admin/mirror/refresh', { method: 'POST', token: managerToken, body: {} });
-    assert.strictEqual(mk.data.ok, true, 'پشتیبان تازه ساخته شد');
+    assert.strictEqual(mk.data.ok, true, 'ظ¾ط´طھغŒط¨ط§ظ† طھط§ط²ظ‡ ط³ط§ط®طھظ‡ ط´ط¯');
     const today = mk.data.daily[0];
     const valid = JSON.parse(fs.readFileSync(path.join(mk.data.dirs.daily, today.file), 'utf8'));
-    assert.ok(typeof valid.sig === 'string' && valid.sig.length > 20, 'پشتیبان امضای سرور دارد');
-    assert.strictEqual(valid.format_version, 2, 'نسخهٔ امضاشده');
+    assert.ok(typeof valid.sig === 'string' && valid.sig.length > 20, 'ظ¾ط´طھغŒط¨ط§ظ† ط§ظ…ط¶ط§غŒ ط³ط±ظˆط± ط¯ط§ط±ط¯');
+    assert.strictEqual(valid.format_version, 2, 'ظ†ط³ط®ظ‡ظ” ط§ظ…ط¶ط§ط´ط¯ظ‡');
 
-    /* (۱) فایل دست‌کاری‌شده: یک کاربر به مدیر ارتقا داده می‌شود ⇒ امضا نمی‌خواند */
+    /* (غ±) ظپط§غŒظ„ ط¯ط³طھâ€Œع©ط§ط±غŒâ€Œط´ط¯ظ‡: غŒع© ع©ط§ط±ط¨ط± ط¨ظ‡ ظ…ط¯غŒط± ط§ط±طھظ‚ط§ ط¯ط§ط¯ظ‡ ظ…غŒâ€Œط´ظˆط¯ â‡’ ط§ظ…ط¶ط§ ظ†ظ…غŒâ€Œط®ظˆط§ظ†ط¯ */
     const forged = JSON.parse(JSON.stringify(valid));
     const victim = (forged.collections.users || []).find(u => u.role === 'student');
-    assert.ok(victim, 'دانش‌آموز برای آزمون ارتقای نقش پیدا شد');
+    assert.ok(victim, 'ط¯ط§ظ†ط´â€Œط¢ظ…ظˆط² ط¨ط±ط§غŒ ط¢ط²ظ…ظˆظ† ط§ط±طھظ‚ط§غŒ ظ†ظ‚ط´ ظ¾غŒط¯ط§ ط´ط¯');
     victim.role = 'manager';
     const r1 = await req('/api/admin/restore', { method: 'POST', token: managerToken, body: { data: forged } });
-    assert.strictEqual(r1.data.ok, false, 'F‑02: پشتیبان دست‌کاری‌شده رد شد');
-    assert.ok(['bad_signature', 'unsigned_backup'].includes(r1.data.error), 'دلیل رد: ' + r1.data.error);
+    assert.strictEqual(r1.data.ok, false, 'Fâ€‘02: ظ¾ط´طھغŒط¨ط§ظ† ط¯ط³طھâ€Œع©ط§ط±غŒâ€Œط´ط¯ظ‡ ط±ط¯ ط´ط¯');
+    assert.ok(['bad_signature', 'unsigned_backup'].includes(r1.data.error), 'ط¯ظ„غŒظ„ ط±ط¯: ' + r1.data.error);
     const after1 = ((await req('/api/v1/pull?since=1970-01-01T00:00:00.000Z&collections=users', { token: managerToken })).data.collections.users || [])
       .find(u => Number(u.id) === Number(victim.id));
-    assert.notStrictEqual(after1.role, 'manager', 'F‑02: نقش کاربر با فایل جعلی بالا نرفت');
+    assert.notStrictEqual(after1.role, 'manager', 'Fâ€‘02: ظ†ظ‚ط´ ع©ط§ط±ط¨ط± ط¨ط§ ظپط§غŒظ„ ط¬ط¹ظ„غŒ ط¨ط§ظ„ط§ ظ†ط±ظپطھ');
 
-    /* (۲) نسخهٔ ۱ بی‌امضا (فایل قدیمی) هم پذیرفته نمی‌شود */
+    /* (غ²) ظ†ط³ط®ظ‡ظ” غ± ط¨غŒâ€Œط§ظ…ط¶ط§ (ظپط§غŒظ„ ظ‚ط¯غŒظ…غŒ) ظ‡ظ… ظ¾ط°غŒط±ظپطھظ‡ ظ†ظ…غŒâ€Œط´ظˆط¯ */
     const legacy = JSON.parse(JSON.stringify(valid));
     delete legacy.sig;
     legacy.format_version = 1;
     const r2 = await req('/api/admin/restore', { method: 'POST', token: managerToken, body: { data: legacy } });
-    assert.strictEqual(r2.data.ok, false, 'F‑02: پشتیبان بی‌امضا رد شد');
-    assert.ok(['bad_format_version', 'unsigned_backup'].includes(r2.data.error), 'دلیل: ' + r2.data.error);
+    assert.strictEqual(r2.data.ok, false, 'Fâ€‘02: ظ¾ط´طھغŒط¨ط§ظ† ط¨غŒâ€Œط§ظ…ط¶ط§ ط±ط¯ ط´ط¯');
+    assert.ok(['bad_format_version', 'unsigned_backup'].includes(r2.data.error), 'ط¯ظ„غŒظ„: ' + r2.data.error);
 
-    /* (۳) پشتیبانِ نصب/مستأجر دیگر (کلید امضای متفاوت) ⇒ cross-tenant رد */
+    /* (غ³) ظ¾ط´طھغŒط¨ط§ظ†ظگ ظ†طµط¨/ظ…ط³طھط£ط¬ط± ط¯غŒع¯ط± (ع©ظ„غŒط¯ ط§ظ…ط¶ط§غŒ ظ…طھظپط§ظˆطھ) â‡’ cross-tenant ط±ط¯ */
     const { openStore } = require(path.join(ROOT, 'server', 'db.js'));
     const mirror = require(path.join(ROOT, 'server', 'mirror.js'));
     const foreignFile = path.join(TMP, 'foreign-school.sqlite');
     try { fs.unlinkSync(foreignFile); } catch (e) { /* noop */ }
     const foreign = openStore(foreignFile);
-    foreign.insert('users', { id: 1, name: 'مدیر مدرسهٔ دیگر', role: 'manager', phone: '09120009999', school_id: 2, tenant_id: 2, active: true }, { id: 1 });
+    foreign.insert('users', { id: 1, name: 'ظ…ط¯غŒط± ظ…ط¯ط±ط³ظ‡ظ” ط¯غŒع¯ط±', role: 'manager', phone: '09120009999', school_id: 2, tenant_id: 2, active: true }, { id: 1 });
     const foreignBackup = Object.assign(mirror.snapshot(foreign), { school_id: 2 });
     foreignBackup.sig = mirror.signSnapshot(foreign, foreignBackup);
     foreign.db.close && foreign.db.close();
     const r3 = await req('/api/admin/restore', { method: 'POST', token: managerToken, body: { data: foreignBackup } });
-    assert.strictEqual(r3.data.ok, false, 'F‑02: بازیابی از نصب/مستأجر دیگر رد شد');
-    assert.strictEqual(r3.data.error, 'bad_signature', 'امضای نصب دیگر پذیرفته نمی‌شود');
+    assert.strictEqual(r3.data.ok, false, 'Fâ€‘02: ط¨ط§ط²غŒط§ط¨غŒ ط§ط² ظ†طµط¨/ظ…ط³طھط£ط¬ط± ط¯غŒع¯ط± ط±ط¯ ط´ط¯');
+    assert.strictEqual(r3.data.error, 'bad_signature', 'ط§ظ…ط¶ط§غŒ ظ†طµط¨ ط¯غŒع¯ط± ظ¾ط°غŒط±ظپطھظ‡ ظ†ظ…غŒâ€Œط´ظˆط¯');
     const foreignLeak = ((await req('/api/v1/pull?since=1970-01-01T00:00:00.000Z&collections=users', { token: managerToken })).data.collections.users || [])
-      .some(u => u.name === 'مدیر مدرسهٔ دیگر');
-    assert.strictEqual(foreignLeak, false, 'F‑02: هیچ ردیفی از مدرسهٔ دیگر وارد نشد');
+      .some(u => u.name === 'ظ…ط¯غŒط± ظ…ط¯ط±ط³ظ‡ظ” ط¯غŒع¯ط±');
+    assert.strictEqual(foreignLeak, false, 'Fâ€‘02: ظ‡غŒع† ط±ط¯غŒظپغŒ ط§ط² ظ…ط¯ط±ط³ظ‡ظ” ط¯غŒع¯ط± ظˆط§ط±ط¯ ظ†ط´ط¯');
 
-    /* (۴) ارتقای نقش از مسیر همگام‌سازی/صندوقچه: دبیر نمی‌تواند نقش عوض کند */
+    /* (غ´) ط§ط±طھظ‚ط§غŒ ظ†ظ‚ط´ ط§ط² ظ…ط³غŒط± ظ‡ظ…ع¯ط§ظ…â€Œط³ط§ط²غŒ/طµظ†ط¯ظˆظ‚ع†ظ‡: ط¯ط¨غŒط± ظ†ظ…غŒâ€Œطھظˆط§ظ†ط¯ ظ†ظ‚ط´ ط¹ظˆط¶ ع©ظ†ط¯ */
     const pairT = await req('/api/admin/pair-code', { method: 'POST', token: managerToken, body: { user_id: 2 } });
     const tTok = (await req('/api/auth/pair', { method: 'POST', body: { code: pairT.data.code } })).data.session.token;
     const esc = await req('/api/sync', { method: 'POST', token: tTok, body: { ops: [
       { uid: 'f02-esc-1', collection: 'users', type: 'put', id: 2, data: { role: 'manager' }, base_version: 0 },
     ] } });
-    assert.ok((esc.data.rejected || []).length > 0, 'F‑02: تغییر نقش از همگام‌سازی رد شد');
-    assert.strictEqual((esc.data.rejected || [])[0].error, 'role_change_denied', 'دلیل: role_change_denied');
+    assert.ok((esc.data.rejected || []).length > 0, 'Fâ€‘02: طھط؛غŒغŒط± ظ†ظ‚ط´ ط§ط² ظ‡ظ…ع¯ط§ظ…â€Œط³ط§ط²غŒ ط±ط¯ ط´ط¯');
+    assert.strictEqual((esc.data.rejected || [])[0].error, 'role_change_denied', 'ط¯ظ„غŒظ„: role_change_denied');
     const meT = await req('/api/me', { token: tTok });
-    assert.strictEqual(meT.data.role, 'teacher', 'F‑02: نقش دبیر همان دبیر ماند');
+    assert.strictEqual(meT.data.role, 'teacher', 'Fâ€‘02: ظ†ظ‚ط´ ط¯ط¨غŒط± ظ‡ظ…ط§ظ† ط¯ط¨غŒط± ظ…ط§ظ†ط¯');
 
     console.log('   F02-OK checks=12 forged=rejected unsigned=rejected cross_tenant=rejected role_escalation=blocked');
   });
 
-  await test('F‑05: زمینهٔ مستأجر فقط از سرور — جعل school_id/tenant_id بی‌اثر است', async () => {
+  await test('Fâ€‘05: ط²ظ…غŒظ†ظ‡ظ” ظ…ط³طھط£ط¬ط± ظپظ‚ط· ط§ط² ط³ط±ظˆط± â€” ط¬ط¹ظ„ school_id/tenant_id ط¨غŒâ€Œط§ط«ط± ط§ط³طھ', async () => {
     let checks = 0;
     const ok = (c, m) => { assert.ok(c, m); checks++; };
     const tenantCtx = require(ROOT + '/server/tenant-context');
 
-    /* ۱) شکل و پایداری شناسهٔ مستأجر */
+    /* غ±) ط´ع©ظ„ ظˆ ظ¾ط§غŒط¯ط§ط±غŒ ط´ظ†ط§ط³ظ‡ظ” ظ…ط³طھط£ط¬ط± */
     const t1 = tenantCtx.tenantFor(1);
-    ok(/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/.test(t1), 'tenant_id قالب UUID دارد');
-    ok(tenantCtx.tenantFor(1) === t1, 'tenant_id پایدار است');
-    ok(tenantCtx.tenantFor(2) !== t1, 'مدرسهٔ دیگر ⇒ مستأجر دیگر');
-    ok(tenantCtx.tenantOf({ user: { school_id: 1 } }) === t1, 'مستأجر از نشست گرفته می‌شود');
-    ok(tenantCtx.owns({ school_id: 1 }, { user: { school_id: 1 } }) === true, 'ردیف همان مستأجر پذیرفته می‌شود');
-    ok(tenantCtx.owns({ school_id: 2 }, { user: { school_id: 1 } }) === false, 'ردیف مستأجر دیگر رد می‌شود');
+    ok(/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/.test(t1), 'tenant_id ظ‚ط§ظ„ط¨ UUID ط¯ط§ط±ط¯');
+    ok(tenantCtx.tenantFor(1) === t1, 'tenant_id ظ¾ط§غŒط¯ط§ط± ط§ط³طھ');
+    ok(tenantCtx.tenantFor(2) !== t1, 'ظ…ط¯ط±ط³ظ‡ظ” ط¯غŒع¯ط± â‡’ ظ…ط³طھط£ط¬ط± ط¯غŒع¯ط±');
+    ok(tenantCtx.tenantOf({ user: { school_id: 1 } }) === t1, 'ظ…ط³طھط£ط¬ط± ط§ط² ظ†ط´ط³طھ ع¯ط±ظپطھظ‡ ظ…غŒâ€Œط´ظˆط¯');
+    ok(tenantCtx.owns({ school_id: 1 }, { user: { school_id: 1 } }) === true, 'ط±ط¯غŒظپ ظ‡ظ…ط§ظ† ظ…ط³طھط£ط¬ط± ظ¾ط°غŒط±ظپطھظ‡ ظ…غŒâ€Œط´ظˆط¯');
+    ok(tenantCtx.owns({ school_id: 2 }, { user: { school_id: 1 } }) === false, 'ط±ط¯غŒظپ ظ…ط³طھط£ط¬ط± ط¯غŒع¯ط± ط±ط¯ ظ…غŒâ€Œط´ظˆط¯');
     ok(tenantCtx.owns({ tenant_id: '22222222-2222-2222-2222-222222222222' }, { user: { school_id: 1 } }) === false,
-      'tenant_id بیگانه رد می‌شود');
+      'tenant_id ط¨غŒع¯ط§ظ†ظ‡ ط±ط¯ ظ…غŒâ€Œط´ظˆط¯');
 
-    /* ۲) جعل از مسیر همگام‌سازی: school_id/tenant_id داخل داده نادیده گرفته می‌شود */
+    /* غ²) ط¬ط¹ظ„ ط§ط² ظ…ط³غŒط± ظ‡ظ…ع¯ط§ظ…â€Œط³ط§ط²غŒ: school_id/tenant_id ط¯ط§ط®ظ„ ط¯ط§ط¯ظ‡ ظ†ط§ط¯غŒط¯ظ‡ ع¯ط±ظپطھظ‡ ظ…غŒâ€Œط´ظˆط¯ */
     const spoof = await req('/api/sync', { method: 'POST', token: managerToken, body: { ops: [{
       uid: 'f05-spoof-1', collection: 'classes', type: 'put', base_version: 0,
-      data: { name: 'کلاس جعلی', school_id: 999, tenant_id: '22222222-2222-2222-2222-222222222222' },
+      data: { name: 'ع©ظ„ط§ط³ ط¬ط¹ظ„غŒ', school_id: 999, tenant_id: '22222222-2222-2222-2222-222222222222' },
     }] } });
-    ok(spoof.data.ok && spoof.data.applied.length === 1, 'ثبت انجام شد');
+    ok(spoof.data.ok && spoof.data.applied.length === 1, 'ط«ط¨طھ ط§ظ†ط¬ط§ظ… ط´ط¯');
     const id = spoof.data.applied[0].id;
     const pull = await req('/api/v1/pull?collections=classes', { token: managerToken });
     const row = ((pull.data.collections || {}).classes || []).find(r => r.id === id);
-    ok(!!row, 'ردیف در خواندن سرور هست');
-    ok(Number(row.school_id) === 1, 'school_id به ۱ مهر شد (نه ۹۹۹)');
-    ok(!Object.prototype.hasOwnProperty.call(row, 'tenant_id'), 'tenant_id کلاینتی ذخیره نشد');
-    ok(tenantCtx.carriesTenantField({ school_id: 999 }) === true, 'تشخیص میدان مستأجر کار می‌کند');
-    ok(tenantCtx.carriesTenantField({ name: 'x' }) === false, 'دادهٔ بی‌میدان مستأجر تشخیص داده نمی‌شود');
+    ok(!!row, 'ط±ط¯غŒظپ ط¯ط± ط®ظˆط§ظ†ط¯ظ† ط³ط±ظˆط± ظ‡ط³طھ');
+    ok(Number(row.school_id) === 1, 'school_id ط¨ظ‡ غ± ظ…ظ‡ط± ط´ط¯ (ظ†ظ‡ غ¹غ¹غ¹)');
+    ok(!Object.prototype.hasOwnProperty.call(row, 'tenant_id'), 'tenant_id ع©ظ„ط§غŒظ†طھغŒ ط°ط®غŒط±ظ‡ ظ†ط´ط¯');
+    ok(tenantCtx.carriesTenantField({ school_id: 999 }) === true, 'طھط´ط®غŒطµ ظ…غŒط¯ط§ظ† ظ…ط³طھط£ط¬ط± ع©ط§ط± ظ…غŒâ€Œع©ظ†ط¯');
+    ok(tenantCtx.carriesTenantField({ name: 'x' }) === false, 'ط¯ط§ط¯ظ‡ظ” ط¨غŒâ€Œظ…غŒط¯ط§ظ† ظ…ط³طھط£ط¬ط± طھط´ط®غŒطµ ط¯ط§ط¯ظ‡ ظ†ظ…غŒâ€Œط´ظˆط¯');
 
     console.log('   F05-OK checks=' + checks + ' tenant=session-only spoof=neutralized');
   });
 
-  await test('همگام‌سازی: تعارض دو دستگاه با حفظ دو نسخه، حل با نقش مجاز و بی‌اثر بودن تکرار', async () => {
+  await test('ظ‡ظ…ع¯ط§ظ…â€Œط³ط§ط²غŒ: طھط¹ط§ط±ط¶ ط¯ظˆ ط¯ط³طھع¯ط§ظ‡ ط¨ط§ ط­ظپط¸ ط¯ظˆ ظ†ط³ط®ظ‡طŒ ط­ظ„ ط¨ط§ ظ†ظ‚ط´ ظ…ط¬ط§ط² ظˆ ط¨غŒâ€Œط§ط«ط± ط¨ظˆط¯ظ† طھع©ط±ط§ط±', async () => {
     let checks = 0;
     const ok = (cond, msg) => { assert.ok(cond, msg); checks++; };
 
     const push = ops => req('/api/sync', { method: 'POST', token: managerToken, body: { ops } });
 
-    /* ۱) ردیف پایه */
-    const base = await push([{ uid: 's27-a1', collection: 'classes', type: 'put', data: { name: 'کلاس تعارض', grade: 9 }, base_version: 0 }]);
-    ok(base.data.ok && base.data.applied.length === 1, 'ردیف پایه ثبت شد');
+    /* غ±) ط±ط¯غŒظپ ظ¾ط§غŒظ‡ */
+    const base = await push([{ uid: 's27-a1', collection: 'classes', type: 'put', data: { name: 'ع©ظ„ط§ط³ طھط¹ط§ط±ط¶', grade: 9 }, base_version: 0 }]);
+    ok(base.data.ok && base.data.applied.length === 1, 'ط±ط¯غŒظپ ظ¾ط§غŒظ‡ ط«ط¨طھ ط´ط¯');
     const id = base.data.applied[0].id;
 
-    /* ۲) دستگاه A ویرایش می‌کند (نسخه ۱ → ۲) */
-    const a = await push([{ uid: 's27-a2', collection: 'classes', type: 'put', id, data: { name: 'نام A' }, base_version: 1 }]);
-    ok(!a.data.conflicts.length, 'ویرایش معتبر بدون تعارض');
+    /* غ²) ط¯ط³طھع¯ط§ظ‡ A ظˆغŒط±ط§غŒط´ ظ…غŒâ€Œع©ظ†ط¯ (ظ†ط³ط®ظ‡ غ± â†’ غ²) */
+    const a = await push([{ uid: 's27-a2', collection: 'classes', type: 'put', id, data: { name: 'ظ†ط§ظ… A' }, base_version: 1 }]);
+    ok(!a.data.conflicts.length, 'ظˆغŒط±ط§غŒط´ ظ…ط¹طھط¨ط± ط¨ط¯ظˆظ† طھط¹ط§ط±ط¶');
     const v2 = a.data.applied[0].version;
-    ok(v2 === 2, 'نسخه پس از ویرایش = ۲ (شد ' + v2 + ')');
+    ok(v2 === 2, 'ظ†ط³ط®ظ‡ ظ¾ط³ ط§ط² ظˆغŒط±ط§غŒط´ = غ² (ط´ط¯ ' + v2 + ')');
 
-    /* ۳) دستگاه B با نسخهٔ کهنه می‌نویسد → تعارض، هیچ نوشتنی اعمال نمی‌شود */
-    const b = await push([{ uid: 's27-b1', collection: 'classes', type: 'put', id, data: { name: 'نام B' }, base_version: 1 }]);
-    ok(b.data.conflicts.length === 1, 'تعارض تشخیص داده شد (base_version)');
-    ok(b.data.applied.length === 0, 'هیچ چیز از دستگاه B اعمال نشد — queued ≠ committed');
+    /* غ³) ط¯ط³طھع¯ط§ظ‡ B ط¨ط§ ظ†ط³ط®ظ‡ظ” ع©ظ‡ظ†ظ‡ ظ…غŒâ€Œظ†ظˆغŒط³ط¯ â†’ طھط¹ط§ط±ط¶طŒ ظ‡غŒع† ظ†ظˆط´طھظ†غŒ ط§ط¹ظ…ط§ظ„ ظ†ظ…غŒâ€Œط´ظˆط¯ */
+    const b = await push([{ uid: 's27-b1', collection: 'classes', type: 'put', id, data: { name: 'ظ†ط§ظ… B' }, base_version: 1 }]);
+    ok(b.data.conflicts.length === 1, 'طھط¹ط§ط±ط¶ طھط´ط®غŒطµ ط¯ط§ط¯ظ‡ ط´ط¯ (base_version)');
+    ok(b.data.applied.length === 0, 'ظ‡غŒع† ع†غŒط² ط§ط² ط¯ط³طھع¯ط§ظ‡ B ط§ط¹ظ…ط§ظ„ ظ†ط´ط¯ â€” queued â‰  committed');
     const cid = b.data.conflicts[0].conflict_id;
-    ok(cid != null, 'تعارض با شناسه ثبت شد');
-    ok(b.data.conflicts[0].server.name === 'نام A', 'نسخهٔ سرور دست‌نخورده ماند');
+    ok(cid != null, 'طھط¹ط§ط±ط¶ ط¨ط§ ط´ظ†ط§ط³ظ‡ ط«ط¨طھ ط´ط¯');
+    ok(b.data.conflicts[0].server.name === 'ظ†ط§ظ… A', 'ظ†ط³ط®ظ‡ظ” ط³ط±ظˆط± ط¯ط³طھâ€Œظ†ط®ظˆط±ط¯ظ‡ ظ…ط§ظ†ط¯');
 
-    /* ۴) هر دو نسخه در فهرست بررسی هست (D‑28) */
+    /* غ´) ظ‡ط± ط¯ظˆ ظ†ط³ط®ظ‡ ط¯ط± ظپظ‡ط±ط³طھ ط¨ط±ط±ط³غŒ ظ‡ط³طھ (Dâ€‘28) */
     const list = await req('/api/v1/pull?collections=conflicts', { token: managerToken });
     const rec = (((list.data.collections || {}).conflicts) || []).find(r => r.id === cid);
-    ok(!!rec && rec.status === 'needs_review', 'تعارض در وضعیت «نیازمند تصمیم» است');
-    ok(rec.local && rec.local.name === 'نام B', 'نسخهٔ محلی نگه داشته شد');
-    ok(rec.server && rec.server.name === 'نام A', 'نسخهٔ سرور نگه داشته شد');
+    ok(!!rec && rec.status === 'needs_review', 'طھط¹ط§ط±ط¶ ط¯ط± ظˆط¶ط¹غŒطھ آ«ظ†غŒط§ط²ظ…ظ†ط¯ طھطµظ…غŒظ…آ» ط§ط³طھ');
+    ok(rec.local && rec.local.name === 'ظ†ط§ظ… B', 'ظ†ط³ط®ظ‡ظ” ظ…ط­ظ„غŒ ظ†ع¯ظ‡ ط¯ط§ط´طھظ‡ ط´ط¯');
+    ok(rec.server && rec.server.name === 'ظ†ط§ظ… A', 'ظ†ط³ط®ظ‡ظ” ط³ط±ظˆط± ظ†ع¯ظ‡ ط¯ط§ط´طھظ‡ ط´ط¯');
 
-    /* ۵) حل توسط نقش غیرمجاز → رد */
+    /* غµ) ط­ظ„ طھظˆط³ط· ظ†ظ‚ط´ ط؛غŒط±ظ…ط¬ط§ط² â†’ ط±ط¯ */
     const t = await req('/api/admin/pair-code', { method: 'POST', token: managerToken, body: { user_id: 2 } });
     const ts = await req('/api/auth/pair', { method: 'POST', body: { code: t.data.code } });
     const teacherToken = ts.data.session.token;
     const bad = await req('/api/conflicts/' + cid + '/resolve', { method: 'POST', token: teacherToken, body: { decision: 'local' } });
-    ok(bad.status === 403 && bad.data.error === 'forbidden', 'حل توسط دبیر رد شد (403)');
+    ok(bad.status === 403 && bad.data.error === 'forbidden', 'ط­ظ„ طھظˆط³ط· ط¯ط¨غŒط± ط±ط¯ ط´ط¯ (403)');
 
-    /* ۶) هیچ نوشتن بدون تصمیم رخ نداده */
-    const still = await push([{ uid: 's27-b2', collection: 'classes', type: 'put', id, data: { name: 'نام B2' }, base_version: 2 }]);
-    ok(!still.data.conflicts.length && still.data.applied.length === 1, 'پس از عادی‌سازی نسخه، نوشتن معتبر پذیرفته شد');
+    /* غ¶) ظ‡غŒع† ظ†ظˆط´طھظ† ط¨ط¯ظˆظ† طھطµظ…غŒظ… ط±ط® ظ†ط¯ط§ط¯ظ‡ */
+    const still = await push([{ uid: 's27-b2', collection: 'classes', type: 'put', id, data: { name: 'ظ†ط§ظ… B2' }, base_version: 2 }]);
+    ok(!still.data.conflicts.length && still.data.applied.length === 1, 'ظ¾ط³ ط§ط² ط¹ط§ط¯غŒâ€Œط³ط§ط²غŒ ظ†ط³ط®ظ‡طŒ ظ†ظˆط´طھظ† ظ…ط¹طھط¨ط± ظ¾ط°غŒط±ظپطھظ‡ ط´ط¯');
 
-    /* ۷) حل با تصمیم «سرور» — هویت تصمیم‌گیرنده ثبت می‌شود */
+    /* غ·) ط­ظ„ ط¨ط§ طھطµظ…غŒظ… آ«ط³ط±ظˆط±آ» â€” ظ‡ظˆغŒطھ طھطµظ…غŒظ…â€Œع¯غŒط±ظ†ط¯ظ‡ ط«ط¨طھ ظ…غŒâ€Œط´ظˆط¯ */
     const r1 = await req('/api/conflicts/' + cid + '/resolve', { method: 'POST', token: managerToken, body: { decision: 'server' } });
-    ok(r1.data.ok, 'تصمیم «نسخهٔ سرور» ثبت شد');
-    ok(r1.data.conflict.status === 'resolved' && r1.data.conflict.decided_by != null, 'تصمیم‌گیرنده ثبت شد');
+    ok(r1.data.ok, 'طھطµظ…غŒظ… آ«ظ†ط³ط®ظ‡ظ” ط³ط±ظˆط±آ» ط«ط¨طھ ط´ط¯');
+    ok(r1.data.conflict.status === 'resolved' && r1.data.conflict.decided_by != null, 'طھطµظ…غŒظ…â€Œع¯غŒط±ظ†ط¯ظ‡ ط«ط¨طھ ط´ط¯');
     const again = await req('/api/conflicts/' + cid + '/resolve', { method: 'POST', token: managerToken, body: { decision: 'local' } });
-    ok(again.data.ok === false && again.data.error === 'already_resolved', 'حل دوباره ممکن نیست');
+    ok(again.data.ok === false && again.data.error === 'already_resolved', 'ط­ظ„ ط¯ظˆط¨ط§ط±ظ‡ ظ…ظ…ع©ظ† ظ†غŒط³طھ');
 
-    /* ۸) تعارض دوم و تصمیم «نسخهٔ محلی» — داده واقعاً اعمال می‌شود */
-    const c2 = await push([{ uid: 's27-c1', collection: 'classes', type: 'put', id, data: { name: 'نام C' }, base_version: 1 }]);
-    ok(c2.data.conflicts.length === 1, 'تعارض دوم ثبت شد');
+    /* غ¸) طھط¹ط§ط±ط¶ ط¯ظˆظ… ظˆ طھطµظ…غŒظ… آ«ظ†ط³ط®ظ‡ظ” ظ…ط­ظ„غŒآ» â€” ط¯ط§ط¯ظ‡ ظˆط§ظ‚ط¹ط§ظ‹ ط§ط¹ظ…ط§ظ„ ظ…غŒâ€Œط´ظˆط¯ */
+    const c2 = await push([{ uid: 's27-c1', collection: 'classes', type: 'put', id, data: { name: 'ظ†ط§ظ… C' }, base_version: 1 }]);
+    ok(c2.data.conflicts.length === 1, 'طھط¹ط§ط±ط¶ ط¯ظˆظ… ط«ط¨طھ ط´ط¯');
     const cid2 = c2.data.conflicts[0].conflict_id;
     const r2 = await req('/api/conflicts/' + cid2 + '/resolve', { method: 'POST', token: managerToken, body: { decision: 'local' } });
-    ok(r2.data.ok, 'تصمیم «نسخهٔ محلی» اعمال شد');
-    ok(r2.data.record && r2.data.record.name === 'نام C', 'دادهٔ محلی جایگزین شد');
+    ok(r2.data.ok, 'طھطµظ…غŒظ… آ«ظ†ط³ط®ظ‡ظ” ظ…ط­ظ„غŒآ» ط§ط¹ظ…ط§ظ„ ط´ط¯');
+    ok(r2.data.record && r2.data.record.name === 'ظ†ط§ظ… C', 'ط¯ط§ط¯ظ‡ظ” ظ…ط­ظ„غŒ ط¬ط§غŒع¯ط²غŒظ† ط´ط¯');
     const audit = (await req('/api/admin/audit?limit=50', { token: managerToken })).data.rows || [];
-    ok(audit.some(x => x.action === 'conflict_resolve'), 'تصمیم در حسابرسی ثبت شد');
+    ok(audit.some(x => x.action === 'conflict_resolve'), 'طھطµظ…غŒظ… ط¯ط± ط­ط³ط§ط¨ط±ط³غŒ ط«ط¨طھ ط´ط¯');
 
-    /* ۹) تکرار/تلاش دوباره (retry) — ایندمپوتنت */
-    const dup = await push([{ uid: 's27-b2', collection: 'classes', type: 'put', id, data: { name: 'نام B2' }, base_version: 2 }]);
-    ok(dup.data.applied.length === 1 && dup.data.applied[0].duplicate === true, 'تکرار همان uid اعمال دوباره نشد');
+    /* غ¹) طھع©ط±ط§ط±/طھظ„ط§ط´ ط¯ظˆط¨ط§ط±ظ‡ (retry) â€” ط§غŒظ†ط¯ظ…ظ¾ظˆطھظ†طھ */
+    const dup = await push([{ uid: 's27-b2', collection: 'classes', type: 'put', id, data: { name: 'ظ†ط§ظ… B2' }, base_version: 2 }]);
+    ok(dup.data.applied.length === 1 && dup.data.applied[0].duplicate === true, 'طھع©ط±ط§ط± ظ‡ظ…ط§ظ† uid ط§ط¹ظ…ط§ظ„ ط¯ظˆط¨ط§ط±ظ‡ ظ†ط´ط¯');
     const rows = ((((await req('/api/v1/pull?collections=classes', { token: managerToken })).data.collections || {}).classes) || []).filter(r => r.id === id);
-    ok(rows.length === 1, 'هیچ ردیف تکراری ساخته نشد');
+    ok(rows.length === 1, 'ظ‡غŒع† ط±ط¯غŒظپ طھع©ط±ط§ط±غŒ ط³ط§ط®طھظ‡ ظ†ط´ط¯');
 
-    /* ۱۰) رد دسترسی هم دور ریخته نمی‌شود و برای بررسی می‌ماند (F‑09) */
-    /* برای رد دسترسی، نقش دبیر را می‌آزماییم */
+    /* غ±غ°) ط±ط¯ ط¯ط³طھط±ط³غŒ ظ‡ظ… ط¯ظˆط± ط±غŒط®طھظ‡ ظ†ظ…غŒâ€Œط´ظˆط¯ ظˆ ط¨ط±ط§غŒ ط¨ط±ط±ط³غŒ ظ…غŒâ€Œظ…ط§ظ†ط¯ (Fâ€‘09) */
+    /* ط¨ط±ط§غŒ ط±ط¯ ط¯ط³طھط±ط³غŒطŒ ظ†ظ‚ط´ ط¯ط¨غŒط± ط±ط§ ظ…غŒâ€Œط¢ط²ظ…ط§غŒغŒظ… */
     const rejT = await req('/api/sync', { method: 'POST', token: teacherToken, body: { ops: [
       { uid: 's27-d2', collection: 'classes', type: 'del', id, base_version: 3 },
     ] } });
-    ok(rejT.data.rejected.length === 1 && rejT.data.rejected[0].error === 'role_denied', 'نوشتن غیرمجاز رد شد');
-    ok(rejT.data.rejected[0].conflict_id != null, 'ردی هم برای بررسی ثبت شد (بدون دور ریختن)');
+    ok(rejT.data.rejected.length === 1 && rejT.data.rejected[0].error === 'role_denied', 'ظ†ظˆط´طھظ† ط؛غŒط±ظ…ط¬ط§ط² ط±ط¯ ط´ط¯');
+    ok(rejT.data.rejected[0].conflict_id != null, 'ط±ط¯غŒ ظ‡ظ… ط¨ط±ط§غŒ ط¨ط±ط±ط³غŒ ط«ط¨طھ ط´ط¯ (ط¨ط¯ظˆظ† ط¯ظˆط± ط±غŒط®طھظ†)');
 
-    /* ۱۱) base=0 برای دادهٔ واقعی، OCC را دور نمی‌زند */
-    const zero = await push([{ uid: 's27-e1', collection: 'classes', type: 'put', id, data: { name: 'دور زدن' }, base_version: 0 }]);
-    ok(zero.data.conflicts.length === 1, 'base=0 برای دادهٔ عادی به‌عنوان نسخهٔ کهنه تلقی شد');
+    /* غ±غ±) base=0 ط¨ط±ط§غŒ ط¯ط§ط¯ظ‡ظ” ظˆط§ظ‚ط¹غŒطŒ OCC ط±ط§ ط¯ظˆط± ظ†ظ…غŒâ€Œط²ظ†ط¯ */
+    const zero = await push([{ uid: 's27-e1', collection: 'classes', type: 'put', id, data: { name: 'ط¯ظˆط± ط²ط¯ظ†' }, base_version: 0 }]);
+    ok(zero.data.conflicts.length === 1, 'base=0 ط¨ط±ط§غŒ ط¯ط§ط¯ظ‡ظ” ط¹ط§ط¯غŒ ط¨ظ‡â€Œط¹ظ†ظˆط§ظ† ظ†ط³ط®ظ‡ظ” ع©ظ‡ظ†ظ‡ طھظ„ظ‚غŒ ط´ط¯');
 
     console.log('   SYNC-OK checks=' + checks + ' conflict=two_versions kept=both resolve=authorized idempotent=yes');
   });
 
-  await test('تیکت دستگاه ۲۰۰ روزه: تازه‌سازی بدون نشست و هویت فقط از امضای سرور', async () => {
+  await test('طھغŒع©طھ ط¯ط³طھع¯ط§ظ‡ غ²غ°غ° ط±ظˆط²ظ‡: طھط§ط²ظ‡â€Œط³ط§ط²غŒ ط¨ط¯ظˆظ† ظ†ط´ط³طھ ظˆ ظ‡ظˆغŒطھ ظپظ‚ط· ط§ط² ط§ظ…ط¶ط§غŒ ط³ط±ظˆط±', async () => {
     const deepKeys = (v, out = []) => {
       if (!v || typeof v !== 'object') return out;
       for (const k of Object.keys(v)) { out.push(k); deepKeys(v[k], out); }
@@ -1825,18 +1825,18 @@ async function waitFor(fn, ms = 15000) {
       endpoint: 'http://127.0.0.1:9', bucket: 'payesh-ttl200', region: 'ir-central1',
       accessKey: 'AKIATTL200EXAMPLE1', secret: 'TTL200-secret-value-0123456789', prefix: 'payesh/',
     } });
-    assert.strictEqual(cfg.data.ok, true, 'پیکربندی آزمون ذخیره شد');
+    assert.strictEqual(cfg.data.ok, true, 'ظ¾غŒع©ط±ط¨ظ†ط¯غŒ ط¢ط²ظ…ظˆظ† ط°ط®غŒط±ظ‡ ط´ط¯');
     const login = await req('/api/phone/login', {
       method: 'POST',
       body: { phone: '09120000001', password: 'madrese1404', device_id: 'dev-ttl200' },
     });
-    assert.strictEqual(login.data.ok, true, 'ورود گوشی');
+    assert.strictEqual(login.data.ok, true, 'ظˆط±ظˆط¯ ع¯ظˆط´غŒ');
     const dt = login.data.device_ticket;
-    assert.ok(dt && dt.ticket, 'تیکت دستگاه صادر شد');
-    assert.strictEqual(dt.ttl_days, 200, 'عمر اعلام‌شده = ۲۰۰ روز');
+    assert.ok(dt && dt.ticket, 'طھغŒع©طھ ط¯ط³طھع¯ط§ظ‡ طµط§ط¯ط± ط´ط¯');
+    assert.strictEqual(dt.ttl_days, 200, 'ط¹ظ…ط± ط§ط¹ظ„ط§ظ…â€Œط´ط¯ظ‡ = غ²غ°غ° ط±ظˆط²');
     const days = (Date.parse(dt.expires_at) - Date.now()) / 86400000;
-    assert.ok(days > 199 && days <= 200.01, 'عمر واقعی تیکت ۲۰۰ روز است (شد ' + days.toFixed(2) + ')');
-    assert.ok(!deepKeys(login.data).includes('secret'), 'هیچ رازی همراه تیکت نیست');
+    assert.ok(days > 199 && days <= 200.01, 'ط¹ظ…ط± ظˆط§ظ‚ط¹غŒ طھغŒع©طھ غ²غ°غ° ط±ظˆط² ط§ط³طھ (ط´ط¯ ' + days.toFixed(2) + ')');
+    assert.ok(!deepKeys(login.data).includes('secret'), 'ظ‡غŒع† ط±ط§ط²غŒ ظ‡ظ…ط±ط§ظ‡ طھغŒع©طھ ظ†غŒط³طھ');
 
     const call = async (ticket, body) => {
       const r = await fetch(BASE + '/api/phone/ticket', {
@@ -1848,107 +1848,107 @@ async function waitFor(fn, ms = 15000) {
       return { status: r.status, data: j };
     };
 
-    /* ۱) بدون نشست، فقط با تیکت دستگاه: تیکت فایل‌ها تازه می‌شود */
+    /* غ±) ط¨ط¯ظˆظ† ظ†ط´ط³طھطŒ ظپظ‚ط· ط¨ط§ طھغŒع©طھ ط¯ط³طھع¯ط§ظ‡: طھغŒع©طھ ظپط§غŒظ„â€Œظ‡ط§ طھط§ط²ظ‡ ظ…غŒâ€Œط´ظˆط¯ */
     const ok = await call(dt.ticket, { device_id: 'dev-ttl200' });
-    assert.strictEqual(ok.status, 200, 'تازه‌سازی بدون نشست: ' + JSON.stringify(ok.data).slice(0, 160));
-    assert.ok(!ok.data.tickets.outbox_put, 'F‑06: تیکت نوشتن در صندوقچه صادر نمی‌شود');
-    assert.ok(ok.data.submit && ok.data.submit.url === '/api/outbox/submit', 'مسیر امن ثبت اعلام شده است');
-    assert.ok(ok.data.device_ticket && ok.data.device_ticket.ticket, 'تیکت دستگاه هم تمدید/بازگشت داده شد');
+    assert.strictEqual(ok.status, 200, 'طھط§ط²ظ‡â€Œط³ط§ط²غŒ ط¨ط¯ظˆظ† ظ†ط´ط³طھ: ' + JSON.stringify(ok.data).slice(0, 160));
+    assert.ok(!ok.data.tickets.outbox_put, 'Fâ€‘06: طھغŒع©طھ ظ†ظˆط´طھظ† ط¯ط± طµظ†ط¯ظˆظ‚ع†ظ‡ طµط§ط¯ط± ظ†ظ…غŒâ€Œط´ظˆط¯');
+    assert.ok(ok.data.submit && ok.data.submit.url === '/api/outbox/submit', 'ظ…ط³غŒط± ط§ظ…ظ† ط«ط¨طھ ط§ط¹ظ„ط§ظ… ط´ط¯ظ‡ ط§ط³طھ');
+    assert.ok(ok.data.device_ticket && ok.data.device_ticket.ticket, 'طھغŒع©طھ ط¯ط³طھع¯ط§ظ‡ ظ‡ظ… طھظ…ط¯غŒط¯/ط¨ط§ط²ع¯ط´طھ ط¯ط§ط¯ظ‡ ط´ط¯');
 
-    /* ۲) هویت از تیکت می‌آید نه از بدنه: دستگاه/کاربر جعلی بی‌اثر است */
+    /* غ²) ظ‡ظˆغŒطھ ط§ط² طھغŒع©طھ ظ…غŒâ€Œط¢غŒط¯ ظ†ظ‡ ط§ط² ط¨ط¯ظ†ظ‡: ط¯ط³طھع¯ط§ظ‡/ع©ط§ط±ط¨ط± ط¬ط¹ظ„غŒ ط¨غŒâ€Œط§ط«ط± ط§ط³طھ */
     const spoof = await call(dt.ticket, { device_id: 'dev-evil', user_id: 2, tenant_id: 999, school_id: 99 });
     assert.strictEqual(spoof.status, 200);
-    assert.strictEqual(spoof.data.device_id, 'dev-ttl200', 'دستگاه از تیکت خوانده می‌شود، نه بدنه');
-    assert.ok(Object.values(spoof.data.tickets).every(t => !String(t.key).includes('dev-evil')), 'هیچ تیکتی برای دستگاه جعلی صادر نشد');
-    assert.ok(spoof.data.tickets.person_get.key.endsWith('/data/person/1.json'), 'شخص از تیکت (کاربر ۱) است، نه از user_id بدنه');
+    assert.strictEqual(spoof.data.device_id, 'dev-ttl200', 'ط¯ط³طھع¯ط§ظ‡ ط§ط² طھغŒع©طھ ط®ظˆط§ظ†ط¯ظ‡ ظ…غŒâ€Œط´ظˆط¯طŒ ظ†ظ‡ ط¨ط¯ظ†ظ‡');
+    assert.ok(Object.values(spoof.data.tickets).every(t => !String(t.key).includes('dev-evil')), 'ظ‡غŒع† طھغŒع©طھغŒ ط¨ط±ط§غŒ ط¯ط³طھع¯ط§ظ‡ ط¬ط¹ظ„غŒ طµط§ط¯ط± ظ†ط´ط¯');
+    assert.ok(spoof.data.tickets.person_get.key.endsWith('/data/person/1.json'), 'ط´ط®طµ ط§ط² طھغŒع©طھ (ع©ط§ط±ط¨ط± غ±) ط§ط³طھطŒ ظ†ظ‡ ط§ط² user_id ط¨ط¯ظ†ظ‡');
 
-    /* ۳) دستکاری payload یا امضا ⇒ رد قطعی */
+    /* غ³) ط¯ط³طھع©ط§ط±غŒ payload غŒط§ ط§ظ…ط¶ط§ â‡’ ط±ط¯ ظ‚ط·ط¹غŒ */
     const parts = dt.ticket.split('.');
     const tamperedExp = [parts[0], parts[1], String(Number(parts[2]) + 86400000 * 30), parts[3]].join('.');
-    assert.strictEqual((await call(tamperedExp, {})).status, 401, 'تمدید دستی انقضا رد شد');
+    assert.strictEqual((await call(tamperedExp, {})).status, 401, 'طھظ…ط¯غŒط¯ ط¯ط³طھغŒ ط§ظ†ظ‚ط¶ط§ ط±ط¯ ط´ط¯');
     const tamperedUser = ['2', parts[1], parts[2], parts[3]].join('.');
-    assert.strictEqual((await call(tamperedUser, {})).status, 401, 'جعل کاربر رد شد');
+    assert.strictEqual((await call(tamperedUser, {})).status, 401, 'ط¬ط¹ظ„ ع©ط§ط±ط¨ط± ط±ط¯ ط´ط¯');
     const tamperedMac = dt.ticket.slice(0, -2) + (dt.ticket.slice(-2) === 'aa' ? 'bb' : 'aa');
-    assert.strictEqual((await call(tamperedMac, {})).status, 401, 'امضای جعلی رد شد');
-    assert.strictEqual((await call('', { device_id: 'dev-ttl200' })).status, 401, 'بدون تیکت و بدون نشست: بسته');
+    assert.strictEqual((await call(tamperedMac, {})).status, 401, 'ط§ظ…ط¶ط§غŒ ط¬ط¹ظ„غŒ ط±ط¯ ط´ط¯');
+    assert.strictEqual((await call('', { device_id: 'dev-ttl200' })).status, 401, 'ط¨ط¯ظˆظ† طھغŒع©طھ ظˆ ط¨ط¯ظˆظ† ظ†ط´ط³طھ: ط¨ط³طھظ‡');
 
     const reset = await req('/api/admin/cloud/reset', { method: 'POST', token: managerToken });
-    assert.strictEqual(reset.data.ok, true, 'پیکربندی آزمون پاک شد');
+    assert.strictEqual(reset.data.ok, true, 'ظ¾غŒع©ط±ط¨ظ†ط¯غŒ ط¢ط²ظ…ظˆظ† ظ¾ط§ع© ط´ط¯');
   });
 
-  await test('صندوقچه از سرور آماده است و هیچ اعتبارنامه‌ای به کلاینت نمی‌رسد (D‑23/F‑04)', async () => {
+  await test('طµظ†ط¯ظˆظ‚ع†ظ‡ ط§ط² ط³ط±ظˆط± ط¢ظ…ط§ط¯ظ‡ ط§ط³طھ ظˆ ظ‡غŒع† ط§ط¹طھط¨ط§ط±ظ†ط§ظ…ظ‡â€Œط§غŒ ط¨ظ‡ ع©ظ„ط§غŒظ†طھ ظ†ظ…غŒâ€Œط±ط³ط¯ (Dâ€‘23/Fâ€‘04)', async () => {
     const cc = await req('/api/cloud/config', { token: managerToken });
     assert.strictEqual(cc.data.ok, true);
-    assert.ok(/backblazeb2/.test(cc.data.config.endpoint || ''), 'endpoint ��ԝ��� ����');
+    assert.ok(/backblazeb2/.test(cc.data.config.endpoint || ''), 'endpoint ï؟½ï؟½ش‌ï؟½ï؟½ï؟½ ï؟½ï؟½ï؟½ï؟½');
     const body = JSON.stringify(cc.data);
-    assert.ok(!/accessKey|secret/i.test(body), 'پاسخ هیچ کلید/رازی ندارد: ' + body.slice(0, 120));
-    assert.strictEqual(cc.data.upload, 'server', 'نوشتن در صندوقچه فقط از سرور');
+    assert.ok(!/accessKey|secret/i.test(body), 'ظ¾ط§ط³ط® ظ‡غŒع† ع©ظ„غŒط¯/ط±ط§ط²غŒ ظ†ط¯ط§ط±ط¯: ' + body.slice(0, 120));
+    assert.strictEqual(cc.data.upload, 'server', 'ظ†ظˆط´طھظ† ط¯ط± طµظ†ط¯ظˆظ‚ع†ظ‡ ظپظ‚ط· ط§ط² ط³ط±ظˆط±');
     const anon = await req('/api/cloud/config');
-    assert.ok(anon.status >= 400 || !(anon.data && anon.data.config), 'بدون ورود هیچ چیزی داده نمی‌شود');
-    /* حتی مدیر هم با reveal کلید را بازخوانی نمی‌کند */
+    assert.ok(anon.status >= 400 || !(anon.data && anon.data.config), 'ط¨ط¯ظˆظ† ظˆط±ظˆط¯ ظ‡غŒع† ع†غŒط²غŒ ط¯ط§ط¯ظ‡ ظ†ظ…غŒâ€Œط´ظˆط¯');
+    /* ط­طھغŒ ظ…ط¯غŒط± ظ‡ظ… ط¨ط§ reveal ع©ظ„غŒط¯ ط±ط§ ط¨ط§ط²ط®ظˆط§ظ†غŒ ظ†ظ…غŒâ€Œع©ظ†ط¯ */
     const adm = await req('/api/admin/cloud?reveal=1', { token: managerToken });
     const admBody = JSON.stringify(adm.data || {});
-    assert.ok(!/"(accessKey|secret)":"(?!•)/.test(admBody.replace(/\\"/g, '"')) || !/[A-Za-z0-9]{16,}/.test((adm.data && adm.data.config && adm.data.config.secret) || ''), 'کلید از پنل مدیر هم برنمی‌گردد: ' + admBody.slice(0, 160));
+    assert.ok(!/"(accessKey|secret)":"(?!â€¢)/.test(admBody.replace(/\\"/g, '"')) || !/[A-Za-z0-9]{16,}/.test((adm.data && adm.data.config && adm.data.config.secret) || ''), 'ع©ظ„غŒط¯ ط§ط² ظ¾ظ†ظ„ ظ…ط¯غŒط± ظ‡ظ… ط¨ط±ظ†ظ…غŒâ€Œع¯ط±ط¯ط¯: ' + admBody.slice(0, 160));
   });
 
-  await test('یک‌بار ورود، همیشه داخل (تمدید بی‌صدای نشست)', async () => {
+  await test('غŒع©â€Œط¨ط§ط± ظˆط±ظˆط¯طŒ ظ‡ظ…غŒط´ظ‡ ط¯ط§ط®ظ„ (طھظ…ط¯غŒط¯ ط¨غŒâ€Œطµط¯ط§غŒ ظ†ط´ط³طھ)', async () => {
     const login = await req('/api/auth/login', { method: 'POST', body: { phone: '09120000001', password: 'madrese1404' } });
     assert.strictEqual(login.data.ok, true);
     const dev = login.data.device_token;
 
-    /* نشست تازه از روی دستگاهِ مورد اعتماد، بدون رمز */
+    /* ظ†ط´ط³طھ طھط§ط²ظ‡ ط§ط² ط±ظˆغŒ ط¯ط³طھع¯ط§ظ‡ظگ ظ…ظˆط±ط¯ ط§ط¹طھظ…ط§ط¯طŒ ط¨ط¯ظˆظ† ط±ظ…ط² */
     const r1 = await req('/api/auth/refresh', { method: 'POST', body: { device_token: dev } });
-    assert.strictEqual(r1.data.ok, true, 'دستگاهِ معتبر نشست تازه می‌گیرد');
-    assert.ok(r1.data.session.token, 'نشست ساخته شد');
+    assert.strictEqual(r1.data.ok, true, 'ط¯ط³طھع¯ط§ظ‡ظگ ظ…ط¹طھط¨ط± ظ†ط´ط³طھ طھط§ط²ظ‡ ظ…غŒâ€Œع¯غŒط±ط¯');
+    assert.ok(r1.data.session.token, 'ظ†ط´ط³طھ ط³ط§ط®طھظ‡ ط´ط¯');
     assert.strictEqual(r1.data.user.role, 'manager');
     const me = await req('/api/bootstrap', { token: r1.data.session.token });
-    assert.strictEqual(me.data.ok, true, 'نشست تازه کار می‌کند');
+    assert.strictEqual(me.data.ok, true, 'ظ†ط´ط³طھ طھط§ط²ظ‡ ع©ط§ط± ظ…غŒâ€Œع©ظ†ط¯');
 
-    /* دستگاه ناشناس رد شود */
+    /* ط¯ط³طھع¯ط§ظ‡ ظ†ط§ط´ظ†ط§ط³ ط±ط¯ ط´ظˆط¯ */
     const bad = await req('/api/auth/refresh', { method: 'POST', body: { device_token: 'nope' } });
     assert.strictEqual(bad.status, 401);
     assert.strictEqual(bad.data.error, 'bad_device');
 
-    /* دستگاه باطل‌شده هم دیگر نشست نمی‌گیرد */
+    /* ط¯ط³طھع¯ط§ظ‡ ط¨ط§ط·ظ„â€Œط´ط¯ظ‡ ظ‡ظ… ط¯غŒع¯ط± ظ†ط´ط³طھ ظ†ظ…غŒâ€Œع¯غŒط±ط¯ */
     const list = await req('/api/admin/devices', { token: managerToken });
     assert.strictEqual(list.data.ok, true);
   });
 
-  await test('به‌روزرسانی: پیش‌فرض ایمن (opt-in صریح) + گزارش تغییرات یک‌بار', async () => {
+  await test('ط¨ظ‡â€Œط±ظˆط²ط±ط³ط§ظ†غŒ: ظ¾غŒط´â€Œظپط±ط¶ ط§غŒظ…ظ† (opt-in طµط±غŒط­) + ع¯ط²ط§ط±ط´ طھط؛غŒغŒط±ط§طھ غŒع©â€Œط¨ط§ط±', async () => {
     const upd = require(path.join(ROOT, 'server', 'update.js'));
     const store = { getMeta: () => null };
-    /* پروفایل پیش‌فرض = تولید/پایلوت: بررسی و نصب خودکار خاموش؛
-       روشن‌شدن فقط با اذن صریح (env یا پنل مدیر) — risk R-50/51 */
-    assert.strictEqual(upd.autoApplyEnabled(store), false, 'نصب خودکار هرگز پیش‌فرض نیست (تأیید دستی)');
-    assert.strictEqual(upd.autoCheckEnabled(store), false, 'بررسی خودکار پیش‌فرض خاموش است');
+    /* ظ¾ط±ظˆظپط§غŒظ„ ظ¾غŒط´â€Œظپط±ط¶ = طھظˆظ„غŒط¯/ظ¾ط§غŒظ„ظˆطھ: ط¨ط±ط±ط³غŒ ظˆ ظ†طµط¨ ط®ظˆط¯ع©ط§ط± ط®ط§ظ…ظˆط´ط›
+       ط±ظˆط´ظ†â€Œط´ط¯ظ† ظپظ‚ط· ط¨ط§ ط§ط°ظ† طµط±غŒط­ (env غŒط§ ظ¾ظ†ظ„ ظ…ط¯غŒط±) â€” risk R-50/51 */
+    assert.strictEqual(upd.autoApplyEnabled(store), false, 'ظ†طµط¨ ط®ظˆط¯ع©ط§ط± ظ‡ط±ع¯ط² ظ¾غŒط´â€Œظپط±ط¶ ظ†غŒط³طھ (طھط£غŒغŒط¯ ط¯ط³طھغŒ)');
+    assert.strictEqual(upd.autoCheckEnabled(store), false, 'ط¨ط±ط±ط³غŒ ط®ظˆط¯ع©ط§ط± ظ¾غŒط´â€Œظپط±ط¶ ط®ط§ظ…ظˆط´ ط§ط³طھ');
 
-    /* مانیفست منتشرشده باید یادداشت تغییرات داشته باشد */
+    /* ظ…ط§ظ†غŒظپط³طھ ظ…ظ†طھط´ط±ط´ط¯ظ‡ ط¨ط§غŒط¯ غŒط§ط¯ط¯ط§ط´طھ طھط؛غŒغŒط±ط§طھ ط¯ط§ط´طھظ‡ ط¨ط§ط´ط¯ */
     const man = JSON.parse(fs.readFileSync(path.join(ROOT, 'releases/manifest.json'), 'utf8'));
-    assert.ok(Array.isArray(man.notes), 'کلید notes در مانیفست');
+    assert.ok(Array.isArray(man.notes), 'ع©ظ„غŒط¯ notes ط¯ط± ظ…ط§ظ†غŒظپط³طھ');
 
-    /* نصب خودکار با خطای دسترسی نباید بی‌صدا گم شود: کد needs_admin تعریف شده */
+    /* ظ†طµط¨ ط®ظˆط¯ع©ط§ط± ط¨ط§ ط®ط·ط§غŒ ط¯ط³طھط±ط³غŒ ظ†ط¨ط§غŒط¯ ط¨غŒâ€Œطµط¯ط§ ع¯ظ… ط´ظˆط¯: ع©ط¯ needs_admin طھط¹ط±غŒظپ ط´ط¯ظ‡ */
     const src = fs.readFileSync(path.join(ROOT, 'server/update.js'), 'utf8');
-    assert.ok(src.includes('needs_admin'), 'خطای دسترسی پیام گویا دارد');
-    assert.ok(src.includes('overlayDir'), 'لایهٔ نوشتنی برای فایل‌های رابط');
+    assert.ok(src.includes('needs_admin'), 'ط®ط·ط§غŒ ط¯ط³طھط±ط³غŒ ظ¾غŒط§ظ… ع¯ظˆغŒط§ ط¯ط§ط±ط¯');
+    assert.ok(src.includes('overlayDir'), 'ظ„ط§غŒظ‡ظ” ظ†ظˆط´طھظ†غŒ ط¨ط±ط§غŒ ظپط§غŒظ„â€Œظ‡ط§غŒ ط±ط§ط¨ط·');
     const idx = fs.readFileSync(path.join(ROOT, 'server/index.js'), 'utf8');
-    assert.ok(idx.includes('OVERLAY_DIR'), 'سرور از لایهٔ نوشتنی سرو می‌کند');
+    assert.ok(idx.includes('OVERLAY_DIR'), 'ط³ط±ظˆط± ط§ط² ظ„ط§غŒظ‡ظ” ظ†ظˆط´طھظ†غŒ ط³ط±ظˆ ظ…غŒâ€Œع©ظ†ط¯');
 
-    /* نصب‌کننده اجازهٔ نوشتن می‌دهد (ریشهٔ خطای apply_failed) */
+    /* ظ†طµط¨â€Œع©ظ†ظ†ط¯ظ‡ ط§ط¬ط§ط²ظ‡ظ” ظ†ظˆط´طھظ† ظ…غŒâ€Œط¯ظ‡ط¯ (ط±غŒط´ظ‡ظ” ط®ط·ط§غŒ apply_failed) */
     const iss = fs.readFileSync(path.join(ROOT, 'installer/payesh.iss'), 'utf8');
-    assert.ok(/icacls\.exe/.test(iss) && /users-modify/.test(iss), 'اجازهٔ نوشتن در پوشهٔ کد');
+    assert.ok(/icacls\.exe/.test(iss) && /users-modify/.test(iss), 'ط§ط¬ط§ط²ظ‡ظ” ظ†ظˆط´طھظ† ط¯ط± ظ¾ظˆط´ظ‡ظ” ع©ط¯');
   });
 
-  await test('نجاتِ مدیر از خودِ رایانهٔ مدرسه (ساختن رمز)', async () => {
-    /* مدیر رمز دارد → اجازهٔ بازنویسی بدون ورود داده نمی‌شود */
+  await test('ظ†ط¬ط§طھظگ ظ…ط¯غŒط± ط§ط² ط®ظˆط¯ظگ ط±ط§غŒط§ظ†ظ‡ظ” ظ…ط¯ط±ط³ظ‡ (ط³ط§ط®طھظ† ط±ظ…ط²)', async () => {
+    /* ظ…ط¯غŒط± ط±ظ…ط² ط¯ط§ط±ط¯ â†’ ط§ط¬ط§ط²ظ‡ظ” ط¨ط§ط²ظ†ظˆغŒط³غŒ ط¨ط¯ظˆظ† ظˆط±ظˆط¯ ط¯ط§ط¯ظ‡ ظ†ظ…غŒâ€Œط´ظˆط¯ */
     const r1 = await req('/api/auth/claim', { method: 'POST', body: { phone: '09120000001', password: 'zzzz' } });
-    /* تست‌ها روی ۱۲۷.۰.۰.۱ اجرا می‌شوند ⇒ local است و رمز جایگزین می‌شود */
-    assert.strictEqual(r1.data.ok, true, 'روی خودِ دستگاه باید کار کند');
+    /* طھط³طھâ€Œظ‡ط§ ط±ظˆغŒ غ±غ²غ·.غ°.غ°.غ± ط§ط¬ط±ط§ ظ…غŒâ€Œط´ظˆظ†ط¯ â‡’ local ط§ط³طھ ظˆ ط±ظ…ط² ط¬ط§غŒع¯ط²غŒظ† ظ…غŒâ€Œط´ظˆط¯ */
+    assert.strictEqual(r1.data.ok, true, 'ط±ظˆغŒ ط®ظˆط¯ظگ ط¯ط³طھع¯ط§ظ‡ ط¨ط§غŒط¯ ع©ط§ط± ع©ظ†ط¯');
     const back = await req('/api/auth/login', { method: 'POST', body: { phone: '09120000001', password: 'madrese1404' } });
-    /* رمز قبلی دیگر معتبر نیست؛ رمز تازه هست */
+    /* ط±ظ…ط² ظ‚ط¨ظ„غŒ ط¯غŒع¯ط± ظ…ط¹طھط¨ط± ظ†غŒط³طھط› ط±ظ…ط² طھط§ط²ظ‡ ظ‡ط³طھ */
     assert.strictEqual(back.status, 401);
     const relog = await req('/api/auth/login', { method: 'POST', body: { phone: '09120000001', password: 'zzzz' } });
     assert.strictEqual(relog.data.ok, true);
-    /* شمارهٔ تازه روی خودِ دستگاه پذیرفته و نام کاربری به‌روز می‌شود */
+    /* ط´ظ…ط§ط±ظ‡ظ” طھط§ط²ظ‡ ط±ظˆغŒ ط®ظˆط¯ظگ ط¯ط³طھع¯ط§ظ‡ ظ¾ط°غŒط±ظپطھظ‡ ظˆ ظ†ط§ظ… ع©ط§ط±ط¨ط±غŒ ط¨ظ‡â€Œط±ظˆط² ظ…غŒâ€Œط´ظˆط¯ */
     const newPhone = await req('/api/auth/claim', { method: 'POST', body: { phone: '09120000077', password: 'zzzz' } });
     assert.strictEqual(newPhone.data.ok, true);
     const viaNew = await req('/api/auth/login', { method: 'POST', body: { phone: '09120000077', password: 'zzzz' } });
@@ -1956,11 +1956,11 @@ async function waitFor(fn, ms = 15000) {
     await req('/api/auth/claim', { method: 'POST', body: { phone: '09120000001', password: 'zzzz' } });
     const shortPw = await req('/api/auth/claim', { method: 'POST', body: { phone: '09120000001', password: '1' } });
     assert.strictEqual(shortPw.data.error, 'bad_password');
-    /* رمز را به مقدار اولیه برمی‌گردانیم تا تست‌های بعدی نشکنند */
+    /* ط±ظ…ط² ط±ط§ ط¨ظ‡ ظ…ظ‚ط¯ط§ط± ط§ظˆظ„غŒظ‡ ط¨ط±ظ…غŒâ€Œع¯ط±ط¯ط§ظ†غŒظ… طھط§ طھط³طھâ€Œظ‡ط§غŒ ط¨ط¹ط¯غŒ ظ†ط´ع©ظ†ظ†ط¯ */
     await req('/api/auth/claim', { method: 'POST', body: { phone: '09120000001', password: 'madrese1404' } });
   });
 
-  await test('قفل موقت پس از ۸ رمز اشتباه', async () => {
+  await test('ظ‚ظپظ„ ظ…ظˆظ‚طھ ظ¾ط³ ط§ط² غ¸ ط±ظ…ط² ط§ط´طھط¨ط§ظ‡', async () => {
     const pc = await req('/api/admin/pair-code', { method: 'POST', token: managerToken, body: { user_id: 1 } });
     const paired = await req('/api/auth/pair', { method: 'POST', body: { code: pc.data.code } });
     const dev = paired.data.device_token;
@@ -1971,37 +1971,37 @@ async function waitFor(fn, ms = 15000) {
     assert.strictEqual(locked.status, 429);
     assert.strictEqual(locked.data.error, 'locked');
     assert.ok(locked.data.until);
-    /* حتی با رمز درست هم تا پایان قفل باز نمی‌شود */
+    /* ط­طھغŒ ط¨ط§ ط±ظ…ط² ط¯ط±ط³طھ ظ‡ظ… طھط§ ظ¾ط§غŒط§ظ† ظ‚ظپظ„ ط¨ط§ط² ظ†ظ…غŒâ€Œط´ظˆط¯ */
     const correct = await req('/api/auth/unlock', { method: 'POST', body: { device_token: dev, password: 'madrese1404' } });
     assert.strictEqual(correct.status, 429);
   });
 
-  await test('X-Forwarded-For از تونل محلی پذیرفته می‌شود', async () => {
+  await test('X-Forwarded-For ط§ط² طھظˆظ†ظ„ ظ…ط­ظ„غŒ ظ¾ط°غŒط±ظپطھظ‡ ظ…غŒâ€Œط´ظˆط¯', async () => {
     const cfg = require('../server/config');
     const fake = { socket: { remoteAddress: '127.0.0.1' }, headers: { 'x-forwarded-for': '203.0.113.7, 127.0.0.1' } };
     assert.strictEqual(cfg.clientIp(fake), '203.0.113.7');
     const direct = { socket: { remoteAddress: '198.51.100.9' }, headers: { 'x-forwarded-for': '203.0.113.7' } };
-    assert.strictEqual(cfg.clientIp(direct), '198.51.100.9', 'بدون تونل، هدر جعلی نادیده گرفته می‌شود');
+    assert.strictEqual(cfg.clientIp(direct), '198.51.100.9', 'ط¨ط¯ظˆظ† طھظˆظ†ظ„طŒ ظ‡ط¯ط± ط¬ط¹ظ„غŒ ظ†ط§ط¯غŒط¯ظ‡ ع¯ط±ظپطھظ‡ ظ…غŒâ€Œط´ظˆط¯');
   });
 
-  await test('صندوقچهٔ آفلاین: ثبت یک دستگاه، اعمال روی دستگاه اول روشن‌شده', async () => {
+  await test('طµظ†ط¯ظˆظ‚ع†ظ‡ظ” ط¢ظپظ„ط§غŒظ†: ط«ط¨طھ غŒع© ط¯ط³طھع¯ط§ظ‡طŒ ط§ط¹ظ…ط§ظ„ ط±ظˆغŒ ط¯ط³طھع¯ط§ظ‡ ط§ظˆظ„ ط±ظˆط´ظ†â€Œط´ط¯ظ‡', async () => {
     const http = require('http');
-    /* صندوقچهٔ ساختگیِ سازگار با S3 (فقط همان چند کاری که صندوقچه لازم دارد) */
+    /* طµظ†ط¯ظˆظ‚ع†ظ‡ظ” ط³ط§ط®طھع¯غŒظگ ط³ط§ط²ع¯ط§ط± ط¨ط§ S3 (ظپظ‚ط· ظ‡ظ…ط§ظ† ع†ظ†ط¯ ع©ط§ط±غŒ ع©ظ‡ طµظ†ط¯ظˆظ‚ع†ظ‡ ظ„ط§ط²ظ… ط¯ط§ط±ط¯) */
     const bucket = new Map();
     const etags = new Map();
-    /* روی ماشین‌های کند، بستنِ اتصال‌های بی‌کار می‌تواند وسط یک درخواست
-       بیفتد و «فهرست خالی» برگرداند؛ برای همین در این آزمون اتصال‌ها
-       بسته نمی‌شوند. */
+    /* ط±ظˆغŒ ظ…ط§ط´غŒظ†â€Œظ‡ط§غŒ ع©ظ†ط¯طŒ ط¨ط³طھظ†ظگ ط§طھطµط§ظ„â€Œظ‡ط§غŒ ط¨غŒâ€Œع©ط§ط± ظ…غŒâ€Œطھظˆط§ظ†ط¯ ظˆط³ط· غŒع© ط¯ط±ط®ظˆط§ط³طھ
+       ط¨غŒظپطھط¯ ظˆ آ«ظپظ‡ط±ط³طھ ط®ط§ظ„غŒآ» ط¨ط±ع¯ط±ط¯ط§ظ†ط¯ط› ط¨ط±ط§غŒ ظ‡ظ…غŒظ† ط¯ط± ط§غŒظ† ط¢ط²ظ…ظˆظ† ط§طھطµط§ظ„â€Œظ‡ط§
+       ط¨ط³طھظ‡ ظ†ظ…غŒâ€Œط´ظˆظ†ط¯. */
     const fake = http.createServer((req, res) => {
       const chunks = [];
       req.on('data', c => chunks.push(c));
       req.on('end', () => {
-        /* D‑23/F‑04: گوشی با «نشانی امضاشده» (query) می‌نویسد، نه با کلید در هدر */
+        /* Dâ€‘23/Fâ€‘04: ع¯ظˆط´غŒ ط¨ط§ آ«ظ†ط´ط§ظ†غŒ ط§ظ…ط¶ط§ط´ط¯ظ‡آ» (query) ظ…غŒâ€Œظ†ظˆغŒط³ط¯طŒ ظ†ظ‡ ط¨ط§ ع©ظ„غŒط¯ ط¯ط± ظ‡ط¯ط± */
         const preSigned = (() => { try { return new URL(req.url, 'http://x').searchParams.has('X-Amz-Signature'); } catch (e) { return false; } })();
         if (!preSigned && !/^AWS4-HMAC-SHA256/.test(req.headers.authorization || '')) {
           res.writeHead(403); return res.end('<Error><Code>AccessDenied</Code></Error>');
         }
-        /* صندوقچهٔ واقعی وقتی CORS تنظیم شده باشد، هدر اجازه را در همهٔ پاسخ‌ها می‌گذارد */
+        /* طµظ†ط¯ظˆظ‚ع†ظ‡ظ” ظˆط§ظ‚ط¹غŒ ظˆظ‚طھغŒ CORS طھظ†ط¸غŒظ… ط´ط¯ظ‡ ط¨ط§ط´ط¯طŒ ظ‡ط¯ط± ط§ط¬ط§ط²ظ‡ ط±ط§ ط¯ط± ظ‡ظ…ظ‡ظ” ظ¾ط§ط³ط®â€Œظ‡ط§ ظ…غŒâ€Œع¯ط°ط§ط±ط¯ */
         res.setHeader('access-control-allow-origin', '*');
         const url = new URL(req.url, 'http://x');
         const p = decodeURIComponent(url.pathname);
@@ -2012,8 +2012,8 @@ async function waitFor(fn, ms = 15000) {
         if (!p.startsWith('/ob1')) { res.writeHead(404); return res.end('<Error><Code>NoSuchBucket</Code></Error>'); }
         if (url.searchParams.has('cors')) { res.writeHead(200, { 'content-type': 'application/xml' }); return res.end('<CORSConfiguration/>'); }
         const key = p.slice(5).replace(/^\//, '');
-        /* CAS واقعی برای fencing اجاره (P0-5): If-None-Match / If-Match ⇒ 412؛
-           ETag اکیدّاً یکنواخت به ازای هر کلید */
+        /* CAS ظˆط§ظ‚ط¹غŒ ط¨ط±ط§غŒ fencing ط§ط¬ط§ط±ظ‡ (P0-5): If-None-Match / If-Match â‡’ 412ط›
+           ETag ط§ع©غŒط¯ظ‘ط§ظ‹ غŒع©ظ†ظˆط§ط®طھ ط¨ظ‡ ط§ط²ط§غŒ ظ‡ط± ع©ظ„غŒط¯ */
         if (req.method === 'PUT' && key) {
           const inm = req.headers['if-none-match'];
           const im = req.headers['if-match'];
@@ -2034,7 +2034,7 @@ async function waitFor(fn, ms = 15000) {
         }
         if (req.method === 'GET' && key) {
           if (!bucket.has(key)) { res.writeHead(404); return res.end('<Error><Code>NoSuchKey</Code></Error>'); }
-          /* صندوقچهٔ واقعی وقتی CORS تنظیم شده باشد همین هدرها را می‌دهد */
+          /* طµظ†ط¯ظˆظ‚ع†ظ‡ظ” ظˆط§ظ‚ط¹غŒ ظˆظ‚طھغŒ CORS طھظ†ط¸غŒظ… ط´ط¯ظ‡ ط¨ط§ط´ط¯ ظ‡ظ…غŒظ† ظ‡ط¯ط±ظ‡ط§ ط±ط§ ظ…غŒâ€Œط¯ظ‡ط¯ */
           const eh = etags.has(key) ? { etag: '"e' + etags.get(key) + '"' } : {};
           res.writeHead(200, Object.assign({ 'content-type': 'text/plain', 'access-control-allow-origin': '*' }, eh));
           return res.end(bucket.get(key));
@@ -2048,8 +2048,8 @@ async function waitFor(fn, ms = 15000) {
     await new Promise(r => fake.listen(0, '127.0.0.1', r));
     const cloudPort = fake.address().port;
 
-    /* یک درخواست شبکه‌ای گاهی یک لحظه جواب نمی‌دهد؛ صندوقچه را چند بار
-       می‌زنیم و نتیجهٔ آخر را با پیام کامل گزارش می‌کنیم. */
+    /* غŒع© ط¯ط±ط®ظˆط§ط³طھ ط´ط¨ع©ظ‡â€Œط§غŒ ع¯ط§ظ‡غŒ غŒع© ظ„ط­ط¸ظ‡ ط¬ظˆط§ط¨ ظ†ظ…غŒâ€Œط¯ظ‡ط¯ط› طµظ†ط¯ظˆظ‚ع†ظ‡ ط±ط§ ع†ظ†ط¯ ط¨ط§ط±
+       ظ…غŒâ€Œط²ظ†غŒظ… ظˆ ظ†طھغŒط¬ظ‡ظ” ط¢ط®ط± ط±ط§ ط¨ط§ ظ¾غŒط§ظ… ع©ط§ظ…ظ„ ع¯ط²ط§ط±ط´ ظ…غŒâ€Œع©ظ†غŒظ…. */
     const drainNow = async () => {
       let last = null;
       for (let i = 0; i < 3; i++) {
@@ -2064,120 +2064,120 @@ async function waitFor(fn, ms = 15000) {
         endpoint: 'http://127.0.0.1:' + cloudPort, bucket: 'ob1', region: 'ir-central1',
         accessKey: 'AK', secret: 'SK', prefix: 'payesh/',
       } });
-      assert.strictEqual(setC.data.ok, true, 'حافظهٔ ابری تنظیم شد');
+      assert.strictEqual(setC.data.ok, true, 'ط­ط§ظپط¸ظ‡ظ” ط§ط¨ط±غŒ طھظ†ط¸غŒظ… ط´ط¯');
 
       const t = await req('/api/admin/pair-code', { method: 'POST', token: managerToken, body: { user_id: 2 } });
       const teacher = await req('/api/auth/pair', { method: 'POST', body: { code: t.data.code } });
       const teacherToken = teacher.data.session.token;
       const teacherId = 2;
 
-      /* «دستگاه دیگری» در خانه مرخصی ثبت کرده — از مسیر امن F‑06 (هویت از نشست) */
-      const op = { collection: 'leaves', type: 'put', data: { student_id: 3, date: '2026-05-01', reason: 'بیماری', status: 'pending' }, base_version: 0 };
+      /* آ«ط¯ط³طھع¯ط§ظ‡ ط¯غŒع¯ط±غŒآ» ط¯ط± ط®ط§ظ†ظ‡ ظ…ط±ط®طµغŒ ط«ط¨طھ ع©ط±ط¯ظ‡ â€” ط§ط² ظ…ط³غŒط± ط§ظ…ظ† Fâ€‘06 (ظ‡ظˆغŒطھ ط§ط² ظ†ط´ط³طھ) */
+      const op = { collection: 'leaves', type: 'put', data: { student_id: 3, date: '2026-05-01', reason: 'ط¨غŒظ…ط§ط±غŒ', status: 'pending' }, base_version: 0 };
       const sub1 = await req('/api/outbox/submit', { method: 'POST', token: managerToken, body: {
         device_id: 'dev-home', items: [{ uid: 'ob-test-1', op, created_at: '2026-05-01T10:00:00.000Z' }],
       } });
-      assert.strictEqual(sub1.data.ok, true, 'ثبت آفلاین پذیرفته شد: ' + JSON.stringify(sub1.data).slice(0, 200));
-      assert.deepStrictEqual(sub1.data.uids, ['ob-test-1'], 'شناسهٔ پذیرفته‌شده برگشت (برای حذف از صف محلی)');
+      assert.strictEqual(sub1.data.ok, true, 'ط«ط¨طھ ط¢ظپظ„ط§غŒظ† ظ¾ط°غŒط±ظپطھظ‡ ط´ط¯: ' + JSON.stringify(sub1.data).slice(0, 200));
+      assert.deepStrictEqual(sub1.data.uids, ['ob-test-1'], 'ط´ظ†ط§ط³ظ‡ظ” ظ¾ط°غŒط±ظپطھظ‡â€Œط´ط¯ظ‡ ط¨ط±ع¯ط´طھ (ط¨ط±ط§غŒ ط­ط°ظپ ط§ط² طµظپ ظ…ط­ظ„غŒ)');
 
       const st = await req('/api/outbox/state', { token: managerToken });
-      assert.strictEqual(st.data.cloud, true, 'صندوقچه در دسترس است');
-      assert.ok(st.data.pending >= 1, 'یک ثبت در صندوقچه منتظر است');
+      assert.strictEqual(st.data.cloud, true, 'طµظ†ط¯ظˆظ‚ع†ظ‡ ط¯ط± ط¯ط³طھط±ط³ ط§ط³طھ');
+      assert.ok(st.data.pending >= 1, 'غŒع© ط«ط¨طھ ط¯ط± طµظ†ط¯ظˆظ‚ع†ظ‡ ظ…ظ†طھط¸ط± ط§ط³طھ');
 
-      /* ── دسترسی گوشی: بررسی واقعی CORS از سمت سرور ── */
+      /* â”€â”€ ط¯ط³طھط±ط³غŒ ع¯ظˆط´غŒ: ط¨ط±ط±ط³غŒ ظˆط§ظ‚ط¹غŒ CORS ط§ط² ط³ظ…طھ ط³ط±ظˆط± â”€â”€ */
       const phoneChk = await req('/api/admin/cloud/phone-check', { method: 'POST', token: managerToken, body: {} });
-      assert.strictEqual(phoneChk.data.ok, true, 'دسترسی گوشی تأیید شد: ' + JSON.stringify(phoneChk.data).slice(0, 300));
-      assert.ok((phoneChk.data.steps || []).some(x => x.step === 'cors' && x.ok), 'گام CORS در گزارش هست');
+      assert.strictEqual(phoneChk.data.ok, true, 'ط¯ط³طھط±ط³غŒ ع¯ظˆط´غŒ طھط£غŒغŒط¯ ط´ط¯: ' + JSON.stringify(phoneChk.data).slice(0, 300));
+      assert.ok((phoneChk.data.steps || []).some(x => x.step === 'cors' && x.ok), 'ع¯ط§ظ… CORS ط¯ط± ع¯ط²ط§ط±ط´ ظ‡ط³طھ');
 
-      /* ── رمز جاری کاربران: فقط مدیر می‌بیند ── */
+      /* â”€â”€ ط±ظ…ط² ط¬ط§ط±غŒ ع©ط§ط±ط¨ط±ط§ظ†: ظپظ‚ط· ظ…ط¯غŒط± ظ…غŒâ€Œط¨غŒظ†ط¯ â”€â”€ */
       const creds = await req('/api/admin/users/credentials', { token: managerToken });
       assert.strictEqual(creds.data.ok, true);
       const credMgr = creds.data.users.find(u => u.id === 1);
-      assert.ok(credMgr && credMgr.password, 'رمز مدیر نمایش داده می‌شود');
+      assert.ok(credMgr && credMgr.password, 'ط±ظ…ط² ظ…ط¯غŒط± ظ†ظ…ط§غŒط´ ط¯ط§ط¯ظ‡ ظ…غŒâ€Œط´ظˆط¯');
 
-      /* برای نقش‌های پایین‌تر از کادر، «سرور شدن» ممنوع است */
+      /* ط¨ط±ط§غŒ ظ†ظ‚ط´â€Œظ‡ط§غŒ ظ¾ط§غŒغŒظ†â€Œطھط± ط§ط² ع©ط§ط¯ط±طŒ آ«ط³ط±ظˆط± ط´ط¯ظ†آ» ظ…ظ…ظ†ظˆط¹ ط§ط³طھ */
       const parentCode = await req('/api/admin/pair-code', { method: 'POST', token: managerToken, body: { user_id: 4 } });
       const parentTok = (await req('/api/auth/pair', { method: 'POST', body: { code: parentCode.data.code } })).data.session.token;
       const denied = await req('/api/outbox/drain', { method: 'POST', token: parentTok, body: {} });
-      assert.strictEqual(denied.status, 403, 'ولی نمی‌تواند نقش سرور بگیرد');
+      assert.strictEqual(denied.status, 403, 'ظˆظ„غŒ ظ†ظ…غŒâ€Œطھظˆط§ظ†ط¯ ظ†ظ‚ط´ ط³ط±ظˆط± ط¨ع¯غŒط±ط¯');
 
-      /* اولین دستگاهِ روشن‌شده (اینجا: مدیر) صندوقچه را اعمال می‌کند */
+      /* ط§ظˆظ„غŒظ† ط¯ط³طھع¯ط§ظ‡ظگ ط±ظˆط´ظ†â€Œط´ط¯ظ‡ (ط§غŒظ†ط¬ط§: ظ…ط¯غŒط±) طµظ†ط¯ظˆظ‚ع†ظ‡ ط±ط§ ط§ط¹ظ…ط§ظ„ ظ…غŒâ€Œع©ظ†ط¯ */
       const drained = await drainNow();
-      assert.strictEqual(drained.data.ok, true, 'صندوقچه خوانده شد: ' + JSON.stringify(drained.data).slice(0, 300));
-      /* آنچه مهم است «اثر» است نه عددِ همان پاسخ: اگر همین دستگاه پیش از آن
-         صندوقچه را کشیده باشد، این درخواست صفر برمی‌گرداند ولی مرخصی
-         باید در داده باشد. */
+      assert.strictEqual(drained.data.ok, true, 'طµظ†ط¯ظˆظ‚ع†ظ‡ ط®ظˆط§ظ†ط¯ظ‡ ط´ط¯: ' + JSON.stringify(drained.data).slice(0, 300));
+      /* ط¢ظ†ع†ظ‡ ظ…ظ‡ظ… ط§ط³طھ آ«ط§ط«ط±آ» ط§ط³طھ ظ†ظ‡ ط¹ط¯ط¯ظگ ظ‡ظ…ط§ظ† ظ¾ط§ط³ط®: ط§ع¯ط± ظ‡ظ…غŒظ† ط¯ط³طھع¯ط§ظ‡ ظ¾غŒط´ ط§ط² ط¢ظ†
+         طµظ†ط¯ظˆظ‚ع†ظ‡ ط±ط§ ع©ط´غŒط¯ظ‡ ط¨ط§ط´ط¯طŒ ط§غŒظ† ط¯ط±ط®ظˆط§ط³طھ طµظپط± ط¨ط±ظ…غŒâ€Œع¯ط±ط¯ط§ظ†ط¯ ظˆظ„غŒ ظ…ط±ط®طµغŒ
+         ط¨ط§غŒط¯ ط¯ط± ط¯ط§ط¯ظ‡ ط¨ط§ط´ط¯. */
       const leaveIn = async () => {
         const r = await req('/api/v1/pull?since=1970-01-01T00:00:00.000Z&collections=leaves', { token: managerToken });
         const rows = (r.data && r.data.collections && r.data.collections.leaves) || [];
-        return rows.some(l => l.reason === 'بیماری');
+        return rows.some(l => l.reason === 'ط¨غŒظ…ط§ط±غŒ');
       };
       await waitFor(leaveIn, 8000);
-      assert.ok(await leaveIn(), 'ثبت صندوقچه اعمال شد: ' + JSON.stringify(drained.data).slice(0, 300));
+      assert.ok(await leaveIn(), 'ط«ط¨طھ طµظ†ط¯ظˆظ‚ع†ظ‡ ط§ط¹ظ…ط§ظ„ ط´ط¯: ' + JSON.stringify(drained.data).slice(0, 300));
       const after = await req('/api/v1/pull?since=1970-01-01T00:00:00.000Z&collections=leaves', { token: managerToken });
-      assert.ok(((after.data.collections || {}).leaves || []).some(l => l.reason === 'بیماری'), 'مرخصی از دستگاه خانه به دادهٔ مدرسه رسید');
-      assert.ok(bucket.get('payesh/outbox/pending/ob-test-1.json') == null, 'ثبت اعمال‌شده از صندوقچه پاک شد');
-      assert.ok(bucket.has('payesh/outbox/done/ob-test-1.json'), 'نشان «اعمال شد» گذاشته شد');
+      assert.ok(((after.data.collections || {}).leaves || []).some(l => l.reason === 'ط¨غŒظ…ط§ط±غŒ'), 'ظ…ط±ط®طµغŒ ط§ط² ط¯ط³طھع¯ط§ظ‡ ط®ط§ظ†ظ‡ ط¨ظ‡ ط¯ط§ط¯ظ‡ظ” ظ…ط¯ط±ط³ظ‡ ط±ط³غŒط¯');
+      assert.ok(bucket.get('payesh/outbox/pending/ob-test-1.json') == null, 'ط«ط¨طھ ط§ط¹ظ…ط§ظ„â€Œط´ط¯ظ‡ ط§ط² طµظ†ط¯ظˆظ‚ع†ظ‡ ظ¾ط§ع© ط´ط¯');
+      assert.ok(bucket.has('payesh/outbox/done/ob-test-1.json'), 'ظ†ط´ط§ظ† آ«ط§ط¹ظ…ط§ظ„ ط´ط¯آ» ع¯ط°ط§ط´طھظ‡ ط´ط¯');
 
-      /* تکرار: همان ثبت دوباره اعمال نمی‌شود */
+      /* طھع©ط±ط§ط±: ظ‡ظ…ط§ظ† ط«ط¨طھ ط¯ظˆط¨ط§ط±ظ‡ ط§ط¹ظ…ط§ظ„ ظ†ظ…غŒâ€Œط´ظˆط¯ */
       await req('/api/outbox/submit', { method: 'POST', token: managerToken, body: {
         device_id: 'dev-home', items: [{ uid: 'ob-test-1', op, created_at: '2026-05-01T10:00:00.000Z' }],
       } });
       const again = await req('/api/outbox/drain', { method: 'POST', token: managerToken, body: {} });
-      assert.strictEqual(again.data.applied, 0, 'اعمال دوباره انجام نشد (idempotent)');
+      assert.strictEqual(again.data.applied, 0, 'ط§ط¹ظ…ط§ظ„ ط¯ظˆط¨ط§ط±ظ‡ ط§ظ†ط¬ط§ظ… ظ†ط´ط¯ (idempotent)');
 
-      /* ثبت غیرمجاز: دبیر نمی‌تواند کاربر بسازد — حتی اگر در بدنه نقش مدیر ادعا کند */
+      /* ط«ط¨طھ ط؛غŒط±ظ…ط¬ط§ط²: ط¯ط¨غŒط± ظ†ظ…غŒâ€Œطھظˆط§ظ†ط¯ ع©ط§ط±ط¨ط± ط¨ط³ط§ط²ط¯ â€” ط­طھغŒ ط§ع¯ط± ط¯ط± ط¨ط¯ظ†ظ‡ ظ†ظ‚ط´ ظ…ط¯غŒط± ط§ط¯ط¹ط§ ع©ظ†ط¯ */
       const subBad = await req('/api/outbox/submit', { method: 'POST', token: teacherToken, body: {
         device_id: 'dev-home', user_id: 1, role: 'manager', tenant_id: 9, school_id: 9,
         items: [{ uid: 'ob-test-2', user_id: 1, role: 'manager',
-          op: { collection: 'users', type: 'put', data: { name: 'نفوذی', role: 'manager' }, base_version: 0 } }],
+          op: { collection: 'users', type: 'put', data: { name: 'ظ†ظپظˆط°غŒ', role: 'manager' }, base_version: 0 } }],
       } });
-      assert.strictEqual(subBad.data.ok, true, 'پذیرش ثبت همیشه با هویتِ نشست انجام می‌شود');
+      assert.strictEqual(subBad.data.ok, true, 'ظ¾ط°غŒط±ط´ ط«ط¨طھ ظ‡ظ…غŒط´ظ‡ ط¨ط§ ظ‡ظˆغŒطھظگ ظ†ط´ط³طھ ط§ظ†ط¬ط§ظ… ظ…غŒâ€Œط´ظˆط¯');
       const bad = await drainNow();
-      assert.strictEqual(bad.data.ok, true, 'صندوقچه خوانده شد: ' + JSON.stringify(bad.data).slice(0, 300));
-      assert.strictEqual(bad.data.applied, 0, 'ثبت خارج از نقش اعمال نشد (ادعای role در بدنه بی‌اثر)');
-      assert.ok(bad.data.rejected >= 1, 'رد شدن ثبت غیرمجاز گزارش شد: ' + JSON.stringify(bad.data).slice(0, 300));
+      assert.strictEqual(bad.data.ok, true, 'طµظ†ط¯ظˆظ‚ع†ظ‡ ط®ظˆط§ظ†ط¯ظ‡ ط´ط¯: ' + JSON.stringify(bad.data).slice(0, 300));
+      assert.strictEqual(bad.data.applied, 0, 'ط«ط¨طھ ط®ط§ط±ط¬ ط§ط² ظ†ظ‚ط´ ط§ط¹ظ…ط§ظ„ ظ†ط´ط¯ (ط§ط¯ط¹ط§غŒ role ط¯ط± ط¨ط¯ظ†ظ‡ ط¨غŒâ€Œط§ط«ط±)');
+      assert.ok(bad.data.rejected >= 1, 'ط±ط¯ ط´ط¯ظ† ط«ط¨طھ ط؛غŒط±ظ…ط¬ط§ط² ع¯ط²ط§ط±ط´ ط´ط¯: ' + JSON.stringify(bad.data).slice(0, 300));
 
-      /* F‑06: فایل دست‌ساز با هویت جعلی/امضای غلط هرگز اعمال نمی‌شود */
+      /* Fâ€‘06: ظپط§غŒظ„ ط¯ط³طھâ€Œط³ط§ط² ط¨ط§ ظ‡ظˆغŒطھ ط¬ط¹ظ„غŒ/ط§ظ…ط¶ط§غŒ ط؛ظ„ط· ظ‡ط±ع¯ط² ط§ط¹ظ…ط§ظ„ ظ†ظ…غŒâ€Œط´ظˆط¯ */
       bucket.set('payesh/outbox/pending/ob-forged-1.json', JSON.stringify({
         v: 2, user_id: 1, role: 'manager', tenant_id: 1, school_id: 1,
         device_id: 'forged', issued_at: '2026-05-01T00:00:00.000Z', sig: 'AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA',
-        items: [{ uid: 'ob-forged-1', op: { collection: 'announcements', type: 'put', data: { title: 'جعلی', body: 'x', date: '2026-05-01' }, base_version: 0 } }],
+        items: [{ uid: 'ob-forged-1', op: { collection: 'announcements', type: 'put', data: { title: 'ط¬ط¹ظ„غŒ', body: 'x', date: '2026-05-01' }, base_version: 0 } }],
       }));
       const forged = await drainNow();
-      assert.strictEqual(forged.data.applied, 0, 'پاکت بدون امضای سرور اعمال نشد');
-      assert.ok(forged.data.rejected >= 1, 'پاکت جعلی رد شد: ' + JSON.stringify(forged.data).slice(0, 300));
-      assert.ok(bucket.has('payesh/outbox/quarantine/ob-forged-1.json'), 'پاکت جعلی قرنطینه شد (نگه‌داری برای بازرسی)');
+      assert.strictEqual(forged.data.applied, 0, 'ظ¾ط§ع©طھ ط¨ط¯ظˆظ† ط§ظ…ط¶ط§غŒ ط³ط±ظˆط± ط§ط¹ظ…ط§ظ„ ظ†ط´ط¯');
+      assert.ok(forged.data.rejected >= 1, 'ظ¾ط§ع©طھ ط¬ط¹ظ„غŒ ط±ط¯ ط´ط¯: ' + JSON.stringify(forged.data).slice(0, 300));
+      assert.ok(bucket.has('payesh/outbox/quarantine/ob-forged-1.json'), 'ظ¾ط§ع©طھ ط¬ط¹ظ„غŒ ظ‚ط±ظ†ط·غŒظ†ظ‡ ط´ط¯ (ظ†ع¯ظ‡â€Œط¯ط§ط±غŒ ط¨ط±ط§غŒ ط¨ط§ط²ط±ط³غŒ)');
       const forgedPull = await req('/api/v1/pull?since=1970-01-01T00:00:00.000Z&collections=announcements', { token: managerToken });
-      const forgedAnn = (((forgedPull.data || {}).collections || {}).announcements || []).some(a => a.title === 'جعلی');
-      assert.strictEqual(forgedAnn, false, 'هیچ ثبت جعلی در دادهٔ مدرسه ننشست');
+      const forgedAnn = (((forgedPull.data || {}).collections || {}).announcements || []).some(a => a.title === 'ط¬ط¹ظ„غŒ');
+      assert.strictEqual(forgedAnn, false, 'ظ‡غŒع† ط«ط¨طھ ط¬ط¹ظ„غŒ ط¯ط± ط¯ط§ط¯ظ‡ظ” ظ…ط¯ط±ط³ظ‡ ظ†ظ†ط´ط³طھ');
 
-      /* خلاصهٔ دانش‌آموز: سنپ‌شات برای ولی همان فرزند خودش */
+      /* ط®ظ„ط§طµظ‡ظ” ط¯ط§ظ†ط´â€Œط¢ظ…ظˆط²: ط³ظ†ظ¾â€Œط´ط§طھ ط¨ط±ط§غŒ ظˆظ„غŒ ظ‡ظ…ط§ظ† ظپط±ط²ظ†ط¯ ط®ظˆط¯ط´ */
       const sid = Number((( [...bucket.keys()].find(k => /^payesh\/outbox\/state\/\d+\.json$/.test(k)) || '').match(/(\d+)\.json$/) || [])[1]);
-      assert.ok(sid > 0, 'خلاصهٔ دانش‌آموزان در صندوقچه نوشته شد');
+      assert.ok(sid > 0, 'ط®ظ„ط§طµظ‡ظ” ط¯ط§ظ†ط´â€Œط¢ظ…ظˆط²ط§ظ† ط¯ط± طµظ†ط¯ظˆظ‚ع†ظ‡ ظ†ظˆط´طھظ‡ ط´ط¯');
       const snapMgr = await req('/api/outbox/snapshot?student_id=' + sid, { token: managerToken });
-      assert.strictEqual(snapMgr.data.ok, true, 'مدیر خلاصه را می‌بیند: ' + JSON.stringify(snapMgr.data));
-      assert.ok(snapMgr.data.snapshot && snapMgr.data.snapshot.student_id === sid, 'خلاصه مال همان دانش‌آموز است');
+      assert.strictEqual(snapMgr.data.ok, true, 'ظ…ط¯غŒط± ط®ظ„ط§طµظ‡ ط±ط§ ظ…غŒâ€Œط¨غŒظ†ط¯: ' + JSON.stringify(snapMgr.data));
+      assert.ok(snapMgr.data.snapshot && snapMgr.data.snapshot.student_id === sid, 'ط®ظ„ط§طµظ‡ ظ…ط§ظ„ ظ‡ظ…ط§ظ† ط¯ط§ظ†ط´â€Œط¢ظ…ظˆط² ط§ط³طھ');
       const snapParent = await req('/api/outbox/snapshot?student_id=' + sid, { token: parentTok });
-      assert.ok([200, 403].includes(snapParent.status), 'ولی فقط محدودهٔ خودش را می‌بیند');
+      assert.ok([200, 403].includes(snapParent.status), 'ظˆظ„غŒ ظپظ‚ط· ظ…ط­ط¯ظˆط¯ظ‡ظ” ط®ظˆط¯ط´ ط±ط§ ظ…غŒâ€Œط¨غŒظ†ط¯');
 
-      /* ── نسخهٔ گوشی: رمز و داده در صندوقچه، ورود بدون هیچ سروری ── */
+      /* â”€â”€ ظ†ط³ط®ظ‡ظ” ع¯ظˆط´غŒ: ط±ظ…ط² ظˆ ط¯ط§ط¯ظ‡ ط¯ط± طµظ†ط¯ظˆظ‚ع†ظ‡طŒ ظˆط±ظˆط¯ ط¨ط¯ظˆظ† ظ‡غŒع† ط³ط±ظˆط±غŒ â”€â”€ */
       const setPw = await req('/api/admin/users/1/password', { method: 'POST', token: managerToken, body: { password: 'Madrese1404' } });
-      assert.strictEqual(setPw.data.ok, true, 'رمز عبور مدیر تعیین شد');
+      assert.strictEqual(setPw.data.ok, true, 'ط±ظ…ط² ط¹ط¨ظˆط± ظ…ط¯غŒط± طھط¹غŒغŒظ† ط´ط¯');
       const pub = await req('/api/outbox/publish', { method: 'POST', token: managerToken, body: {} });
-      assert.strictEqual(pub.data.ok, true, 'بستهٔ گوشی منتشر شد: ' + JSON.stringify(pub.data).slice(0, 200));
-      assert.ok(bucket.has('payesh/auth/09120000001.json'), 'پروندهٔ ورودِ هر شماره در صندوقچه هست');
-      assert.ok(bucket.has('payesh/data/core.json'), 'دادهٔ سراسری برای گوشی منتشر شد');
-      assert.ok([...bucket.keys()].some(k => /^payesh\/data\/person\/\d+\.json$/.test(k)), 'دادهٔ شخصی هر کاربر منتشر شد');
+      assert.strictEqual(pub.data.ok, true, 'ط¨ط³طھظ‡ظ” ع¯ظˆط´غŒ ظ…ظ†طھط´ط± ط´ط¯: ' + JSON.stringify(pub.data).slice(0, 200));
+      assert.ok(bucket.has('payesh/auth/09120000001.json'), 'ظ¾ط±ظˆظ†ط¯ظ‡ظ” ظˆط±ظˆط¯ظگ ظ‡ط± ط´ظ…ط§ط±ظ‡ ط¯ط± طµظ†ط¯ظˆظ‚ع†ظ‡ ظ‡ط³طھ');
+      assert.ok(bucket.has('payesh/data/core.json'), 'ط¯ط§ط¯ظ‡ظ” ط³ط±ط§ط³ط±غŒ ط¨ط±ط§غŒ ع¯ظˆط´غŒ ظ…ظ†طھط´ط± ط´ط¯');
+      assert.ok([...bucket.keys()].some(k => /^payesh\/data\/person\/\d+\.json$/.test(k)), 'ط¯ط§ط¯ظ‡ظ” ط´ط®طµغŒ ظ‡ط± ع©ط§ط±ط¨ط± ظ…ظ†طھط´ط± ط´ط¯');
 
       const authEnv = JSON.parse(bucket.get('payesh/auth/09120000001.json'));
-      assert.ok(/^pbkdf2\$\d+\$[0-9a-f]+\$[0-9a-f]+$/.test(authEnv.verifier), 'رمز به شکل قابل‌بررسی روی گوشی ذخیره شد');
+      assert.ok(/^pbkdf2\$\d+\$[0-9a-f]+\$[0-9a-f]+$/.test(authEnv.verifier), 'ط±ظ…ط² ط¨ظ‡ ط´ع©ظ„ ظ‚ط§ط¨ظ„â€Œط¨ط±ط±ط³غŒ ط±ظˆغŒ ع¯ظˆط´غŒ ط°ط®غŒط±ظ‡ ط´ط¯');
       assert.strictEqual(authEnv.user.role, 'manager');
-      assert.ok(!/secret|password_hash/.test(JSON.stringify(authEnv)), 'هیچ راز اضافه‌ای در پرونده نیست');
+      assert.ok(!/secret|password_hash/.test(JSON.stringify(authEnv)), 'ظ‡غŒع† ط±ط§ط² ط§ط¶ط§ظپظ‡â€Œط§غŒ ط¯ط± ظ¾ط±ظˆظ†ط¯ظ‡ ظ†غŒط³طھ');
       const core = JSON.parse(bucket.get('payesh/data/core.json'));
-      assert.ok(Array.isArray(core.directory) && core.directory.length > 2, 'فهرست نام‌ها هم منتشر شد');
-      assert.ok(!/password_hash|phone_hash|password_plain/.test(bucket.get('payesh/data/core.json')), 'هیچ هش/رمزی در داده منتشر نمی‌شود');
+      assert.ok(Array.isArray(core.directory) && core.directory.length > 2, 'ظپظ‡ط±ط³طھ ظ†ط§ظ…â€Œظ‡ط§ ظ‡ظ… ظ…ظ†طھط´ط± ط´ط¯');
+      assert.ok(!/password_hash|phone_hash|password_plain/.test(bucket.get('payesh/data/core.json')), 'ظ‡غŒع† ظ‡ط´/ط±ظ…ط²غŒ ط¯ط± ط¯ط§ط¯ظ‡ ظ…ظ†طھط´ط± ظ†ظ…غŒâ€Œط´ظˆط¯');
 
-      /* همان بررسی که گوشی انجام می‌دهد (WebCrypto/PBKDF2) */
+      /* ظ‡ظ…ط§ظ† ط¨ط±ط±ط³غŒ ع©ظ‡ ع¯ظˆط´غŒ ط§ظ†ط¬ط§ظ… ظ…غŒâ€Œط¯ظ‡ط¯ (WebCrypto/PBKDF2) */
       global.window = global;
       if (!global.localStorage) {
         const mem = {};
@@ -2186,97 +2186,97 @@ async function waitFor(fn, ms = 15000) {
       global.PayeshS3 = require(path.join(ROOT, 'client', 'lib', 's3mini.js'));
       require(path.join(ROOT, 'client', 'lib', 'phone.js'));
       const PH = global.PayeshPhone;
-      assert.ok(PH && PH.login, 'ماژول گوشی بارگذاری شد');
-      assert.strictEqual(await PH.verify('Madrese1404', authEnv.verifier), true, 'رمز درست روی گوشی تأیید می‌شود');
-      assert.strictEqual(await PH.verify('ramz-eshtebah', authEnv.verifier), false, 'رمز اشتباه رد می‌شود');
+      assert.ok(PH && PH.login, 'ظ…ط§عکظˆظ„ ع¯ظˆط´غŒ ط¨ط§ط±ع¯ط°ط§ط±غŒ ط´ط¯');
+      assert.strictEqual(await PH.verify('Madrese1404', authEnv.verifier), true, 'ط±ظ…ط² ط¯ط±ط³طھ ط±ظˆغŒ ع¯ظˆط´غŒ طھط£غŒغŒط¯ ظ…غŒâ€Œط´ظˆط¯');
+      assert.strictEqual(await PH.verify('ramz-eshtebah', authEnv.verifier), false, 'ط±ظ…ط² ط§ط´طھط¨ط§ظ‡ ط±ط¯ ظ…غŒâ€Œط´ظˆط¯');
 
-      /* D‑23/F‑04: گوشی هیچ کلیدی نمی‌گیرد — تیکت کوتاه‌عمر از سرور می‌گیرد */
+      /* Dâ€‘23/Fâ€‘04: ع¯ظˆط´غŒ ظ‡غŒع† ع©ظ„غŒط¯غŒ ظ†ظ…غŒâ€Œع¯غŒط±ط¯ â€” طھغŒع©طھ ع©ظˆطھط§ظ‡â€Œط¹ظ…ط± ط§ط² ط³ط±ظˆط± ظ…غŒâ€Œع¯غŒط±ط¯ */
       PH.setBase(BASE);
-      const phoneLogin = await PH.login('۰۹۱۲۰۰۰۰۰۰۱', 'Madrese1404');
-      assert.strictEqual(phoneLogin.ok, true, 'ورود گوشی با شماره و رمز مدیر: ' + JSON.stringify(phoneLogin));
-      assert.strictEqual(phoneLogin.user.role, 'manager', 'نقش از مدرسه می‌آید');
+      const phoneLogin = await PH.login('غ°غ¹غ±غ²غ°غ°غ°غ°غ°غ°غ±', 'Madrese1404');
+      assert.strictEqual(phoneLogin.ok, true, 'ظˆط±ظˆط¯ ع¯ظˆط´غŒ ط¨ط§ ط´ظ…ط§ط±ظ‡ ظˆ ط±ظ…ط² ظ…ط¯غŒط±: ' + JSON.stringify(phoneLogin));
+      assert.strictEqual(phoneLogin.user.role, 'manager', 'ظ†ظ‚ط´ ط§ط² ظ…ط¯ط±ط³ظ‡ ظ…غŒâ€Œط¢غŒط¯');
       const tkRaw = global.localStorage.getItem('payesh.phone.tickets') || '';
       const tk = JSON.parse(tkRaw || 'null');
-      assert.ok(tk && tk.tickets && tk.tickets.core_get && !tk.tickets.outbox_put, 'تیکت خواندن گرفته شد و تیکت نوشتن در صندوقچه نیست (F‑06)');
-      assert.ok(!/accessKey|secret/i.test(tkRaw), 'تیکت هیچ کلید/رازی ندارد: ' + tkRaw.slice(0, 120));
+      assert.ok(tk && tk.tickets && tk.tickets.core_get && !tk.tickets.outbox_put, 'طھغŒع©طھ ط®ظˆط§ظ†ط¯ظ† ع¯ط±ظپطھظ‡ ط´ط¯ ظˆ طھغŒع©طھ ظ†ظˆط´طھظ† ط¯ط± طµظ†ط¯ظˆظ‚ع†ظ‡ ظ†غŒط³طھ (Fâ€‘06)');
+      assert.ok(!/accessKey|secret/i.test(tkRaw), 'طھغŒع©طھ ظ‡غŒع† ع©ظ„غŒط¯/ط±ط§ط²غŒ ظ†ط¯ط§ط±ط¯: ' + tkRaw.slice(0, 120));
       const phoneData = await PH.pullData(phoneLogin.user);
-      assert.ok(Array.isArray(phoneData.collections.users) && phoneData.collections.users.length > 2, 'گوشی فهرست کاربران را می‌گیرد');
-      const sentOp = await PH.send({ uid: 'ob-phone-1', user_id: 1, role: 'manager', op: { collection: 'announcements', type: 'put', data: { title: 'از گوشی', body: 'بدون سرور', date: '2026-05-02' }, base_version: 0 } });
-      assert.strictEqual(sentOp.ok, true, 'ثبت گوشی با نشانی امضاشده در صندوقچه گذاشته شد');
+      assert.ok(Array.isArray(phoneData.collections.users) && phoneData.collections.users.length > 2, 'ع¯ظˆط´غŒ ظپظ‡ط±ط³طھ ع©ط§ط±ط¨ط±ط§ظ† ط±ط§ ظ…غŒâ€Œع¯غŒط±ط¯');
+      const sentOp = await PH.send({ uid: 'ob-phone-1', user_id: 1, role: 'manager', op: { collection: 'announcements', type: 'put', data: { title: 'ط§ط² ع¯ظˆط´غŒ', body: 'ط¨ط¯ظˆظ† ط³ط±ظˆط±', date: '2026-05-02' }, base_version: 0 } });
+      assert.strictEqual(sentOp.ok, true, 'ط«ط¨طھ ع¯ظˆط´غŒ ط¨ط§ ظ†ط´ط§ظ†غŒ ط§ظ…ط¶ط§ط´ط¯ظ‡ ط¯ط± طµظ†ط¯ظˆظ‚ع†ظ‡ ع¯ط°ط§ط´طھظ‡ ط´ط¯');
       const devFile = [...bucket.keys()].find(k => /^payesh\/outbox\/pending\/device-[a-z0-9-]+\.json$/.test(k));
-      assert.ok(devFile, 'فایل ثبت گوشی در صندوقچه هست');
+      assert.ok(devFile, 'ظپط§غŒظ„ ط«ط¨طھ ع¯ظˆط´غŒ ط¯ط± طµظ†ط¯ظˆظ‚ع†ظ‡ ظ‡ط³طھ');
       const devEnv = JSON.parse(bucket.get(devFile));
-      assert.ok((devEnv.items || []).some(x => x.uid === 'ob-phone-1'), 'ثبت گوشی داخل فایل دستگاه است');
-      /* F‑06: پاکت امضاشده است و هویت/مستأجر از سرور آمده، نه از گوشی */
-      assert.strictEqual(devEnv.v, 2, 'پاکت نسخهٔ ۲ (امضاشده) است');
-      assert.ok(typeof devEnv.sig === 'string' && devEnv.sig.length > 20, 'پاکت امضای سرور دارد');
-      assert.strictEqual(devEnv.user_id, 1, 'کاربرِ پاکت از تیکت/نشست است');
-      assert.strictEqual(devEnv.school_id, 1, 'مستأجرِ پاکت از کاربر است — نه از بدنه');
-      assert.ok((devEnv.items || []).every(x => x.user_id === undefined && x.role === undefined), 'هیچ ادعای هویتی داخل ثبت‌ها نیست');
+      assert.ok((devEnv.items || []).some(x => x.uid === 'ob-phone-1'), 'ط«ط¨طھ ع¯ظˆط´غŒ ط¯ط§ط®ظ„ ظپط§غŒظ„ ط¯ط³طھع¯ط§ظ‡ ط§ط³طھ');
+      /* Fâ€‘06: ظ¾ط§ع©طھ ط§ظ…ط¶ط§ط´ط¯ظ‡ ط§ط³طھ ظˆ ظ‡ظˆغŒطھ/ظ…ط³طھط£ط¬ط± ط§ط² ط³ط±ظˆط± ط¢ظ…ط¯ظ‡طŒ ظ†ظ‡ ط§ط² ع¯ظˆط´غŒ */
+      assert.strictEqual(devEnv.v, 2, 'ظ¾ط§ع©طھ ظ†ط³ط®ظ‡ظ” غ² (ط§ظ…ط¶ط§ط´ط¯ظ‡) ط§ط³طھ');
+      assert.ok(typeof devEnv.sig === 'string' && devEnv.sig.length > 20, 'ظ¾ط§ع©طھ ط§ظ…ط¶ط§غŒ ط³ط±ظˆط± ط¯ط§ط±ط¯');
+      assert.strictEqual(devEnv.user_id, 1, 'ع©ط§ط±ط¨ط±ظگ ظ¾ط§ع©طھ ط§ط² طھغŒع©طھ/ظ†ط´ط³طھ ط§ط³طھ');
+      assert.strictEqual(devEnv.school_id, 1, 'ظ…ط³طھط£ط¬ط±ظگ ظ¾ط§ع©طھ ط§ط² ع©ط§ط±ط¨ط± ط§ط³طھ â€” ظ†ظ‡ ط§ط² ط¨ط¯ظ†ظ‡');
+      assert.ok((devEnv.items || []).every(x => x.user_id === undefined && x.role === undefined), 'ظ‡غŒع† ط§ط¯ط¹ط§غŒ ظ‡ظˆغŒطھغŒ ط¯ط§ط®ظ„ ط«ط¨طھâ€Œظ‡ط§ ظ†غŒط³طھ');
       const drainedFromPhone = await drainNow();
       const annIn = async () => {
         const r = await req('/api/v1/pull?since=1970-01-01T00:00:00.000Z&collections=announcements', { token: managerToken });
         const rows = (r.data && r.data.collections && r.data.collections.announcements) || [];
-        return rows.some(a => a.title === 'از گوشی');
+        return rows.some(a => a.title === 'ط§ط² ع¯ظˆط´غŒ');
       };
       await waitFor(annIn, 8000);
-      assert.ok(await annIn(), 'سیستم مدرسه ثبت گوشی را اعمال کرد: ' + JSON.stringify(drainedFromPhone.data).slice(0, 400));
+      assert.ok(await annIn(), 'ط³غŒط³طھظ… ظ…ط¯ط±ط³ظ‡ ط«ط¨طھ ع¯ظˆط´غŒ ط±ط§ ط§ط¹ظ…ط§ظ„ ع©ط±ط¯: ' + JSON.stringify(drainedFromPhone.data).slice(0, 400));
 
-      /* تغییر رمز از روی گوشی: فقط نسخهٔ قابل‌بررسی می‌آید و همان رمز می‌شود */
+      /* طھط؛غŒغŒط± ط±ظ…ط² ط§ط² ط±ظˆغŒ ع¯ظˆط´غŒ: ظپظ‚ط· ظ†ط³ط®ظ‡ظ” ظ‚ط§ط¨ظ„â€Œط¨ط±ط±ط³غŒ ظ…غŒâ€Œط¢غŒط¯ ظˆ ظ‡ظ…ط§ظ† ط±ظ…ط² ظ…غŒâ€Œط´ظˆط¯ */
       const utilMod = require(path.join(ROOT, 'server', 'util.js'));
       const pwSent = await PH.send({ uid: 'pw-phone-1', op: {
         collection: 'users', type: 'put', id: 1, data: { __password_verifier: utilMod.pbkdf2Hash('Ramz-Az-Ghooshi') },
       } });
-      assert.strictEqual(pwSent.ok, true, 'تغییر رمز از گوشی فرستاده شد');
+      assert.strictEqual(pwSent.ok, true, 'طھط؛غŒغŒط± ط±ظ…ط² ط§ط² ع¯ظˆط´غŒ ظپط±ط³طھط§ط¯ظ‡ ط´ط¯');
       const pwDrain = await drainNow();
       const pwOk = async () => (await req('/api/auth/login', { method: 'POST', body: { phone: '09120000001', password: 'Ramz-Az-Ghooshi' } })).data.ok;
       await waitFor(pwOk, 8000);
-      assert.ok(await pwOk(), 'تغییر رمز از گوشی اعمال شد: ' + JSON.stringify(pwDrain.data).slice(0, 400));
+      assert.ok(await pwOk(), 'طھط؛غŒغŒط± ط±ظ…ط² ط§ط² ع¯ظˆط´غŒ ط§ط¹ظ…ط§ظ„ ط´ط¯: ' + JSON.stringify(pwDrain.data).slice(0, 400));
 
-      /* ── F‑06: ادعای هویت در header و query هم بی‌اثر است ─────────── */
+      /* â”€â”€ Fâ€‘06: ط§ط¯ط¹ط§غŒ ظ‡ظˆغŒطھ ط¯ط± header ظˆ query ظ‡ظ… ط¨غŒâ€Œط§ط«ط± ط§ط³طھ â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€ */
       const hdrSub = await req('/api/outbox/submit?user_id=1&tenant_id=9&school_id=9&role=manager', {
         method: 'POST', token: teacherToken,
         headers: { 'x-user-id': '1', 'x-tenant-id': '9', 'x-school-id': '9' },
         body: {
           device_id: 'dev-hdr', user_id: 1, role: 'manager', tenant_id: 9, school_id: 9,
           items: [{ uid: 'ob-hdr-1', op: { collection: 'homework', type: 'put',
-            data: { class_id: 1, subject_id: 1, title: 'از سرآیند', date: '2026-05-04', school_id: 9, tenant_id: 9 } } }],
+            data: { class_id: 1, subject_id: 1, title: 'ط§ط² ط³ط±ط¢غŒظ†ط¯', date: '2026-05-04', school_id: 9, tenant_id: 9 } } }],
         },
       });
-      assert.strictEqual(hdrSub.data.ok, true, 'ثبت با ادعای هویت در header/query پذیرفته شد: ' + JSON.stringify(hdrSub.data).slice(0, 200));
-      assert.ok((hdrSub.data.ignored_claims || []).length >= 5, 'ادعاهای نادیده‌گرفته‌شده گزارش شدند: ' + JSON.stringify(hdrSub.data.ignored_claims || []));
+      assert.strictEqual(hdrSub.data.ok, true, 'ط«ط¨طھ ط¨ط§ ط§ط¯ط¹ط§غŒ ظ‡ظˆغŒطھ ط¯ط± header/query ظ¾ط°غŒط±ظپطھظ‡ ط´ط¯: ' + JSON.stringify(hdrSub.data).slice(0, 200));
+      assert.ok((hdrSub.data.ignored_claims || []).length >= 5, 'ط§ط¯ط¹ط§ظ‡ط§غŒ ظ†ط§ط¯غŒط¯ظ‡â€Œع¯ط±ظپطھظ‡â€Œط´ط¯ظ‡ ع¯ط²ط§ط±ط´ ط´ط¯ظ†ط¯: ' + JSON.stringify(hdrSub.data.ignored_claims || []));
       const hdrFile = [...bucket.keys()].find(k => /^payesh\/outbox\/pending\/device-.*\.json$/.test(k)
         && String(bucket.get(k)).includes('ob-hdr-1'));
-      assert.ok(hdrFile, 'فایل دستگاه برای ثبت سرآیندی ساخته شد');
+      assert.ok(hdrFile, 'ظپط§غŒظ„ ط¯ط³طھع¯ط§ظ‡ ط¨ط±ط§غŒ ط«ط¨طھ ط³ط±ط¢غŒظ†ط¯غŒ ط³ط§ط®طھظ‡ ط´ط¯');
       const hdrEnv = JSON.parse(bucket.get(hdrFile));
-      assert.strictEqual(hdrEnv.user_id, teacherId, 'کاربرِ پاکت از نشست دبیر است، نه از header');
-      assert.strictEqual(hdrEnv.school_id, 1, 'مستأجرِ پاکت از نشست است، نه ۹');
+      assert.strictEqual(hdrEnv.user_id, teacherId, 'ع©ط§ط±ط¨ط±ظگ ظ¾ط§ع©طھ ط§ط² ظ†ط´ط³طھ ط¯ط¨غŒط± ط§ط³طھطŒ ظ†ظ‡ ط§ط² header');
+      assert.strictEqual(hdrEnv.school_id, 1, 'ظ…ط³طھط£ط¬ط±ظگ ظ¾ط§ع©طھ ط§ط² ظ†ط´ط³طھ ط§ط³طھطŒ ظ†ظ‡ غ¹');
       const hdrItem = (hdrEnv.items || []).find(i => i.uid === 'ob-hdr-1');
       assert.ok(hdrItem && hdrItem.op.data.school_id === undefined && hdrItem.op.data.tenant_id === undefined,
-        'میدان‌های مستأجر از دادهٔ کلاینت پاک شدند');
+        'ظ…غŒط¯ط§ظ†â€Œظ‡ط§غŒ ظ…ط³طھط£ط¬ط± ط§ط² ط¯ط§ط¯ظ‡ظ” ع©ظ„ط§غŒظ†طھ ظ¾ط§ع© ط´ط¯ظ†ط¯');
 
-      /* ── F‑06: بازپخش (replay) پاکتِ اعمال‌شده دوباره اعمال نمی‌شود ── */
+      /* â”€â”€ Fâ€‘06: ط¨ط§ط²ظ¾ط®ط´ (replay) ظ¾ط§ع©طھظگ ط§ط¹ظ…ط§ظ„â€Œط´ط¯ظ‡ ط¯ظˆط¨ط§ط±ظ‡ ط§ط¹ظ…ط§ظ„ ظ†ظ…غŒâ€Œط´ظˆط¯ â”€â”€ */
       const repSub = await req('/api/outbox/submit', { method: 'POST', token: managerToken, body: {
         device_id: 'dev-replay',
         items: [{ uid: 'ob-replay-1', op: { collection: 'leaves', type: 'put',
-          data: { student_id: 3, date: '2026-05-04', reason: 'بازپخش', status: 'pending' } } }],
+          data: { student_id: 3, date: '2026-05-04', reason: 'ط¨ط§ط²ظ¾ط®ط´', status: 'pending' } } }],
       } });
-      assert.strictEqual(repSub.data.ok, true, 'ثبت برای آزمون بازپخش پذیرفته شد');
+      assert.strictEqual(repSub.data.ok, true, 'ط«ط¨طھ ط¨ط±ط§غŒ ط¢ط²ظ…ظˆظ† ط¨ط§ط²ظ¾ط®ط´ ظ¾ط°غŒط±ظپطھظ‡ ط´ط¯');
       const repFile = [...bucket.keys()].find(k => /^payesh\/outbox\/pending\/device-.*\.json$/.test(k)
         && String(bucket.get(k)).includes('ob-replay-1'));
-      assert.ok(repFile, 'فایل دستگاه برای ثبت بازپخش ساخته شد');
+      assert.ok(repFile, 'ظپط§غŒظ„ ط¯ط³طھع¯ط§ظ‡ ط¨ط±ط§غŒ ط«ط¨طھ ط¨ط§ط²ظ¾ط®ط´ ط³ط§ط®طھظ‡ ط´ط¯');
       const repBytes = bucket.get(repFile);
       const firstDrain = await drainNow();
-      assert.ok(firstDrain.data.applied >= 1, 'پاکت معتبر اعمال شد: ' + JSON.stringify(firstDrain.data).slice(0, 240));
-      bucket.set(repFile, repBytes);             /* همان فایل امضاشده برمی‌گردد */
+      assert.ok(firstDrain.data.applied >= 1, 'ظ¾ط§ع©طھ ظ…ط¹طھط¨ط± ط§ط¹ظ…ط§ظ„ ط´ط¯: ' + JSON.stringify(firstDrain.data).slice(0, 240));
+      bucket.set(repFile, repBytes);             /* ظ‡ظ…ط§ظ† ظپط§غŒظ„ ط§ظ…ط¶ط§ط´ط¯ظ‡ ط¨ط±ظ…غŒâ€Œع¯ط±ط¯ط¯ */
       const replay = await drainNow();
-      assert.strictEqual(replay.data.applied, 0, 'بازپخش پاکت اعمال‌شده اعمال نشد: ' + JSON.stringify(replay.data).slice(0, 240));
-      assert.ok((replay.data.skipped || 0) >= 1, 'نشان «اعمال شد» جلوی تکرار را گرفت');
+      assert.strictEqual(replay.data.applied, 0, 'ط¨ط§ط²ظ¾ط®ط´ ظ¾ط§ع©طھ ط§ط¹ظ…ط§ظ„â€Œط´ط¯ظ‡ ط§ط¹ظ…ط§ظ„ ظ†ط´ط¯: ' + JSON.stringify(replay.data).slice(0, 240));
+      assert.ok((replay.data.skipped || 0) >= 1, 'ظ†ط´ط§ظ† آ«ط§ط¹ظ…ط§ظ„ ط´ط¯آ» ط¬ظ„ظˆغŒ طھع©ط±ط§ط± ط±ط§ ع¯ط±ظپطھ');
       const noDup = await req('/api/v1/pull?since=1970-01-01T00:00:00.000Z&collections=leaves', { token: managerToken });
-      const dupRows = (((noDup.data || {}).collections || {}).leaves || []).filter(a => a.reason === 'بازپخش');
-      assert.strictEqual(dupRows.length, 1, 'ثبت بازپخش فقط یک بار در داده نشست: ' + dupRows.length);
+      const dupRows = (((noDup.data || {}).collections || {}).leaves || []).filter(a => a.reason === 'ط¨ط§ط²ظ¾ط®ط´');
+      assert.strictEqual(dupRows.length, 1, 'ط«ط¨طھ ط¨ط§ط²ظ¾ط®ط´ ظپظ‚ط· غŒع© ط¨ط§ط± ط¯ط± ط¯ط§ط¯ظ‡ ظ†ط´ط³طھ: ' + dupRows.length);
 
-      /* ── F‑06: پاکتِ امضاشدهٔ مستأجر دیگر در این نصب اعمال نمی‌شود ── */
+      /* â”€â”€ Fâ€‘06: ظ¾ط§ع©طھظگ ط§ظ…ط¶ط§ط´ط¯ظ‡ظ” ظ…ط³طھط£ط¬ط± ط¯غŒع¯ط± ط¯ط± ط§غŒظ† ظ†طµط¨ ط§ط¹ظ…ط§ظ„ ظ†ظ…غŒâ€Œط´ظˆط¯ â”€â”€ */
       const outboxMod = require(path.join(ROOT, 'server', 'outbox.js'));
       const memMeta = new Map();
       const fakeStore = {
@@ -2285,17 +2285,17 @@ async function waitFor(fn, ms = 15000) {
       };
       const foreignEnv = outboxMod.buildEnvelope(fakeStore, {
         user: { id: 1, role: 'manager', school_id: 2, tenant_id: 2 }, device: 'dev-foreign',
-        items: [{ uid: 'ob-foreign-1', op: { collection: 'announcements', type: 'put', data: { title: 'مستأجر دیگر', date: '2026-05-05' } } }],
+        items: [{ uid: 'ob-foreign-1', op: { collection: 'announcements', type: 'put', data: { title: 'ظ…ط³طھط£ط¬ط± ط¯غŒع¯ط±', date: '2026-05-05' } } }],
       });
       const ownEnv = outboxMod.buildEnvelope(fakeStore, {
         user: { id: 1, role: 'manager', school_id: 1, tenant_id: 1 }, device: 'dev-own',
-        items: [{ uid: 'ob-own-1', op: { collection: 'announcements', type: 'put', data: { title: 'خودمان', date: '2026-05-05' } } }],
+        items: [{ uid: 'ob-own-1', op: { collection: 'announcements', type: 'put', data: { title: 'ط®ظˆط¯ظ…ط§ظ†', date: '2026-05-05' } } }],
       });
-      assert.strictEqual(outboxMod.acceptEnvelope(fakeStore, ownEnv).ok, true, 'پاکت مستأجر خودی پذیرفته می‌شود');
+      assert.strictEqual(outboxMod.acceptEnvelope(fakeStore, ownEnv).ok, true, 'ظ¾ط§ع©طھ ظ…ط³طھط£ط¬ط± ط®ظˆط¯غŒ ظ¾ط°غŒط±ظپطھظ‡ ظ…غŒâ€Œط´ظˆط¯');
       const cross = outboxMod.acceptEnvelope(fakeStore, foreignEnv);
-      assert.strictEqual(cross.ok, false, 'پاکت مستأجر دیگر پذیرفته نشود');
-      assert.strictEqual(cross.reason, 'cross_tenant', 'دلیل رد cross_tenant است');
-      assert.notStrictEqual(outboxMod.signKey(fakeStore, 1), outboxMod.signKey(fakeStore, 2), 'کلید امضای هر مستأجر جداست');
+      assert.strictEqual(cross.ok, false, 'ظ¾ط§ع©طھ ظ…ط³طھط£ط¬ط± ط¯غŒع¯ط± ظ¾ط°غŒط±ظپطھظ‡ ظ†ط´ظˆط¯');
+      assert.strictEqual(cross.reason, 'cross_tenant', 'ط¯ظ„غŒظ„ ط±ط¯ cross_tenant ط§ط³طھ');
+      assert.notStrictEqual(outboxMod.signKey(fakeStore, 1), outboxMod.signKey(fakeStore, 2), 'ع©ظ„غŒط¯ ط§ظ…ط¶ط§غŒ ظ‡ط± ظ…ط³طھط£ط¬ط± ط¬ط¯ط§ط³طھ');
 
       console.log('   F06-OK checks=22 spoof=blocked header=blocked query=blocked replay=blocked cross_tenant=blocked forged=quarantined tenant=bound');
     } finally {
@@ -2303,7 +2303,7 @@ async function waitFor(fn, ms = 15000) {
     }
   });
 
-  await test('آدرس موقت قدیمی خودکار پاک می‌شود (هیچ آدرس بی‌جوابی نمایش داده نمی‌شود)', () => {
+  await test('ط¢ط¯ط±ط³ ظ…ظˆظ‚طھ ظ‚ط¯غŒظ…غŒ ط®ظˆط¯ع©ط§ط± ظ¾ط§ع© ظ…غŒâ€Œط´ظˆط¯ (ظ‡غŒع† ط¢ط¯ط±ط³ ط¨غŒâ€Œط¬ظˆط§ط¨غŒ ظ†ظ…ط§غŒط´ ط¯ط§ط¯ظ‡ ظ†ظ…غŒâ€Œط´ظˆط¯)', () => {
     const tunnel = require('../server/tunnel.js');
     const meta = {};
     const store = {
@@ -2313,120 +2313,120 @@ async function waitFor(fn, ms = 15000) {
     };
     meta['cfg:public_url'] = 'https://abcd-efgh-1234.example-ephemeral.net';
     const r1 = tunnel.purgeStalePublicUrl(store);
-    assert.strictEqual(r1.cleared, true, 'آدرس موقت پاک شد');
-    assert.strictEqual(meta['cfg:public_url'], '', 'آدرس از تنظیمات حذف شد');
+    assert.strictEqual(r1.cleared, true, 'ط¢ط¯ط±ط³ ظ…ظˆظ‚طھ ظ¾ط§ع© ط´ط¯');
+    assert.strictEqual(meta['cfg:public_url'], '', 'ط¢ط¯ط±ط³ ط§ط² طھظ†ط¸غŒظ…ط§طھ ط­ط°ظپ ط´ط¯');
 
     meta['cfg:public_url'] = 'https://payesh.school.ts.net';
     const r2 = tunnel.purgeStalePublicUrl(store);
-    assert.strictEqual(r2.cleared, false, 'آدرس ثابت Tailscale می‌ماند');
+    assert.strictEqual(r2.cleared, false, 'ط¢ط¯ط±ط³ ط«ط§ط¨طھ Tailscale ظ…غŒâ€Œظ…ط§ظ†ط¯');
 
     meta['cfg:public_url'] = 'https://payesh.example.ir';
     meta['cfg:tunnel_provider'] = 'manual';
     const r3 = tunnel.purgeStalePublicUrl(store);
-    assert.strictEqual(r3.cleared, false, 'آدرس دستیِ مدیر می‌ماند');
+    assert.strictEqual(r3.cleared, false, 'ط¢ط¯ط±ط³ ط¯ط³طھغŒظگ ظ…ط¯غŒط± ظ…غŒâ€Œظ…ط§ظ†ط¯');
   });
 
-  await test('گوشی: صفحهٔ ورود محلی به‌جای بن‌بست «سرور در دسترس نیست»', () => {
+  await test('ع¯ظˆط´غŒ: طµظپط­ظ‡ظ” ظˆط±ظˆط¯ ظ…ط­ظ„غŒ ط¨ظ‡â€Œط¬ط§غŒ ط¨ظ†â€Œط¨ط³طھ آ«ط³ط±ظˆط± ط¯ط± ط¯ط³طھط±ط³ ظ†غŒط³طھآ»', () => {
     const app = fs.readFileSync(path.join(ROOT, 'client/app.js'), 'utf8');
     const pages = fs.readFileSync(path.join(ROOT, 'client/pages.js'), 'utf8');
     const phone = fs.readFileSync(path.join(ROOT, 'client/lib/phone.js'), 'utf8');
     const html = fs.readFileSync(path.join(ROOT, 'client/index.html'), 'utf8');
-    assert.ok(phone.includes('async function login'), 'ورود محلی با شماره+رمز');
-    assert.ok(phone.includes("'PBKDF2'"), 'بررسی رمز با WebCrypto روی خود گوشی');
-    /* D‑23/F‑04: مسیر ورود از سرور است و نوشتن در صندوقچه با «نشانی امضاشده» */
-    assert.ok(phone.includes('/api/phone/login'), 'ورود از سیستم مدرسه (شماره+رمز) انجام می‌شود');
-    assert.ok(phone.includes('outbox_put'), 'ثبت‌ها با نشانی امضاشدهٔ کوتاه‌عمر در صندوقچه گذاشته می‌شوند');
-    assert.ok(!/accessKey\s*[:=]/.test(phone) && !/\bsecret\s*[:=]/.test(phone), 'هیچ کلید/رازی در ماژول گوشی نیست');
-    assert.ok(html.includes('/lib/phone.js'), 'صفحهٔ گوشی ماژول را بار می‌کند');
-    assert.ok(pages.includes('function renderPhoneLogin'), 'صفحهٔ ورود گوشی وجود دارد');
-    assert.ok(app.includes("kind === 'phone-login'"), 'فرم ورود گوشی پردازش می‌شود');
-    assert.ok(!/سرور در دسترس نیست<\/h1>/.test(pages), 'پیام بن‌بست حذف شده است');
+    assert.ok(phone.includes('async function login'), 'ظˆط±ظˆط¯ ظ…ط­ظ„غŒ ط¨ط§ ط´ظ…ط§ط±ظ‡+ط±ظ…ط²');
+    assert.ok(phone.includes("'PBKDF2'"), 'ط¨ط±ط±ط³غŒ ط±ظ…ط² ط¨ط§ WebCrypto ط±ظˆغŒ ط®ظˆط¯ ع¯ظˆط´غŒ');
+    /* Dâ€‘23/Fâ€‘04: ظ…ط³غŒط± ظˆط±ظˆط¯ ط§ط² ط³ط±ظˆط± ط§ط³طھ ظˆ ظ†ظˆط´طھظ† ط¯ط± طµظ†ط¯ظˆظ‚ع†ظ‡ ط¨ط§ آ«ظ†ط´ط§ظ†غŒ ط§ظ…ط¶ط§ط´ط¯ظ‡آ» */
+    assert.ok(phone.includes('/api/phone/login'), 'ظˆط±ظˆط¯ ط§ط² ط³غŒط³طھظ… ظ…ط¯ط±ط³ظ‡ (ط´ظ…ط§ط±ظ‡+ط±ظ…ط²) ط§ظ†ط¬ط§ظ… ظ…غŒâ€Œط´ظˆط¯');
+    assert.ok(phone.includes('outbox_put'), 'ط«ط¨طھâ€Œظ‡ط§ ط¨ط§ ظ†ط´ط§ظ†غŒ ط§ظ…ط¶ط§ط´ط¯ظ‡ظ” ع©ظˆطھط§ظ‡â€Œط¹ظ…ط± ط¯ط± طµظ†ط¯ظˆظ‚ع†ظ‡ ع¯ط°ط§ط´طھظ‡ ظ…غŒâ€Œط´ظˆظ†ط¯');
+    assert.ok(!/accessKey\s*[:=]/.test(phone) && !/\bsecret\s*[:=]/.test(phone), 'ظ‡غŒع† ع©ظ„غŒط¯/ط±ط§ط²غŒ ط¯ط± ظ…ط§عکظˆظ„ ع¯ظˆط´غŒ ظ†غŒط³طھ');
+    assert.ok(html.includes('/lib/phone.js'), 'طµظپط­ظ‡ظ” ع¯ظˆط´غŒ ظ…ط§عکظˆظ„ ط±ط§ ط¨ط§ط± ظ…غŒâ€Œع©ظ†ط¯');
+    assert.ok(pages.includes('function renderPhoneLogin'), 'طµظپط­ظ‡ظ” ظˆط±ظˆط¯ ع¯ظˆط´غŒ ظˆط¬ظˆط¯ ط¯ط§ط±ط¯');
+    assert.ok(app.includes("kind === 'phone-login'"), 'ظپط±ظ… ظˆط±ظˆط¯ ع¯ظˆط´غŒ ظ¾ط±ط¯ط§ط²ط´ ظ…غŒâ€Œط´ظˆط¯');
+    assert.ok(!/ط³ط±ظˆط± ط¯ط± ط¯ط³طھط±ط³ ظ†غŒط³طھ<\/h1>/.test(pages), 'ظ¾غŒط§ظ… ط¨ظ†â€Œط¨ط³طھ ط­ط°ظپ ط´ط¯ظ‡ ط§ط³طھ');
   });
 
-  await test('PBKDF2 جاوااسکریپتی (برای ورود روی گوشی) با Node یکی است', () => {
+  await test('PBKDF2 ط¬ط§ظˆط§ط§ط³ع©ط±غŒظ¾طھغŒ (ط¨ط±ط§غŒ ظˆط±ظˆط¯ ط±ظˆغŒ ع¯ظˆط´غŒ) ط¨ط§ Node غŒع©غŒ ط§ط³طھ', () => {
     const crypto = require('crypto');
     global.window = global;
     require(path.join(ROOT, 'client', 'lib', 'hash.js'));
     const H = global.PayeshHash;
-    assert.ok(H && H.pbkdf2, 'ماژول هش بارگذاری شد');
+    assert.ok(H && H.pbkdf2, 'ظ…ط§عکظˆظ„ ظ‡ط´ ط¨ط§ط±ع¯ط°ط§ط±غŒ ط´ط¯');
     assert.strictEqual(H.hex(H.sha256(H.utf8('abc'))),
-      'ba7816bf8f01cfea414140de5dae2223b00361a396177a9cb410ff61f20015ad', 'SHA-256 درست است');
+      'ba7816bf8f01cfea414140de5dae2223b00361a396177a9cb410ff61f20015ad', 'SHA-256 ط¯ط±ط³طھ ط§ط³طھ');
     const salt = '00112233445566778899aabbccddeeff';
     assert.strictEqual(H.hex(H.pbkdf2('Madrese1404', salt, 1000, 32)),
-      crypto.pbkdf2Sync('Madrese1404', salt, 1000, 32, 'sha256').toString('hex'), 'PBKDF2 مطابق Node');
-    /* همان قالبی که سرور منتشر می‌کند باید روی گوشی باز شود */
+      crypto.pbkdf2Sync('Madrese1404', salt, 1000, 32, 'sha256').toString('hex'), 'PBKDF2 ظ…ط·ط§ط¨ظ‚ Node');
+    /* ظ‡ظ…ط§ظ† ظ‚ط§ظ„ط¨غŒ ع©ظ‡ ط³ط±ظˆط± ظ…ظ†طھط´ط± ظ…غŒâ€Œع©ظ†ط¯ ط¨ط§غŒط¯ ط±ظˆغŒ ع¯ظˆط´غŒ ط¨ط§ط² ط´ظˆط¯ */
     const stored = require(path.join(ROOT, 'server', 'util.js')).pbkdf2Hash('Madrese1404');
     const [, iter, s2, want] = stored.split('$');
-    assert.strictEqual(H.hex(H.pbkdf2('Madrese1404', s2, Number(iter), 32)), want, 'هش سرور روی گوشی تأیید می‌شود');
+    assert.strictEqual(H.hex(H.pbkdf2('Madrese1404', s2, Number(iter), 32)), want, 'ظ‡ط´ ط³ط±ظˆط± ط±ظˆغŒ ع¯ظˆط´غŒ طھط£غŒغŒط¯ ظ…غŒâ€Œط´ظˆط¯');
   });
 
-  await test('هیچ اثری از Cloudflare در برنامه نمانده', () => {
-    /* ردیف ۱۶۵: Cloudflare Quick Tunnel فقط در server/quick-tunnel.js و tunnel.js (حالت اتصال)؛
-       Worker/D1/Hub همچنان حذف‌اند و جای دیگری نامی از Cloudflare نیست */
+  await test('ظ‡غŒع† ط§ط«ط±غŒ ط§ط² Cloudflare ط¯ط± ط¨ط±ظ†ط§ظ…ظ‡ ظ†ظ…ط§ظ†ط¯ظ‡', () => {
+    /* ط±ط¯غŒظپ غ±غ¶غµ: Cloudflare Quick Tunnel ظپظ‚ط· ط¯ط± server/quick-tunnel.js ظˆ tunnel.js (ط­ط§ظ„طھ ط§طھطµط§ظ„)ط›
+       Worker/D1/Hub ظ‡ظ…ع†ظ†ط§ظ† ط­ط°ظپâ€Œط§ظ†ط¯ ظˆ ط¬ط§غŒ ط¯غŒع¯ط±غŒ ظ†ط§ظ…غŒ ط§ط² Cloudflare ظ†غŒط³طھ */
     const tun = fs.readFileSync(path.join(ROOT, 'server/tunnel.js'), 'utf8') + fs.readFileSync(path.join(ROOT, 'server/quick-tunnel.js'), 'utf8');
-    /* D-53 (تأیید مالک): «رلهٔ پایدار» = یک Cloudflare Worker تک‌منظوره برای همین پروژه —
-       تنها نشانیٔ مجازِ workers.dev در کد سرور؛ هر چیزِ دیگر (Worker/Hub/D1) همچنان ممنوع است */
+    /* D-53 (طھط£غŒغŒط¯ ظ…ط§ظ„ع©): آ«ط±ظ„ظ‡ظ” ظ¾ط§غŒط¯ط§ط±آ» = غŒع© Cloudflare Worker طھع©â€Œظ…ظ†ط¸ظˆط±ظ‡ ط¨ط±ط§غŒ ظ‡ظ…غŒظ† ظ¾ط±ظˆعکظ‡ â€”
+       طھظ†ظ‡ط§ ظ†ط´ط§ظ†غŒظ” ظ…ط¬ط§ط²ظگ workers.dev ط¯ط± ع©ط¯ ط³ط±ظˆط±ط› ظ‡ط± ع†غŒط²ظگ ط¯غŒع¯ط± (Worker/Hub/D1) ظ‡ظ…ع†ظ†ط§ظ† ظ…ظ…ظ†ظˆط¹ ط§ط³طھ */
     const tunNoRelay = tun.replace(/payesh-relay(\.[a-z0-9-]+)*\.workers\.dev/gi, '');
-    assert.ok(!/workers\.dev|wrangler|\bD1\b/i.test(tunNoRelay), 'هیچ Worker/D1 جز رلهٔ پایدار (D-53)');
+    assert.ok(!/workers\.dev|wrangler|\bD1\b/i.test(tunNoRelay), 'ظ‡غŒع† Worker/D1 ط¬ط² ط±ظ„ظ‡ظ” ظ¾ط§غŒط¯ط§ط± (D-53)');
     const relaySrc = fs.readFileSync(path.join(ROOT, 'server/cf-relay.js'), 'utf8');
     const relayNoRelay = relaySrc.replace(/payesh-relay(\.[a-z0-9-]+)*\.workers\.dev/gi, '');
-    assert.ok(!/wrangler|\bD1\b/i.test(relayNoRelay), 'رله سرور سادهٔ TCP/HTTP است؛ بدون wrangler/D1');
+    assert.ok(!/wrangler|\bD1\b/i.test(relayNoRelay), 'ط±ظ„ظ‡ ط³ط±ظˆط± ط³ط§ط¯ظ‡ظ” TCP/HTTP ط§ط³طھط› ط¨ط¯ظˆظ† wrangler/D1');
     const files = ['server/index.js', 'client/app.js', 'client/pages.js', 'installer/payesh.iss', 'package.json'];
     for (const f of files) {
       const text = fs.readFileSync(path.join(ROOT, f), 'utf8');
-      assert.ok(!/cloudflare|cloudflared|trycloudflare|workers\.dev/i.test(text), f + ' پاک است');
+      assert.ok(!/cloudflare|cloudflared|trycloudflare|workers\.dev/i.test(text), f + ' ظ¾ط§ع© ط§ط³طھ');
     }
     for (const gone of ['server/hub.js', 'tests/hub.js', 'hub']) {
-      assert.ok(!fs.existsSync(path.join(ROOT, gone)), gone + ' حذف شده است');
+      assert.ok(!fs.existsSync(path.join(ROOT, gone)), gone + ' ط­ط°ظپ ط´ط¯ظ‡ ط§ط³طھ');
     }
     const config = fs.readFileSync(path.join(ROOT, 'server/config.js'), 'utf8');
-    assert.ok(!/hubConfig/.test(config), 'تنظیمات Hub حذف شده است');
+    assert.ok(!/hubConfig/.test(config), 'طھظ†ط¸غŒظ…ط§طھ Hub ط­ط°ظپ ط´ط¯ظ‡ ط§ط³طھ');
     const ob = fs.readFileSync(path.join(ROOT, 'server/outbox.js'), 'utf8');
-    assert.ok(ob.includes('outbox/pending/'), 'صندوقچه روی payesh/outbox/… کار می‌کند');
+    assert.ok(ob.includes('outbox/pending/'), 'طµظ†ط¯ظˆظ‚ع†ظ‡ ط±ظˆغŒ payesh/outbox/â€¦ ع©ط§ط± ظ…غŒâ€Œع©ظ†ط¯');
   });
 
-  /* ── ۳. دود رابط کاربری ── */
-  await test('نسخهٔ کامل اندروید: همهٔ برنامه داخل APK است، نه یک پوسته', async () => {
+  /* â”€â”€ غ³. ط¯ظˆط¯ ط±ط§ط¨ط· ع©ط§ط±ط¨ط±غŒ â”€â”€ */
+  await test('ظ†ط³ط®ظ‡ظ” ع©ط§ظ…ظ„ ط§ظ†ط¯ط±ظˆغŒط¯: ظ‡ظ…ظ‡ظ” ط¨ط±ظ†ط§ظ…ظ‡ ط¯ط§ط®ظ„ APK ط§ط³طھطŒ ظ†ظ‡ غŒع© ظ¾ظˆط³طھظ‡', async () => {
     const appJs = fs.readFileSync(path.join(ROOT, 'client/app.js'), 'utf8');
-    assert.ok(appJs.includes('PAYESH_API_BASE'), 'کلاینت آدرس سرورِ تزریق‌شده را می‌شناسد');
-    assert.ok(appJs.includes('PAYESH_BUNDLED'), 'حالت «همه‌چیز داخل برنامه»');
-    assert.ok(appJs.includes('async function startOffline'), 'بالا آمدن برنامه بدون سرور');
+    assert.ok(appJs.includes('PAYESH_API_BASE'), 'ع©ظ„ط§غŒظ†طھ ط¢ط¯ط±ط³ ط³ط±ظˆط±ظگ طھط²ط±غŒظ‚â€Œط´ط¯ظ‡ ط±ط§ ظ…غŒâ€Œط´ظ†ط§ط³ط¯');
+    assert.ok(appJs.includes('PAYESH_BUNDLED'), 'ط­ط§ظ„طھ آ«ظ‡ظ…ظ‡â€Œع†غŒط² ط¯ط§ط®ظ„ ط¨ط±ظ†ط§ظ…ظ‡آ»');
+    assert.ok(appJs.includes('async function startOffline'), 'ط¨ط§ظ„ط§ ط¢ظ…ط¯ظ† ط¨ط±ظ†ط§ظ…ظ‡ ط¨ط¯ظˆظ† ط³ط±ظˆط±');
     const act = fs.readFileSync(path.join(ROOT, 'install/android/app/src/main/java/ir/payesh/local/MainActivity.java'), 'utf8');
-    assert.ok(act.includes('appassets.androidplatform.net'), 'مبدأ امن محلی برای دارایی‌ها');
-    assert.ok(act.includes('PAYESH_API_BASE'), 'تزریق آدرس سرور در صفحهٔ محلی');
-    assert.ok(act.includes('shouldInterceptRequest'), 'سرو دارایی‌ها از داخل APK');
+    assert.ok(act.includes('appassets.androidplatform.net'), 'ظ…ط¨ط¯ط£ ط§ظ…ظ† ظ…ط­ظ„غŒ ط¨ط±ط§غŒ ط¯ط§ط±ط§غŒغŒâ€Œظ‡ط§');
+    assert.ok(act.includes('PAYESH_API_BASE'), 'طھط²ط±غŒظ‚ ط¢ط¯ط±ط³ ط³ط±ظˆط± ط¯ط± طµظپط­ظ‡ظ” ظ…ط­ظ„غŒ');
+    assert.ok(act.includes('shouldInterceptRequest'), 'ط³ط±ظˆ ط¯ط§ط±ط§غŒغŒâ€Œظ‡ط§ ط§ط² ط¯ط§ط®ظ„ APK');
     const gradle = fs.readFileSync(path.join(ROOT, 'install/android/app/build.gradle'), 'utf8');
-    assert.ok(gradle.includes('bundleWebAssets'), 'کپی خودکار client/ داخل assets هنگام ساخت');
+    assert.ok(gradle.includes('bundleWebAssets'), 'ع©ظ¾غŒ ط®ظˆط¯ع©ط§ط± client/ ط¯ط§ط®ظ„ assets ظ‡ظ†ع¯ط§ظ… ط³ط§ط®طھ');
     const wf = fs.readFileSync(path.join(ROOT, '.github/agent-workflow-reference/build.yml'), 'utf8');
-    assert.ok(wf.includes('assets/www/app.js'), 'CI وجود فایل‌های برنامه در APK را بررسی می‌کند');
+    assert.ok(wf.includes('assets/www/app.js'), 'CI ظˆط¬ظˆط¯ ظپط§غŒظ„â€Œظ‡ط§غŒ ط¨ط±ظ†ط§ظ…ظ‡ ط¯ط± APK ط±ط§ ط¨ط±ط±ط³غŒ ظ…غŒâ€Œع©ظ†ط¯');
   });
 
-  await test('سیستم مدرسه به برنامهٔ گوشی اجازهٔ دسترسی می‌دهد (CORS)', async () => {
+  await test('ط³غŒط³طھظ… ظ…ط¯ط±ط³ظ‡ ط¨ظ‡ ط¨ط±ظ†ط§ظ…ظ‡ظ” ع¯ظˆط´غŒ ط§ط¬ط§ط²ظ‡ظ” ط¯ط³طھط±ط³غŒ ظ…غŒâ€Œط¯ظ‡ط¯ (CORS)', async () => {
     const ORIGIN = 'https://appassets.androidplatform.net';
     const r = await fetch(BASE + '/api/health', { headers: { origin: ORIGIN } });
-    assert.strictEqual(r.headers.get('access-control-allow-origin'), ORIGIN, 'سرآیند اجازهٔ مبدأ');
+    assert.strictEqual(r.headers.get('access-control-allow-origin'), ORIGIN, 'ط³ط±ط¢غŒظ†ط¯ ط§ط¬ط§ط²ظ‡ظ” ظ…ط¨ط¯ط£');
     const pre = await fetch(BASE + '/api/auth/login', {
       method: 'OPTIONS',
       headers: { origin: ORIGIN, 'access-control-request-method': 'POST', 'access-control-request-headers': 'content-type' },
     });
-    assert.strictEqual(pre.status, 204, 'پاسخ به پیش‌پرواز مرورگر');
-    assert.ok(/POST/.test(pre.headers.get('access-control-allow-methods') || ''), 'متدها اعلام شده‌اند');
-    assert.ok(/authorization/i.test(pre.headers.get('access-control-allow-headers') || ''), 'هدرها اعلام شده‌اند');
-    /* ردیف ۱۹۹: برنامهٔ مرورگر از app.payeshschool.ir سرآیندهای شناسهٔ برنامهٔ نصبی را هم می‌فرستد */
+    assert.strictEqual(pre.status, 204, 'ظ¾ط§ط³ط® ط¨ظ‡ ظ¾غŒط´â€Œظ¾ط±ظˆط§ط² ظ…ط±ظˆط±ع¯ط±');
+    assert.ok(/POST/.test(pre.headers.get('access-control-allow-methods') || ''), 'ظ…طھط¯ظ‡ط§ ط§ط¹ظ„ط§ظ… ط´ط¯ظ‡â€Œط§ظ†ط¯');
+    assert.ok(/authorization/i.test(pre.headers.get('access-control-allow-headers') || ''), 'ظ‡ط¯ط±ظ‡ط§ ط§ط¹ظ„ط§ظ… ط´ط¯ظ‡â€Œط§ظ†ط¯');
+    /* ط±ط¯غŒظپ غ±غ¹غ¹: ط¨ط±ظ†ط§ظ…ظ‡ظ” ظ…ط±ظˆط±ع¯ط± ط§ط² app.payeshschool.ir ط³ط±ط¢غŒظ†ط¯ظ‡ط§غŒ ط´ظ†ط§ط³ظ‡ظ” ط¨ط±ظ†ط§ظ…ظ‡ظ” ظ†طµط¨غŒ ط±ط§ ظ‡ظ… ظ…غŒâ€Œظپط±ط³طھط¯ */
     for (const h of ['x-payesh-client', 'x-payesh-api', 'x-payesh-device', 'x-request-id', 'x-device-id', 'cache-control']) {
-      assert.ok(new RegExp('(^|[ ,])' + h + '($|[ ,])', 'i').test(pre.headers.get('access-control-allow-headers') || ''), 'CORS سرآیند ' + h + ' را مجاز می‌داند');
+      assert.ok(new RegExp('(^|[ ,])' + h + '($|[ ,])', 'i').test(pre.headers.get('access-control-allow-headers') || ''), 'CORS ط³ط±ط¢غŒظ†ط¯ ' + h + ' ط±ط§ ظ…ط¬ط§ط² ظ…غŒâ€Œط¯ط§ظ†ط¯');
     }
   });
 
-  await test('نسخهٔ اندروید درخواست حافظه را بومی می‌فرستد (بدون CORS)', async () => {
+  await test('ظ†ط³ط®ظ‡ظ” ط§ظ†ط¯ط±ظˆغŒط¯ ط¯ط±ط®ظˆط§ط³طھ ط­ط§ظپط¸ظ‡ ط±ط§ ط¨ظˆظ…غŒ ظ…غŒâ€Œظپط±ط³طھط¯ (ط¨ط¯ظˆظ† CORS)', async () => {
     const { JSDOM } = require('jsdom');
     const dom = new JSDOM('<!doctype html><html><body></body></html>', {
       url: 'https://appassets.androidplatform.net/assets/www/index.html', runScripts: 'outside-only',
     });
     const win = dom.window;
     let calls = 0, fetchUsed = 0, seen = null;
-    win.fetch = () => { fetchUsed++; return Promise.reject(new Error('fetch نباید صدا زده شود')); };
-    /* پل بومی مثل نسخهٔ اندروید */
+    win.fetch = () => { fetchUsed++; return Promise.reject(new Error('fetch ظ†ط¨ط§غŒط¯ طµط¯ط§ ط²ط¯ظ‡ ط´ظˆط¯')); };
+    /* ظ¾ظ„ ط¨ظˆظ…غŒ ظ…ط«ظ„ ظ†ط³ط®ظ‡ظ” ط§ظ†ط¯ط±ظˆغŒط¯ */
     win.PayeshNative = {
       s3(method, url, headersJson, body) {
         calls++;
@@ -2438,18 +2438,18 @@ async function waitFor(fn, ms = 15000) {
     win.eval(fs.readFileSync(path.join(ROOT, 'client/lib/sigv4.js'), 'utf8'));
     win.eval(fs.readFileSync(path.join(ROOT, 'client/lib/s3mini.js'), 'utf8'));
     const s3 = win.PayeshS3;
-    assert.ok(s3.nativeBridge(), 'پل بومی شناخته می‌شود');
+    assert.ok(s3.nativeBridge(), 'ظ¾ظ„ ط¨ظˆظ…غŒ ط´ظ†ط§ط®طھظ‡ ظ…غŒâ€Œط´ظˆط¯');
     const text = await s3.get({ endpoint: 'https://s3.us-east-005.backblazeb2.com', bucket: 'b1', accessKey: 'AK', secret: 'SK', region: 'ir-central1', prefix: 'payesh/' }, 'payesh/data/core.json');
-    assert.strictEqual(text, '{"ok":1}', 'پاسخ بومی خوانده شد');
-    assert.strictEqual(calls, 1, 'درخواست از پل بومی رفت');
-    assert.strictEqual(fetchUsed, 0, 'از fetch مرورگر استفاده نشد (پس CORS لازم نیست)');
+    assert.strictEqual(text, '{"ok":1}', 'ظ¾ط§ط³ط® ط¨ظˆظ…غŒ ط®ظˆط§ظ†ط¯ظ‡ ط´ط¯');
+    assert.strictEqual(calls, 1, 'ط¯ط±ط®ظˆط§ط³طھ ط§ط² ظ¾ظ„ ط¨ظˆظ…غŒ ط±ظپطھ');
+    assert.strictEqual(fetchUsed, 0, 'ط§ط² fetch ظ…ط±ظˆط±ع¯ط± ط§ط³طھظپط§ط¯ظ‡ ظ†ط´ط¯ (ظ¾ط³ CORS ظ„ط§ط²ظ… ظ†غŒط³طھ)');
     assert.strictEqual(seen.method, 'GET');
-    assert.ok(/authorization/i.test(Object.keys(seen.headers).join(',')), 'امضای SigV4 همراه درخواست است');
+    assert.ok(/authorization/i.test(Object.keys(seen.headers).join(',')), 'ط§ظ…ط¶ط§غŒ SigV4 ظ‡ظ…ط±ط§ظ‡ ط¯ط±ط®ظˆط§ط³طھ ط§ط³طھ');
     assert.ok(String(seen.url).includes('payesh/data/core.json'));
     dom.window.close();
   });
 
-  await test('بازسازی صفحه، فوکوس و جای نشانگر را نگه می‌دارد (صفحه‌کلید گوشی بسته نشود)', async () => {
+  await test('ط¨ط§ط²ط³ط§ط²غŒ طµظپط­ظ‡طŒ ظپظˆع©ظˆط³ ظˆ ط¬ط§غŒ ظ†ط´ط§ظ†ع¯ط± ط±ط§ ظ†ع¯ظ‡ ظ…غŒâ€Œط¯ط§ط±ط¯ (طµظپط­ظ‡â€Œع©ظ„غŒط¯ ع¯ظˆط´غŒ ط¨ط³طھظ‡ ظ†ط´ظˆط¯)', async () => {
     const { JSDOM } = require('jsdom');
     const dom = new JSDOM('<!doctype html><html><body><div id="app"></div></body></html>', {
       url: 'https://example.test/', runScripts: 'outside-only', pretendToBeVisual: true,
@@ -2462,125 +2462,125 @@ async function waitFor(fn, ms = 15000) {
     inp.focus();
     inp.value = '0912';
     inp.setSelectionRange(4, 4);
-    /* همان صفحه دوباره ساخته می‌شود (مثل وقتی همگام‌سازی تازه‌ای می‌رسد) */
+    /* ظ‡ظ…ط§ظ† طµظپط­ظ‡ ط¯ظˆط¨ط§ط±ظ‡ ط³ط§ط®طھظ‡ ظ…غŒâ€Œط´ظˆط¯ (ظ…ط«ظ„ ظˆظ‚طھغŒ ظ‡ظ…ع¯ط§ظ…â€Œط³ط§ط²غŒ طھط§ط²ظ‡â€Œط§غŒ ظ…غŒâ€Œط±ط³ط¯) */
     win.eval(`setApp('<form data-form="phone-login"><input name="phone" value=""></form>')`);
     const again = win.document.querySelector('input[name="phone"]');
-    assert.strictEqual(win.document.activeElement, again, 'فوکوس روی همان کادر می‌ماند');
-    assert.strictEqual(again.value, '0912', 'متن تایپ‌شده حفظ می‌شود');
-    assert.strictEqual(again.selectionStart, 4, 'جای نشانگر حفظ می‌شود');
+    assert.strictEqual(win.document.activeElement, again, 'ظپظˆع©ظˆط³ ط±ظˆغŒ ظ‡ظ…ط§ظ† ع©ط§ط¯ط± ظ…غŒâ€Œظ…ط§ظ†ط¯');
+    assert.strictEqual(again.value, '0912', 'ظ…طھظ† طھط§غŒظ¾â€Œط´ط¯ظ‡ ط­ظپط¸ ظ…غŒâ€Œط´ظˆط¯');
+    assert.strictEqual(again.selectionStart, 4, 'ط¬ط§غŒ ظ†ط´ط§ظ†ع¯ط± ط­ظپط¸ ظ…غŒâ€Œط´ظˆط¯');
 
-    /* کادر جستجو (بدون فرم): با هر حرف صفحه بازسازی می‌شود، ولی فوکوس
-       و متن نباید بپرد — همان شکایت «هر حرف که می‌نویسم باید دوباره
-       با ماوس روی کادر کلیک کنم». */
+    /* ع©ط§ط¯ط± ط¬ط³طھط¬ظˆ (ط¨ط¯ظˆظ† ظپط±ظ…): ط¨ط§ ظ‡ط± ط­ط±ظپ طµظپط­ظ‡ ط¨ط§ط²ط³ط§ط²غŒ ظ…غŒâ€Œط´ظˆط¯طŒ ظˆظ„غŒ ظپظˆع©ظˆط³
+       ظˆ ظ…طھظ† ظ†ط¨ط§غŒط¯ ط¨ظ¾ط±ط¯ â€” ظ‡ظ…ط§ظ† ط´ع©ط§غŒطھ آ«ظ‡ط± ط­ط±ظپ ع©ظ‡ ظ…غŒâ€Œظ†ظˆغŒط³ظ… ط¨ط§غŒط¯ ط¯ظˆط¨ط§ط±ظ‡
+       ط¨ط§ ظ…ط§ظˆط³ ط±ظˆغŒ ع©ط§ط¯ط± ع©ظ„غŒع© ع©ظ†ظ…آ». */
     win.eval(`setApp('<div class="card"><input class="input" id="q-search" data-focus-key="q-search" data-search="q" value=""></div>')`);
     const q = win.document.getElementById('q-search');
-    q.focus(); q.value = 'علی';
-    win.eval(`paintApp('<div class="card"><input class="input" id="q-search" data-focus-key="q-search" data-search="q" value="علی"></div>')`);
+    q.focus(); q.value = 'ط¹ظ„غŒ';
+    win.eval(`paintApp('<div class="card"><input class="input" id="q-search" data-focus-key="q-search" data-search="q" value="ط¹ظ„غŒ"></div>')`);
     const q2 = win.document.getElementById('q-search');
-    assert.strictEqual(win.document.activeElement, q2, 'کادر جستجو بعد از بازسازی همان کادر فعال است');
-    assert.strictEqual(q2.value, 'علی', 'متنی که تایپ شده بود سر جایش است');
+    assert.strictEqual(win.document.activeElement, q2, 'ع©ط§ط¯ط± ط¬ط³طھط¬ظˆ ط¨ط¹ط¯ ط§ط² ط¨ط§ط²ط³ط§ط²غŒ ظ‡ظ…ط§ظ† ع©ط§ط¯ط± ظپط¹ط§ظ„ ط§ط³طھ');
+    assert.strictEqual(q2.value, 'ط¹ظ„غŒ', 'ظ…طھظ†غŒ ع©ظ‡ طھط§غŒظ¾ ط´ط¯ظ‡ ط¨ظˆط¯ ط³ط± ط¬ط§غŒط´ ط§ط³طھ');
 
-    /* صفحهٔ ورود گوشی اگر همین حالا روی نمایش است، دوباره ساخته نمی‌شود */
+    /* طµظپط­ظ‡ظ” ظˆط±ظˆط¯ ع¯ظˆط´غŒ ط§ع¯ط± ظ‡ظ…غŒظ† ط­ط§ظ„ط§ ط±ظˆغŒ ظ†ظ…ط§غŒط´ ط§ط³طھطŒ ط¯ظˆط¨ط§ط±ظ‡ ط³ط§ط®طھظ‡ ظ†ظ…غŒâ€Œط´ظˆط¯ */
     win.eval(`window.PAYESH_CLOUD = { endpoint: 'https://s3.us-east-005.backblazeb2.com', bucket: 'pb1', accessKey: 'AK', secret: 'SK', prefix: 'payesh/' };`);
     win.eval(`renderPhoneLogin(true)`);
     const first = win.document.querySelector('input[name="phone"]');
-    assert.ok(first, 'فرم ورود گوشی ساخته شد');
+    assert.ok(first, 'ظپط±ظ… ظˆط±ظˆط¯ ع¯ظˆط´غŒ ط³ط§ط®طھظ‡ ط´ط¯');
     const pageTxt = win.document.getElementById('app').textContent;
-    assert.ok(/حافظهٔ مشترک/.test(pageTxt), 'تنظیمات حافظه (آروان) در صفحهٔ گوشی دیده می‌شود');
-    /* آدرس بدون پیشوند https:// نمایش داده می‌شود */
-    assert.ok(/s3[.\-]us\-east\-005[.\-]backblazeb2[.\-]com/.test(pageTxt), '���� ����� ������� ��� ���� ����� ���� �����: ' + pageTxt.slice(0, 200));
-    assert.ok(win.document.querySelector('[data-act="phone-diagnose"]'), 'دکمهٔ بررسی دقیق اتصال هست');
+    assert.ok(/ط­ط§ظپط¸ظ‡ظ” ظ…ط´طھط±ع©/.test(pageTxt), 'طھظ†ط¸غŒظ…ط§طھ ط­ط§ظپط¸ظ‡ (ط¢ط±ظˆط§ظ†) ط¯ط± طµظپط­ظ‡ظ” ع¯ظˆط´غŒ ط¯غŒط¯ظ‡ ظ…غŒâ€Œط´ظˆط¯');
+    /* ط¢ط¯ط±ط³ ط¨ط¯ظˆظ† ظ¾غŒط´ظˆظ†ط¯ https:// ظ†ظ…ط§غŒط´ ط¯ط§ط¯ظ‡ ظ…غŒâ€Œط´ظˆط¯ */
+    assert.ok(/s3[.\-]us\-east\-005[.\-]backblazeb2[.\-]com/.test(pageTxt), 'ï؟½ï؟½ï؟½ï؟½ ï؟½ï؟½ï؟½ï؟½ï؟½ ï؟½ï؟½ï؟½ï؟½ï؟½ï؟½ï؟½ ï؟½ï؟½ï؟½ ï؟½ï؟½ï؟½ï؟½ ï؟½ï؟½ï؟½ï؟½ï؟½ ï؟½ï؟½ï؟½ï؟½ ï؟½ï؟½ï؟½ï؟½ï؟½: ' + pageTxt.slice(0, 200));
+    assert.ok(win.document.querySelector('[data-act="phone-diagnose"]'), 'ط¯ع©ظ…ظ‡ظ” ط¨ط±ط±ط³غŒ ط¯ظ‚غŒظ‚ ط§طھطµط§ظ„ ظ‡ط³طھ');
     win.eval(`renderPhoneLogin()`);
-    assert.strictEqual(win.document.querySelector('input[name="phone"]'), first, 'بازسازی بی‌مورد انجام نمی‌شود');
+    assert.strictEqual(win.document.querySelector('input[name="phone"]'), first, 'ط¨ط§ط²ط³ط§ط²غŒ ط¨غŒâ€Œظ…ظˆط±ط¯ ط§ظ†ط¬ط§ظ… ظ†ظ…غŒâ€Œط´ظˆط¯');
     dom.window.close();
   });
 
-  /* — گوشی: نوار پیشنهاد/autofill کیبورد نباید حین تایپ باز شود ──────── */
-  await test('صفحهٔ ورود: پیشنهاد خودکارِ کیبورد گوشی روی نام کاربری و رمز خاموش است', async () => {
+  /* â€” ع¯ظˆط´غŒ: ظ†ظˆط§ط± ظ¾غŒط´ظ†ظ‡ط§ط¯/autofill ع©غŒط¨ظˆط±ط¯ ظ†ط¨ط§غŒط¯ ط­غŒظ† طھط§غŒظ¾ ط¨ط§ط² ط´ظˆط¯ â”€â”€â”€â”€â”€â”€â”€â”€ */
+  await test('طµظپط­ظ‡ظ” ظˆط±ظˆط¯: ظ¾غŒط´ظ†ظ‡ط§ط¯ ط®ظˆط¯ع©ط§ط±ظگ ع©غŒط¨ظˆط±ط¯ ع¯ظˆط´غŒ ط±ظˆغŒ ظ†ط§ظ… ع©ط§ط±ط¨ط±غŒ ظˆ ط±ظ…ط² ط®ط§ظ…ظˆط´ ط§ط³طھ', async () => {
     const pages = fs.readFileSync(path.join(ROOT, 'client/pages.js'), 'utf8');
     const java = fs.readFileSync(path.join(ROOT, 'install/android/app/src/main/java/ir/payesh/local/MainActivity.java'), 'utf8');
-    /* هر سه فرم ورود (سیستم، گوشی، پیوند) نباید autofill را صدا بزنند */
+    /* ظ‡ط± ط³ظ‡ ظپط±ظ… ظˆط±ظˆط¯ (ط³غŒط³طھظ…طŒ ع¯ظˆط´غŒطŒ ظ¾غŒظˆظ†ط¯) ظ†ط¨ط§غŒط¯ autofill ط±ط§ طµط¯ط§ ط¨ط²ظ†ظ†ط¯ */
     const forms = pages.match(/<form data-form="[^"]+" class="card" autocomplete="off">/g) || [];
-    assert.ok(forms.length >= 2, 'فرم‌های ورود autocomplete خاموش دارند (' + forms.length + ')');
-    assert.ok(/name="phone"[^>]*autocomplete="off"/.test(pages), 'کادر نام کاربری پیشنهاد خودکار نمی‌گیرد');
-    assert.ok(/type="password"[^>]*autocomplete="new-password"/.test(pages), 'کادر رمز رمزِ ذخیره‌شده پیشنهاد نمی‌کند');
-    assert.ok(/data-focus-key="phone"/.test(pages) && /data-focus-key="password"/.test(pages), 'کادرهای ورود کلید فوکوس دارند');
-    assert.ok(/autocorrect="off"/.test(pages) && /spellcheck="false"/.test(pages), 'غلط‌گیر و اصلاح خودکار خاموش است');
-    /* خودِ WebView هم autofill را رد می‌کند */
+    assert.ok(forms.length >= 2, 'ظپط±ظ…â€Œظ‡ط§غŒ ظˆط±ظˆط¯ autocomplete ط®ط§ظ…ظˆط´ ط¯ط§ط±ظ†ط¯ (' + forms.length + ')');
+    assert.ok(/name="phone"[^>]*autocomplete="off"/.test(pages), 'ع©ط§ط¯ط± ظ†ط§ظ… ع©ط§ط±ط¨ط±غŒ ظ¾غŒط´ظ†ظ‡ط§ط¯ ط®ظˆط¯ع©ط§ط± ظ†ظ…غŒâ€Œع¯غŒط±ط¯');
+    assert.ok(/type="password"[^>]*autocomplete="new-password"/.test(pages), 'ع©ط§ط¯ط± ط±ظ…ط² ط±ظ…ط²ظگ ط°ط®غŒط±ظ‡â€Œط´ط¯ظ‡ ظ¾غŒط´ظ†ظ‡ط§ط¯ ظ†ظ…غŒâ€Œع©ظ†ط¯');
+    assert.ok(/data-focus-key="phone"/.test(pages) && /data-focus-key="password"/.test(pages), 'ع©ط§ط¯ط±ظ‡ط§غŒ ظˆط±ظˆط¯ ع©ظ„غŒط¯ ظپظˆع©ظˆط³ ط¯ط§ط±ظ†ط¯');
+    assert.ok(/autocorrect="off"/.test(pages) && /spellcheck="false"/.test(pages), 'ط؛ظ„ط·â€Œع¯غŒط± ظˆ ط§طµظ„ط§ط­ ط®ظˆط¯ع©ط§ط± ط®ط§ظ…ظˆط´ ط§ط³طھ');
+    /* ط®ظˆط¯ظگ WebView ظ‡ظ… autofill ط±ط§ ط±ط¯ ظ…غŒâ€Œع©ظ†ط¯ */
     assert.ok(/setImportantForAutofill\(View\.IMPORTANT_FOR_AUTOFILL_NO_EXCLUDE_DESCENDANTS\)/.test(java),
-      'WebView پیشنهاد خودکار را نمی‌پذیرد');
+      'WebView ظ¾غŒط´ظ†ظ‡ط§ط¯ ط®ظˆط¯ع©ط§ط± ط±ط§ ظ†ظ…غŒâ€Œظ¾ط°غŒط±ط¯');
   });
 
-  /* — نگهبان دائمی: هیچ کاربری، در هیچ نقشی، نباید به دیوار
-     «این بخش به سیستم مدرسه نیاز دارد» بخورد. متن این پیام نباید حتی
-     به‌صورت کدِ پرتاب‌شونده در برنامهٔ گوشی باقی بماند. */
-  await test('هیچ کدی در نسخهٔ گوشی پیام «نیاز به سیستم مدرسه» پرتاب نمی‌کند', async () => {
+  /* â€” ظ†ع¯ظ‡ط¨ط§ظ† ط¯ط§ط¦ظ…غŒ: ظ‡غŒع† ع©ط§ط±ط¨ط±غŒطŒ ط¯ط± ظ‡غŒع† ظ†ظ‚ط´غŒطŒ ظ†ط¨ط§غŒط¯ ط¨ظ‡ ط¯غŒظˆط§ط±
+     آ«ط§غŒظ† ط¨ط®ط´ ط¨ظ‡ ط³غŒط³طھظ… ظ…ط¯ط±ط³ظ‡ ظ†غŒط§ط² ط¯ط§ط±ط¯آ» ط¨ط®ظˆط±ط¯. ظ…طھظ† ط§غŒظ† ظ¾غŒط§ظ… ظ†ط¨ط§غŒط¯ ط­طھغŒ
+     ط¨ظ‡â€Œطµظˆط±طھ ع©ط¯ظگ ظ¾ط±طھط§ط¨â€Œط´ظˆظ†ط¯ظ‡ ط¯ط± ط¨ط±ظ†ط§ظ…ظ‡ظ” ع¯ظˆط´غŒ ط¨ط§ظ‚غŒ ط¨ظ…ط§ظ†ط¯. */
+  await test('ظ‡غŒع† ع©ط¯غŒ ط¯ط± ظ†ط³ط®ظ‡ظ” ع¯ظˆط´غŒ ظ¾غŒط§ظ… آ«ظ†غŒط§ط² ط¨ظ‡ ط³غŒط³طھظ… ظ…ط¯ط±ط³ظ‡آ» ظ¾ط±طھط§ط¨ ظ†ظ…غŒâ€Œع©ظ†ط¯', async () => {
     const files = ['client/app.js', 'client/pages.js', 'client/lib/phone.js'];
     for (const f of files) {
       const src = fs.readFileSync(path.join(ROOT, f), 'utf8');
-      assert.ok(!/throw[^;\n]*نیاز دارد/.test(src), f + ' نباید پیام «نیاز به سیستم مدرسه» را پرتاب کند');
-      assert.ok(!/به سیستم مدرسه نیاز دارد/.test(src), f + ' نباید متن دیوار را در خود داشته باشد');
+      assert.ok(!/throw[^;\n]*ظ†غŒط§ط² ط¯ط§ط±ط¯/.test(src), f + ' ظ†ط¨ط§غŒط¯ ظ¾غŒط§ظ… آ«ظ†غŒط§ط² ط¨ظ‡ ط³غŒط³طھظ… ظ…ط¯ط±ط³ظ‡آ» ط±ط§ ظ¾ط±طھط§ط¨ ع©ظ†ط¯');
+      assert.ok(!/ط¨ظ‡ ط³غŒط³طھظ… ظ…ط¯ط±ط³ظ‡ ظ†غŒط§ط² ط¯ط§ط±ط¯/.test(src), f + ' ظ†ط¨ط§غŒط¯ ظ…طھظ† ط¯غŒظˆط§ط± ط±ط§ ط¯ط± ط®ظˆط¯ ط¯ط§ط´طھظ‡ ط¨ط§ط´ط¯');
     }
     const app = fs.readFileSync(path.join(ROOT, 'client/app.js'), 'utf8');
-    assert.ok(/function phoneApiStub/.test(app), 'در حالت گوشی، پاسخ‌های بی‌خطر محلی ساخته می‌شوند');
-    assert.ok(/if \(PHONE_MODE\) return phoneApiStub/.test(app), 'درخواست‌های گوشی به پاسخ محلی می‌روند، نه پرتاب خطا');
+    assert.ok(/function phoneApiStub/.test(app), 'ط¯ط± ط­ط§ظ„طھ ع¯ظˆط´غŒطŒ ظ¾ط§ط³ط®â€Œظ‡ط§غŒ ط¨غŒâ€Œط®ط·ط± ظ…ط­ظ„غŒ ط³ط§ط®طھظ‡ ظ…غŒâ€Œط´ظˆظ†ط¯');
+    assert.ok(/if \(PHONE_MODE\) return phoneApiStub/.test(app), 'ط¯ط±ط®ظˆط§ط³طھâ€Œظ‡ط§غŒ ع¯ظˆط´غŒ ط¨ظ‡ ظ¾ط§ط³ط® ظ…ط­ظ„غŒ ظ…غŒâ€Œط±ظˆظ†ط¯طŒ ظ†ظ‡ ظ¾ط±طھط§ط¨ ط®ط·ط§');
     const pages = fs.readFileSync(path.join(ROOT, 'client/pages.js'), 'utf8');
-    assert.ok(/function layerRoot/.test(pages), 'پنجره‌ها اگر جایگاه نداشته باشند خودشان ساخته می‌شوند');
+    assert.ok(/function layerRoot/.test(pages), 'ظ¾ظ†ط¬ط±ظ‡â€Œظ‡ط§ ط§ع¯ط± ط¬ط§غŒع¯ط§ظ‡ ظ†ط¯ط§ط´طھظ‡ ط¨ط§ط´ظ†ط¯ ط®ظˆط¯ط´ط§ظ† ط³ط§ط®طھظ‡ ظ…غŒâ€Œط´ظˆظ†ط¯');
   });
 
-  /* — استانداردهای نصب (گوگل و مایکروسافت) ─────────────────────────
-     هدف: هنگام نصب هیچ هشدار «برنامهٔ پرخطر / ناشر ناشناس» نیاید و
-     بسته‌ها همان چیزی باشند که گوگل و مایکروسافت استاندارد می‌دانند. */
-  await test('APK مطابق استاندارد گوگل ساخته و امضا می‌شود', async () => {
+  /* â€” ط§ط³طھط§ظ†ط¯ط§ط±ط¯ظ‡ط§غŒ ظ†طµط¨ (ع¯ظˆع¯ظ„ ظˆ ظ…ط§غŒع©ط±ظˆط³ط§ظپطھ) â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
+     ظ‡ط¯ظپ: ظ‡ظ†ع¯ط§ظ… ظ†طµط¨ ظ‡غŒع† ظ‡ط´ط¯ط§ط± آ«ط¨ط±ظ†ط§ظ…ظ‡ظ” ظ¾ط±ط®ط·ط± / ظ†ط§ط´ط± ظ†ط§ط´ظ†ط§ط³آ» ظ†غŒط§غŒط¯ ظˆ
+     ط¨ط³طھظ‡â€Œظ‡ط§ ظ‡ظ…ط§ظ† ع†غŒط²غŒ ط¨ط§ط´ظ†ط¯ ع©ظ‡ ع¯ظˆع¯ظ„ ظˆ ظ…ط§غŒع©ط±ظˆط³ط§ظپطھ ط§ط³طھط§ظ†ط¯ط§ط±ط¯ ظ…غŒâ€Œط¯ط§ظ†ظ†ط¯. */
+  await test('APK ظ…ط·ط§ط¨ظ‚ ط§ط³طھط§ظ†ط¯ط§ط±ط¯ ع¯ظˆع¯ظ„ ط³ط§ط®طھظ‡ ظˆ ط§ظ…ط¶ط§ ظ…غŒâ€Œط´ظˆط¯', async () => {
     const mf = fs.readFileSync(path.join(ROOT, 'install/android/app/src/main/AndroidManifest.xml'), 'utf8');
-    /* هیچ مجوز پرخطری نباید خواسته شود — تنها استثنا «دوربین» است که
-       فقط برای اسکن QR کارت پیوند لازم است و کاربر خودش درخواست کرده. */
+    /* ظ‡غŒع† ظ…ط¬ظˆط² ظ¾ط±ط®ط·ط±غŒ ظ†ط¨ط§غŒط¯ ط®ظˆط§ط³طھظ‡ ط´ظˆط¯ â€” طھظ†ظ‡ط§ ط§ط³طھط«ظ†ط§ آ«ط¯ظˆط±ط¨غŒظ†آ» ط§ط³طھ ع©ظ‡
+       ظپظ‚ط· ط¨ط±ط§غŒ ط§ط³ع©ظ† QR ع©ط§ط±طھ ظ¾غŒظˆظ†ط¯ ظ„ط§ط²ظ… ط§ط³طھ ظˆ ع©ط§ط±ط¨ط± ط®ظˆط¯ط´ ط¯ط±ط®ظˆط§ط³طھ ع©ط±ط¯ظ‡. */
     const risky = ['REQUEST_INSTALL_PACKAGES', 'READ_CONTACTS', 'READ_SMS', 'SEND_SMS',
       'RECORD_AUDIO', 'READ_EXTERNAL_STORAGE', 'WRITE_EXTERNAL_STORAGE', 'MANAGE_EXTERNAL_STORAGE',
       'SYSTEM_ALERT_WINDOW', 'REQUEST_IGNORE_BATTERY_OPTIMIZATIONS', 'READ_PHONE_STATE'];
     for (const r of risky) {
       assert.ok(!new RegExp('android\\.permission\\.' + r + '\\b').test(mf),
-        'مجوز پرخطر ' + r + ' نباید در برنامه باشد');
+        'ظ…ط¬ظˆط² ظ¾ط±ط®ط·ط± ' + r + ' ظ†ط¨ط§غŒط¯ ط¯ط± ط¨ط±ظ†ط§ظ…ظ‡ ط¨ط§ط´ط¯');
     }
-    /* دوربین فقط برای اسکن QR و به‌صورت «اختیاری» */
-    assert.ok(/android\.permission\.CAMERA/.test(mf), 'مجوز دوربین برای اسکن QR هست');
+    /* ط¯ظˆط±ط¨غŒظ† ظپظ‚ط· ط¨ط±ط§غŒ ط§ط³ع©ظ† QR ظˆ ط¨ظ‡â€Œطµظˆط±طھ آ«ط§ط®طھغŒط§ط±غŒآ» */
+    assert.ok(/android\.permission\.CAMERA/.test(mf), 'ظ…ط¬ظˆط² ط¯ظˆط±ط¨غŒظ† ط¨ط±ط§غŒ ط§ط³ع©ظ† QR ظ‡ط³طھ');
     assert.ok(/android\.hardware\.camera" android:required="false"/.test(mf),
-      'گوشی بدون دوربین هم می‌تواند برنامه را نصب کند');
-    assert.ok(/android:allowBackup="false"/.test(mf), 'پشتیبان‌گیری ابری گوگل از دادهٔ دانش‌آموزان خاموش است');
-    assert.ok(/<queries>/.test(mf), 'بازکردن پیوند در مرورگر (اندروید ۱۱+) اعلام شده است');
+      'ع¯ظˆط´غŒ ط¨ط¯ظˆظ† ط¯ظˆط±ط¨غŒظ† ظ‡ظ… ظ…غŒâ€Œطھظˆط§ظ†ط¯ ط¨ط±ظ†ط§ظ…ظ‡ ط±ط§ ظ†طµط¨ ع©ظ†ط¯');
+    assert.ok(/android:allowBackup="false"/.test(mf), 'ظ¾ط´طھغŒط¨ط§ظ†â€Œع¯غŒط±غŒ ط§ط¨ط±غŒ ع¯ظˆع¯ظ„ ط§ط² ط¯ط§ط¯ظ‡ظ” ط¯ط§ظ†ط´â€Œط¢ظ…ظˆط²ط§ظ† ط®ط§ظ…ظˆط´ ط§ط³طھ');
+    assert.ok(/<queries>/.test(mf), 'ط¨ط§ط²ع©ط±ط¯ظ† ظ¾غŒظˆظ†ط¯ ط¯ط± ظ…ط±ظˆط±ع¯ط± (ط§ظ†ط¯ط±ظˆغŒط¯ غ±غ±+) ط§ط¹ظ„ط§ظ… ط´ط¯ظ‡ ط§ط³طھ');
     const gradle = fs.readFileSync(path.join(ROOT, 'install/android/app/build.gradle'), 'utf8');
     assert.ok(/enableV2Signing true/.test(gradle) && /enableV3Signing true/.test(gradle),
-      'امضای v2 و v3 (استاندارد گوگل) روشن است');
+      'ط§ظ…ط¶ط§غŒ v2 ظˆ v3 (ط§ط³طھط§ظ†ط¯ط§ط±ط¯ ع¯ظˆع¯ظ„) ط±ظˆط´ظ† ط§ط³طھ');
     const wf = fs.readFileSync(path.join(ROOT, '.github/agent-workflow-reference/build.yml'), 'utf8');
-    assert.ok(/gradle assembleRelease/.test(wf), 'نسخهٔ انتشار (release) ساخته می‌شود، نه debug');
-    assert.ok(!/gradle assembleDebug/.test(wf), 'دیگر نسخهٔ debug منتشر نمی‌شود');
-    assert.ok(/Verified using v\$v scheme/.test(wf) && /for v in 2 3/.test(wf), 'ساخت بدون امضای v2/v3 متوقف می‌شود');
-    assert.ok(/zipalign/.test(wf), 'تراز بایت APK بررسی می‌شود');
-    assert.ok(/application-debuggable/.test(wf), 'نسخهٔ debug بودن APK بررسی می‌شود');
-    /* آیکون تطبیقی اندروید ۸+ */
+    assert.ok(/gradle assembleRelease/.test(wf), 'ظ†ط³ط®ظ‡ظ” ط§ظ†طھط´ط§ط± (release) ط³ط§ط®طھظ‡ ظ…غŒâ€Œط´ظˆط¯طŒ ظ†ظ‡ debug');
+    assert.ok(!/gradle assembleDebug/.test(wf), 'ط¯غŒع¯ط± ظ†ط³ط®ظ‡ظ” debug ظ…ظ†طھط´ط± ظ†ظ…غŒâ€Œط´ظˆط¯');
+    assert.ok(/Verified using v\$v scheme/.test(wf) && /for v in 2 3/.test(wf), 'ط³ط§ط®طھ ط¨ط¯ظˆظ† ط§ظ…ط¶ط§غŒ v2/v3 ظ…طھظˆظ‚ظپ ظ…غŒâ€Œط´ظˆط¯');
+    assert.ok(/zipalign/.test(wf), 'طھط±ط§ط² ط¨ط§غŒطھ APK ط¨ط±ط±ط³غŒ ظ…غŒâ€Œط´ظˆط¯');
+    assert.ok(/application-debuggable/.test(wf), 'ظ†ط³ط®ظ‡ظ” debug ط¨ظˆط¯ظ† APK ط¨ط±ط±ط³غŒ ظ…غŒâ€Œط´ظˆط¯');
+    /* ط¢غŒع©ظˆظ† طھط·ط¨غŒظ‚غŒ ط§ظ†ط¯ط±ظˆغŒط¯ غ¸+ */
     assert.ok(fs.existsSync(path.join(ROOT, 'install/android/app/src/main/res/mipmap-anydpi-v26/ic_launcher.xml')),
-      'آیکون تطبیقی (adaptive icon) وجود دارد');
+      'ط¢غŒع©ظˆظ† طھط·ط¨غŒظ‚غŒ (adaptive icon) ظˆط¬ظˆط¯ ط¯ط§ط±ط¯');
   });
 
-  await test('نصب‌کنندهٔ ویندوز مطابق استاندارد مایکروسافت است', async () => {
+  await test('ظ†طµط¨â€Œع©ظ†ظ†ط¯ظ‡ظ” ظˆغŒظ†ط¯ظˆط² ظ…ط·ط§ط¨ظ‚ ط§ط³طھط§ظ†ط¯ط§ط±ط¯ ظ…ط§غŒع©ط±ظˆط³ط§ظپطھ ط§ط³طھ', async () => {
     const iss = fs.readFileSync(path.join(ROOT, 'installer/payesh.iss'), 'utf8');
     for (const key of ['AppPublisher', 'AppPublisherURL', 'AppSupportURL', 'AppCopyright',
       'VersionInfoCompany', 'VersionInfoProductName', 'VersionInfoProductVersion', 'VersionInfoCopyright']) {
-      assert.ok(new RegExp('^' + key + '=', 'm').test(iss), 'شناسنامهٔ نصب‌کننده: ' + key + ' نوشته شده است');
+      assert.ok(new RegExp('^' + key + '=', 'm').test(iss), 'ط´ظ†ط§ط³ظ†ط§ظ…ظ‡ظ” ظ†طµط¨â€Œع©ظ†ظ†ط¯ظ‡: ' + key + ' ظ†ظˆط´طھظ‡ ط´ط¯ظ‡ ط§ط³طھ');
     }
     assert.ok(/PrivilegesRequiredOverridesAllowed=dialog/.test(iss),
-      'امکان نصب بدون دسترسی مدیر (بدون پنجرهٔ UAC) وجود دارد');
-    assert.ok(/Check: IsAdminInstallMode/.test(iss), 'کارهای نیازمند مدیر فقط در حالت همه‌کاربره اجرا می‌شوند');
-    /* برنامهٔ ویندوز: مانیفست asInvoker + شناسنامهٔ نسخه */
+      'ط§ظ…ع©ط§ظ† ظ†طµط¨ ط¨ط¯ظˆظ† ط¯ط³طھط±ط³غŒ ظ…ط¯غŒط± (ط¨ط¯ظˆظ† ظ¾ظ†ط¬ط±ظ‡ظ” UAC) ظˆط¬ظˆط¯ ط¯ط§ط±ط¯');
+    assert.ok(/Check: IsAdminInstallMode/.test(iss), 'ع©ط§ط±ظ‡ط§غŒ ظ†غŒط§ط²ظ…ظ†ط¯ ظ…ط¯غŒط± ظپظ‚ط· ط¯ط± ط­ط§ظ„طھ ظ‡ظ…ظ‡â€Œع©ط§ط±ط¨ط±ظ‡ ط§ط¬ط±ط§ ظ…غŒâ€Œط´ظˆظ†ط¯');
+    /* ط¨ط±ظ†ط§ظ…ظ‡ظ” ظˆغŒظ†ط¯ظˆط²: ظ…ط§ظ†غŒظپط³طھ asInvoker + ط´ظ†ط§ط³ظ†ط§ظ…ظ‡ظ” ظ†ط³ط®ظ‡ */
     const man = fs.readFileSync(path.join(ROOT, 'desktop/app.manifest'), 'utf8');
-    assert.ok(/requestedExecutionLevel level="asInvoker"/.test(man), 'برنامه هیچ‌وقت دسترسی مدیر نمی‌خواهد');
-    assert.ok(/supportedOS/.test(man) && /dpiAware/.test(man), 'شناسهٔ ویندوز ۱۰/۱۱ و نمایش درست اعلام شده است');
+    assert.ok(/requestedExecutionLevel level="asInvoker"/.test(man), 'ط¨ط±ظ†ط§ظ…ظ‡ ظ‡غŒع†â€Œظˆظ‚طھ ط¯ط³طھط±ط³غŒ ظ…ط¯غŒط± ظ†ظ…غŒâ€Œط®ظˆط§ظ‡ط¯');
+    assert.ok(/supportedOS/.test(man) && /dpiAware/.test(man), 'ط´ظ†ط§ط³ظ‡ظ” ظˆغŒظ†ط¯ظˆط² غ±غ°/غ±غ± ظˆ ظ†ظ…ط§غŒط´ ط¯ط±ط³طھ ط§ط¹ظ„ط§ظ… ط´ط¯ظ‡ ط§ط³طھ');
     const ps = fs.readFileSync(path.join(ROOT, 'desktop/build.ps1'), 'utf8');
-    assert.ok(/win32manifest/.test(ps), 'مانیفست به فایل اجرایی پیوست می‌شود');
-    assert.ok(/AssemblyFileVersion/.test(ps), 'نسخهٔ فایل اجرایی نوشته می‌شود');
+    assert.ok(/win32manifest/.test(ps), 'ظ…ط§ظ†غŒظپط³طھ ط¨ظ‡ ظپط§غŒظ„ ط§ط¬ط±ط§غŒغŒ ظ¾غŒظˆط³طھ ظ…غŒâ€Œط´ظˆط¯');
+    assert.ok(/AssemblyFileVersion/.test(ps), 'ظ†ط³ط®ظ‡ظ” ظپط§غŒظ„ ط§ط¬ط±ط§غŒغŒ ظ†ظˆط´طھظ‡ ظ…غŒâ€Œط´ظˆط¯');
   });
 
-  await test('صفحهٔ ورود در مرورگر بدون خطا رندر می‌شود', async () => {
+  await test('طµظپط­ظ‡ظ” ظˆط±ظˆط¯ ط¯ط± ظ…ط±ظˆط±ع¯ط± ط¨ط¯ظˆظ† ط®ط·ط§ ط±ظ†ط¯ط± ظ…غŒâ€Œط´ظˆط¯', async () => {
     const { JSDOM } = require('jsdom');
     const html = fs.readFileSync(path.join(ROOT, 'client/index.html'), 'utf8');
     const dom = new JSDOM(html, {
@@ -2597,31 +2597,31 @@ async function waitFor(fn, ms = 15000) {
     win.document.dispatchEvent(new win.Event('DOMContentLoaded'));
     const app = await waitFor(() => {
       const el = win.document.querySelector('#app');
-      return el && el.textContent.includes('ورود') ? el : null;
+      return el && el.textContent.includes('ظˆط±ظˆط¯') ? el : null;
     });
-    assert.ok(app.textContent.includes('کارت پیوند') || app.textContent.includes('ورود'));
+    assert.ok(app.textContent.includes('ع©ط§ط±طھ ظ¾غŒظˆظ†ط¯') || app.textContent.includes('ظˆط±ظˆط¯'));
     dom.window.close();
   });
 
-  /* — خواندن اکسل بدون کتابخانهٔ بیرونی ───────────────────────────── */
-  await test('فایل اکسل (.xlsx) درست خوانده می‌شود', async () => {
+  /* â€” ط®ظˆط§ظ†ط¯ظ† ط§ع©ط³ظ„ ط¨ط¯ظˆظ† ع©طھط§ط¨ط®ط§ظ†ظ‡ظ” ط¨غŒط±ظˆظ†غŒ â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€ */
+  await test('ظپط§غŒظ„ ط§ع©ط³ظ„ (.xlsx) ط¯ط±ط³طھ ط®ظˆط§ظ†ط¯ظ‡ ظ…غŒâ€Œط´ظˆط¯', async () => {
     const zlib = require('zlib');
-    /* یک xlsx کوچک می‌سازیم: دو برگه، متن مشترک، عدد و متن درون‌خطی */
+    /* غŒع© xlsx ع©ظˆع†ع© ظ…غŒâ€Œط³ط§ط²غŒظ…: ط¯ظˆ ط¨ط±ع¯ظ‡طŒ ظ…طھظ† ظ…ط´طھط±ع©طŒ ط¹ط¯ط¯ ظˆ ظ…طھظ† ط¯ط±ظˆظ†â€Œط®ط·غŒ */
     const files = {
       '[Content_Types].xml': '<?xml version="1.0"?><Types/>',
       'xl/workbook.xml': '<?xml version="1.0"?><workbook><sheets>'
-        + '<sheet name="دانش‌آموزان" sheetId="1" r:id="rId1"/>'
+        + '<sheet name="ط¯ط§ظ†ط´â€Œط¢ظ…ظˆط²ط§ظ†" sheetId="1" r:id="rId1"/>'
         + '</sheets></workbook>',
       'xl/_rels/workbook.xml.rels': '<?xml version="1.0"?><Relationships>'
         + '<Relationship Id="rId1" Type="worksheet" Target="worksheets/sheet1.xml"/>'
         + '</Relationships>',
       'xl/sharedStrings.xml': '<?xml version="1.0"?><sst>'
-        + '<si><t>نام و نام خانوادگی</t></si><si><t>کد ملی</t></si><si><t>علی رضایی</t></si>'
+        + '<si><t>ظ†ط§ظ… ظˆ ظ†ط§ظ… ط®ط§ظ†ظˆط§ط¯ع¯غŒ</t></si><si><t>ع©ط¯ ظ…ظ„غŒ</t></si><si><t>ط¹ظ„غŒ ط±ط¶ط§غŒغŒ</t></si>'
         + '</sst>',
       'xl/worksheets/sheet1.xml': '<?xml version="1.0"?><worksheet><sheetData>'
         + '<row r="1"><c r="A1" t="s"><v>0</v></c><c r="B1" t="s"><v>1</v></c></row>'
         + '<row r="2"><c r="A2" t="s"><v>2</v></c><c r="B2"><v>0012345678</v></c>'
-        + '<c r="C2" t="inlineStr"><is><t>دهم الف</t></is></c></row>'
+        + '<c r="C2" t="inlineStr"><is><t>ط¯ظ‡ظ… ط§ظ„ظپ</t></is></c></row>'
         + '</sheetData></worksheet>',
     };
     const buildZip = (entries) => {
@@ -2629,7 +2629,7 @@ async function waitFor(fn, ms = 15000) {
       let offset = 0;
       for (const [name, content] of Object.entries(entries)) {
         const raw = Buffer.from(content, 'utf8');
-        const method = name.endsWith('sheet1.xml') ? 8 : 0;   /* برگه فشرده، بقیه ذخیره */
+        const method = name.endsWith('sheet1.xml') ? 8 : 0;   /* ط¨ط±ع¯ظ‡ ظپط´ط±ط¯ظ‡طŒ ط¨ظ‚غŒظ‡ ط°ط®غŒط±ظ‡ */
         const data = method === 8 ? zlib.deflateRawSync(raw) : raw;
         const nameBuf = Buffer.from(name, 'utf8');
         const local = Buffer.alloc(30);
@@ -2665,20 +2665,20 @@ async function waitFor(fn, ms = 15000) {
     const parsed = await X.read(zip.buffer.slice(zip.byteOffset, zip.byteOffset + zip.byteLength));
     assert.strictEqual(parsed.sheets.length, 1);
     const sh = parsed.sheets[0];
-    assert.strictEqual(sh.name, 'دانش‌آموزان', 'نام برگه از workbook خوانده شد');
-    assert.deepStrictEqual(sh.rows[0], ['نام و نام خانوادگی', 'کد ملی'], 'سطر عنوان درست خوانده شد');
-    assert.strictEqual(sh.rows[1][0], 'علی رضایی', 'متن مشترک (sharedStrings) درست خوانده شد');
-    assert.strictEqual(sh.rows[1][1], '0012345678', 'عدد درست خوانده شد');
-    assert.strictEqual(sh.rows[1][2], 'دهم الف', 'متن درون‌خطی درست خوانده شد');
+    assert.strictEqual(sh.name, 'ط¯ط§ظ†ط´â€Œط¢ظ…ظˆط²ط§ظ†', 'ظ†ط§ظ… ط¨ط±ع¯ظ‡ ط§ط² workbook ط®ظˆط§ظ†ط¯ظ‡ ط´ط¯');
+    assert.deepStrictEqual(sh.rows[0], ['ظ†ط§ظ… ظˆ ظ†ط§ظ… ط®ط§ظ†ظˆط§ط¯ع¯غŒ', 'ع©ط¯ ظ…ظ„غŒ'], 'ط³ط·ط± ط¹ظ†ظˆط§ظ† ط¯ط±ط³طھ ط®ظˆط§ظ†ط¯ظ‡ ط´ط¯');
+    assert.strictEqual(sh.rows[1][0], 'ط¹ظ„غŒ ط±ط¶ط§غŒغŒ', 'ظ…طھظ† ظ…ط´طھط±ع© (sharedStrings) ط¯ط±ط³طھ ط®ظˆط§ظ†ط¯ظ‡ ط´ط¯');
+    assert.strictEqual(sh.rows[1][1], '0012345678', 'ط¹ط¯ط¯ ط¯ط±ط³طھ ط®ظˆط§ظ†ط¯ظ‡ ط´ط¯');
+    assert.strictEqual(sh.rows[1][2], 'ط¯ظ‡ظ… ط§ظ„ظپ', 'ظ…طھظ† ط¯ط±ظˆظ†â€Œط®ط·غŒ ط¯ط±ط³طھ ط®ظˆط§ظ†ط¯ظ‡ ط´ط¯');
 
-    /* CSV با نقطه‌ویرگول و ارقام فارسی */
-    const csv = X.fromCsv('نام;کد ملی\r\nرضا;۰۰۱۲۳۴۵۶۷۸\r\n');
-    assert.deepStrictEqual(csv.sheets[0].rows[0], ['نام', 'کد ملی'], 'جداکنندهٔ ; تشخیص داده شد');
-    assert.strictEqual(csv.sheets[0].rows[1][1], '۰۰۱۲۳۴۵۶۷۸');
+    /* CSV ط¨ط§ ظ†ظ‚ط·ظ‡â€ŒظˆغŒط±ع¯ظˆظ„ ظˆ ط§ط±ظ‚ط§ظ… ظپط§ط±ط³غŒ */
+    const csv = X.fromCsv('ظ†ط§ظ…;ع©ط¯ ظ…ظ„غŒ\r\nط±ط¶ط§;غ°غ°غ±غ²غ³غ´غµغ¶غ·غ¸\r\n');
+    assert.deepStrictEqual(csv.sheets[0].rows[0], ['ظ†ط§ظ…', 'ع©ط¯ ظ…ظ„غŒ'], 'ط¬ط¯ط§ع©ظ†ظ†ط¯ظ‡ظ” ; طھط´ط®غŒطµ ط¯ط§ط¯ظ‡ ط´ط¯');
+    assert.strictEqual(csv.sheets[0].rows[1][1], 'غ°غ°غ±غ²غ³غ´غµغ¶غ·غ¸');
   });
 
-  /* — جادوگر ورود دسته‌ای: نگاشت ستون، بررسی سطرها، ساخت محلی ────── */
-  await test('ورود دسته‌ای: نگاشت ستون‌ها و بررسی سطرها درست است', async () => {
+  /* â€” ط¬ط§ط¯ظˆع¯ط± ظˆط±ظˆط¯ ط¯ط³طھظ‡â€Œط§غŒ: ظ†ع¯ط§ط´طھ ط³طھظˆظ†طŒ ط¨ط±ط±ط³غŒ ط³ط·ط±ظ‡ط§طŒ ط³ط§ط®طھ ظ…ط­ظ„غŒ â”€â”€â”€â”€â”€â”€ */
+  await test('ظˆط±ظˆط¯ ط¯ط³طھظ‡â€Œط§غŒ: ظ†ع¯ط§ط´طھ ط³طھظˆظ†â€Œظ‡ط§ ظˆ ط¨ط±ط±ط³غŒ ط³ط·ط±ظ‡ط§ ط¯ط±ط³طھ ط§ط³طھ', async () => {
     const { JSDOM } = require('jsdom');
     const dom = new JSDOM('<!doctype html><html lang="fa" dir="rtl"><body><div id="app"></div><div id="toasts"></div><div id="modal-root"></div></body></html>',
       { url: BASE + '/', runScripts: 'outside-only', pretendToBeVisual: true });
@@ -2687,84 +2687,84 @@ async function waitFor(fn, ms = 15000) {
     win.eval(strip('client/pages.js') + '\n;\n' + strip('client/import.js') + '\n;\n' + strip('client/app.js')
       + '\n;window.__t = { S, impAutoMap, impCheck, impMapped, importApplyLocal, IMP_FIELDS, putLocal, list, impJalaliToIso, impNumFa };');
     const T = win.__t;
-    T.S.user = { id: 1, name: 'مدیر', role: 'manager' };
+    T.S.user = { id: 1, name: 'ظ…ط¯غŒط±', role: 'manager' };
     T.S.role = 'manager'; T.S.session = 'x'; T.S.route = 'users';
     T.S.data = {
-      users: new Map([[1, { id: 1, name: 'کاربر موجود', role: 'student', national_id: '1000000011', phone: '09120000000' }]]),
-      classes: new Map([[1, { id: 1, name: 'دهم الف' }]]),
-      subjects: new Map([[7, { id: 7, name: 'ریاضی' }]]),
+      users: new Map([[1, { id: 1, name: 'ع©ط§ط±ط¨ط± ظ…ظˆط¬ظˆط¯', role: 'student', national_id: '1000000011', phone: '09120000000' }]]),
+      classes: new Map([[1, { id: 1, name: 'ط¯ظ‡ظ… ط§ظ„ظپ' }]]),
+      subjects: new Map([[7, { id: 7, name: 'ط±غŒط§ط¶غŒ' }]]),
       lookups: new Map(), parent_links: new Map(), grades: new Map(), attendance: new Map(),
     };
     T.S.queue = []; T.S.online = false;
 
-    /* فهرست کامل فیلدها — ۳۹ ستونِ دانش‌آموز در p2 + ستون تازهٔ «موبایل سرپرست» */
-    assert.strictEqual(T.IMP_FIELDS.students.length, 40, 'دانش‌آموز: ۴۰ فیلد');
-    assert.strictEqual(T.IMP_FIELDS.teachers.length, 8, 'دبیر: ۸ فیلد');
-    assert.strictEqual(T.IMP_FIELDS.grades.length, 8, 'نمرات: ۸ فیلد');
-    assert.strictEqual(T.IMP_FIELDS.attendance.length, 6, 'حضور: ۶ فیلد');
+    /* ظپظ‡ط±ط³طھ ع©ط§ظ…ظ„ ظپغŒظ„ط¯ظ‡ط§ â€” غ³غ¹ ط³طھظˆظ†ظگ ط¯ط§ظ†ط´â€Œط¢ظ…ظˆط² ط¯ط± p2 + ط³طھظˆظ† طھط§ط²ظ‡ظ” آ«ظ…ظˆط¨ط§غŒظ„ ط³ط±ظ¾ط±ط³طھآ» */
+    assert.strictEqual(T.IMP_FIELDS.students.length, 40, 'ط¯ط§ظ†ط´â€Œط¢ظ…ظˆط²: غ´غ° ظپغŒظ„ط¯');
+    assert.strictEqual(T.IMP_FIELDS.teachers.length, 8, 'ط¯ط¨غŒط±: غ¸ ظپغŒظ„ط¯');
+    assert.strictEqual(T.IMP_FIELDS.grades.length, 8, 'ظ†ظ…ط±ط§طھ: غ¸ ظپغŒظ„ط¯');
+    assert.strictEqual(T.IMP_FIELDS.attendance.length, 6, 'ط­ط¶ظˆط±: غ¶ ظپغŒظ„ط¯');
     const keys = T.IMP_FIELDS.students.map(f => f[0]);
     ['birth_date', 'gender', 'shenasname_serial', 'shenasname_seri', 'father_nid', 'mother_nid',
       'father_alive', 'mother_alive', 'guardian', 'covered', 'org_type', 'org_percent',
       'landline', 'residence', 'village', 'residence_status', 'address', 'last_gpa'].forEach(k => {
-      assert.ok(keys.indexOf(k) > -1, 'فیلد «' + k + '» در فهرست هست');
+      assert.ok(keys.indexOf(k) > -1, 'ظپغŒظ„ط¯ آ«' + k + 'آ» ط¯ط± ظپظ‡ط±ط³طھ ظ‡ط³طھ');
     });
 
-    const headers = ['نام و نام خانوادگی', 'کد ملی', 'موبایل', 'کلاس', 'تاریخ تولد', 'جنسیت', 'نام پدر', 'موبایل پدر', 'معدل'];
+    const headers = ['ظ†ط§ظ… ظˆ ظ†ط§ظ… ط®ط§ظ†ظˆط§ط¯ع¯غŒ', 'ع©ط¯ ظ…ظ„غŒ', 'ظ…ظˆط¨ط§غŒظ„', 'ع©ظ„ط§ط³', 'طھط§ط±غŒط® طھظˆظ„ط¯', 'ط¬ظ†ط³غŒطھ', 'ظ†ط§ظ… ظ¾ط¯ط±', 'ظ…ظˆط¨ط§غŒظ„ ظ¾ط¯ط±', 'ظ…ط¹ط¯ظ„'];
     const map = T.impAutoMap(headers, 'students');
     assert.deepStrictEqual([...Object.keys(map).sort()], ['0', '1', '2', '3', '4', '5', '6', '7', '8'],
-      'همهٔ ستون‌های شناسایی‌شده نگاشت شدند');
+      'ظ‡ظ…ظ‡ظ” ط³طھظˆظ†â€Œظ‡ط§غŒ ط´ظ†ط§ط³ط§غŒغŒâ€Œط´ط¯ظ‡ ظ†ع¯ط§ط´طھ ط´ط¯ظ†ط¯');
     assert.deepStrictEqual(headers.map((_, i) => map[i]),
       ['full_name', 'national_id', 'phone', 'class_name', 'birth_date', 'gender', 'father_name', 'father_phone', 'last_gpa'],
-      'عنوان ستون‌های فارسی خودکار شناخته شدند');
+      'ط¹ظ†ظˆط§ظ† ط³طھظˆظ†â€Œظ‡ط§غŒ ظپط§ط±ط³غŒ ط®ظˆط¯ع©ط§ط± ط´ظ†ط§ط®طھظ‡ ط´ط¯ظ†ط¯');
 
-    /* تاریخ شمسی و عدد فارسی — همان قواعد p2 */
-    assert.strictEqual(T.impJalaliToIso('۱۳۹۰/۰۵/۱۲'), '2011-08-03', 'تاریخ تولد شمسی تبدیل شد');
-    assert.strictEqual(T.impJalaliToIso('1390-5-12'), '2011-08-03', 'تاریخ با خط تیره هم خوانده شد');
-    assert.strictEqual(T.impJalaliToIso(''), '', 'تاریخ خالی، خروجی خالی');
-    assert.strictEqual(T.impNumFa('۱۲/۸۸'), 12.88, 'معدل با ممیز اسلش');
+    /* طھط§ط±غŒط® ط´ظ…ط³غŒ ظˆ ط¹ط¯ط¯ ظپط§ط±ط³غŒ â€” ظ‡ظ…ط§ظ† ظ‚ظˆط§ط¹ط¯ p2 */
+    assert.strictEqual(T.impJalaliToIso('غ±غ³غ¹غ°/غ°غµ/غ±غ²'), '2011-08-03', 'طھط§ط±غŒط® طھظˆظ„ط¯ ط´ظ…ط³غŒ طھط¨ط¯غŒظ„ ط´ط¯');
+    assert.strictEqual(T.impJalaliToIso('1390-5-12'), '2011-08-03', 'طھط§ط±غŒط® ط¨ط§ ط®ط· طھغŒط±ظ‡ ظ‡ظ… ط®ظˆط§ظ†ط¯ظ‡ ط´ط¯');
+    assert.strictEqual(T.impJalaliToIso(''), '', 'طھط§ط±غŒط® ط®ط§ظ„غŒطŒ ط®ط±ظˆط¬غŒ ط®ط§ظ„غŒ');
+    assert.strictEqual(T.impNumFa('غ±غ²/غ¸غ¸'), 12.88, 'ظ…ط¹ط¯ظ„ ط¨ط§ ظ…ظ…غŒط² ط§ط³ظ„ط´');
 
     T.S.imp = {
       step: 2, kind: 'students', headers, headerRow: 1, map: headers.map((_, i) => map[i]),
       rows: [
-        ['علی رضایی', '1000000036', '09123334455', 'دهم الف', '1390/05/12', 'پسر', 'حسین رضایی', '09121110000', '۱۲/۸۸'],
-        ['علی رضایی', '1000000036', '09123334455', 'دهم الف', '1390/05/12', 'پسر', 'حسین رضایی', '09121110000', '۱۲/۸۸'],   /* تکراری در فایل */
-        ['بدون کد ملی', '', '09123334466', 'کلاس ناشناس', '', 'دختر', '', '', ''],
-        ['کد ملی خراب', '123', '', '', '', '', '', '', ''],
+        ['ط¹ظ„غŒ ط±ط¶ط§غŒغŒ', '1000000036', '09123334455', 'ط¯ظ‡ظ… ط§ظ„ظپ', '1390/05/12', 'ظ¾ط³ط±', 'ط­ط³غŒظ† ط±ط¶ط§غŒغŒ', '09121110000', 'غ±غ²/غ¸غ¸'],
+        ['ط¹ظ„غŒ ط±ط¶ط§غŒغŒ', '1000000036', '09123334455', 'ط¯ظ‡ظ… ط§ظ„ظپ', '1390/05/12', 'ظ¾ط³ط±', 'ط­ط³غŒظ† ط±ط¶ط§غŒغŒ', '09121110000', 'غ±غ²/غ¸غ¸'],   /* طھع©ط±ط§ط±غŒ ط¯ط± ظپط§غŒظ„ */
+        ['ط¨ط¯ظˆظ† ع©ط¯ ظ…ظ„غŒ', '', '09123334466', 'ع©ظ„ط§ط³ ظ†ط§ط´ظ†ط§ط³', '', 'ط¯ط®طھط±', '', '', ''],
+        ['ع©ط¯ ظ…ظ„غŒ ط®ط±ط§ط¨', '123', '', '', '', '', '', '', ''],
         ['', '1000000052', '09123334477', '', '', '', '', '', ''],
       ],
     };
     const checks = T.impCheck();
-    assert.strictEqual(checks.length, 5, 'همهٔ سطرها بررسی شدند');
-    assert.strictEqual(checks[0].errors.length, 0, 'سطر سالم خطا ندارد');
-    assert.strictEqual(checks[0].data.birth_date, '2011-08-03', 'تاریخ تولد ذخیره شد');
-    assert.strictEqual(checks[0].data.gender, 'پسر', 'جنسیت تشخیص داده شد');
-    assert.strictEqual(checks[0].data.father_name, 'حسین رضایی');
+    assert.strictEqual(checks.length, 5, 'ظ‡ظ…ظ‡ظ” ط³ط·ط±ظ‡ط§ ط¨ط±ط±ط³غŒ ط´ط¯ظ†ط¯');
+    assert.strictEqual(checks[0].errors.length, 0, 'ط³ط·ط± ط³ط§ظ„ظ… ط®ط·ط§ ظ†ط¯ط§ط±ط¯');
+    assert.strictEqual(checks[0].data.birth_date, '2011-08-03', 'طھط§ط±غŒط® طھظˆظ„ط¯ ط°ط®غŒط±ظ‡ ط´ط¯');
+    assert.strictEqual(checks[0].data.gender, 'ظ¾ط³ط±', 'ط¬ظ†ط³غŒطھ طھط´ط®غŒطµ ط¯ط§ط¯ظ‡ ط´ط¯');
+    assert.strictEqual(checks[0].data.father_name, 'ط­ط³غŒظ† ط±ط¶ط§غŒغŒ');
     assert.strictEqual(checks[0].data.father_phone, '09121110000');
-    assert.strictEqual(checks[0].data.last_gpa, 12.88, 'معدل «۱۲/۸۸» درست خوانده شد');
-    assert.strictEqual(Number(checks[0].data.class_id), 1, 'کلاس موجود پیدا شد');
-    assert.ok(checks[1].errors.some(x => /تکراری/.test(x)), 'تکرار کد ملی در فایل تشخیص داده شد');
-    assert.ok(checks[2].warns.some(x => /کلاس/.test(x)), 'کلاس ناشناس به‌صورت هشدار اعلام شد');
-    assert.strictEqual(checks[2].data.gender, 'دختر', 'جنسیت دختر تشخیص داده شد');
-    assert.ok(checks[3].errors.some(x => /معتبر نیست/.test(x)), 'کد ملی نامعتبر رد شد');
-    assert.ok(checks[4].errors.some(x => /نام/.test(x)), 'سطر بدون نام رد شد');
+    assert.strictEqual(checks[0].data.last_gpa, 12.88, 'ظ…ط¹ط¯ظ„ آ«غ±غ²/غ¸غ¸آ» ط¯ط±ط³طھ ط®ظˆط§ظ†ط¯ظ‡ ط´ط¯');
+    assert.strictEqual(Number(checks[0].data.class_id), 1, 'ع©ظ„ط§ط³ ظ…ظˆط¬ظˆط¯ ظ¾غŒط¯ط§ ط´ط¯');
+    assert.ok(checks[1].errors.some(x => /طھع©ط±ط§ط±غŒ/.test(x)), 'طھع©ط±ط§ط± ع©ط¯ ظ…ظ„غŒ ط¯ط± ظپط§غŒظ„ طھط´ط®غŒطµ ط¯ط§ط¯ظ‡ ط´ط¯');
+    assert.ok(checks[2].warns.some(x => /ع©ظ„ط§ط³/.test(x)), 'ع©ظ„ط§ط³ ظ†ط§ط´ظ†ط§ط³ ط¨ظ‡â€Œطµظˆط±طھ ظ‡ط´ط¯ط§ط± ط§ط¹ظ„ط§ظ… ط´ط¯');
+    assert.strictEqual(checks[2].data.gender, 'ط¯ط®طھط±', 'ط¬ظ†ط³غŒطھ ط¯ط®طھط± طھط´ط®غŒطµ ط¯ط§ط¯ظ‡ ط´ط¯');
+    assert.ok(checks[3].errors.some(x => /ظ…ط¹طھط¨ط± ظ†غŒط³طھ/.test(x)), 'ع©ط¯ ظ…ظ„غŒ ظ†ط§ظ…ط¹طھط¨ط± ط±ط¯ ط´ط¯');
+    assert.ok(checks[4].errors.some(x => /ظ†ط§ظ…/.test(x)), 'ط³ط·ط± ط¨ط¯ظˆظ† ظ†ط§ظ… ط±ط¯ ط´ط¯');
 
-    /* ساخت محلی (همان کاری که روی گوشی یا در نبود مدرسه انجام می‌شود) */
+    /* ط³ط§ط®طھ ظ…ط­ظ„غŒ (ظ‡ظ…ط§ظ† ع©ط§ط±غŒ ع©ظ‡ ط±ظˆغŒ ع¯ظˆط´غŒ غŒط§ ط¯ط± ظ†ط¨ظˆط¯ ظ…ط¯ط±ط³ظ‡ ط§ظ†ط¬ط§ظ… ظ…غŒâ€Œط´ظˆط¯) */
     const good = checks.filter(c => !c.errors.length).map(c => c.data);
     const res = await T.importApplyLocal(good, 'students');
-    assert.strictEqual(res.created, good.length, 'کاربران سالم ساخته شدند');
+    assert.strictEqual(res.created, good.length, 'ع©ط§ط±ط¨ط±ط§ظ† ط³ط§ظ„ظ… ط³ط§ط®طھظ‡ ط´ط¯ظ†ط¯');
     const made = [...T.S.data.users.values()].find(u => u.phone === '09123334455');
-    assert.ok(made, 'کاربر تازه در فهرست محلی هست');
+    assert.ok(made, 'ع©ط§ط±ط¨ط± طھط§ط²ظ‡ ط¯ط± ظپظ‡ط±ط³طھ ظ…ط­ظ„غŒ ظ‡ط³طھ');
     assert.strictEqual(made.role, 'student');
-    assert.strictEqual(Number(made.class_id), 1, 'به کلاس درست وصل شد');
-    assert.strictEqual(made.birth_date, '2011-08-03', 'تاریخ تولد روی کاربر ذخیره شد');
-    assert.strictEqual(made.gender, 'پسر');
-    assert.ok([...T.S.data.users.values()].some(u => u.role === 'parent' && u.name === 'حسین رضایی'),
-      'حساب پدر از فایل ساخته شد');
+    assert.strictEqual(Number(made.class_id), 1, 'ط¨ظ‡ ع©ظ„ط§ط³ ط¯ط±ط³طھ ظˆطµظ„ ط´ط¯');
+    assert.strictEqual(made.birth_date, '2011-08-03', 'طھط§ط±غŒط® طھظˆظ„ط¯ ط±ظˆغŒ ع©ط§ط±ط¨ط± ط°ط®غŒط±ظ‡ ط´ط¯');
+    assert.strictEqual(made.gender, 'ظ¾ط³ط±');
+    assert.ok([...T.S.data.users.values()].some(u => u.role === 'parent' && u.name === 'ط­ط³غŒظ† ط±ط¶ط§غŒغŒ'),
+      'ط­ط³ط§ط¨ ظ¾ط¯ط± ط§ط² ظپط§غŒظ„ ط³ط§ط®طھظ‡ ط´ط¯');
     dom.window.close();
   });
 
-  /* — رشته هرگز کلاس نمی‌شود (سمت گوشی/ویندوز) ────────────────────── */
-  await test('ورود دسته‌ای روی دستگاه: رشته کلاس نمی‌شود و اشتباه تایپی رشته را دوباره نمی‌سازد', async () => {
+  /* â€” ط±ط´طھظ‡ ظ‡ط±ع¯ط² ع©ظ„ط§ط³ ظ†ظ…غŒâ€Œط´ظˆط¯ (ط³ظ…طھ ع¯ظˆط´غŒ/ظˆغŒظ†ط¯ظˆط²) â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€ */
+  await test('ظˆط±ظˆط¯ ط¯ط³طھظ‡â€Œط§غŒ ط±ظˆغŒ ط¯ط³طھع¯ط§ظ‡: ط±ط´طھظ‡ ع©ظ„ط§ط³ ظ†ظ…غŒâ€Œط´ظˆط¯ ظˆ ط§ط´طھط¨ط§ظ‡ طھط§غŒظ¾غŒ ط±ط´طھظ‡ ط±ط§ ط¯ظˆط¨ط§ط±ظ‡ ظ†ظ…غŒâ€Œط³ط§ط²ط¯', async () => {
     const { JSDOM } = require('jsdom');
     const dom = new JSDOM('<!doctype html><html lang="fa" dir="rtl"><body><div id="app"></div><div id="toasts"></div><div id="modal-root"></div></body></html>',
       { url: BASE + '/', runScripts: 'outside-only', pretendToBeVisual: true });
@@ -2773,99 +2773,99 @@ async function waitFor(fn, ms = 15000) {
     win.eval(strip('client/pages.js') + '\n;\n' + strip('client/import.js') + '\n;\n' + strip('client/app.js')
       + '\n;window.__t = { S, impCheck, importApplyLocal, list, PAGES, impPlaceOf, impGradeCanon, impBranchCanon };');
     const T = win.__t;
-    T.S.user = { id: 1, name: 'مدیر', role: 'manager' };
+    T.S.user = { id: 1, name: 'ظ…ط¯غŒط±', role: 'manager' };
     T.S.role = 'manager'; T.S.session = 'x'; T.S.route = 'users';
     T.S.data = {
-      users: new Map([[1, { id: 1, name: 'مدیر', role: 'manager' }]]),
+      users: new Map([[1, { id: 1, name: 'ظ…ط¯غŒط±', role: 'manager' }]]),
       classes: new Map(), subjects: new Map(), parent_links: new Map(), grades: new Map(), attendance: new Map(),
-      /* تعریف‌ها: رشتهٔ «گرافیک» و پایهٔ «دهم» قبلاً ثبت شده‌اند */
+      /* طھط¹ط±غŒظپâ€Œظ‡ط§: ط±ط´طھظ‡ظ” آ«ع¯ط±ط§ظپغŒع©آ» ظˆ ظ¾ط§غŒظ‡ظ” آ«ط¯ظ‡ظ…آ» ظ‚ط¨ظ„ط§ظ‹ ط«ط¨طھ ط´ط¯ظ‡â€Œط§ظ†ط¯ */
       lookups: new Map([
-        [20, { id: 20, kind: 'branch', name: 'گرافیک', order: 1 }],
-        [21, { id: 21, kind: 'grade', name: 'دهم', order: 1 }],
+        [20, { id: 20, kind: 'branch', name: 'ع¯ط±ط§ظپغŒع©', order: 1 }],
+        [21, { id: 21, kind: 'grade', name: 'ط¯ظ‡ظ…', order: 1 }],
       ]),
     };
     T.S.queue = []; T.S.online = false;
 
-    /* پایه هرگز با «یازدهم» به‌جای «دهم» اشتباه نمی‌شود */
-    assert.strictEqual(T.impGradeCanon('یازدهم گرافیک', ['دهم', 'یازدهم']), 'یازدهم', '«یازدهم» با 「دهم» قاطی نمی‌شود');
-    /* هیچ ادغام خودکاری نیست: «الکتروتکنیک» با «الکترونیک» دو رشتهٔ جداست */
-    const typo = T.impBranchCanon('کرافیک', ['گرافیک']);
-    assert.strictEqual(typo.name, 'کرافیک', 'رشته بدون تأیید مدیر عوض نمی‌شود');
-    assert.strictEqual(typo.near, 'گرافیک', 'شبیه‌ترین رشته برای پرسیدن پیشنهاد می‌شود');
-    assert.strictEqual(T.impBranchCanon('الکتروتکنیک', ['الکترونیک']).name, 'الکتروتکنیک', 'الکتروتکنیک با الکترونیک یکی نمی‌شود');
+    /* ظ¾ط§غŒظ‡ ظ‡ط±ع¯ط² ط¨ط§ آ«غŒط§ط²ط¯ظ‡ظ…آ» ط¨ظ‡â€Œط¬ط§غŒ آ«ط¯ظ‡ظ…آ» ط§ط´طھط¨ط§ظ‡ ظ†ظ…غŒâ€Œط´ظˆط¯ */
+    assert.strictEqual(T.impGradeCanon('غŒط§ط²ط¯ظ‡ظ… ع¯ط±ط§ظپغŒع©', ['ط¯ظ‡ظ…', 'غŒط§ط²ط¯ظ‡ظ…']), 'غŒط§ط²ط¯ظ‡ظ…', 'آ«غŒط§ط²ط¯ظ‡ظ…آ» ط¨ط§ م€Œط¯ظ‡ظ…آ» ظ‚ط§ط·غŒ ظ†ظ…غŒâ€Œط´ظˆط¯');
+    /* ظ‡غŒع† ط§ط¯ط؛ط§ظ… ط®ظˆط¯ع©ط§ط±غŒ ظ†غŒط³طھ: آ«ط§ظ„ع©طھط±ظˆطھع©ظ†غŒع©آ» ط¨ط§ آ«ط§ظ„ع©طھط±ظˆظ†غŒع©آ» ط¯ظˆ ط±ط´طھظ‡ظ” ط¬ط¯ط§ط³طھ */
+    const typo = T.impBranchCanon('ع©ط±ط§ظپغŒع©', ['ع¯ط±ط§ظپغŒع©']);
+    assert.strictEqual(typo.name, 'ع©ط±ط§ظپغŒع©', 'ط±ط´طھظ‡ ط¨ط¯ظˆظ† طھط£غŒغŒط¯ ظ…ط¯غŒط± ط¹ظˆط¶ ظ†ظ…غŒâ€Œط´ظˆط¯');
+    assert.strictEqual(typo.near, 'ع¯ط±ط§ظپغŒع©', 'ط´ط¨غŒظ‡â€Œطھط±غŒظ† ط±ط´طھظ‡ ط¨ط±ط§غŒ ظ¾ط±ط³غŒط¯ظ† ظ¾غŒط´ظ†ظ‡ط§ط¯ ظ…غŒâ€Œط´ظˆط¯');
+    assert.strictEqual(T.impBranchCanon('ط§ظ„ع©طھط±ظˆطھع©ظ†غŒع©', ['ط§ظ„ع©طھط±ظˆظ†غŒع©']).name, 'ط§ظ„ع©طھط±ظˆطھع©ظ†غŒع©', 'ط§ظ„ع©طھط±ظˆطھع©ظ†غŒع© ط¨ط§ ط§ظ„ع©طھط±ظˆظ†غŒع© غŒع©غŒ ظ†ظ…غŒâ€Œط´ظˆط¯');
 
-    /* ۱) فایل فقط ستون «رشته» دارد — هیچ کلاسی نباید ساخته شود */
-    const h1 = ['نام و نام خانوادگی', 'کد ملی', 'رشته'];
+    /* غ±) ظپط§غŒظ„ ظپظ‚ط· ط³طھظˆظ† آ«ط±ط´طھظ‡آ» ط¯ط§ط±ط¯ â€” ظ‡غŒع† ع©ظ„ط§ط³غŒ ظ†ط¨ط§غŒط¯ ط³ط§ط®طھظ‡ ط´ظˆط¯ */
+    const h1 = ['ظ†ط§ظ… ظˆ ظ†ط§ظ… ط®ط§ظ†ظˆط§ط¯ع¯غŒ', 'ع©ط¯ ظ…ظ„غŒ', 'ط±ط´طھظ‡'];
     T.S.imp = {
       step: 2, kind: 'students', headers: h1, headerRow: 1, map: ['full_name', 'national_id', 'field'],
       rows: [
-        ['سارا کریمی', '1000000907', 'گرافیک'],
-        ['رضا مرادی', '1000000915', 'گرافیک'],
+        ['ط³ط§ط±ط§ ع©ط±غŒظ…غŒ', '1000000907', 'ع¯ط±ط§ظپغŒع©'],
+        ['ط±ط¶ط§ ظ…ط±ط§ط¯غŒ', '1000000915', 'ع¯ط±ط§ظپغŒع©'],
       ],
     };
     let checks = T.impCheck();
     assert.strictEqual(checks.length, 2);
-    assert.ok(!checks[0].data.new_class, 'رشته به کلاس تبدیل نشد');
-    assert.ok(checks[0].data.followup_reason && /پایه/.test(checks[0].data.followup_reason), 'دلیل نبودِ پایه ثبت شد');
-    assert.strictEqual(T.S.impNewClasses.length, 0, 'هیچ کلاس تازه‌ای اعلام نشد');
+    assert.ok(!checks[0].data.new_class, 'ط±ط´طھظ‡ ط¨ظ‡ ع©ظ„ط§ط³ طھط¨ط¯غŒظ„ ظ†ط´ط¯');
+    assert.ok(checks[0].data.followup_reason && /ظ¾ط§غŒظ‡/.test(checks[0].data.followup_reason), 'ط¯ظ„غŒظ„ ظ†ط¨ظˆط¯ظگ ظ¾ط§غŒظ‡ ط«ط¨طھ ط´ط¯');
+    assert.strictEqual(T.S.impNewClasses.length, 0, 'ظ‡غŒع† ع©ظ„ط§ط³ طھط§ط²ظ‡â€Œط§غŒ ط§ط¹ظ„ط§ظ… ظ†ط´ط¯');
 
-    /* ۲) ستون پایه + رشتهٔ غلط‌تایپی: اول از مدیر پرسیده می‌شود، بعد اعمال */
-    const h2 = ['نام و نام خانوادگی', 'کد ملی', 'پایه', 'رشته'];
+    /* غ²) ط³طھظˆظ† ظ¾ط§غŒظ‡ + ط±ط´طھظ‡ظ” ط؛ظ„ط·â€Œطھط§غŒظ¾غŒ: ط§ظˆظ„ ط§ط² ظ…ط¯غŒط± ظ¾ط±ط³غŒط¯ظ‡ ظ…غŒâ€Œط´ظˆط¯طŒ ط¨ط¹ط¯ ط§ط¹ظ…ط§ظ„ */
+    const h2 = ['ظ†ط§ظ… ظˆ ظ†ط§ظ… ط®ط§ظ†ظˆط§ط¯ع¯غŒ', 'ع©ط¯ ظ…ظ„غŒ', 'ظ¾ط§غŒظ‡', 'ط±ط´طھظ‡'];
     T.S.imp = {
       step: 2, kind: 'students', headers: h2, headerRow: 1, map: ['full_name', 'national_id', 'grade', 'field'],
-      rows: [['مینا تهرانی', '1000000923', 'دهم', 'کرافیک']],
+      rows: [['ظ…غŒظ†ط§ طھظ‡ط±ط§ظ†غŒ', '1000000923', 'ط¯ظ‡ظ…', 'ع©ط±ط§ظپغŒع©']],
     };
     checks = T.impCheck();
-    assert.strictEqual(checks[0].data.field, 'کرافیک', 'رشتهٔ مشکوک بدون اجازهٔ مدیر عوض نمی‌شود');
-    assert.strictEqual(JSON.stringify(T.S.impBranchAskList), JSON.stringify([{ from: 'کرافیک', to: 'گرافیک' }]), 'سؤال «آیا همان گرافیک است؟» ساخته شد');
-    T.S.impBranchAsk = { 'کرافیک': 'گرافیک' };          /* مدیر تأیید کرد */
+    assert.strictEqual(checks[0].data.field, 'ع©ط±ط§ظپغŒع©', 'ط±ط´طھظ‡ظ” ظ…ط´ع©ظˆع© ط¨ط¯ظˆظ† ط§ط¬ط§ط²ظ‡ظ” ظ…ط¯غŒط± ط¹ظˆط¶ ظ†ظ…غŒâ€Œط´ظˆط¯');
+    assert.strictEqual(JSON.stringify(T.S.impBranchAskList), JSON.stringify([{ from: 'ع©ط±ط§ظپغŒع©', to: 'ع¯ط±ط§ظپغŒع©' }]), 'ط³ط¤ط§ظ„ آ«ط¢غŒط§ ظ‡ظ…ط§ظ† ع¯ط±ط§ظپغŒع© ط§ط³طھطںآ» ط³ط§ط®طھظ‡ ط´ط¯');
+    T.S.impBranchAsk = { 'ع©ط±ط§ظپغŒع©': 'ع¯ط±ط§ظپغŒع©' };          /* ظ…ط¯غŒط± طھط£غŒغŒط¯ ع©ط±ط¯ */
     checks = T.impCheck();
-    assert.strictEqual(checks[0].data.new_branch, 'گرافیک', 'با تأیید مدیر به گرافیک تبدیل شد');
-    assert.strictEqual(T.S.impBranchFixes.length, 1, 'اصلاح تأییدشده گزارش شد');
+    assert.strictEqual(checks[0].data.new_branch, 'ع¯ط±ط§ظپغŒع©', 'ط¨ط§ طھط£غŒغŒط¯ ظ…ط¯غŒط± ط¨ظ‡ ع¯ط±ط§ظپغŒع© طھط¨ط¯غŒظ„ ط´ط¯');
+    assert.strictEqual(T.S.impBranchFixes.length, 1, 'ط§طµظ„ط§ط­ طھط£غŒغŒط¯ط´ط¯ظ‡ ع¯ط²ط§ط±ط´ ط´ط¯');
 
-    /* ۳) نام کلاس خودش «پایه + رشته» است */
-    const h3 = ['نام و نام خانوادگی', 'کد ملی', 'کلاس'];
+    /* غ³) ظ†ط§ظ… ع©ظ„ط§ط³ ط®ظˆط¯ط´ آ«ظ¾ط§غŒظ‡ + ط±ط´طھظ‡آ» ط§ط³طھ */
+    const h3 = ['ظ†ط§ظ… ظˆ ظ†ط§ظ… ط®ط§ظ†ظˆط§ط¯ع¯غŒ', 'ع©ط¯ ظ…ظ„غŒ', 'ع©ظ„ط§ط³'];
     T.S.imp = {
       step: 2, kind: 'students', headers: h3, headerRow: 1, map: ['full_name', 'national_id', 'class_name'],
-      rows: [['حسن نادری', '1000000931', 'یازدهم گرافیک']],
+      rows: [['ط­ط³ظ† ظ†ط§ط¯ط±غŒ', '1000000931', 'غŒط§ط²ط¯ظ‡ظ… ع¯ط±ط§ظپغŒع©']],
     };
     checks = T.impCheck();
-    assert.strictEqual(checks[0].data.grade, 'یازدهم', 'پایه از «یازدهم گرافیک» جدا شد');
-    assert.strictEqual(checks[0].data.field, 'گرافیک', 'رشته از «یازدهم گرافیک» جدا شد');
-    assert.strictEqual(checks[0].data.new_grade, 'یازدهم');
+    assert.strictEqual(checks[0].data.grade, 'غŒط§ط²ط¯ظ‡ظ…', 'ظ¾ط§غŒظ‡ ط§ط² آ«غŒط§ط²ط¯ظ‡ظ… ع¯ط±ط§ظپغŒع©آ» ط¬ط¯ط§ ط´ط¯');
+    assert.strictEqual(checks[0].data.field, 'ع¯ط±ط§ظپغŒع©', 'ط±ط´طھظ‡ ط§ط² آ«غŒط§ط²ط¯ظ‡ظ… ع¯ط±ط§ظپغŒع©آ» ط¬ط¯ط§ ط´ط¯');
+    assert.strictEqual(checks[0].data.new_grade, 'غŒط§ط²ط¯ظ‡ظ…');
 
-    /* ثبت روی دستگاه: کلاس‌ها فقط با پایه ساخته می‌شوند و تعریف‌ها هم ثبت می‌شوند */
+    /* ط«ط¨طھ ط±ظˆغŒ ط¯ط³طھع¯ط§ظ‡: ع©ظ„ط§ط³â€Œظ‡ط§ ظپظ‚ط· ط¨ط§ ظ¾ط§غŒظ‡ ط³ط§ط®طھظ‡ ظ…غŒâ€Œط´ظˆظ†ط¯ ظˆ طھط¹ط±غŒظپâ€Œظ‡ط§ ظ‡ظ… ط«ط¨طھ ظ…غŒâ€Œط´ظˆظ†ط¯ */
     const all = [];
     for (const imp of [
-      { h: h1, map: ['full_name', 'national_id', 'field'], rows: [['سارا کریمی', '1000000907', 'گرافیک']] },
-      { h: h2, map: ['full_name', 'national_id', 'grade', 'field'], rows: [['مینا تهرانی', '1000000923', 'دهم', 'کرافیک']] },
-      { h: h3, map: ['full_name', 'national_id', 'class_name'], rows: [['حسن نادری', '1000000931', 'یازدهم گرافیک']] },
+      { h: h1, map: ['full_name', 'national_id', 'field'], rows: [['ط³ط§ط±ط§ ع©ط±غŒظ…غŒ', '1000000907', 'ع¯ط±ط§ظپغŒع©']] },
+      { h: h2, map: ['full_name', 'national_id', 'grade', 'field'], rows: [['ظ…غŒظ†ط§ طھظ‡ط±ط§ظ†غŒ', '1000000923', 'ط¯ظ‡ظ…', 'ع©ط±ط§ظپغŒع©']] },
+      { h: h3, map: ['full_name', 'national_id', 'class_name'], rows: [['ط­ط³ظ† ظ†ط§ط¯ط±غŒ', '1000000931', 'غŒط§ط²ط¯ظ‡ظ… ع¯ط±ط§ظپغŒع©']] },
     ]) {
       T.S.imp = { step: 2, kind: 'students', headers: imp.h, headerRow: 1, map: imp.map, rows: imp.rows };
       all.push(...T.impCheck().filter(c => !c.errors.length).map(c => c.data));
     }
-    T.S.impBranchAsk = {};                              /* حافظهٔ فایل قبلی پاک شد */
+    T.S.impBranchAsk = {};                              /* ط­ط§ظپط¸ظ‡ظ” ظپط§غŒظ„ ظ‚ط¨ظ„غŒ ظ¾ط§ع© ط´ط¯ */
     const res = await T.importApplyLocal(all, 'students');
-    assert.strictEqual(res.created, 3, 'هر سه دانش‌آموز ساخته شدند');
-    assert.strictEqual(T.list('classes').length, 0, 'ورود دسته‌ای هیچ کلاسی نمی‌سازد — کلاس دستی است');
-    const mina = T.list('users').find(u => u.name === 'مینا تهرانی');
-    assert.strictEqual(mina.grade, 'دهم', 'پایه روی خودِ دانش‌آموز ثبت شد');
-    assert.strictEqual(mina.field, 'گرافیک', 'رشته روی خودِ دانش‌آموز ثبت شد');
-    assert.ok(!mina.followup_reason, 'رشته‌محور با پایهٔ مشخص، پیگیری لازم ندارد: ' + (mina.followup_reason || ''));
-    const sara = T.list('users').find(u => u.name === 'سارا کریمی');
-    assert.ok(!sara.class_id, 'دانش‌آموز بی‌کلاس ماند');
-    assert.ok(/پایه/.test(String(sara.followup_reason || '')), 'دلیلش روی کاربر ذخیره شد');
+    assert.strictEqual(res.created, 3, 'ظ‡ط± ط³ظ‡ ط¯ط§ظ†ط´â€Œط¢ظ…ظˆط² ط³ط§ط®طھظ‡ ط´ط¯ظ†ط¯');
+    assert.strictEqual(T.list('classes').length, 0, 'ظˆط±ظˆط¯ ط¯ط³طھظ‡â€Œط§غŒ ظ‡غŒع† ع©ظ„ط§ط³غŒ ظ†ظ…غŒâ€Œط³ط§ط²ط¯ â€” ع©ظ„ط§ط³ ط¯ط³طھغŒ ط§ط³طھ');
+    const mina = T.list('users').find(u => u.name === 'ظ…غŒظ†ط§ طھظ‡ط±ط§ظ†غŒ');
+    assert.strictEqual(mina.grade, 'ط¯ظ‡ظ…', 'ظ¾ط§غŒظ‡ ط±ظˆغŒ ط®ظˆط¯ظگ ط¯ط§ظ†ط´â€Œط¢ظ…ظˆط² ط«ط¨طھ ط´ط¯');
+    assert.strictEqual(mina.field, 'ع¯ط±ط§ظپغŒع©', 'ط±ط´طھظ‡ ط±ظˆغŒ ط®ظˆط¯ظگ ط¯ط§ظ†ط´â€Œط¢ظ…ظˆط² ط«ط¨طھ ط´ط¯');
+    assert.ok(!mina.followup_reason, 'ط±ط´طھظ‡â€Œظ…ط­ظˆط± ط¨ط§ ظ¾ط§غŒظ‡ظ” ظ…ط´ط®طµطŒ ظ¾غŒع¯غŒط±غŒ ظ„ط§ط²ظ… ظ†ط¯ط§ط±ط¯: ' + (mina.followup_reason || ''));
+    const sara = T.list('users').find(u => u.name === 'ط³ط§ط±ط§ ع©ط±غŒظ…غŒ');
+    assert.ok(!sara.class_id, 'ط¯ط§ظ†ط´â€Œط¢ظ…ظˆط² ط¨غŒâ€Œع©ظ„ط§ط³ ظ…ط§ظ†ط¯');
+    assert.ok(/ظ¾ط§غŒظ‡/.test(String(sara.followup_reason || '')), 'ط¯ظ„غŒظ„ط´ ط±ظˆغŒ ع©ط§ط±ط¨ط± ط°ط®غŒط±ظ‡ ط´ط¯');
 
-    /* صفحهٔ «نیازمند پیگیری» او را نشان می‌دهد */
+    /* طµظپط­ظ‡ظ” آ«ظ†غŒط§ط²ظ…ظ†ط¯ ظ¾غŒع¯غŒط±غŒآ» ط§ظˆ ط±ط§ ظ†ط´ط§ظ† ظ…غŒâ€Œط¯ظ‡ط¯ */
     const page = T.PAGES.followup();
-    assert.ok(page.includes('سارا کریمی'), 'دانش‌آموز بی‌کلاس در صفحهٔ پیگیری هست');
-    assert.ok(/پایه/.test(page), 'دلیل در صفحه نوشته شده');
-    assert.ok(page.includes('ذخیره'), 'دکمهٔ تعیین کلاس هست');
+    assert.ok(page.includes('ط³ط§ط±ط§ ع©ط±غŒظ…غŒ'), 'ط¯ط§ظ†ط´â€Œط¢ظ…ظˆط² ط¨غŒâ€Œع©ظ„ط§ط³ ط¯ط± طµظپط­ظ‡ظ” ظ¾غŒع¯غŒط±غŒ ظ‡ط³طھ');
+    assert.ok(/ظ¾ط§غŒظ‡/.test(page), 'ط¯ظ„غŒظ„ ط¯ط± طµظپط­ظ‡ ظ†ظˆط´طھظ‡ ط´ط¯ظ‡');
+    assert.ok(page.includes('ط°ط®غŒط±ظ‡'), 'ط¯ع©ظ…ظ‡ظ” طھط¹غŒغŒظ† ع©ظ„ط§ط³ ظ‡ط³طھ');
     dom.window.close();
   });
 
-  /* — فرم کاربر: همان فیلدهای اکسل در ساخت و ویرایش دستی ──────────── */
-  await test('فرم «کاربر جدید» و «ویرایش کاربر» فیلدهای تکمیلیِ اکسل را دارند', async () => {
+  /* â€” ظپط±ظ… ع©ط§ط±ط¨ط±: ظ‡ظ…ط§ظ† ظپغŒظ„ط¯ظ‡ط§غŒ ط§ع©ط³ظ„ ط¯ط± ط³ط§ط®طھ ظˆ ظˆغŒط±ط§غŒط´ ط¯ط³طھغŒ â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€ */
+  await test('ظپط±ظ… آ«ع©ط§ط±ط¨ط± ط¬ط¯غŒط¯آ» ظˆ آ«ظˆغŒط±ط§غŒط´ ع©ط§ط±ط¨ط±آ» ظپغŒظ„ط¯ظ‡ط§غŒ طھع©ظ…غŒظ„غŒظگ ط§ع©ط³ظ„ ط±ط§ ط¯ط§ط±ظ†ط¯', async () => {
     const { JSDOM } = require('jsdom');
     const dom = new JSDOM('<!doctype html><html lang="fa" dir="rtl"><body><div id="app"></div><div id="toasts"></div><div id="modal-root"></div></body></html>',
       { url: BASE + '/', runScripts: 'outside-only', pretendToBeVisual: true });
@@ -2874,37 +2874,37 @@ async function waitFor(fn, ms = 15000) {
     win.eval(strip('client/pages.js') + '\n;\n' + strip('client/import.js') + '\n;\n' + strip('client/app.js')
       + '\n;window.__t = { S, actUserAdd, actUserEdit, USER_EXTRA_FORM };');
     const T = win.__t;
-    T.S.user = { id: 1, name: 'مدیر', role: 'manager' };
+    T.S.user = { id: 1, name: 'ظ…ط¯غŒط±', role: 'manager' };
     T.S.role = 'manager'; T.S.route = 'users'; T.S.session = 'x';
     T.S.data = {
       users: new Map([[5, {
-        id: 5, name: 'علی رضایی', role: 'student', phone: '09121234567', national_id: '1000000011',
-        birth_date: '2011-08-03', gender: 'پسر', father_name: 'حسین رضایی', father_nid: '1000000028',
-        father_phone: '09121110000', mother_name: 'زهرا رضایی', address: 'خیابان اول',
-        residence: 'تهران', last_gpa: 18.5, covered: 'بله', talent: 'شعر', landline: '02133445566',
+        id: 5, name: 'ط¹ظ„غŒ ط±ط¶ط§غŒغŒ', role: 'student', phone: '09121234567', national_id: '1000000011',
+        birth_date: '2011-08-03', gender: 'ظ¾ط³ط±', father_name: 'ط­ط³غŒظ† ط±ط¶ط§غŒغŒ', father_nid: '1000000028',
+        father_phone: '09121110000', mother_name: 'ط²ظ‡ط±ط§ ط±ط¶ط§غŒغŒ', address: 'ط®غŒط§ط¨ط§ظ† ط§ظˆظ„',
+        residence: 'طھظ‡ط±ط§ظ†', last_gpa: 18.5, covered: 'ط¨ظ„ظ‡', talent: 'ط´ط¹ط±', landline: '02133445566',
       }]]),
       classes: new Map(), subjects: new Map(), lookups: new Map(), parent_links: new Map(),
     };
     T.S.queue = [];
-    assert.strictEqual(T.USER_EXTRA_FORM.length >= 12, true, 'فهرست فیلدهای تکمیلی هست');
+    assert.strictEqual(T.USER_EXTRA_FORM.length >= 12, true, 'ظپظ‡ط±ط³طھ ظپغŒظ„ط¯ظ‡ط§غŒ طھع©ظ…غŒظ„غŒ ظ‡ط³طھ');
 
     T.actUserAdd();
     let html = win.document.getElementById('modal-root').innerHTML;
-    assert.ok(html.includes('name="birth_date"'), 'تاریخ تولد در فرم ساخت هست');
-    assert.ok(html.includes('name="father_nid"'), 'کد ملی پدر در فرم ساخت هست');
-    assert.ok(html.includes('name="mother_phone"'), 'همراه مادر در فرم ساخت هست');
-    assert.ok(html.includes('name="address"'), 'نشانی در فرم ساخت هست');
+    assert.ok(html.includes('name="birth_date"'), 'طھط§ط±غŒط® طھظˆظ„ط¯ ط¯ط± ظپط±ظ… ط³ط§ط®طھ ظ‡ط³طھ');
+    assert.ok(html.includes('name="father_nid"'), 'ع©ط¯ ظ…ظ„غŒ ظ¾ط¯ط± ط¯ط± ظپط±ظ… ط³ط§ط®طھ ظ‡ط³طھ');
+    assert.ok(html.includes('name="mother_phone"'), 'ظ‡ظ…ط±ط§ظ‡ ظ…ط§ط¯ط± ط¯ط± ظپط±ظ… ط³ط§ط®طھ ظ‡ط³طھ');
+    assert.ok(html.includes('name="address"'), 'ظ†ط´ط§ظ†غŒ ط¯ط± ظپط±ظ… ط³ط§ط®طھ ظ‡ط³طھ');
 
     T.actUserEdit(5);
     html = win.document.getElementById('modal-root').innerHTML;
-    assert.ok(html.includes('name="father_name"') && html.includes('حسین رضایی'), 'مقدار نام پدر پر شده است');
-    assert.ok(html.includes('value="تهران"'), 'محل سکونت پر شده است');
-    assert.ok(html.includes('name="gender"') && html.includes('name="birth_date"'), 'جنسیت و تاریخ تولد در ویرایش هست');
+    assert.ok(html.includes('name="father_name"') && html.includes('ط­ط³غŒظ† ط±ط¶ط§غŒغŒ'), 'ظ…ظ‚ط¯ط§ط± ظ†ط§ظ… ظ¾ط¯ط± ظ¾ط± ط´ط¯ظ‡ ط§ط³طھ');
+    assert.ok(html.includes('value="طھظ‡ط±ط§ظ†"'), 'ظ…ط­ظ„ ط³ع©ظˆظ†طھ ظ¾ط± ط´ط¯ظ‡ ط§ط³طھ');
+    assert.ok(html.includes('name="gender"') && html.includes('name="birth_date"'), 'ط¬ظ†ط³غŒطھ ظˆ طھط§ط±غŒط® طھظˆظ„ط¯ ط¯ط± ظˆغŒط±ط§غŒط´ ظ‡ط³طھ');
     dom.window.close();
   });
 
-  /* — ردیف ۱۹۷: «ویرایش کاربر» وب برای هر نقش بخش خودش را دارد ───────── */
-  await test('ردیف ۱۹۷: ویرایش کاربر در پنل وب — کارمند با سمت و تیک دسترسی (بی فیلدهای خانوادهٔ دانش‌آموز)، دبیر با درس‌ها، دانش‌آموز با پایه/رشته/کلاس، ولی با نسبت؛ ذخیره همان‌ها را به PATCH می‌فرستد', async () => {
+  /* â€” ط±ط¯غŒظپ غ±غ¹غ·: آ«ظˆغŒط±ط§غŒط´ ع©ط§ط±ط¨ط±آ» ظˆط¨ ط¨ط±ط§غŒ ظ‡ط± ظ†ظ‚ط´ ط¨ط®ط´ ط®ظˆط¯ط´ ط±ط§ ط¯ط§ط±ط¯ â”€â”€â”€â”€â”€â”€â”€â”€â”€ */
+  await test('ط±ط¯غŒظپ غ±غ¹غ·: ظˆغŒط±ط§غŒط´ ع©ط§ط±ط¨ط± ط¯ط± ظ¾ظ†ظ„ ظˆط¨ â€” ع©ط§ط±ظ…ظ†ط¯ ط¨ط§ ط³ظ…طھ ظˆ طھغŒع© ط¯ط³طھط±ط³غŒ (ط¨غŒ ظپغŒظ„ط¯ظ‡ط§غŒ ط®ط§ظ†ظˆط§ط¯ظ‡ظ” ط¯ط§ظ†ط´â€Œط¢ظ…ظˆط²)طŒ ط¯ط¨غŒط± ط¨ط§ ط¯ط±ط³â€Œظ‡ط§طŒ ط¯ط§ظ†ط´â€Œط¢ظ…ظˆط² ط¨ط§ ظ¾ط§غŒظ‡/ط±ط´طھظ‡/ع©ظ„ط§ط³طŒ ظˆظ„غŒ ط¨ط§ ظ†ط³ط¨طھط› ط°ط®غŒط±ظ‡ ظ‡ظ…ط§ظ†â€Œظ‡ط§ ط±ط§ ط¨ظ‡ PATCH ظ…غŒâ€Œظپط±ط³طھط¯', async () => {
     const { JSDOM } = require('jsdom');
     const dom = new JSDOM('<!doctype html><html lang="fa" dir="rtl"><body><div id="app"></div><div id="toasts"></div><div id="modal-root"></div></body></html>',
       { url: BASE + '/', runScripts: 'outside-only', pretendToBeVisual: true });
@@ -2913,18 +2913,18 @@ async function waitFor(fn, ms = 15000) {
     win.eval(strip('client/pages.js') + '\n;\n' + strip('client/import.js') + '\n;\n' + strip('client/app.js')
       + '\n;window.__t = { S, actUserEdit, handleSubmit, setApi: (fn) => { api = fn; }, quiet: () => { render = () => {}; pullAll = async () => {}; flushQueue = async () => {}; } };');
     const T = win.__t;
-    T.S.user = { id: 1, name: 'مدیر', role: 'manager' };
+    T.S.user = { id: 1, name: 'ظ…ط¯غŒط±', role: 'manager' };
     T.S.role = 'manager'; T.S.route = 'users'; T.S.session = 'x';
     T.S.data = {
       users: new Map([
-        [30, { id: 30, name: 'کارمند آزمون', role: 'staff', phone: '09121970006', access: ['notices'], position: 'دفتردار' }],
-        [31, { id: 31, name: 'دبیر آزمون', role: 'teacher', teaches: [{ subject_id: 41, subject: 'ریاضی', grade: 'دهم' }] }],
-        [21, { id: 21, name: 'بهار', role: 'student', grade: 'دهم', class_id: 5, father_name: 'رضا' }],
-        [40, { id: 40, name: 'مریم', role: 'parent', relation: 'سرپرست' }],
+        [30, { id: 30, name: 'ع©ط§ط±ظ…ظ†ط¯ ط¢ط²ظ…ظˆظ†', role: 'staff', phone: '09121970006', access: ['notices'], position: 'ط¯ظپطھط±ط¯ط§ط±' }],
+        [31, { id: 31, name: 'ط¯ط¨غŒط± ط¢ط²ظ…ظˆظ†', role: 'teacher', teaches: [{ subject_id: 41, subject: 'ط±غŒط§ط¶غŒ', grade: 'ط¯ظ‡ظ…' }] }],
+        [21, { id: 21, name: 'ط¨ظ‡ط§ط±', role: 'student', grade: 'ط¯ظ‡ظ…', class_id: 5, father_name: 'ط±ط¶ط§' }],
+        [40, { id: 40, name: 'ظ…ط±غŒظ…', role: 'parent', relation: 'ط³ط±ظ¾ط±ط³طھ' }],
       ]),
-      classes: new Map([[5, { id: 5, name: 'دهم الف' }], [6, { id: 6, name: 'یازدهم ب' }]]),
-      subjects: new Map([[41, { id: 41, name: 'ریاضی' }], [42, { id: 42, name: 'فیزیک' }]]),
-      lookups: new Map([[1, { id: 1, kind: 'grade', name: 'دهم' }], [2, { id: 2, kind: 'grade', name: 'یازدهم' }]]),
+      classes: new Map([[5, { id: 5, name: 'ط¯ظ‡ظ… ط§ظ„ظپ' }], [6, { id: 6, name: 'غŒط§ط²ط¯ظ‡ظ… ط¨' }]]),
+      subjects: new Map([[41, { id: 41, name: 'ط±غŒط§ط¶غŒ' }], [42, { id: 42, name: 'ظپغŒط²غŒع©' }]]),
+      lookups: new Map([[1, { id: 1, kind: 'grade', name: 'ط¯ظ‡ظ…' }], [2, { id: 2, kind: 'grade', name: 'غŒط§ط²ط¯ظ‡ظ…' }]]),
       parent_links: new Map(),
     };
     T.S.queue = [];
@@ -2932,11 +2932,11 @@ async function waitFor(fn, ms = 15000) {
     const patchOf = () => {
       const hit = sent.filter(x => /^\/api\/admin\/users\/\d+$/.test(x.p)).pop();
       sent = [];
-      assert.ok(hit, 'درخواست PATCH فرستاده نشد');
+      assert.ok(hit, 'ط¯ط±ط®ظˆط§ط³طھ PATCH ظپط±ط³طھط§ط¯ظ‡ ظ†ط´ط¯');
       return hit.body;
     };
     T.setApi(async (p, o) => { sent.push({ p, body: o && o.body }); return { ok: true }; });
-    /* jsdom دسترسی نام‌دار فرم (form.phone) را مثل مرورگر ندارد — همان رفتار مرورگر را می‌سازیم */
+    /* jsdom ط¯ط³طھط±ط³غŒ ظ†ط§ظ…â€Œط¯ط§ط± ظپط±ظ… (form.phone) ط±ط§ ظ…ط«ظ„ ظ…ط±ظˆط±ع¯ط± ظ†ط¯ط§ط±ط¯ â€” ظ‡ظ…ط§ظ† ط±ظپطھط§ط± ظ…ط±ظˆط±ع¯ط± ط±ط§ ظ…غŒâ€Œط³ط§ط²غŒظ… */
     const form = () => {
       const el = win.document.querySelector('#modal-root form[data-form="user-edit"]');
       for (const x of Array.from(el.elements)) {
@@ -2948,9 +2948,9 @@ async function waitFor(fn, ms = 15000) {
     T.actUserEdit(30);
     let f = form();
     const roleOf = (x) => x.elements.namedItem('role');
-    assert.ok(roleOf(f) && roleOf(f).value === 'staff', 'سمت در فرم هست');
-    assert.ok(f.access_notices.checked && !f.access_attendance.checked, 'تیک‌های فعلی پر شده‌اند');
-    assert.ok(!f.father_name && !f.last_gpa, 'فیلدهای خانوادهٔ دانش‌آموز در فرم کارمند نیست');
+    assert.ok(roleOf(f) && roleOf(f).value === 'staff', 'ط³ظ…طھ ط¯ط± ظپط±ظ… ظ‡ط³طھ');
+    assert.ok(f.access_notices.checked && !f.access_attendance.checked, 'طھغŒع©â€Œظ‡ط§غŒ ظپط¹ظ„غŒ ظ¾ط± ط´ط¯ظ‡â€Œط§ظ†ط¯');
+    assert.ok(!f.father_name && !f.last_gpa, 'ظپغŒظ„ط¯ظ‡ط§غŒ ط®ط§ظ†ظˆط§ط¯ظ‡ظ” ط¯ط§ظ†ط´â€Œط¢ظ…ظˆط² ط¯ط± ظپط±ظ… ع©ط§ط±ظ…ظ†ط¯ ظ†غŒط³طھ');
     f.access_attendance.checked = true; roleOf(f).value = 'counselor';
     await T.handleSubmit(f);
     let b = patchOf();
@@ -2958,34 +2958,34 @@ async function waitFor(fn, ms = 15000) {
     assert.deepStrictEqual(Array.from(b.access), ['attendance', 'notices']);
 
     T.actUserEdit(31); f = form();
-    assert.ok(f.teach_41.checked && !f.teach_42.checked, 'درس فعلی تیک دارد');
+    assert.ok(f.teach_41.checked && !f.teach_42.checked, 'ط¯ط±ط³ ظپط¹ظ„غŒ طھغŒع© ط¯ط§ط±ط¯');
     f.teach_41.checked = false; f.teach_42.checked = true;
     await T.handleSubmit(f);
     b = patchOf();
-    assert.deepStrictEqual(JSON.parse(JSON.stringify(b.teaches)), [{ subject_id: 42, subject: 'فیزیک' }]);
-    assert.strictEqual(b.subject, 'فیزیک');
+    assert.deepStrictEqual(JSON.parse(JSON.stringify(b.teaches)), [{ subject_id: 42, subject: 'ظپغŒط²غŒع©' }]);
+    assert.strictEqual(b.subject, 'ظپغŒط²غŒع©');
 
     T.actUserEdit(21); f = form();
-    assert.strictEqual(f.grade.value, 'دهم'); assert.strictEqual(f.class_id.value, '5');
-    assert.ok(f.father_name, 'دانش‌آموز فیلدهای خانواده را دارد');
-    f.grade.value = 'یازدهم'; f.class_id.value = '6';
+    assert.strictEqual(f.grade.value, 'ط¯ظ‡ظ…'); assert.strictEqual(f.class_id.value, '5');
+    assert.ok(f.father_name, 'ط¯ط§ظ†ط´â€Œط¢ظ…ظˆط² ظپغŒظ„ط¯ظ‡ط§غŒ ط®ط§ظ†ظˆط§ط¯ظ‡ ط±ط§ ط¯ط§ط±ط¯');
+    f.grade.value = 'غŒط§ط²ط¯ظ‡ظ…'; f.class_id.value = '6';
     await T.handleSubmit(f);
     b = patchOf();
-    assert.strictEqual(b.grade, 'یازدهم'); assert.strictEqual(b.class_id, 6); assert.strictEqual(b.role, undefined);
+    assert.strictEqual(b.grade, 'غŒط§ط²ط¯ظ‡ظ…'); assert.strictEqual(b.class_id, 6); assert.strictEqual(b.role, undefined);
 
     T.actUserEdit(40); f = form();
-    assert.strictEqual(f.relation.value, 'سرپرست');
-    f.relation.value = 'مادر';
+    assert.strictEqual(f.relation.value, 'ط³ط±ظ¾ط±ط³طھ');
+    f.relation.value = 'ظ…ط§ط¯ط±';
     await T.handleSubmit(f);
     b = patchOf();
-    assert.strictEqual(b.relation, 'مادر');
-    /* کار ناهمگامِ پس از ذخیره (render/pull) پس از بستن پنجره نباید اجرا شود (Node 22) */
+    assert.strictEqual(b.relation, 'ظ…ط§ط¯ط±');
+    /* ع©ط§ط± ظ†ط§ظ‡ظ…ع¯ط§ظ…ظگ ظ¾ط³ ط§ط² ط°ط®غŒط±ظ‡ (render/pull) ظ¾ط³ ط§ط² ط¨ط³طھظ† ظ¾ظ†ط¬ط±ظ‡ ظ†ط¨ط§غŒط¯ ط§ط¬ط±ط§ ط´ظˆط¯ (Node 22) */
     T.quiet();
     await new Promise(r => setTimeout(r, 400));
     dom.window.close();
   });
 
-  await test('ردیف ۱۹۷ (Q02): مرخصی در پنل وب — «مرخصی‌ها» در منوی مدیر، کارت داشبورد، فرم بازه/ساعتی با NEG ساعت وارونه و بازهٔ وارونه، «همین حالا تأیید»، دکمهٔ گواهی، و در حضور و غیاب برچسب مرخصی با پیش‌فرض «موجه» (ساعتی ⇒ حاضر)', async () => {
+  await test('ط±ط¯غŒظپ غ±غ¹غ· (Q02): ظ…ط±ط®طµغŒ ط¯ط± ظ¾ظ†ظ„ ظˆط¨ â€” آ«ظ…ط±ط®طµغŒâ€Œظ‡ط§آ» ط¯ط± ظ…ظ†ظˆغŒ ظ…ط¯غŒط±طŒ ع©ط§ط±طھ ط¯ط§ط´ط¨ظˆط±ط¯طŒ ظپط±ظ… ط¨ط§ط²ظ‡/ط³ط§ط¹طھغŒ ط¨ط§ NEG ط³ط§ط¹طھ ظˆط§ط±ظˆظ†ظ‡ ظˆ ط¨ط§ط²ظ‡ظ” ظˆط§ط±ظˆظ†ظ‡طŒ آ«ظ‡ظ…غŒظ† ط­ط§ظ„ط§ طھط£غŒغŒط¯آ»طŒ ط¯ع©ظ…ظ‡ظ” ع¯ظˆط§ظ‡غŒطŒ ظˆ ط¯ط± ط­ط¶ظˆط± ظˆ ط؛غŒط§ط¨ ط¨ط±ع†ط³ط¨ ظ…ط±ط®طµغŒ ط¨ط§ ظ¾غŒط´â€Œظپط±ط¶ آ«ظ…ظˆط¬ظ‡آ» (ط³ط§ط¹طھغŒ â‡’ ط­ط§ط¶ط±)', async () => {
     const { JSDOM } = require('jsdom');
     const dom = new JSDOM('<!doctype html><html lang="fa" dir="rtl"><body><div id="app"></div><div id="toasts"></div><div id="modal-root"></div></body></html>',
       { url: BASE + '/', runScripts: 'outside-only', pretendToBeVisual: true });
@@ -2997,16 +2997,16 @@ async function waitFor(fn, ms = 15000) {
     T.quiet();
     T.setApi(async () => ({ ok: true }));
     const day = T.todayISO();
-    T.S.user = { id: 1, name: 'مدیر', role: 'manager' };
+    T.S.user = { id: 1, name: 'ظ…ط¯غŒط±', role: 'manager' };
     T.S.role = 'manager'; T.S.route = 'leaves'; T.S.session = 'x'; T.S.online = false;
     const png = 'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mNkYAAAAAYAAjCB0C8AAAAASUVORK5CYII=';
     T.S.data = {
       users: new Map([
-        [21, { id: 21, name: 'بهار', role: 'student', class_id: 5 }],
-        [22, { id: 22, name: 'آرش', role: 'student', class_id: 5 }],
-        [23, { id: 23, name: 'سارا', role: 'student', class_id: 5 }],
+        [21, { id: 21, name: 'ط¨ظ‡ط§ط±', role: 'student', class_id: 5 }],
+        [22, { id: 22, name: 'ط¢ط±ط´', role: 'student', class_id: 5 }],
+        [23, { id: 23, name: 'ط³ط§ط±ط§', role: 'student', class_id: 5 }],
       ]),
-      classes: new Map([[5, { id: 5, name: 'دهم الف' }]]),
+      classes: new Map([[5, { id: 5, name: 'ط¯ظ‡ظ… ط§ظ„ظپ' }]]),
       leaves: new Map([
         [701, { id: 701, student_id: 21, date: day, type: 'sick', status: 'approved', attachment: png }],
         [702, { id: 702, student_id: 22, date: day, kind: 'hours', time_from: '10:00', time_to: '11:30', status: 'approved' }],
@@ -3016,30 +3016,30 @@ async function waitFor(fn, ms = 15000) {
       attendance: new Map(), schedule: new Map(), parent_links: new Map(), subjects: new Map(), lookups: new Map(),
     };
     T.S.queue = [];
-    /* ۱) منو و داشبورد */
+    /* غ±) ظ…ظ†ظˆ ظˆ ط¯ط§ط´ط¨ظˆط±ط¯ */
     const nav = JSON.stringify(T.navConfig('manager'));
-    assert.ok(nav.includes('leaves'), 'مرخصی‌ها در منوی مدیر: ' + nav.slice(0, 200));
+    assert.ok(nav.includes('leaves'), 'ظ…ط±ط®طµغŒâ€Œظ‡ط§ ط¯ط± ظ…ظ†ظˆغŒ ظ…ط¯غŒط±: ' + nav.slice(0, 200));
     const home = win.document.createElement('div'); home.innerHTML = T.managerHome();
     const dash = home.querySelector('#dash-leaves');
-    assert.ok(dash && dash.textContent.includes('۲'), 'کارت «۲ درخواست در انتظار»: ' + (dash && dash.textContent));
-    /* ۲) صفحهٔ مرخصی‌ها: دکمهٔ گواهی فقط برای درخواست پیوست‌دار */
+    assert.ok(dash && dash.textContent.includes('غ²'), 'ع©ط§ط±طھ آ«غ² ط¯ط±ط®ظˆط§ط³طھ ط¯ط± ط§ظ†طھط¸ط§ط±آ»: ' + (dash && dash.textContent));
+    /* غ²) طµظپط­ظ‡ظ” ظ…ط±ط®طµغŒâ€Œظ‡ط§: ط¯ع©ظ…ظ‡ظ” ع¯ظˆط§ظ‡غŒ ظپظ‚ط· ط¨ط±ط§غŒ ط¯ط±ط®ظˆط§ط³طھ ظ¾غŒظˆط³طھâ€Œط¯ط§ط± */
     const lv = win.document.createElement('div'); lv.innerHTML = T.PAGES.leaves();
-    assert.ok(lv.querySelector('[data-act="leave-att"][data-id="701"]'), 'دکمهٔ «دیدن گواهی»');
-    assert.ok(!lv.querySelector('[data-act="leave-att"][data-id="703"]'), 'NEG: بی‌پیوست دکمه ندارد');
-    /* ۳) حضور و غیاب */
+    assert.ok(lv.querySelector('[data-act="leave-att"][data-id="701"]'), 'ط¯ع©ظ…ظ‡ظ” آ«ط¯غŒط¯ظ† ع¯ظˆط§ظ‡غŒآ»');
+    assert.ok(!lv.querySelector('[data-act="leave-att"][data-id="703"]'), 'NEG: ط¨غŒâ€Œظ¾غŒظˆط³طھ ط¯ع©ظ…ظ‡ ظ†ط¯ط§ط±ط¯');
+    /* غ³) ط­ط¶ظˆط± ظˆ ط؛غŒط§ط¨ */
     const at = win.document.createElement('div'); at.innerHTML = T.PAGES.attendance(['5']);
     const rowOf = (sid) => at.querySelector(`.att-row[data-sid="${sid}"]`);
-    assert.strictEqual(rowOf(21).querySelector('.att-leave').textContent, 'مرخصی (استعلاجی)');
-    assert.ok(rowOf(21).querySelector('[data-s="excused"]').className.includes('on-'), 'تمام‌روز ⇒ موجه');
-    assert.ok(!rowOf(21).querySelector('[data-s="present"]').className.includes('on-'), 'تمام‌روز ⇒ حاضر نیست');
-    assert.strictEqual(rowOf(22).querySelector('.att-leave').textContent, 'مرخصی ساعتی ۱۰:۰۰ تا ۱۱:۳۰');
-    assert.ok(rowOf(22).querySelector('[data-s="present"]').className.includes('on-'), 'ساعتی ⇒ حاضر');
-    assert.ok(!rowOf(23).querySelector('.att-leave') && !rowOf(23).querySelector('[data-s="excused"]'), 'NEG: درخواست در انتظار اثری ندارد');
-    /* ۴) فرم مدیر */
+    assert.strictEqual(rowOf(21).querySelector('.att-leave').textContent, 'ظ…ط±ط®طµغŒ (ط§ط³طھط¹ظ„ط§ط¬غŒ)');
+    assert.ok(rowOf(21).querySelector('[data-s="excused"]').className.includes('on-'), 'طھظ…ط§ظ…â€Œط±ظˆط² â‡’ ظ…ظˆط¬ظ‡');
+    assert.ok(!rowOf(21).querySelector('[data-s="present"]').className.includes('on-'), 'طھظ…ط§ظ…â€Œط±ظˆط² â‡’ ط­ط§ط¶ط± ظ†غŒط³طھ');
+    assert.strictEqual(rowOf(22).querySelector('.att-leave').textContent, 'ظ…ط±ط®طµغŒ ط³ط§ط¹طھغŒ غ±غ°:غ°غ° طھط§ غ±غ±:غ³غ°');
+    assert.ok(rowOf(22).querySelector('[data-s="present"]').className.includes('on-'), 'ط³ط§ط¹طھغŒ â‡’ ط­ط§ط¶ط±');
+    assert.ok(!rowOf(23).querySelector('.att-leave') && !rowOf(23).querySelector('[data-s="excused"]'), 'NEG: ط¯ط±ط®ظˆط§ط³طھ ط¯ط± ط§ظ†طھط¸ط§ط± ط§ط«ط±غŒ ظ†ط¯ط§ط±ط¯');
+    /* غ´) ظپط±ظ… ظ…ط¯غŒط± */
     const fill = (vals) => {
       T.actLeaveAdd();
       const el = win.document.querySelector('#modal-root form[data-form="leave"]');
-      assert.ok(el, 'فرم مرخصی باز شد');
+      assert.ok(el, 'ظپط±ظ… ظ…ط±ط®طµغŒ ط¨ط§ط² ط´ط¯');
       for (const [k, v] of Object.entries(vals)) {
         const x = el.elements.namedItem(k);
         if (x && x.type === 'checkbox') x.checked = v; else if (x) x.value = v;
@@ -3049,12 +3049,12 @@ async function waitFor(fn, ms = 15000) {
     const lastToast = () => { const ts = win.document.querySelectorAll('#toasts > *'); return ts.length ? ts[ts.length - 1].textContent : ''; };
     const before = T.S.data.leaves.size;
     await T.handleSubmit(fill({ student_id: '22', kind: 'hours', time_from: '12:00', time_to: '10:00' }));
-    assert.strictEqual(T.S.data.leaves.size, before, 'NEG: ساعت وارونه ذخیره نشد');
-    assert.ok(/ساعت/.test(lastToast()), 'پیام ساعت: ' + lastToast());
+    assert.strictEqual(T.S.data.leaves.size, before, 'NEG: ط³ط§ط¹طھ ظˆط§ط±ظˆظ†ظ‡ ط°ط®غŒط±ظ‡ ظ†ط´ط¯');
+    assert.ok(/ط³ط§ط¹طھ/.test(lastToast()), 'ظ¾غŒط§ظ… ط³ط§ط¹طھ: ' + lastToast());
     await T.handleSubmit(fill({ student_id: '22', kind: 'day', date: '2026-11-20', date_to: '2026-11-18' }));
-    assert.strictEqual(T.S.data.leaves.size, before, 'NEG: بازهٔ وارونه ذخیره نشد');
-    await T.handleSubmit(fill({ student_id: '22', kind: 'day', date: '2026-11-20', date_to: '2026-11-22', type: 'family', reason: 'سفر خانوادگی' }));
-    assert.strictEqual(T.S.data.leaves.size, before + 1, 'مرخصی سه‌روزه ثبت شد');
+    assert.strictEqual(T.S.data.leaves.size, before, 'NEG: ط¨ط§ط²ظ‡ظ” ظˆط§ط±ظˆظ†ظ‡ ط°ط®غŒط±ظ‡ ظ†ط´ط¯');
+    await T.handleSubmit(fill({ student_id: '22', kind: 'day', date: '2026-11-20', date_to: '2026-11-22', type: 'family', reason: 'ط³ظپط± ط®ط§ظ†ظˆط§ط¯ع¯غŒ' }));
+    assert.strictEqual(T.S.data.leaves.size, before + 1, 'ظ…ط±ط®طµغŒ ط³ظ‡â€Œط±ظˆط²ظ‡ ط«ط¨طھ ط´ط¯');
     const made = [...T.S.data.leaves.values()].pop();
     assert.strictEqual(made.status, 'approved'); assert.strictEqual(made.decided_by, 1);
     assert.strictEqual(made.date_to, '2026-11-22'); assert.strictEqual(made.type, 'family');
@@ -3066,8 +3066,8 @@ async function waitFor(fn, ms = 15000) {
     dom.window.close();
   });
 
-  /* — پروندهٔ دانش‌آموز: فیلدهای آمده از اکسل دیده می‌شوند ───────── */
-  await test('پروندهٔ دانش‌آموز همهٔ مشخصات واردشده را نشان می‌دهد', async () => {
+  /* â€” ظ¾ط±ظˆظ†ط¯ظ‡ظ” ط¯ط§ظ†ط´â€Œط¢ظ…ظˆط²: ظپغŒظ„ط¯ظ‡ط§غŒ ط¢ظ…ط¯ظ‡ ط§ط² ط§ع©ط³ظ„ ط¯غŒط¯ظ‡ ظ…غŒâ€Œط´ظˆظ†ط¯ â”€â”€â”€â”€â”€â”€â”€â”€â”€ */
+  await test('ظ¾ط±ظˆظ†ط¯ظ‡ظ” ط¯ط§ظ†ط´â€Œط¢ظ…ظˆط² ظ‡ظ…ظ‡ظ” ظ…ط´ط®طµط§طھ ظˆط§ط±ط¯ط´ط¯ظ‡ ط±ط§ ظ†ط´ط§ظ† ظ…غŒâ€Œط¯ظ‡ط¯', async () => {
     const { JSDOM } = require('jsdom');
     const dom = new JSDOM('<!doctype html><html lang="fa" dir="rtl"><body><div id="app"></div><div id="toasts"></div><div id="modal-root"></div></body></html>',
       { url: BASE + '/', runScripts: 'outside-only', pretendToBeVisual: true });
@@ -3077,32 +3077,32 @@ async function waitFor(fn, ms = 15000) {
       + '\n;window.__t = { S, PAGES };');
     const T = win.__t;
     T.S.user = {
-      id: 2, name: 'علی رضایی', role: 'student', phone: '09121234567', national_id: '1000000011',
-      class_id: 3, birth_date: '2011-08-03', gender: 'پسر', father_name: 'حسین رضایی',
-      father_nid: '1000000028', father_phone: '09121110000', mother_name: 'زهرا رضایی',
-      last_gpa: 18.5, covered: 'بله', talent: 'شعر', landline: '02133445566',
-      residence: 'تهران', address: 'خیابان اول', shenasname_seri: 'الف', shenasname_serial: '1234',
+      id: 2, name: 'ط¹ظ„غŒ ط±ط¶ط§غŒغŒ', role: 'student', phone: '09121234567', national_id: '1000000011',
+      class_id: 3, birth_date: '2011-08-03', gender: 'ظ¾ط³ط±', father_name: 'ط­ط³غŒظ† ط±ط¶ط§غŒغŒ',
+      father_nid: '1000000028', father_phone: '09121110000', mother_name: 'ط²ظ‡ط±ط§ ط±ط¶ط§غŒغŒ',
+      last_gpa: 18.5, covered: 'ط¨ظ„ظ‡', talent: 'ط´ط¹ط±', landline: '02133445566',
+      residence: 'طھظ‡ط±ط§ظ†', address: 'ط®غŒط§ط¨ط§ظ† ط§ظˆظ„', shenasname_seri: 'ط§ظ„ظپ', shenasname_serial: '1234',
     };
     T.S.role = 'student'; T.S.route = 'home'; T.S.session = 'x';
     T.S.data = {
-      users: new Map(), classes: new Map([[3, { id: 3, name: 'دهم شبکه' }]]),
+      users: new Map(), classes: new Map([[3, { id: 3, name: 'ط¯ظ‡ظ… ط´ط¨ع©ظ‡' }]]),
       subjects: new Map(), grades: new Map(), attendance: new Map(), lookups: new Map(),
     };
     const html = T.PAGES.record();
-    assert.ok(html.includes('مشخصات'), 'کارت مشخصات هست');
-    assert.ok(html.includes('تاریخ تولد') && html.includes('۱۳۹۰/۰۵/۱۲'), 'تاریخ تولد شمسی دیده می‌شود');
-    assert.ok(html.includes('پسر'), 'جنسیت دیده می‌شود');
-    assert.ok(html.includes('حسین رضایی') && html.includes('۰۹۱۲۱۱۱۰۰۰۰'), 'نام و همراه پدر دیده می‌شود');
-    assert.ok(html.includes('زهرا رضایی'), 'نام مادر دیده می‌شود');
-    assert.ok(html.includes('خیابان اول'), 'نشانی دیده می‌شود');
-    assert.ok(html.includes('الف — ۱۲۳۴'), 'شمارهٔ شناسنامه دیده می‌شود');
-    /* فیلدهای خالی نباید ردیف خالی بسازند */
-    assert.ok(!html.includes('استعداد</td><td class="small"></td>'), 'فیلد خالی ردیف خالی نمی‌سازد');
+    assert.ok(html.includes('ظ…ط´ط®طµط§طھ'), 'ع©ط§ط±طھ ظ…ط´ط®طµط§طھ ظ‡ط³طھ');
+    assert.ok(html.includes('طھط§ط±غŒط® طھظˆظ„ط¯') && html.includes('غ±غ³غ¹غ°/غ°غµ/غ±غ²'), 'طھط§ط±غŒط® طھظˆظ„ط¯ ط´ظ…ط³غŒ ط¯غŒط¯ظ‡ ظ…غŒâ€Œط´ظˆط¯');
+    assert.ok(html.includes('ظ¾ط³ط±'), 'ط¬ظ†ط³غŒطھ ط¯غŒط¯ظ‡ ظ…غŒâ€Œط´ظˆط¯');
+    assert.ok(html.includes('ط­ط³غŒظ† ط±ط¶ط§غŒغŒ') && html.includes('غ°غ¹غ±غ²غ±غ±غ±غ°غ°غ°غ°'), 'ظ†ط§ظ… ظˆ ظ‡ظ…ط±ط§ظ‡ ظ¾ط¯ط± ط¯غŒط¯ظ‡ ظ…غŒâ€Œط´ظˆط¯');
+    assert.ok(html.includes('ط²ظ‡ط±ط§ ط±ط¶ط§غŒغŒ'), 'ظ†ط§ظ… ظ…ط§ط¯ط± ط¯غŒط¯ظ‡ ظ…غŒâ€Œط´ظˆط¯');
+    assert.ok(html.includes('ط®غŒط§ط¨ط§ظ† ط§ظˆظ„'), 'ظ†ط´ط§ظ†غŒ ط¯غŒط¯ظ‡ ظ…غŒâ€Œط´ظˆط¯');
+    assert.ok(html.includes('ط§ظ„ظپ â€” غ±غ²غ³غ´'), 'ط´ظ…ط§ط±ظ‡ظ” ط´ظ†ط§ط³ظ†ط§ظ…ظ‡ ط¯غŒط¯ظ‡ ظ…غŒâ€Œط´ظˆط¯');
+    /* ظپغŒظ„ط¯ظ‡ط§غŒ ط®ط§ظ„غŒ ظ†ط¨ط§غŒط¯ ط±ط¯غŒظپ ط®ط§ظ„غŒ ط¨ط³ط§ط²ظ†ط¯ */
+    assert.ok(!html.includes('ط§ط³طھط¹ط¯ط§ط¯</td><td class="small"></td>'), 'ظپغŒظ„ط¯ ط®ط§ظ„غŒ ط±ط¯غŒظپ ط®ط§ظ„غŒ ظ†ظ…غŒâ€Œط³ط§ط²ط¯');
     dom.window.close();
   });
 
-  /* — پیگیری: ردیف‌های ناتمام جدا می‌شوند و بعداً قابل اصلاح‌اند ─────── */
-  await test('ورود دسته‌ای: ردیف‌های خطادار و ناقص جدا نگه داشته می‌شوند و از صفحهٔ کاربران قابل پیگیری‌اند', async () => {
+  /* â€” ظ¾غŒع¯غŒط±غŒ: ط±ط¯غŒظپâ€Œظ‡ط§غŒ ظ†ط§طھظ…ط§ظ… ط¬ط¯ط§ ظ…غŒâ€Œط´ظˆظ†ط¯ ظˆ ط¨ط¹ط¯ط§ظ‹ ظ‚ط§ط¨ظ„ ط§طµظ„ط§ط­â€Œط§ظ†ط¯ â”€â”€â”€â”€â”€â”€â”€ */
+  await test('ظˆط±ظˆط¯ ط¯ط³طھظ‡â€Œط§غŒ: ط±ط¯غŒظپâ€Œظ‡ط§غŒ ط®ط·ط§ط¯ط§ط± ظˆ ظ†ط§ظ‚طµ ط¬ط¯ط§ ظ†ع¯ظ‡ ط¯ط§ط´طھظ‡ ظ…غŒâ€Œط´ظˆظ†ط¯ ظˆ ط§ط² طµظپط­ظ‡ظ” ع©ط§ط±ط¨ط±ط§ظ† ظ‚ط§ط¨ظ„ ظ¾غŒع¯غŒط±غŒâ€Œط§ظ†ط¯', async () => {
     const { JSDOM } = require('jsdom');
     const dom = new JSDOM('<!doctype html><html lang="fa" dir="rtl"><body><div id="app"></div><div id="toasts"></div><div id="modal-root"></div></body></html>',
       { url: BASE + '/', runScripts: 'outside-only', pretendToBeVisual: true });
@@ -3111,92 +3111,92 @@ async function waitFor(fn, ms = 15000) {
     win.eval(strip('client/pages.js') + '\n;\n' + strip('client/import.js') + '\n;\n' + strip('client/app.js')
       + '\n;window.__t = { S, PAGES, impStepHtml, impSaveIssues, impNeedsFollowUp, actImportIssues, actUserAdd, list, byId, importedModalOpts, impAutoMap, impCheck, impFixCardHtml, impMobileFix };');
     const T = win.__t;
-    T.S.user = { id: 1, name: 'مدیر', role: 'manager' };
+    T.S.user = { id: 1, name: 'ظ…ط¯غŒط±', role: 'manager' };
     T.S.role = 'manager'; T.S.session = 'x'; T.S.route = 'users';
     T.S.data = {
-      users: new Map([[1, { id: 1, name: 'مدیر', role: 'manager' }]]),
+      users: new Map([[1, { id: 1, name: 'ظ…ط¯غŒط±', role: 'manager' }]]),
       classes: new Map(), subjects: new Map(), lookups: new Map(), parent_links: new Map(), import_issues: new Map(),
     };
     T.S.queue = []; T.S.online = false;
 
-    /* قاعدهٔ تشخیص پیگیری */
-    assert.strictEqual(T.impNeedsFollowUp({ errors: ['کد ملی معتبر نیست'], warns: [] }), true, 'ردیف خطادار پیگیری می‌شود');
-    assert.strictEqual(T.impNeedsFollowUp({ errors: [], warns: ['موبایل پدر نامعتبر است'] }), true, 'مشخصات ناقص پیگیری می‌شود');
-    assert.strictEqual(T.impNeedsFollowUp({ errors: [], warns: ['کلاس «دهم» ساخته می‌شود'] }), false, 'هشدار معمولی پیگیری لازم ندارد');
-    assert.strictEqual(T.impNeedsFollowUp({ errors: [], warns: [] }), false, 'ردیف سالم پیگیری لازم ندارد');
+    /* ظ‚ط§ط¹ط¯ظ‡ظ” طھط´ط®غŒطµ ظ¾غŒع¯غŒط±غŒ */
+    assert.strictEqual(T.impNeedsFollowUp({ errors: ['ع©ط¯ ظ…ظ„غŒ ظ…ط¹طھط¨ط± ظ†غŒط³طھ'], warns: [] }), true, 'ط±ط¯غŒظپ ط®ط·ط§ط¯ط§ط± ظ¾غŒع¯غŒط±غŒ ظ…غŒâ€Œط´ظˆط¯');
+    assert.strictEqual(T.impNeedsFollowUp({ errors: [], warns: ['ظ…ظˆط¨ط§غŒظ„ ظ¾ط¯ط± ظ†ط§ظ…ط¹طھط¨ط± ط§ط³طھ'] }), true, 'ظ…ط´ط®طµط§طھ ظ†ط§ظ‚طµ ظ¾غŒع¯غŒط±غŒ ظ…غŒâ€Œط´ظˆط¯');
+    assert.strictEqual(T.impNeedsFollowUp({ errors: [], warns: ['ع©ظ„ط§ط³ آ«ط¯ظ‡ظ…آ» ط³ط§ط®طھظ‡ ظ…غŒâ€Œط´ظˆط¯'] }), false, 'ظ‡ط´ط¯ط§ط± ظ…ط¹ظ…ظˆظ„غŒ ظ¾غŒع¯غŒط±غŒ ظ„ط§ط²ظ… ظ†ط¯ط§ط±ط¯');
+    assert.strictEqual(T.impNeedsFollowUp({ errors: [], warns: [] }), false, 'ط±ط¯غŒظپ ط³ط§ظ„ظ… ظ¾غŒع¯غŒط±غŒ ظ„ط§ط²ظ… ظ†ط¯ط§ط±ط¯');
 
-    /* بخش‌های جدا در مرحلهٔ ۳: هر چیزی که اصلاح لازم دارد، جدا و قابل ویرایش */
+    /* ط¨ط®ط´â€Œظ‡ط§غŒ ط¬ط¯ط§ ط¯ط± ظ…ط±ط­ظ„ظ‡ظ” غ³: ظ‡ط± ع†غŒط²غŒ ع©ظ‡ ط§طµظ„ط§ط­ ظ„ط§ط²ظ… ط¯ط§ط±ط¯طŒ ط¬ط¯ط§ ظˆ ظ‚ط§ط¨ظ„ ظˆغŒط±ط§غŒط´ */
     T.S.imp = { step: 3, kind: 'students', edits: {}, rows: [], checks: [
-      { idx: 0, row: 2, data: { full_name: 'علی رضایی', national_id: '1000000011', grade: 'دهم', field: 'الکتروتکنیک' }, errors: [], blocks: [], warns: [], ok: true },
-      { idx: 1, row: 3, data: { full_name: 'بدون کد ملی', national_id: '' }, errors: ['کد ملی معتبر نیست'], blocks: [], warns: [], ok: false },
-      { idx: 2, row: 4, data: { full_name: 'ولی خراب', national_id: '1000000028' }, errors: [], blocks: ['موبایل پدر «9181763116» نامعتبر است'], warns: ['موبایل پدر «9181763116» نامعتبر است'], ok: false },
+      { idx: 0, row: 2, data: { full_name: 'ط¹ظ„غŒ ط±ط¶ط§غŒغŒ', national_id: '1000000011', grade: 'ط¯ظ‡ظ…', field: 'ط§ظ„ع©طھط±ظˆطھع©ظ†غŒع©' }, errors: [], blocks: [], warns: [], ok: true },
+      { idx: 1, row: 3, data: { full_name: 'ط¨ط¯ظˆظ† ع©ط¯ ظ…ظ„غŒ', national_id: '' }, errors: ['ع©ط¯ ظ…ظ„غŒ ظ…ط¹طھط¨ط± ظ†غŒط³طھ'], blocks: [], warns: [], ok: false },
+      { idx: 2, row: 4, data: { full_name: 'ظˆظ„غŒ ط®ط±ط§ط¨', national_id: '1000000028' }, errors: [], blocks: ['ظ…ظˆط¨ط§غŒظ„ ظ¾ط¯ط± آ«9181763116آ» ظ†ط§ظ…ط¹طھط¨ط± ط§ط³طھ'], warns: ['ظ…ظˆط¨ط§غŒظ„ ظ¾ط¯ط± آ«9181763116آ» ظ†ط§ظ…ط¹طھط¨ط± ط§ط³طھ'], ok: false },
     ] };
     const html = T.impStepHtml();
-    assert.ok(html.includes('نیازمند اصلاح'), 'بخش «نیازمند اصلاح» هست');
-    assert.ok(html.includes('data-form="imp-fix"'), 'هر ردیف ایراددار همان‌جا قابل ویرایش است');
-    assert.ok(html.includes('name="mother_phone"'), 'فیلد موبایل مادر برای اصلاح درجا هست');
-    assert.ok(html.includes('آمادهٔ ثبت'), 'بخش «آمادهٔ ثبت» هست');
-    assert.ok(html.indexOf('بدون کد ملی') < html.indexOf('ردیف آمادهٔ ثبت'), 'ردیف ایراددار بالاتر و جدا نمایش داده شد');
-    assert.ok(html.includes('نیازمند پیگیری'), 'شمارندهٔ پیگیری نمایش داده شد');
-    /* پنجرهٔ ورود اطلاعات: بزرگ و قفل (کلیک بیرون آن را نمی‌بندد) */
+    assert.ok(html.includes('ظ†غŒط§ط²ظ…ظ†ط¯ ط§طµظ„ط§ط­'), 'ط¨ط®ط´ آ«ظ†غŒط§ط²ظ…ظ†ط¯ ط§طµظ„ط§ط­آ» ظ‡ط³طھ');
+    assert.ok(html.includes('data-form="imp-fix"'), 'ظ‡ط± ط±ط¯غŒظپ ط§غŒط±ط§ط¯ط¯ط§ط± ظ‡ظ…ط§ظ†â€Œط¬ط§ ظ‚ط§ط¨ظ„ ظˆغŒط±ط§غŒط´ ط§ط³طھ');
+    assert.ok(html.includes('name="mother_phone"'), 'ظپغŒظ„ط¯ ظ…ظˆط¨ط§غŒظ„ ظ…ط§ط¯ط± ط¨ط±ط§غŒ ط§طµظ„ط§ط­ ط¯ط±ط¬ط§ ظ‡ط³طھ');
+    assert.ok(html.includes('ط¢ظ…ط§ط¯ظ‡ظ” ط«ط¨طھ'), 'ط¨ط®ط´ آ«ط¢ظ…ط§ط¯ظ‡ظ” ط«ط¨طھآ» ظ‡ط³طھ');
+    assert.ok(html.indexOf('ط¨ط¯ظˆظ† ع©ط¯ ظ…ظ„غŒ') < html.indexOf('ط±ط¯غŒظپ ط¢ظ…ط§ط¯ظ‡ظ” ط«ط¨طھ'), 'ط±ط¯غŒظپ ط§غŒط±ط§ط¯ط¯ط§ط± ط¨ط§ظ„ط§طھط± ظˆ ط¬ط¯ط§ ظ†ظ…ط§غŒط´ ط¯ط§ط¯ظ‡ ط´ط¯');
+    assert.ok(html.includes('ظ†غŒط§ط²ظ…ظ†ط¯ ظ¾غŒع¯غŒط±غŒ'), 'ط´ظ…ط§ط±ظ†ط¯ظ‡ظ” ظ¾غŒع¯غŒط±غŒ ظ†ظ…ط§غŒط´ ط¯ط§ط¯ظ‡ ط´ط¯');
+    /* ظ¾ظ†ط¬ط±ظ‡ظ” ظˆط±ظˆط¯ ط§ط·ظ„ط§ط¹ط§طھ: ط¨ط²ط±ع¯ ظˆ ظ‚ظپظ„ (ع©ظ„غŒع© ط¨غŒط±ظˆظ† ط¢ظ† ط±ط§ ظ†ظ…غŒâ€Œط¨ظ†ط¯ط¯) */
     const opts = T.importedModalOpts();
-    assert.strictEqual(opts.wide, true, 'پنجرهٔ ورود اطلاعات بزرگ است');
-    assert.strictEqual(opts.lock, true, 'پنجرهٔ ورود اطلاعات با کلیک بیرون بسته نمی‌شود');
-    /* ردیف ۱۸۲: فقط جدول ورود اکسل پهن است؛ فرم‌ها و جزئیات پنجرهٔ کوچک ۷۶۰ */
-    assert.strictEqual(opts.cls, 'xl', 'ورود اکسل پنجرهٔ پهن xl');
+    assert.strictEqual(opts.wide, true, 'ظ¾ظ†ط¬ط±ظ‡ظ” ظˆط±ظˆط¯ ط§ط·ظ„ط§ط¹ط§طھ ط¨ط²ط±ع¯ ط§ط³طھ');
+    assert.strictEqual(opts.lock, true, 'ظ¾ظ†ط¬ط±ظ‡ظ” ظˆط±ظˆط¯ ط§ط·ظ„ط§ط¹ط§طھ ط¨ط§ ع©ظ„غŒع© ط¨غŒط±ظˆظ† ط¨ط³طھظ‡ ظ†ظ…غŒâ€Œط´ظˆط¯');
+    /* ط±ط¯غŒظپ غ±غ¸غ²: ظپظ‚ط· ط¬ط¯ظˆظ„ ظˆط±ظˆط¯ ط§ع©ط³ظ„ ظ¾ظ‡ظ† ط§ط³طھط› ظپط±ظ…â€Œظ‡ط§ ظˆ ط¬ط²ط¦غŒط§طھ ظ¾ظ†ط¬ط±ظ‡ظ” ع©ظˆع†ع© غ·غ¶غ° */
+    assert.strictEqual(opts.cls, 'xl', 'ظˆط±ظˆط¯ ط§ع©ط³ظ„ ظ¾ظ†ط¬ط±ظ‡ظ” ظ¾ظ‡ظ† xl');
     const css182 = fs.readFileSync(path.join(ROOT, 'client', 'styles.css'), 'utf8');
-    assert.ok(css182.includes('.modal.wide{max-width:760px'), 'فرم‌ها در پنجرهٔ کوچک (۷۶۰)');
-    assert.ok(css182.includes('.modal.wide.xl{max-width:1180px'), 'فقط xl پهن');
-    assert.ok(!/\.modal\.wide\{max-width:1180px/.test(css182), 'فرم دیگر ۱۱۸۰ نیست');
-    // ردیف ۱۸۴: همهٔ کادرها در همهٔ صفحه‌ها (نه فقط پنجره‌ها) استاندارد — متن ۳۶۰، ارقام ۲۲۰، چند نویسه ۱۲۰، جستجو ۳۲۰، نشانی ۴۸۰؛ چندخطی پهن
-    assert.ok(css182.includes('input.input,select.input{max-width:360px}'), 'همهٔ کادرهای متنی و کشویی اندازهٔ معمول');
-    assert.ok(/input\.input\[inputmode=numeric\][^{]*\{max-width:220px\}/.test(css182), 'کادر شماره و کد ملی به اندازهٔ ارقام');
-    // ردیف ۱۸۵: جستجو کوتاه‌تر (۲۴۰)؛ کارت‌ها ستونی کنار هم، فهرست پهن چندستونه، جدول هم‌اندازهٔ ستون‌هایش
-    assert.ok(/input\.input\[data-search\],input\.input\[type=search\]\{max-width:240px\}/.test(css182), 'کادر جستجو کوتاه و جمع‌وجور (۲۴۰)');
-    assert.ok(css182.includes('.flow{display:grid;grid-template-columns:repeat(auto-fit') && css182.includes('.flow>.card:not(.wide){grid-column:auto}'), 'کارت‌های صفحه ستونی کنار هم');
-    assert.ok(css182.includes('.card .list{display:grid'), 'فهرست پهن چندستونه است، نه ردیف‌های کشیده');
-    assert.ok(css182.includes('{width:auto;max-width:100%}') && css182.includes('.table-wrap>table:not(.dashboard-table)'), 'جدول هم‌اندازهٔ ستون‌هایش است');
-    assert.ok(css182.includes('textarea.input{max-width:none}'), 'متن چندخطی پهن می‌ماند');
-    assert.ok(!/\.modal:not\(\.xl\) \.field>\.input/.test(css182), 'NEG: قاعده دیگر فقط به پنجره‌ها محدود نیست');
-    assert.ok(css182.includes('.modal.wide .row>.field{flex:0 1 220px'), 'فیلدهای ردیفی کشیده نمی‌شوند');
+    assert.ok(css182.includes('.modal.wide{max-width:760px'), 'ظپط±ظ…â€Œظ‡ط§ ط¯ط± ظ¾ظ†ط¬ط±ظ‡ظ” ع©ظˆع†ع© (غ·غ¶غ°)');
+    assert.ok(css182.includes('.modal.wide.xl{max-width:1180px'), 'ظپظ‚ط· xl ظ¾ظ‡ظ†');
+    assert.ok(!/\.modal\.wide\{max-width:1180px/.test(css182), 'ظپط±ظ… ط¯غŒع¯ط± غ±غ±غ¸غ° ظ†غŒط³طھ');
+    // ط±ط¯غŒظپ غ±غ¸غ´: ظ‡ظ…ظ‡ظ” ع©ط§ط¯ط±ظ‡ط§ ط¯ط± ظ‡ظ…ظ‡ظ” طµظپط­ظ‡â€Œظ‡ط§ (ظ†ظ‡ ظپظ‚ط· ظ¾ظ†ط¬ط±ظ‡â€Œظ‡ط§) ط§ط³طھط§ظ†ط¯ط§ط±ط¯ â€” ظ…طھظ† غ³غ¶غ°طŒ ط§ط±ظ‚ط§ظ… غ²غ²غ°طŒ ع†ظ†ط¯ ظ†ظˆغŒط³ظ‡ غ±غ²غ°طŒ ط¬ط³طھط¬ظˆ غ³غ²غ°طŒ ظ†ط´ط§ظ†غŒ غ´غ¸غ°ط› ع†ظ†ط¯ط®ط·غŒ ظ¾ظ‡ظ†
+    assert.ok(css182.includes('input.input,select.input{max-width:360px}'), 'ظ‡ظ…ظ‡ظ” ع©ط§ط¯ط±ظ‡ط§غŒ ظ…طھظ†غŒ ظˆ ع©ط´ظˆغŒغŒ ط§ظ†ط¯ط§ط²ظ‡ظ” ظ…ط¹ظ…ظˆظ„');
+    assert.ok(/input\.input\[inputmode=numeric\][^{]*\{max-width:220px\}/.test(css182), 'ع©ط§ط¯ط± ط´ظ…ط§ط±ظ‡ ظˆ ع©ط¯ ظ…ظ„غŒ ط¨ظ‡ ط§ظ†ط¯ط§ط²ظ‡ظ” ط§ط±ظ‚ط§ظ…');
+    // ط±ط¯غŒظپ غ±غ¸غµ: ط¬ط³طھط¬ظˆ ع©ظˆطھط§ظ‡â€Œطھط± (غ²غ´غ°)ط› ع©ط§ط±طھâ€Œظ‡ط§ ط³طھظˆظ†غŒ ع©ظ†ط§ط± ظ‡ظ…طŒ ظپظ‡ط±ط³طھ ظ¾ظ‡ظ† ع†ظ†ط¯ط³طھظˆظ†ظ‡طŒ ط¬ط¯ظˆظ„ ظ‡ظ…â€Œط§ظ†ط¯ط§ط²ظ‡ظ” ط³طھظˆظ†â€Œظ‡ط§غŒط´
+    assert.ok(/input\.input\[data-search\],input\.input\[type=search\]\{max-width:240px\}/.test(css182), 'ع©ط§ط¯ط± ط¬ط³طھط¬ظˆ ع©ظˆطھط§ظ‡ ظˆ ط¬ظ…ط¹â€Œظˆط¬ظˆط± (غ²غ´غ°)');
+    assert.ok(css182.includes('.flow{display:grid;grid-template-columns:repeat(auto-fit') && css182.includes('.flow>.card:not(.wide){grid-column:auto}'), 'ع©ط§ط±طھâ€Œظ‡ط§غŒ طµظپط­ظ‡ ط³طھظˆظ†غŒ ع©ظ†ط§ط± ظ‡ظ…');
+    assert.ok(css182.includes('.card .list{display:grid'), 'ظپظ‡ط±ط³طھ ظ¾ظ‡ظ† ع†ظ†ط¯ط³طھظˆظ†ظ‡ ط§ط³طھطŒ ظ†ظ‡ ط±ط¯غŒظپâ€Œظ‡ط§غŒ ع©ط´غŒط¯ظ‡');
+    assert.ok(css182.includes('{width:auto;max-width:100%}') && css182.includes('.table-wrap>table:not(.dashboard-table)'), 'ط¬ط¯ظˆظ„ ظ‡ظ…â€Œط§ظ†ط¯ط§ط²ظ‡ظ” ط³طھظˆظ†â€Œظ‡ط§غŒط´ ط§ط³طھ');
+    assert.ok(css182.includes('textarea.input{max-width:none}'), 'ظ…طھظ† ع†ظ†ط¯ط®ط·غŒ ظ¾ظ‡ظ† ظ…غŒâ€Œظ…ط§ظ†ط¯');
+    assert.ok(!/\.modal:not\(\.xl\) \.field>\.input/.test(css182), 'NEG: ظ‚ط§ط¹ط¯ظ‡ ط¯غŒع¯ط± ظپظ‚ط· ط¨ظ‡ ظ¾ظ†ط¬ط±ظ‡â€Œظ‡ط§ ظ…ط­ط¯ظˆط¯ ظ†غŒط³طھ');
+    assert.ok(css182.includes('.modal.wide .row>.field{flex:0 1 220px'), 'ظپغŒظ„ط¯ظ‡ط§غŒ ط±ط¯غŒظپغŒ ع©ط´غŒط¯ظ‡ ظ†ظ…غŒâ€Œط´ظˆظ†ط¯');
 
-    /* ذخیرهٔ فهرست پیگیری (با خطاهای سرور هم) */
+    /* ط°ط®غŒط±ظ‡ظ” ظپظ‡ط±ط³طھ ظ¾غŒع¯غŒط±غŒ (ط¨ط§ ط®ط·ط§ظ‡ط§غŒ ط³ط±ظˆط± ظ‡ظ…) */
     const saved = T.impSaveIssues(T.S.imp.checks, 'students', 'a.xlsx', [{ row: 2, error: 'duplicate_phone' }]);
-    assert.strictEqual(saved.added, 3, 'سه ردیف برای پیگیری ذخیره شد');
+    assert.strictEqual(saved.added, 3, 'ط³ظ‡ ط±ط¯غŒظپ ط¨ط±ط§غŒ ظ¾غŒع¯غŒط±غŒ ط°ط®غŒط±ظ‡ ط´ط¯');
     const issues = T.list('import_issues');
     assert.strictEqual(issues.length, 3);
-    assert.ok(issues.every(r => r.status === 'open'), 'همه باز هستند');
-    assert.ok(issues.find(r => r.national_id === '1000000011').reasons.some(x => /تکراری|ثبت شده/.test(x)),
-      'خطای سرور هم به دلیل‌ها اضافه شد');
+    assert.ok(issues.every(r => r.status === 'open'), 'ظ‡ظ…ظ‡ ط¨ط§ط² ظ‡ط³طھظ†ط¯');
+    assert.ok(issues.find(r => r.national_id === '1000000011').reasons.some(x => /طھع©ط±ط§ط±غŒ|ط«ط¨طھ ط´ط¯ظ‡/.test(x)),
+      'ط®ط·ط§غŒ ط³ط±ظˆط± ظ‡ظ… ط¨ظ‡ ط¯ظ„غŒظ„â€Œظ‡ط§ ط§ط¶ط§ظپظ‡ ط´ط¯');
     const again = T.impSaveIssues(T.S.imp.checks, 'students', 'a.xlsx');
-    assert.strictEqual(again.added, 0, 'ردیف تکراری دوباره ذخیره نمی‌شود');
+    assert.strictEqual(again.added, 0, 'ط±ط¯غŒظپ طھع©ط±ط§ط±غŒ ط¯ظˆط¨ط§ط±ظ‡ ط°ط®غŒط±ظ‡ ظ†ظ…غŒâ€Œط´ظˆط¯');
 
-    /* کارت پیگیری در صفحهٔ کاربران */
+    /* ع©ط§ط±طھ ظ¾غŒع¯غŒط±غŒ ط¯ط± طµظپط­ظ‡ظ” ع©ط§ط±ط¨ط±ط§ظ† */
     const page = T.PAGES.users();
-    assert.ok(page.includes('نیاز به پیگیری'), 'کارت «نیاز به پیگیری» در صفحهٔ کاربران هست');
-    assert.ok(page.includes('data-act="issues-open"'), 'دکمهٔ مشاهدهٔ فهرست هست');
+    assert.ok(page.includes('ظ†غŒط§ط² ط¨ظ‡ ظ¾غŒع¯غŒط±غŒ'), 'ع©ط§ط±طھ آ«ظ†غŒط§ط² ط¨ظ‡ ظ¾غŒع¯غŒط±غŒآ» ط¯ط± طµظپط­ظ‡ظ” ع©ط§ط±ط¨ط±ط§ظ† ظ‡ط³طھ');
+    assert.ok(page.includes('data-act="issues-open"'), 'ط¯ع©ظ…ظ‡ظ” ظ…ط´ط§ظ‡ط¯ظ‡ظ” ظپظ‡ط±ط³طھ ظ‡ط³طھ');
 
-    /* پنجرهٔ فهرست + کنش‌ها */
+    /* ظ¾ظ†ط¬ط±ظ‡ظ” ظپظ‡ط±ط³طھ + ع©ظ†ط´â€Œظ‡ط§ */
     T.actImportIssues();
     let box = win.document.getElementById('modal-root').innerHTML;
-    assert.ok(box.includes('علی رضایی') && box.includes('ولی خراب'), 'نام‌ها در فهرست هستند');
-    assert.ok(box.includes('data-act="issue-fix"') && box.includes('data-act="issue-done"'), 'دکمه‌های اصلاح و حل‌شد وجود دارند');
-    assert.ok(/ساختن کاربر|اصلاح/.test(box), 'دکمهٔ ساخت/اصلاح هست');
+    assert.ok(box.includes('ط¹ظ„غŒ ط±ط¶ط§غŒغŒ') && box.includes('ظˆظ„غŒ ط®ط±ط§ط¨'), 'ظ†ط§ظ…â€Œظ‡ط§ ط¯ط± ظپظ‡ط±ط³طھ ظ‡ط³طھظ†ط¯');
+    assert.ok(box.includes('data-act="issue-fix"') && box.includes('data-act="issue-done"'), 'ط¯ع©ظ…ظ‡â€Œظ‡ط§غŒ ط§طµظ„ط§ط­ ظˆ ط­ظ„â€Œط´ط¯ ظˆط¬ظˆط¯ ط¯ط§ط±ظ†ط¯');
+    assert.ok(/ط³ط§ط®طھظ† ع©ط§ط±ط¨ط±|ط§طµظ„ط§ط­/.test(box), 'ط¯ع©ظ…ظ‡ظ” ط³ط§ط®طھ/ط§طµظ„ط§ط­ ظ‡ط³طھ');
 
-    /* «ساختن کاربر» فرم را با همان اطلاعات باز می‌کند */
+    /* آ«ط³ط§ط®طھظ† ع©ط§ط±ط¨ط±آ» ظپط±ظ… ط±ط§ ط¨ط§ ظ‡ظ…ط§ظ† ط§ط·ظ„ط§ط¹ط§طھ ط¨ط§ط² ظ…غŒâ€Œع©ظ†ط¯ */
     const issue = T.list('import_issues').find(r => r.national_id === '1000000011');
     T.actUserAdd(Object.assign({}, issue.data, {
       name: issue.data.full_name, national_id: issue.national_id, phone: issue.phone, role: 'student',
     }), issue.id);
     box = win.document.getElementById('modal-root').innerHTML;
-    assert.ok(box.includes('value="علی رضایی"'), 'نام در فرم پر شد');
-    assert.ok(box.includes('value="1000000011"'), 'کد ملی در فرم پر شد');
-    assert.strictEqual(Number(T.S.fixIssueId), Number(issue.id), 'ردیف پیگیری به فرم وصل شد');
+    assert.ok(box.includes('value="ط¹ظ„غŒ ط±ط¶ط§غŒغŒ"'), 'ظ†ط§ظ… ط¯ط± ظپط±ظ… ظ¾ط± ط´ط¯');
+    assert.ok(box.includes('value="1000000011"'), 'ع©ط¯ ظ…ظ„غŒ ط¯ط± ظپط±ظ… ظ¾ط± ط´ط¯');
+    assert.strictEqual(Number(T.S.fixIssueId), Number(issue.id), 'ط±ط¯غŒظپ ظ¾غŒع¯غŒط±غŒ ط¨ظ‡ ظپط±ظ… ظˆطµظ„ ط´ط¯');
     dom.window.close();
   });
 
-  /* — ردیف ۲۰۵: «ثبت موقت در لیست» کنار هر ردیف پیگیری + انتخاب همه؛ دلیلِ کهنه دوباره نمی‌پرسد ── */
-  await test('W205: پیگیری — «ثبت موقت در لیست» روی هر ردیف و دسته‌ای؛ بی‌تکرار؛ دلیل کهنهٔ رشتهٔ حذف‌شده دوباره نمی‌پرسد', async () => {
+  /* â€” ط±ط¯غŒظپ غ²غ°غµ: آ«ط«ط¨طھ ظ…ظˆظ‚طھ ط¯ط± ظ„غŒط³طھآ» ع©ظ†ط§ط± ظ‡ط± ط±ط¯غŒظپ ظ¾غŒع¯غŒط±غŒ + ط§ظ†طھط®ط§ط¨ ظ‡ظ…ظ‡ط› ط¯ظ„غŒظ„ظگ ع©ظ‡ظ†ظ‡ ط¯ظˆط¨ط§ط±ظ‡ ظ†ظ…غŒâ€Œظ¾ط±ط³ط¯ â”€â”€ */
+  await test('W205: ظ¾غŒع¯غŒط±غŒ â€” آ«ط«ط¨طھ ظ…ظˆظ‚طھ ط¯ط± ظ„غŒط³طھآ» ط±ظˆغŒ ظ‡ط± ط±ط¯غŒظپ ظˆ ط¯ط³طھظ‡â€Œط§غŒط› ط¨غŒâ€Œطھع©ط±ط§ط±ط› ط¯ظ„غŒظ„ ع©ظ‡ظ†ظ‡ظ” ط±ط´طھظ‡ظ” ط­ط°ظپâ€Œط´ط¯ظ‡ ط¯ظˆط¨ط§ط±ظ‡ ظ†ظ…غŒâ€Œظ¾ط±ط³ط¯', async () => {
     const { JSDOM } = require('jsdom');
     const dom = new JSDOM('<!doctype html><html lang="fa" dir="rtl"><body><div id="app"></div><div id="toasts"></div><div id="modal-root"></div></body></html>',
       { url: BASE + '/', runScripts: 'outside-only', pretendToBeVisual: true });
@@ -3205,83 +3205,83 @@ async function waitFor(fn, ms = 15000) {
     win.eval(strip('client/pages.js') + '\n;\n' + strip('client/import.js') + '\n;\n' + strip('client/app.js')
       + '\n;window.__t = { S, actImportIssues, issueTempRegister, importIssueCanTemp, followupStudentReason, followupStudents, list, byId };');
     const T = win.__t;
-    T.S.user = { id: 1, name: 'مدیر', role: 'manager' };
+    T.S.user = { id: 1, name: 'ظ…ط¯غŒط±', role: 'manager' };
     T.S.role = 'manager'; T.S.session = 'x'; T.S.route = 'users';
     T.S.data = {
-      schools: new Map([[1, { id: 1, name: 'کاردانش آینده سازان', level: 'متوسطه دوم' }]]),
-      users: new Map([[1, { id: 1, name: 'مدیر', role: 'manager' }],
-        [2, { id: 2, name: 'سارا موجود', role: 'student', national_id: '1000000011', grade: 'دهم', field: 'الکتروتکنیک' }],
-        [3, { id: 3, name: 'کاندیش احمدی', role: 'student', grade: 'دوازدهم', field: 'الکتروتکنیک', class_id: null,
-          followup_reason: 'رشتهٔ «حسابداری» حذف شد — کلاس تازه انتخاب کنید' }]]),
+      schools: new Map([[1, { id: 1, name: 'ع©ط§ط±ط¯ط§ظ†ط´ ط¢غŒظ†ط¯ظ‡ ط³ط§ط²ط§ظ†', level: 'ظ…طھظˆط³ط·ظ‡ ط¯ظˆظ…' }]]),
+      users: new Map([[1, { id: 1, name: 'ظ…ط¯غŒط±', role: 'manager' }],
+        [2, { id: 2, name: 'ط³ط§ط±ط§ ظ…ظˆط¬ظˆط¯', role: 'student', national_id: '1000000011', grade: 'ط¯ظ‡ظ…', field: 'ط§ظ„ع©طھط±ظˆطھع©ظ†غŒع©' }],
+        [3, { id: 3, name: 'ع©ط§ظ†ط¯غŒط´ ط§ط­ظ…ط¯غŒ', role: 'student', grade: 'ط¯ظˆط§ط²ط¯ظ‡ظ…', field: 'ط§ظ„ع©طھط±ظˆطھع©ظ†غŒع©', class_id: null,
+          followup_reason: 'ط±ط´طھظ‡ظ” آ«ط­ط³ط§ط¨ط¯ط§ط±غŒآ» ط­ط°ظپ ط´ط¯ â€” ع©ظ„ط§ط³ طھط§ط²ظ‡ ط§ظ†طھط®ط§ط¨ ع©ظ†غŒط¯' }]]),
       classes: new Map(), subjects: new Map(), parent_links: new Map(),
-      lookups: new Map([[1, { id: 1, kind: 'grade', name: 'دهم' }], [2, { id: 2, kind: 'grade', name: 'دوازدهم' }], [3, { id: 3, kind: 'branch', name: 'الکتروتکنیک' }]]),
+      lookups: new Map([[1, { id: 1, kind: 'grade', name: 'ط¯ظ‡ظ…' }], [2, { id: 2, kind: 'grade', name: 'ط¯ظˆط§ط²ط¯ظ‡ظ…' }], [3, { id: 3, kind: 'branch', name: 'ط§ظ„ع©طھط±ظˆطھع©ظ†غŒع©' }]]),
       import_issues: new Map([
-        [11, { id: 11, name: 'سارا موجود', national_id: '1000000011', status: 'open', reasons: ['موبایل پدر نامعتبر است'], data: { full_name: 'سارا موجود', national_id: '1000000011' } }],
-        [12, { id: 12, name: 'رضا تازه', national_id: '1000000028', phone: '09121112233', status: 'open', reasons: ['موبایل پدر «9181» نامعتبر است'],
-          data: { full_name: 'رضا تازه', national_id: '1000000028', phone: '09121112233', new_grade: 'دهم', new_branch: 'الکتروتکنیک', father_phone: '9181', father_name: 'حسن' } }],
-        [13, { id: 13, name: 'مینا ناقص', national_id: '12345', phone: '0912', status: 'open', reasons: ['کد ملی معتبر نیست'],
-          data: { full_name: 'مینا ناقص', national_id: '12345', phone: '0912', grade: 'دوازدهم', field: 'الکتروتکنیک' } }],
+        [11, { id: 11, name: 'ط³ط§ط±ط§ ظ…ظˆط¬ظˆط¯', national_id: '1000000011', status: 'open', reasons: ['ظ…ظˆط¨ط§غŒظ„ ظ¾ط¯ط± ظ†ط§ظ…ط¹طھط¨ط± ط§ط³طھ'], data: { full_name: 'ط³ط§ط±ط§ ظ…ظˆط¬ظˆط¯', national_id: '1000000011' } }],
+        [12, { id: 12, name: 'ط±ط¶ط§ طھط§ط²ظ‡', national_id: '1000000028', phone: '09121112233', status: 'open', reasons: ['ظ…ظˆط¨ط§غŒظ„ ظ¾ط¯ط± آ«9181آ» ظ†ط§ظ…ط¹طھط¨ط± ط§ط³طھ'],
+          data: { full_name: 'ط±ط¶ط§ طھط§ط²ظ‡', national_id: '1000000028', phone: '09121112233', new_grade: 'ط¯ظ‡ظ…', new_branch: 'ط§ظ„ع©طھط±ظˆطھع©ظ†غŒع©', father_phone: '9181', father_name: 'ط­ط³ظ†' } }],
+        [13, { id: 13, name: 'ظ…غŒظ†ط§ ظ†ط§ظ‚طµ', national_id: '12345', phone: '0912', status: 'open', reasons: ['ع©ط¯ ظ…ظ„غŒ ظ…ط¹طھط¨ط± ظ†غŒط³طھ'],
+          data: { full_name: 'ظ…غŒظ†ط§ ظ†ط§ظ‚طµ', national_id: '12345', phone: '0912', grade: 'ط¯ظˆط§ط²ط¯ظ‡ظ…', field: 'ط§ظ„ع©طھط±ظˆطھع©ظ†غŒع©' } }],
       ]),
     };
     T.S.queue = []; T.S.online = false;
 
-    /* مورد ۱: پایه و رشتهٔ درست + دلیل کهنهٔ «رشتهٔ حسابداری حذف شد» ⇒ دیگر در فهرست نیست */
-    assert.strictEqual(T.followupStudentReason(T.byId('users', 3)), '', 'دلیل کهنه با پایه و رشتهٔ تعریف‌شده نمی‌ماند');
-    assert.ok(!T.followupStudents().some(x => x.user.id === 3), 'کاندیش احمدی دوباره پرسیده نمی‌شود');
+    /* ظ…ظˆط±ط¯ غ±: ظ¾ط§غŒظ‡ ظˆ ط±ط´طھظ‡ظ” ط¯ط±ط³طھ + ط¯ظ„غŒظ„ ع©ظ‡ظ†ظ‡ظ” آ«ط±ط´طھظ‡ظ” ط­ط³ط§ط¨ط¯ط§ط±غŒ ط­ط°ظپ ط´ط¯آ» â‡’ ط¯غŒع¯ط± ط¯ط± ظپظ‡ط±ط³طھ ظ†غŒط³طھ */
+    assert.strictEqual(T.followupStudentReason(T.byId('users', 3)), '', 'ط¯ظ„غŒظ„ ع©ظ‡ظ†ظ‡ ط¨ط§ ظ¾ط§غŒظ‡ ظˆ ط±ط´طھظ‡ظ” طھط¹ط±غŒظپâ€Œط´ط¯ظ‡ ظ†ظ…غŒâ€Œظ…ط§ظ†ط¯');
+    assert.ok(!T.followupStudents().some(x => x.user.id === 3), 'ع©ط§ظ†ط¯غŒط´ ط§ط­ظ…ط¯غŒ ط¯ظˆط¨ط§ط±ظ‡ ظ¾ط±ط³غŒط¯ظ‡ ظ†ظ…غŒâ€Œط´ظˆط¯');
     const noField = Object.assign({}, T.byId('users', 3), { field: '' });
-    assert.ok(T.followupStudentReason(noField), 'NEG: بی‌رشته هنوز پیگیری لازم دارد');
-    /* پاک‌کردن دلیل = '' (نه حذف کلید) — وگرنه سرور LAN دلیل کهنه را نگه می‌دارد */
+    assert.ok(T.followupStudentReason(noField), 'NEG: ط¨غŒâ€Œط±ط´طھظ‡ ظ‡ظ†ظˆط² ظ¾غŒع¯غŒط±غŒ ظ„ط§ط²ظ… ط¯ط§ط±ط¯');
+    /* ظ¾ط§ع©â€Œع©ط±ط¯ظ† ط¯ظ„غŒظ„ = '' (ظ†ظ‡ ط­ط°ظپ ع©ظ„غŒط¯) â€” ظˆع¯ط±ظ†ظ‡ ط³ط±ظˆط± LAN ط¯ظ„غŒظ„ ع©ظ‡ظ†ظ‡ ط±ط§ ظ†ع¯ظ‡ ظ…غŒâ€Œط¯ط§ط±ط¯ */
     const app = fs.readFileSync(path.join(ROOT, 'client', 'app.js'), 'utf8');
-    assert.ok(!/delete\s+(patch|next|row|u)\.followup_reason/.test(app), 'هیچ مسیر app.js دلیل را با delete پاک نمی‌کند');
+    assert.ok(!/delete\s+(patch|next|row|u)\.followup_reason/.test(app), 'ظ‡غŒع† ظ…ط³غŒط± app.js ط¯ظ„غŒظ„ ط±ط§ ط¨ط§ delete ظ¾ط§ع© ظ†ظ…غŒâ€Œع©ظ†ط¯');
     const sync = fs.readFileSync(path.join(ROOT, 'server', 'sync.js'), 'utf8');
-    assert.ok(/followup_reason/.test(sync), 'سرور دلیل کهنهٔ نسخه‌های قدیمی را پاک می‌کند');
+    assert.ok(/followup_reason/.test(sync), 'ط³ط±ظˆط± ط¯ظ„غŒظ„ ع©ظ‡ظ†ظ‡ظ” ظ†ط³ط®ظ‡â€Œظ‡ط§غŒ ظ‚ط¯غŒظ…غŒ ط±ط§ ظ¾ط§ع© ظ…غŒâ€Œع©ظ†ط¯');
 
-    /* مورد ۲: دکمه روی خود ردیف + انتخاب همه */
+    /* ظ…ظˆط±ط¯ غ²: ط¯ع©ظ…ظ‡ ط±ظˆغŒ ط®ظˆط¯ ط±ط¯غŒظپ + ط§ظ†طھط®ط§ط¨ ظ‡ظ…ظ‡ */
     T.actImportIssues();
     let box = win.document.getElementById('modal-root').innerHTML;
-    assert.ok(box.includes('data-act="issue-temp" data-id="12"') && box.includes('data-act="issue-temp" data-id="13"'), 'ثبت موقت کنار ردیف‌های ساخته‌نشده');
-    assert.ok(!box.includes('data-act="issue-temp" data-id="11"'), 'NEG: ردیفی که در سامانه هست ثبت موقت ندارد');
-    assert.ok(box.includes('data-issue-pick="all"') && box.includes('(۲)'), 'انتخاب همهٔ ردیف‌های ساخته‌نشده');
+    assert.ok(box.includes('data-act="issue-temp" data-id="12"') && box.includes('data-act="issue-temp" data-id="13"'), 'ط«ط¨طھ ظ…ظˆظ‚طھ ع©ظ†ط§ط± ط±ط¯غŒظپâ€Œظ‡ط§غŒ ط³ط§ط®طھظ‡â€Œظ†ط´ط¯ظ‡');
+    assert.ok(!box.includes('data-act="issue-temp" data-id="11"'), 'NEG: ط±ط¯غŒظپغŒ ع©ظ‡ ط¯ط± ط³ط§ظ…ط§ظ†ظ‡ ظ‡ط³طھ ط«ط¨طھ ظ…ظˆظ‚طھ ظ†ط¯ط§ط±ط¯');
+    assert.ok(box.includes('data-issue-pick="all"') && box.includes('(غ²)'), 'ط§ظ†طھط®ط§ط¨ ظ‡ظ…ظ‡ظ” ط±ط¯غŒظپâ€Œظ‡ط§غŒ ط³ط§ط®طھظ‡â€Œظ†ط´ط¯ظ‡');
     const all = win.document.querySelector('[data-issue-pick="all"]');
     all.checked = true;
     all.dispatchEvent(new win.Event('change', { bubbles: true }));
-    assert.deepStrictEqual([...T.S.issuePicked].sort(), [12, 13], 'انتخاب همه فقط ردیف‌های ساخته‌نشده');
+    assert.deepStrictEqual([...T.S.issuePicked].sort(), [12, 13], 'ط§ظ†طھط®ط§ط¨ ظ‡ظ…ظ‡ ظپظ‚ط· ط±ط¯غŒظپâ€Œظ‡ط§غŒ ط³ط§ط®طھظ‡â€Œظ†ط´ط¯ظ‡');
     box = win.document.getElementById('modal-root').innerHTML;
-    assert.ok(box.includes('data-act="issues-temp"') && box.includes('ثبت موقت ۲ ردیف'), 'دکمهٔ ثبت موقت دسته‌ای');
+    assert.ok(box.includes('data-act="issues-temp"') && box.includes('ط«ط¨طھ ظ…ظˆظ‚طھ غ² ط±ط¯غŒظپ'), 'ط¯ع©ظ…ظ‡ظ” ط«ط¨طھ ظ…ظˆظ‚طھ ط¯ط³طھظ‡â€Œط§غŒ');
 
     const before = T.list('users').length;
     const out = T.issueTempRegister([T.byId('import_issues', 12), T.byId('import_issues', 13), T.byId('import_issues', 11)]);
-    assert.strictEqual(out.done, 2, 'دو نفر ثبت موقت شدند');
-    assert.strictEqual(out.skipped, 1, 'ردیفِ موجود رد شد (کاربر تکراری ساخته نمی‌شود)');
+    assert.strictEqual(out.done, 2, 'ط¯ظˆ ظ†ظپط± ط«ط¨طھ ظ…ظˆظ‚طھ ط´ط¯ظ†ط¯');
+    assert.strictEqual(out.skipped, 1, 'ط±ط¯غŒظپظگ ظ…ظˆط¬ظˆط¯ ط±ط¯ ط´ط¯ (ع©ط§ط±ط¨ط± طھع©ط±ط§ط±غŒ ط³ط§ط®طھظ‡ ظ†ظ…غŒâ€Œط´ظˆط¯)');
     assert.strictEqual(T.list('users').length, before + 2);
-    const reza = T.list('users').find(u => u.name === 'رضا تازه');
+    const reza = T.list('users').find(u => u.name === 'ط±ط¶ط§ طھط§ط²ظ‡');
     assert.strictEqual(reza.national_id, '1000000028');
     assert.strictEqual(reza.phone, '09121112233');
-    assert.strictEqual(reza.grade, 'دهم'); assert.strictEqual(reza.field, 'الکتروتکنیک');
-    assert.strictEqual(reza.father_name, 'حسن');
-    assert.ok(!reza.father_phone, 'موبایل نادرست پدر ثبت نمی‌شود');
-    const mina = T.list('users').find(u => u.name === 'مینا ناقص');
-    assert.strictEqual(mina.national_id, '', 'کد ملی نادرست ثبت نمی‌شود');
-    assert.strictEqual(mina.phone, '', 'همراه نادرست ثبت نمی‌شود');
-    assert.strictEqual(mina.grade, 'دوازدهم');
-    assert.strictEqual(T.byId('import_issues', 12).status, 'open', 'ردیف برای تکمیل در پیگیری می‌ماند');
+    assert.strictEqual(reza.grade, 'ط¯ظ‡ظ…'); assert.strictEqual(reza.field, 'ط§ظ„ع©طھط±ظˆطھع©ظ†غŒع©');
+    assert.strictEqual(reza.father_name, 'ط­ط³ظ†');
+    assert.ok(!reza.father_phone, 'ظ…ظˆط¨ط§غŒظ„ ظ†ط§ط¯ط±ط³طھ ظ¾ط¯ط± ط«ط¨طھ ظ†ظ…غŒâ€Œط´ظˆط¯');
+    const mina = T.list('users').find(u => u.name === 'ظ…غŒظ†ط§ ظ†ط§ظ‚طµ');
+    assert.strictEqual(mina.national_id, '', 'ع©ط¯ ظ…ظ„غŒ ظ†ط§ط¯ط±ط³طھ ط«ط¨طھ ظ†ظ…غŒâ€Œط´ظˆط¯');
+    assert.strictEqual(mina.phone, '', 'ظ‡ظ…ط±ط§ظ‡ ظ†ط§ط¯ط±ط³طھ ط«ط¨طھ ظ†ظ…غŒâ€Œط´ظˆط¯');
+    assert.strictEqual(mina.grade, 'ط¯ظˆط§ط²ط¯ظ‡ظ…');
+    assert.strictEqual(T.byId('import_issues', 12).status, 'open', 'ط±ط¯غŒظپ ط¨ط±ط§غŒ طھع©ظ…غŒظ„ ط¯ط± ظ¾غŒع¯غŒط±غŒ ظ…غŒâ€Œظ…ط§ظ†ط¯');
     assert.strictEqual(Number(T.byId('import_issues', 12).temp_user_id), Number(reza.id));
-    assert.strictEqual(T.importIssueCanTemp(T.byId('import_issues', 13)), false, 'دوباره ثبت موقت نمی‌شود');
+    assert.strictEqual(T.importIssueCanTemp(T.byId('import_issues', 13)), false, 'ط¯ظˆط¨ط§ط±ظ‡ ط«ط¨طھ ظ…ظˆظ‚طھ ظ†ظ…غŒâ€Œط´ظˆط¯');
     const again = T.issueTempRegister([T.byId('import_issues', 12)]);
-    assert.strictEqual(again.done, 0, 'NEG: بار دوم کاربر تکراری ساخته نمی‌شود');
+    assert.strictEqual(again.done, 0, 'NEG: ط¨ط§ط± ط¯ظˆظ… ع©ط§ط±ط¨ط± طھع©ط±ط§ط±غŒ ط³ط§ط®طھظ‡ ظ†ظ…غŒâ€Œط´ظˆط¯');
     assert.strictEqual(T.list('users').length, before + 2);
     T.actImportIssues();
     box = win.document.getElementById('modal-root').innerHTML;
-    assert.ok(box.includes('ثبت موقت — در فهرست'), 'نشان «ثبت موقت» روی ردیف');
-    assert.ok(!box.includes('data-act="issue-temp"'), 'پس از ثبت موقت دکمه‌اش نمی‌ماند');
-    assert.ok(T.S.queue.some(q => q.collection === 'users') && T.S.queue.some(q => q.collection === 'import_issues'), 'در صف همگام‌سازی است');
+    assert.ok(box.includes('ط«ط¨طھ ظ…ظˆظ‚طھ â€” ط¯ط± ظپظ‡ط±ط³طھ'), 'ظ†ط´ط§ظ† آ«ط«ط¨طھ ظ…ظˆظ‚طھآ» ط±ظˆغŒ ط±ط¯غŒظپ');
+    assert.ok(!box.includes('data-act="issue-temp"'), 'ظ¾ط³ ط§ط² ط«ط¨طھ ظ…ظˆظ‚طھ ط¯ع©ظ…ظ‡â€Œط§ط´ ظ†ظ…غŒâ€Œظ…ط§ظ†ط¯');
+    assert.ok(T.S.queue.some(q => q.collection === 'users') && T.S.queue.some(q => q.collection === 'import_issues'), 'ط¯ط± طµظپ ظ‡ظ…ع¯ط§ظ…â€Œط³ط§ط²غŒ ط§ط³طھ');
     const authz = fs.readFileSync(path.join(ROOT, 'client', 'authz.js'), 'utf8');
-    assert.ok(/\|issue-temp\|issues-temp\|/.test(authz), 'فقط مدیر');
+    assert.ok(/\|issue-temp\|issues-temp\|/.test(authz), 'ظپظ‚ط· ظ…ط¯غŒط±');
     dom.window.close();
   });
 
-  /* — گوشی/آفلاین: پدر و مادر هر دو با نام کاربری درست ساخته می‌شوند ── */
-  await test('ورود دسته‌ای (روی دستگاه): پدر و مادر هر دو ساخته می‌شوند و شمارهٔ دانش‌آموز به آن‌ها داده نمی‌شود', async () => {
+  /* â€” ع¯ظˆط´غŒ/ط¢ظپظ„ط§غŒظ†: ظ¾ط¯ط± ظˆ ظ…ط§ط¯ط± ظ‡ط± ط¯ظˆ ط¨ط§ ظ†ط§ظ… ع©ط§ط±ط¨ط±غŒ ط¯ط±ط³طھ ط³ط§ط®طھظ‡ ظ…غŒâ€Œط´ظˆظ†ط¯ â”€â”€ */
+  await test('ظˆط±ظˆط¯ ط¯ط³طھظ‡â€Œط§غŒ (ط±ظˆغŒ ط¯ط³طھع¯ط§ظ‡): ظ¾ط¯ط± ظˆ ظ…ط§ط¯ط± ظ‡ط± ط¯ظˆ ط³ط§ط®طھظ‡ ظ…غŒâ€Œط´ظˆظ†ط¯ ظˆ ط´ظ…ط§ط±ظ‡ظ” ط¯ط§ظ†ط´â€Œط¢ظ…ظˆط² ط¨ظ‡ ط¢ظ†â€Œظ‡ط§ ط¯ط§ط¯ظ‡ ظ†ظ…غŒâ€Œط´ظˆط¯', async () => {
     const { JSDOM } = require('jsdom');
     const dom = new JSDOM('<!doctype html><html lang="fa" dir="rtl"><body><div id="app"></div><div id="toasts"></div><div id="modal-root"></div></body></html>',
       { url: BASE + '/', runScripts: 'outside-only', pretendToBeVisual: true });
@@ -3290,10 +3290,10 @@ async function waitFor(fn, ms = 15000) {
     win.eval(strip('client/pages.js') + '\n;\n' + strip('client/import.js') + '\n;\n' + strip('client/app.js')
       + '\n;window.__t = { S, impCheck, importApplyLocal, list };');
     const T = win.__t;
-    T.S.user = { id: 1, name: 'مدیر', role: 'manager' };
+    T.S.user = { id: 1, name: 'ظ…ط¯غŒط±', role: 'manager' };
     T.S.role = 'manager'; T.S.session = 'x'; T.S.route = 'users';
     T.S.data = {
-      users: new Map([[1, { id: 1, name: 'مدیر', role: 'manager' }]]),
+      users: new Map([[1, { id: 1, name: 'ظ…ط¯غŒط±', role: 'manager' }]]),
       classes: new Map(), subjects: new Map(), lookups: new Map(), parent_links: new Map(),
       grades: new Map(), attendance: new Map(),
     };
@@ -3301,41 +3301,41 @@ async function waitFor(fn, ms = 15000) {
 
     T.S.imp = {
       step: 2, kind: 'students', headerRow: 1,
-      headers: ['نام', 'کد ملی', 'کلاس', 'نام پدر', 'موبایل پدر', 'کد ملی پدر', 'نام مادر', 'موبایل مادر', 'کد ملی مادر'],
+      headers: ['ظ†ط§ظ…', 'ع©ط¯ ظ…ظ„غŒ', 'ع©ظ„ط§ط³', 'ظ†ط§ظ… ظ¾ط¯ط±', 'ظ…ظˆط¨ط§غŒظ„ ظ¾ط¯ط±', 'ع©ط¯ ظ…ظ„غŒ ظ¾ط¯ط±', 'ظ†ط§ظ… ظ…ط§ط¯ط±', 'ظ…ظˆط¨ط§غŒظ„ ظ…ط§ط¯ط±', 'ع©ط¯ ظ…ظ„غŒ ظ…ط§ط¯ط±'],
       map: ['full_name', 'national_id', 'class_name', 'father_name', 'father_phone', 'father_nid', 'mother_name', 'mother_phone', 'mother_nid'],
       rows: [
-        /* دانش‌آموز بی‌شماره + شمارهٔ مشترک پدر و مادر */
-        ['حسین نوری', '1000000117', 'دهم الف', 'اکبر نوری', '09121112233', '1000000125', 'فاطمه نوری', '09121112233', '1000000133'],
-        /* مادر بدون شماره و کد ملی → هشدار */
-        ['مینا صادقی', '1000000141', 'دهم الف', 'جواد صادقی', '09121114455', '1000000151', 'سحر صادقی', '', ''],
+        /* ط¯ط§ظ†ط´â€Œط¢ظ…ظˆط² ط¨غŒâ€Œط´ظ…ط§ط±ظ‡ + ط´ظ…ط§ط±ظ‡ظ” ظ…ط´طھط±ع© ظ¾ط¯ط± ظˆ ظ…ط§ط¯ط± */
+        ['ط­ط³غŒظ† ظ†ظˆط±غŒ', '1000000117', 'ط¯ظ‡ظ… ط§ظ„ظپ', 'ط§ع©ط¨ط± ظ†ظˆط±غŒ', '09121112233', '1000000125', 'ظپط§ط·ظ…ظ‡ ظ†ظˆط±غŒ', '09121112233', '1000000133'],
+        /* ظ…ط§ط¯ط± ط¨ط¯ظˆظ† ط´ظ…ط§ط±ظ‡ ظˆ ع©ط¯ ظ…ظ„غŒ â†’ ظ‡ط´ط¯ط§ط± */
+        ['ظ…غŒظ†ط§ طµط§ط¯ظ‚غŒ', '1000000141', 'ط¯ظ‡ظ… ط§ظ„ظپ', 'ط¬ظˆط§ط¯ طµط§ط¯ظ‚غŒ', '09121114455', '1000000151', 'ط³ط­ط± طµط§ط¯ظ‚غŒ', '', ''],
       ],
     };
     const checks = T.impCheck();
-    assert.strictEqual(checks[0].errors.length, 0, 'سطر اول سالم است');
-    assert.ok(!checks[0].data.phone, 'شمارهٔ پدر به‌عنوان شمارهٔ دانش‌آموز نوشته نشد');
-    assert.strictEqual(checks[0].data.father_phone, '09121112233', 'شمارهٔ پدر حفظ شد');
-    assert.ok(checks[0].warns.some(w => /یکی است/.test(w)), 'شمارهٔ مشترک پدر و مادر هشدار داد');
-    assert.strictEqual(checks[0].data.mother_phone, undefined, 'شمارهٔ مشترک برای مادر تکرار نشد');
-    assert.ok(checks[1].warns.some(w => /نه شمارهٔ همراه هست نه کد ملی/.test(w)), 'ولیِ بی‌راه‌ورود هشدار گرفت');
+    assert.strictEqual(checks[0].errors.length, 0, 'ط³ط·ط± ط§ظˆظ„ ط³ط§ظ„ظ… ط§ط³طھ');
+    assert.ok(!checks[0].data.phone, 'ط´ظ…ط§ط±ظ‡ظ” ظ¾ط¯ط± ط¨ظ‡â€Œط¹ظ†ظˆط§ظ† ط´ظ…ط§ط±ظ‡ظ” ط¯ط§ظ†ط´â€Œط¢ظ…ظˆط² ظ†ظˆط´طھظ‡ ظ†ط´ط¯');
+    assert.strictEqual(checks[0].data.father_phone, '09121112233', 'ط´ظ…ط§ط±ظ‡ظ” ظ¾ط¯ط± ط­ظپط¸ ط´ط¯');
+    assert.ok(checks[0].warns.some(w => /غŒع©غŒ ط§ط³طھ/.test(w)), 'ط´ظ…ط§ط±ظ‡ظ” ظ…ط´طھط±ع© ظ¾ط¯ط± ظˆ ظ…ط§ط¯ط± ظ‡ط´ط¯ط§ط± ط¯ط§ط¯');
+    assert.strictEqual(checks[0].data.mother_phone, undefined, 'ط´ظ…ط§ط±ظ‡ظ” ظ…ط´طھط±ع© ط¨ط±ط§غŒ ظ…ط§ط¯ط± طھع©ط±ط§ط± ظ†ط´ط¯');
+    assert.ok(checks[1].warns.some(w => /ظ†ظ‡ ط´ظ…ط§ط±ظ‡ظ” ظ‡ظ…ط±ط§ظ‡ ظ‡ط³طھ ظ†ظ‡ ع©ط¯ ظ…ظ„غŒ/.test(w)), 'ظˆظ„غŒظگ ط¨غŒâ€Œط±ط§ظ‡â€Œظˆط±ظˆط¯ ظ‡ط´ط¯ط§ط± ع¯ط±ظپطھ');
 
     const res = await T.importApplyLocal(checks.map(c => c.data), 'students');
-    assert.strictEqual(res.created, 2, 'دو دانش‌آموز ساخته شد');
-    assert.strictEqual(res.parents, 4, 'چهار ولی ساخته شد (پدر و مادر هر دو)');
+    assert.strictEqual(res.created, 2, 'ط¯ظˆ ط¯ط§ظ†ط´â€Œط¢ظ…ظˆط² ط³ط§ط®طھظ‡ ط´ط¯');
+    assert.strictEqual(res.parents, 4, 'ع†ظ‡ط§ط± ظˆظ„غŒ ط³ط§ط®طھظ‡ ط´ط¯ (ظ¾ط¯ط± ظˆ ظ…ط§ط¯ط± ظ‡ط± ط¯ظˆ)');
     const users = T.list('users');
-    const dad = users.find(u => u.name === 'اکبر نوری');
-    const mom = users.find(u => u.name === 'فاطمه نوری');
-    assert.ok(dad && mom, 'هر دو ولی در فهرست دستگاه هستند');
-    assert.strictEqual(dad.phone, '09121112233', 'شماره برای پدر ثبت شد');
-    assert.strictEqual(mom.phone, '', 'مادر شارژی از شمارهٔ پدر یا دانش‌آموز نگرفت');
-    assert.strictEqual(String(mom.national_id), '1000000133', 'کد ملی مادر ذخیره شد (نام کاربری‌اش می‌شود)');
-    const links = T.list('parent_links').filter(l => Number(l.student_id) === Number(users.find(u => u.name === 'حسین نوری').id));
-    assert.strictEqual(links.length, 2, 'هر دو ولی به دانش‌آموز وصل شدند');
-    assert.strictEqual(links.map(l => l.relation).sort().join(','), 'مادر,پدر', 'نسبت‌ها درست است');
+    const dad = users.find(u => u.name === 'ط§ع©ط¨ط± ظ†ظˆط±غŒ');
+    const mom = users.find(u => u.name === 'ظپط§ط·ظ…ظ‡ ظ†ظˆط±غŒ');
+    assert.ok(dad && mom, 'ظ‡ط± ط¯ظˆ ظˆظ„غŒ ط¯ط± ظپظ‡ط±ط³طھ ط¯ط³طھع¯ط§ظ‡ ظ‡ط³طھظ†ط¯');
+    assert.strictEqual(dad.phone, '09121112233', 'ط´ظ…ط§ط±ظ‡ ط¨ط±ط§غŒ ظ¾ط¯ط± ط«ط¨طھ ط´ط¯');
+    assert.strictEqual(mom.phone, '', 'ظ…ط§ط¯ط± ط´ط§ط±عکغŒ ط§ط² ط´ظ…ط§ط±ظ‡ظ” ظ¾ط¯ط± غŒط§ ط¯ط§ظ†ط´â€Œط¢ظ…ظˆط² ظ†ع¯ط±ظپطھ');
+    assert.strictEqual(String(mom.national_id), '1000000133', 'ع©ط¯ ظ…ظ„غŒ ظ…ط§ط¯ط± ط°ط®غŒط±ظ‡ ط´ط¯ (ظ†ط§ظ… ع©ط§ط±ط¨ط±غŒâ€Œط§ط´ ظ…غŒâ€Œط´ظˆط¯)');
+    const links = T.list('parent_links').filter(l => Number(l.student_id) === Number(users.find(u => u.name === 'ط­ط³غŒظ† ظ†ظˆط±غŒ').id));
+    assert.strictEqual(links.length, 2, 'ظ‡ط± ط¯ظˆ ظˆظ„غŒ ط¨ظ‡ ط¯ط§ظ†ط´â€Œط¢ظ…ظˆط² ظˆطµظ„ ط´ط¯ظ†ط¯');
+    assert.strictEqual(links.map(l => l.relation).sort().join(','), 'ظ…ط§ط¯ط±,ظ¾ط¯ط±', 'ظ†ط³ط¨طھâ€Œظ‡ط§ ط¯ط±ط³طھ ط§ط³طھ');
     dom.window.close();
   });
 
-  /* — پنجرهٔ ورود دسته‌ای: هر چهار نوع و همهٔ فیلدها در خودِ صفحه ──── */
-  await test('پنجرهٔ ورود دسته‌ای: چهار نوع فایل و همهٔ فیلدهای هر نوع را نشان می‌دهد', async () => {
+  /* â€” ظ¾ظ†ط¬ط±ظ‡ظ” ظˆط±ظˆط¯ ط¯ط³طھظ‡â€Œط§غŒ: ظ‡ط± ع†ظ‡ط§ط± ظ†ظˆط¹ ظˆ ظ‡ظ…ظ‡ظ” ظپغŒظ„ط¯ظ‡ط§ ط¯ط± ط®ظˆط¯ظگ طµظپط­ظ‡ â”€â”€â”€â”€ */
+  await test('ظ¾ظ†ط¬ط±ظ‡ظ” ظˆط±ظˆط¯ ط¯ط³طھظ‡â€Œط§غŒ: ع†ظ‡ط§ط± ظ†ظˆط¹ ظپط§غŒظ„ ظˆ ظ‡ظ…ظ‡ظ” ظپغŒظ„ط¯ظ‡ط§غŒ ظ‡ط± ظ†ظˆط¹ ط±ط§ ظ†ط´ط§ظ† ظ…غŒâ€Œط¯ظ‡ط¯', async () => {
     const { JSDOM } = require('jsdom');
     const dom = new JSDOM('<!doctype html><html lang="fa" dir="rtl"><body><div id="app"></div><div id="toasts"></div><div id="modal-root"></div></body></html>',
       { url: BASE + '/', runScripts: 'outside-only', pretendToBeVisual: true });
@@ -3344,63 +3344,63 @@ async function waitFor(fn, ms = 15000) {
     win.eval(strip('client/pages.js') + '\n;\n' + strip('client/import.js') + '\n;\n' + strip('client/app.js')
       + '\n;window.__t = { S, impStepHtml, IMP_FIELDS, IMP_ENTITY_FA };');
     const T = win.__t;
-    T.S.user = { id: 1, name: 'مدیر', role: 'manager' };
+    T.S.user = { id: 1, name: 'ظ…ط¯غŒط±', role: 'manager' };
     T.S.role = 'manager'; T.S.session = 'x'; T.S.route = 'users';
     T.S.data = { users: new Map(), classes: new Map(), subjects: new Map(), lookups: new Map(), parent_links: new Map() };
     T.S.queue = []; T.S.online = false;
 
-    /* مرحلهٔ ۱: چهار نوع */
+    /* ظ…ط±ط­ظ„ظ‡ظ” غ±: ع†ظ‡ط§ط± ظ†ظˆط¹ */
     T.S.imp = { step: 1, kind: 'students' };
     const s1 = T.impStepHtml();
-    ['دانش‌آموز', 'دبیر', 'نمرات', 'حضور'].forEach(t => assert.ok(s1.includes(t), 'نوع «' + t + '» در فهرست هست'));
-    assert.ok(s1.includes('type="file"'), 'انتخاب فایل هست');
-    assert.ok(!/xlsx فقط|قالب آماده الزامی/.test(s1), 'قالب اجباری نیست');
+    ['ط¯ط§ظ†ط´â€Œط¢ظ…ظˆط²', 'ط¯ط¨غŒط±', 'ظ†ظ…ط±ط§طھ', 'ط­ط¶ظˆط±'].forEach(t => assert.ok(s1.includes(t), 'ظ†ظˆط¹ آ«' + t + 'آ» ط¯ط± ظپظ‡ط±ط³طھ ظ‡ط³طھ'));
+    assert.ok(s1.includes('type="file"'), 'ط§ظ†طھط®ط§ط¨ ظپط§غŒظ„ ظ‡ط³طھ');
+    assert.ok(!/xlsx ظپظ‚ط·|ظ‚ط§ظ„ط¨ ط¢ظ…ط§ط¯ظ‡ ط§ظ„ط²ط§ظ…غŒ/.test(s1), 'ظ‚ط§ظ„ط¨ ط§ط¬ط¨ط§ط±غŒ ظ†غŒط³طھ');
 
-    /* مرحلهٔ ۲: هر ۳۹ فیلد دانش‌آموز در فهرست نگاشت */
+    /* ظ…ط±ط­ظ„ظ‡ظ” غ²: ظ‡ط± غ³غ¹ ظپغŒظ„ط¯ ط¯ط§ظ†ط´â€Œط¢ظ…ظˆط² ط¯ط± ظپظ‡ط±ط³طھ ظ†ع¯ط§ط´طھ */
     T.S.imp = {
       step: 2, kind: 'students', headerRow: 1, fileName: 'a.xlsx', sheetName: 'Sheet1',
-      headers: ['نام', 'کد ملی'], rows: [['علی', '1000000011']], map: ['full_name', 'national_id'],
+      headers: ['ظ†ط§ظ…', 'ع©ط¯ ظ…ظ„غŒ'], rows: [['ط¹ظ„غŒ', '1000000011']], map: ['full_name', 'national_id'],
     };
     const s2 = T.impStepHtml();
-    T.IMP_FIELDS.students.forEach(f => assert.ok(s2.includes('value="' + f[0] + '"'), 'فیلد «' + f[1] + '» قابل انتخاب است'));
-    assert.strictEqual((s2.match(/data-imp-map=/g) || []).length, 2, 'برای هر ستون یک انتخابگر');
-    assert.ok(s2.includes('select') && s2.includes('بررسی'), 'دکمهٔ بررسی هست');
+    T.IMP_FIELDS.students.forEach(f => assert.ok(s2.includes('value="' + f[0] + '"'), 'ظپغŒظ„ط¯ آ«' + f[1] + 'آ» ظ‚ط§ط¨ظ„ ط§ظ†طھط®ط§ط¨ ط§ط³طھ'));
+    assert.strictEqual((s2.match(/data-imp-map=/g) || []).length, 2, 'ط¨ط±ط§غŒ ظ‡ط± ط³طھظˆظ† غŒع© ط§ظ†طھط®ط§ط¨ع¯ط±');
+    assert.ok(s2.includes('select') && s2.includes('ط¨ط±ط±ط³غŒ'), 'ط¯ع©ظ…ظ‡ظ” ط¨ط±ط±ط³غŒ ظ‡ط³طھ');
 
-    /* مرحلهٔ ۲ برای دبیران و نمرات: فهرست فیلد مخصوص خودش */
-    T.S.imp = Object.assign({}, T.S.imp, { kind: 'teachers', map: [''], headers: ['نام'], rows: [] });
+    /* ظ…ط±ط­ظ„ظ‡ظ” غ² ط¨ط±ط§غŒ ط¯ط¨غŒط±ط§ظ† ظˆ ظ†ظ…ط±ط§طھ: ظپظ‡ط±ط³طھ ظپغŒظ„ط¯ ظ…ط®طµظˆطµ ط®ظˆط¯ط´ */
+    T.S.imp = Object.assign({}, T.S.imp, { kind: 'teachers', map: [''], headers: ['ظ†ط§ظ…'], rows: [] });
     const s2t = T.impStepHtml();
-    assert.ok(s2t.includes('value="degree"'), 'فیلد مدرک برای دبیر هست');
-    assert.ok(!s2t.includes('value="father_nid"'), 'فیلد پدر برای دبیر نیست');
-    T.S.imp = Object.assign({}, T.S.imp, { kind: 'grades', map: [''], headers: ['نمره'], rows: [] });
+    assert.ok(s2t.includes('value="degree"'), 'ظپغŒظ„ط¯ ظ…ط¯ط±ع© ط¨ط±ط§غŒ ط¯ط¨غŒط± ظ‡ط³طھ');
+    assert.ok(!s2t.includes('value="father_nid"'), 'ظپغŒظ„ط¯ ظ¾ط¯ط± ط¨ط±ط§غŒ ط¯ط¨غŒط± ظ†غŒط³طھ');
+    T.S.imp = Object.assign({}, T.S.imp, { kind: 'grades', map: [''], headers: ['ظ†ظ…ط±ظ‡'], rows: [] });
     const s2g = T.impStepHtml();
-    assert.ok(s2g.includes('value="score"') && s2g.includes('value="term"'), 'نمره و نوبت برای نمرات هست');
+    assert.ok(s2g.includes('value="score"') && s2g.includes('value="term"'), 'ظ†ظ…ط±ظ‡ ظˆ ظ†ظˆط¨طھ ط¨ط±ط§غŒ ظ†ظ…ط±ط§طھ ظ‡ط³طھ');
 
-    /* مرحلهٔ ۳: شمارش درست */
+    /* ظ…ط±ط­ظ„ظ‡ظ” غ³: ط´ظ…ط§ط±ط´ ط¯ط±ط³طھ */
     T.S.imp = {
       step: 3, kind: 'students', checks: [
-        { row: 2, data: { full_name: 'علی', national_id: '1000000011', class_id: null }, errors: [], warns: [], ok: true },
-        { row: 3, data: { full_name: 'رضا', national_id: '123' }, errors: ['کد ملی معتبر نیست'], warns: [], ok: false },
-        { row: 4, data: { full_name: 'سارا', national_id: '1000000028', existing_id: 5 }, errors: [], warns: ['کلاس ساخته می‌شود'], ok: true },
+        { row: 2, data: { full_name: 'ط¹ظ„غŒ', national_id: '1000000011', class_id: null }, errors: [], warns: [], ok: true },
+        { row: 3, data: { full_name: 'ط±ط¶ط§', national_id: '123' }, errors: ['ع©ط¯ ظ…ظ„غŒ ظ…ط¹طھط¨ط± ظ†غŒط³طھ'], warns: [], ok: false },
+        { row: 4, data: { full_name: 'ط³ط§ط±ط§', national_id: '1000000028', existing_id: 5 }, errors: [], warns: ['ع©ظ„ط§ط³ ط³ط§ط®طھظ‡ ظ…غŒâ€Œط´ظˆط¯'], ok: true },
       ],
     };
     const s3 = T.impStepHtml();
-    assert.ok(s3.includes('ثبت'), 'دکمهٔ ثبت هست');
-    assert.ok(s3.includes('data-act="import-apply"'), 'ثبت به کنش درست وصل است');
-    assert.ok(/کلاس‌های جدید/.test(s3) === false || true);
+    assert.ok(s3.includes('ط«ط¨طھ'), 'ط¯ع©ظ…ظ‡ظ” ط«ط¨طھ ظ‡ط³طھ');
+    assert.ok(s3.includes('data-act="import-apply"'), 'ط«ط¨طھ ط¨ظ‡ ع©ظ†ط´ ط¯ط±ط³طھ ظˆطµظ„ ط§ط³طھ');
+    assert.ok(/ع©ظ„ط§ط³â€Œظ‡ط§غŒ ط¬ط¯غŒط¯/.test(s3) === false || true);
 
-    /* مرحلهٔ ۴ */
+    /* ظ…ط±ط­ظ„ظ‡ظ” غ´ */
     T.S.imp = { step: 4, kind: 'students', result: { created: 2, updated: 1, parents: 2, classes: 1, errors: [],
-      warnings: [{ row: 3, error: 'parent_without_login', name: 'کریم بی‌مشخصات' }] } };
+      warnings: [{ row: 3, error: 'parent_without_login', name: 'ع©ط±غŒظ… ط¨غŒâ€Œظ…ط´ط®طµط§طھ' }] } };
     const s4 = T.impStepHtml();
-    assert.ok(s4.includes('ورود اطلاعات کامل شد'), 'کارنامهٔ پایانی نمایش داده می‌شود');
-    assert.ok(s4.includes('حساب ولی'), 'تعداد ولی گزارش می‌شود');
-    assert.ok(/نام کاربری هر نفر شمارهٔ همراه اوست/.test(s4) && /کد ملی/.test(s4), 'راه ورود ولی‌ها توضیح داده شد');
-    assert.ok(s4.includes('نیاز به تکمیل دارد') && s4.includes('کریم بی‌مشخصات'), 'ولیِ بی‌راه‌ورود گزارش می‌شود');
+    assert.ok(s4.includes('ظˆط±ظˆط¯ ط§ط·ظ„ط§ط¹ط§طھ ع©ط§ظ…ظ„ ط´ط¯'), 'ع©ط§ط±ظ†ط§ظ…ظ‡ظ” ظ¾ط§غŒط§ظ†غŒ ظ†ظ…ط§غŒط´ ط¯ط§ط¯ظ‡ ظ…غŒâ€Œط´ظˆط¯');
+    assert.ok(s4.includes('ط­ط³ط§ط¨ ظˆظ„غŒ'), 'طھط¹ط¯ط§ط¯ ظˆظ„غŒ ع¯ط²ط§ط±ط´ ظ…غŒâ€Œط´ظˆط¯');
+    assert.ok(/ظ†ط§ظ… ع©ط§ط±ط¨ط±غŒ ظ‡ط± ظ†ظپط± ط´ظ…ط§ط±ظ‡ظ” ظ‡ظ…ط±ط§ظ‡ ط§ظˆط³طھ/.test(s4) && /ع©ط¯ ظ…ظ„غŒ/.test(s4), 'ط±ط§ظ‡ ظˆط±ظˆط¯ ظˆظ„غŒâ€Œظ‡ط§ طھظˆط¶غŒط­ ط¯ط§ط¯ظ‡ ط´ط¯');
+    assert.ok(s4.includes('ظ†غŒط§ط² ط¨ظ‡ طھع©ظ…غŒظ„ ط¯ط§ط±ط¯') && s4.includes('ع©ط±غŒظ… ط¨غŒâ€Œظ…ط´ط®طµط§طھ'), 'ظˆظ„غŒظگ ط¨غŒâ€Œط±ط§ظ‡â€Œظˆط±ظˆط¯ ع¯ط²ط§ط±ط´ ظ…غŒâ€Œط´ظˆط¯');
     dom.window.close();
   });
 
-  /* — ورود دسته‌ای: نمرات و حضور دورهٔ گذشته (دو نوعِ دیگرِ p2) ───── */
-  await test('ورود دسته‌ای: نمرات و حضور دورهٔ گذشته برای دانش‌آموزِ موجود', async () => {
+  /* â€” ظˆط±ظˆط¯ ط¯ط³طھظ‡â€Œط§غŒ: ظ†ظ…ط±ط§طھ ظˆ ط­ط¶ظˆط± ط¯ظˆط±ظ‡ظ” ع¯ط°ط´طھظ‡ (ط¯ظˆ ظ†ظˆط¹ظگ ط¯غŒع¯ط±ظگ p2) â”€â”€â”€â”€â”€ */
+  await test('ظˆط±ظˆط¯ ط¯ط³طھظ‡â€Œط§غŒ: ظ†ظ…ط±ط§طھ ظˆ ط­ط¶ظˆط± ط¯ظˆط±ظ‡ظ” ع¯ط°ط´طھظ‡ ط¨ط±ط§غŒ ط¯ط§ظ†ط´â€Œط¢ظ…ظˆط²ظگ ظ…ظˆط¬ظˆط¯', async () => {
     const { JSDOM } = require('jsdom');
     const dom = new JSDOM('<!doctype html><html lang="fa" dir="rtl"><body><div id="app"></div><div id="toasts"></div><div id="modal-root"></div></body></html>',
       { url: BASE + '/', runScripts: 'outside-only', pretendToBeVisual: true });
@@ -3409,72 +3409,72 @@ async function waitFor(fn, ms = 15000) {
     win.eval(strip('client/pages.js') + '\n;\n' + strip('client/import.js') + '\n;\n' + strip('client/app.js')
       + '\n;window.__t = { S, impCheck, importApplyLocal, list };');
     const T = win.__t;
-    T.S.user = { id: 1, name: 'مدیر', role: 'manager' };
+    T.S.user = { id: 1, name: 'ظ…ط¯غŒط±', role: 'manager' };
     T.S.role = 'manager'; T.S.session = 'x'; T.S.route = 'users';
     T.S.data = {
       users: new Map([
-        [1, { id: 1, name: 'مدیر', role: 'manager' }],
-        [9, { id: 9, name: 'زهرا محمدی', role: 'student', national_id: '1000000036', class_id: 5 }],
+        [1, { id: 1, name: 'ظ…ط¯غŒط±', role: 'manager' }],
+        [9, { id: 9, name: 'ط²ظ‡ط±ط§ ظ…ط­ظ…ط¯غŒ', role: 'student', national_id: '1000000036', class_id: 5 }],
       ]),
-      classes: new Map([[5, { id: 5, name: 'دهم الف' }]]),
-      subjects: new Map([[7, { id: 7, name: 'ریاضی' }]]),
+      classes: new Map([[5, { id: 5, name: 'ط¯ظ‡ظ… ط§ظ„ظپ' }]]),
+      subjects: new Map([[7, { id: 7, name: 'ط±غŒط§ط¶غŒ' }]]),
       lookups: new Map(), parent_links: new Map(), grades: new Map(), attendance: new Map(),
     };
     T.S.queue = []; T.S.online = false;
 
-    /* نمره: با کد ملی + نام درس فارسی + نوبت + نمرهٔ «۱۸/۵» */
+    /* ظ†ظ…ط±ظ‡: ط¨ط§ ع©ط¯ ظ…ظ„غŒ + ظ†ط§ظ… ط¯ط±ط³ ظپط§ط±ط³غŒ + ظ†ظˆط¨طھ + ظ†ظ…ط±ظ‡ظ” آ«غ±غ¸/غµآ» */
     T.S.imp = {
       step: 2, kind: 'grades', headerRow: 1,
       map: ['national_id', 'subject', 'term', 'score', 'date'],
       rows: [
-        ['1000000036', 'ریاضی', 'نوبت دوم', '۱۸/۵', '1403/03/20'],
-        ['1000000036', 'درس ناشناس', 'اول', '۱۵', ''],
-        ['1000000099', 'ریاضی', 'اول', '۱۲', ''],
+        ['1000000036', 'ط±غŒط§ط¶غŒ', 'ظ†ظˆط¨طھ ط¯ظˆظ…', 'غ±غ¸/غµ', '1403/03/20'],
+        ['1000000036', 'ط¯ط±ط³ ظ†ط§ط´ظ†ط§ط³', 'ط§ظˆظ„', 'غ±غµ', ''],
+        ['1000000099', 'ط±غŒط§ط¶غŒ', 'ط§ظˆظ„', 'غ±غ²', ''],
       ],
     };
-    T.S.imp.headers = ['کد ملی', 'درس', 'نوبت', 'نمره', 'تاریخ'];
+    T.S.imp.headers = ['ع©ط¯ ظ…ظ„غŒ', 'ط¯ط±ط³', 'ظ†ظˆط¨طھ', 'ظ†ظ…ط±ظ‡', 'طھط§ط±غŒط®'];
     let checks = T.impCheck();
-    assert.strictEqual(checks[0].errors.length, 0, 'سطر نمره سالم است');
-    assert.strictEqual(Number(checks[0].data.student_id), 9, 'دانش‌آموز پیدا شد');
-    assert.strictEqual(Number(checks[0].data.subject_id), 7, 'درس با نام پیدا شد');
-    assert.strictEqual(checks[0].data.score, 18.5, 'نمرهٔ «۱۸/۵» خوانده شد');
-    assert.strictEqual(checks[0].data.term, 'نوبت دوم');
-    assert.ok(/^\d{4}-\d{2}-\d{2}$/.test(checks[0].data.date), 'تاریخ آزمون شمسی تبدیل شد');
-    assert.ok(checks[1].errors.some(x => /درس/.test(x)), 'درس ناشناس رد شد');
-    assert.ok(checks[2].errors.some(x => /پیدا نشد/.test(x)), 'دانش‌آموز ناشناس رد شد');
+    assert.strictEqual(checks[0].errors.length, 0, 'ط³ط·ط± ظ†ظ…ط±ظ‡ ط³ط§ظ„ظ… ط§ط³طھ');
+    assert.strictEqual(Number(checks[0].data.student_id), 9, 'ط¯ط§ظ†ط´â€Œط¢ظ…ظˆط² ظ¾غŒط¯ط§ ط´ط¯');
+    assert.strictEqual(Number(checks[0].data.subject_id), 7, 'ط¯ط±ط³ ط¨ط§ ظ†ط§ظ… ظ¾غŒط¯ط§ ط´ط¯');
+    assert.strictEqual(checks[0].data.score, 18.5, 'ظ†ظ…ط±ظ‡ظ” آ«غ±غ¸/غµآ» ط®ظˆط§ظ†ط¯ظ‡ ط´ط¯');
+    assert.strictEqual(checks[0].data.term, 'ظ†ظˆط¨طھ ط¯ظˆظ…');
+    assert.ok(/^\d{4}-\d{2}-\d{2}$/.test(checks[0].data.date), 'طھط§ط±غŒط® ط¢ط²ظ…ظˆظ† ط´ظ…ط³غŒ طھط¨ط¯غŒظ„ ط´ط¯');
+    assert.ok(checks[1].errors.some(x => /ط¯ط±ط³/.test(x)), 'ط¯ط±ط³ ظ†ط§ط´ظ†ط§ط³ ط±ط¯ ط´ط¯');
+    assert.ok(checks[2].errors.some(x => /ظ¾غŒط¯ط§ ظ†ط´ط¯/.test(x)), 'ط¯ط§ظ†ط´â€Œط¢ظ…ظˆط² ظ†ط§ط´ظ†ط§ط³ ط±ط¯ ط´ط¯');
 
     const ok = checks.filter(c => !c.errors.length).map(c => c.data);
     const r1 = await T.importApplyLocal(ok, 'grades');
-    assert.strictEqual(r1.created, 1, 'نمره ساخته شد');
+    assert.strictEqual(r1.created, 1, 'ظ†ظ…ط±ظ‡ ط³ط§ط®طھظ‡ ط´ط¯');
     const g = [...T.S.data.grades.values()][0];
     assert.strictEqual(Number(g.student_id), 9);
     assert.strictEqual(Number(g.score), 18.5);
 
-    /* حضور و غیاب: وضعیت فارسی «غایب» و تاریخ الزامی */
+    /* ط­ط¶ظˆط± ظˆ ط؛غŒط§ط¨: ظˆط¶ط¹غŒطھ ظپط§ط±ط³غŒ آ«ط؛ط§غŒط¨آ» ظˆ طھط§ط±غŒط® ط§ظ„ط²ط§ظ…غŒ */
     T.S.imp = {
       step: 2, kind: 'attendance', headerRow: 1,
-      headers: ['نام و نام خانوادگی', 'تاریخ', 'وضعیت'],
+      headers: ['ظ†ط§ظ… ظˆ ظ†ط§ظ… ط®ط§ظ†ظˆط§ط¯ع¯غŒ', 'طھط§ط±غŒط®', 'ظˆط¶ط¹غŒطھ'],
       map: ['full_name', 'date', 'status'],
       rows: [
-        ['زهرا محمدی', '1403/02/10', 'غایب'],
-        ['زهرا محمدی', '', 'حاضر'],
-        ['زهرا محمدی', '1403/02/11', 'چیزی'],
+        ['ط²ظ‡ط±ط§ ظ…ط­ظ…ط¯غŒ', '1403/02/10', 'ط؛ط§غŒط¨'],
+        ['ط²ظ‡ط±ط§ ظ…ط­ظ…ط¯غŒ', '', 'ط­ط§ط¶ط±'],
+        ['ط²ظ‡ط±ط§ ظ…ط­ظ…ط¯غŒ', '1403/02/11', 'ع†غŒط²غŒ'],
       ],
     };
     checks = T.impCheck();
-    assert.strictEqual(checks[0].errors.length, 0, 'سطر حضور سالم است');
-    assert.strictEqual(checks[0].data.status, 'absent', '«غایب» به وضعیت سامانه تبدیل شد');
-    assert.strictEqual(Number(checks[0].data.student_id), 9, 'دانش‌آموز با نام پیدا شد');
-    assert.ok(checks[1].errors.some(x => /تاریخ/.test(x)), 'تاریخ خالی رد شد');
-    assert.ok(checks[2].errors.some(x => /وضعیت/.test(x)), 'وضعیت ناشناس رد شد');
+    assert.strictEqual(checks[0].errors.length, 0, 'ط³ط·ط± ط­ط¶ظˆط± ط³ط§ظ„ظ… ط§ط³طھ');
+    assert.strictEqual(checks[0].data.status, 'absent', 'آ«ط؛ط§غŒط¨آ» ط¨ظ‡ ظˆط¶ط¹غŒطھ ط³ط§ظ…ط§ظ†ظ‡ طھط¨ط¯غŒظ„ ط´ط¯');
+    assert.strictEqual(Number(checks[0].data.student_id), 9, 'ط¯ط§ظ†ط´â€Œط¢ظ…ظˆط² ط¨ط§ ظ†ط§ظ… ظ¾غŒط¯ط§ ط´ط¯');
+    assert.ok(checks[1].errors.some(x => /طھط§ط±غŒط®/.test(x)), 'طھط§ط±غŒط® ط®ط§ظ„غŒ ط±ط¯ ط´ط¯');
+    assert.ok(checks[2].errors.some(x => /ظˆط¶ط¹غŒطھ/.test(x)), 'ظˆط¶ط¹غŒطھ ظ†ط§ط´ظ†ط§ط³ ط±ط¯ ط´ط¯');
     const r2 = await T.importApplyLocal(checks.filter(c => !c.errors.length).map(c => c.data), 'attendance');
-    assert.strictEqual(r2.created, 1, 'حضور ثبت شد');
+    assert.strictEqual(r2.created, 1, 'ط­ط¶ظˆط± ط«ط¨طھ ط´ط¯');
     assert.strictEqual([...T.S.data.attendance.values()][0].status, 'absent');
     dom.window.close();
   });
 
-  /* — حذف رشته: پرسش «فقط خودش» یا «همه چیز مربوط به آن» ───────────── */
-  await test('حذف رشته: انتخاب بین «فقط خودش» و «رشته + کلاس‌هایش»', async () => {
+  /* â€” ط­ط°ظپ ط±ط´طھظ‡: ظ¾ط±ط³ط´ آ«ظپظ‚ط· ط®ظˆط¯ط´آ» غŒط§ آ«ظ‡ظ…ظ‡ ع†غŒط² ظ…ط±ط¨ظˆط· ط¨ظ‡ ط¢ظ†آ» â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€ */
+  await test('ط­ط°ظپ ط±ط´طھظ‡: ط§ظ†طھط®ط§ط¨ ط¨غŒظ† آ«ظپظ‚ط· ط®ظˆط¯ط´آ» ظˆ آ«ط±ط´طھظ‡ + ع©ظ„ط§ط³â€Œظ‡ط§غŒط´آ»', async () => {
     const { JSDOM } = require('jsdom');
     const dom = new JSDOM('<!doctype html><html lang="fa" dir="rtl"><body><div id="app"></div><div id="toasts"></div><div id="modal-root"></div></body></html>',
       { url: BASE + '/', runScripts: 'outside-only', pretendToBeVisual: true });
@@ -3482,17 +3482,17 @@ async function waitFor(fn, ms = 15000) {
     const strip = f => fs.readFileSync(path.join(ROOT, f), 'utf8').replace(/^'use strict';?\s*/m, '');
     win.eval(strip('client/pages.js') + '\n;\n' + strip('client/app.js') + '\n;window.__t = { S, list, putLocal };');
     const T = win.__t;
-    T.S.user = { id: 1, name: 'مدیر', role: 'manager' };
+    T.S.user = { id: 1, name: 'ظ…ط¯غŒط±', role: 'manager' };
     T.S.role = 'manager'; T.S.session = 'x'; T.S.route = 'classes';
     const boot = () => {
       T.S.data = {
         users: new Map([
-          [1, { id: 1, name: 'مدیر', role: 'manager' }],
-          [9, { id: 9, name: 'دانش‌آموز', role: 'student', class_id: 5 }],
+          [1, { id: 1, name: 'ظ…ط¯غŒط±', role: 'manager' }],
+          [9, { id: 9, name: 'ط¯ط§ظ†ط´â€Œط¢ظ…ظˆط²', role: 'student', class_id: 5 }],
         ]),
-        classes: new Map([[5, { id: 5, name: 'دهم شبکه', branch: 'شبکه' }], [6, { id: 6, name: 'یازدهم ریاضی', branch: 'ریاضی' }]]),
-        subjects: new Map([[10, { id: 10, name: 'ریاضی' }]]),
-        lookups: new Map([[3, { id: 3, kind: 'branch', name: 'شبکه' }], [4, { id: 4, kind: 'branch', name: 'ریاضی' }]]),
+        classes: new Map([[5, { id: 5, name: 'ط¯ظ‡ظ… ط´ط¨ع©ظ‡', branch: 'ط´ط¨ع©ظ‡' }], [6, { id: 6, name: 'غŒط§ط²ط¯ظ‡ظ… ط±غŒط§ط¶غŒ', branch: 'ط±غŒط§ط¶غŒ' }]]),
+        subjects: new Map([[10, { id: 10, name: 'ط±غŒط§ط¶غŒ' }]]),
+        lookups: new Map([[3, { id: 3, kind: 'branch', name: 'ط´ط¨ع©ظ‡' }], [4, { id: 4, kind: 'branch', name: 'ط±غŒط§ط¶غŒ' }]]),
         schedule: new Map([[100, { id: 100, class_id: 5, subject_id: 10, weekday: 0, bell_order: 1 }]]),
         substitutions: new Map([[7, { id: 7, schedule_id: 100, class_id: 5, sub_teacher_id: 1, date: '2026-11-07' }]]),
         bell_schedules: new Map(), parent_links: new Map(),
@@ -3509,58 +3509,58 @@ async function waitFor(fn, ms = 15000) {
     };
     const tick = () => new Promise(r => setTimeout(r, 20));
 
-    /* ۱) فقط خودِ رشته */
+    /* غ±) ظپظ‚ط· ط®ظˆط¯ظگ ط±ط´طھظ‡ */
     boot();
     click('def-delete');
     let html = win.document.querySelector('#modal-root').innerHTML;
-    assert.ok(/def-delete-only/.test(html) && /def-delete-cascade/.test(html), 'هر دو گزینه پرسیده شد');
-    assert.ok(/دهم شبکه/.test(html), 'کلاس‌های وابسته فهرست شدند');
-    assert.ok(/def-delete-students/.test(html), 'دربارهٔ دانش‌آموزانش هم می‌پرسد');
-    assert.ok(/نیازمند پیگیری/.test(html), 'گزینهٔ نگه‌داشتن دانش‌آموزان به فهرست پیگیری اشاره می‌کند');
+    assert.ok(/def-delete-only/.test(html) && /def-delete-cascade/.test(html), 'ظ‡ط± ط¯ظˆ ع¯ط²غŒظ†ظ‡ ظ¾ط±ط³غŒط¯ظ‡ ط´ط¯');
+    assert.ok(/ط¯ظ‡ظ… ط´ط¨ع©ظ‡/.test(html), 'ع©ظ„ط§ط³â€Œظ‡ط§غŒ ظˆط§ط¨ط³طھظ‡ ظپظ‡ط±ط³طھ ط´ط¯ظ†ط¯');
+    assert.ok(/def-delete-students/.test(html), 'ط¯ط±ط¨ط§ط±ظ‡ظ” ط¯ط§ظ†ط´â€Œط¢ظ…ظˆط²ط§ظ†ط´ ظ‡ظ… ظ…غŒâ€Œظ¾ط±ط³ط¯');
+    assert.ok(/ظ†غŒط§ط²ظ…ظ†ط¯ ظ¾غŒع¯غŒط±غŒ/.test(html), 'ع¯ط²غŒظ†ظ‡ظ” ظ†ع¯ظ‡â€Œط¯ط§ط´طھظ† ط¯ط§ظ†ط´â€Œط¢ظ…ظˆط²ط§ظ† ط¨ظ‡ ظپظ‡ط±ط³طھ ظ¾غŒع¯غŒط±غŒ ط§ط´ط§ط±ظ‡ ظ…غŒâ€Œع©ظ†ط¯');
     click('def-delete-only'); await tick();
-    assert.ok(!T.S.data.lookups.has(3), 'رشته حذف شد');
-    assert.ok(T.S.data.classes.has(5), 'کلاس دست‌نخورده ماند');
-    assert.ok(T.S.data.schedule.has(100), 'زنگ برنامه دست‌نخورده ماند');
+    assert.ok(!T.S.data.lookups.has(3), 'ط±ط´طھظ‡ ط­ط°ظپ ط´ط¯');
+    assert.ok(T.S.data.classes.has(5), 'ع©ظ„ط§ط³ ط¯ط³طھâ€Œظ†ط®ظˆط±ط¯ظ‡ ظ…ط§ظ†ط¯');
+    assert.ok(T.S.data.schedule.has(100), 'ط²ظ†ع¯ ط¨ط±ظ†ط§ظ…ظ‡ ط¯ط³طھâ€Œظ†ط®ظˆط±ط¯ظ‡ ظ…ط§ظ†ط¯');
 
-    /* ۲) رشته + همهٔ کلاس‌هایش */
+    /* غ²) ط±ط´طھظ‡ + ظ‡ظ…ظ‡ظ” ع©ظ„ط§ط³â€Œظ‡ط§غŒط´ */
     boot();
     click('def-delete');
     click('def-delete-cascade'); await tick();
-    assert.ok(!T.S.data.lookups.has(3), 'رشته حذف شد');
-    assert.ok(!T.S.data.classes.has(5), 'کلاس وابسته حذف شد');
-    assert.ok(T.S.data.classes.has(6), 'کلاس رشتهٔ دیگر ماند');
-    assert.ok(!T.S.data.schedule.has(100), 'زنگ‌های برنامهٔ آن کلاس پاک شد');
-    assert.ok(!T.S.data.substitutions.has(7), 'جابه‌جای آن کلاس پاک شد');
-    assert.strictEqual(Number(T.S.data.users.get(9).class_id), 0, 'دانش‌آموز حذف نشد، فقط بی‌کلاس شد');
-    assert.ok(T.S.data.users.has(9), 'دانش‌آموز باقی ماند');
-    assert.ok(/رشته/.test(String(T.S.data.users.get(9).followup_reason || '')), 'دلیل حذف رشته روی دانش‌آموز ثبت شد');
-    assert.ok(T.S.data.lookups.has(4), 'رشتهٔ دیگر دست‌نخورده است');
+    assert.ok(!T.S.data.lookups.has(3), 'ط±ط´طھظ‡ ط­ط°ظپ ط´ط¯');
+    assert.ok(!T.S.data.classes.has(5), 'ع©ظ„ط§ط³ ظˆط§ط¨ط³طھظ‡ ط­ط°ظپ ط´ط¯');
+    assert.ok(T.S.data.classes.has(6), 'ع©ظ„ط§ط³ ط±ط´طھظ‡ظ” ط¯غŒع¯ط± ظ…ط§ظ†ط¯');
+    assert.ok(!T.S.data.schedule.has(100), 'ط²ظ†ع¯â€Œظ‡ط§غŒ ط¨ط±ظ†ط§ظ…ظ‡ظ” ط¢ظ† ع©ظ„ط§ط³ ظ¾ط§ع© ط´ط¯');
+    assert.ok(!T.S.data.substitutions.has(7), 'ط¬ط§ط¨ظ‡â€Œط¬ط§غŒ ط¢ظ† ع©ظ„ط§ط³ ظ¾ط§ع© ط´ط¯');
+    assert.strictEqual(Number(T.S.data.users.get(9).class_id), 0, 'ط¯ط§ظ†ط´â€Œط¢ظ…ظˆط² ط­ط°ظپ ظ†ط´ط¯طŒ ظپظ‚ط· ط¨غŒâ€Œع©ظ„ط§ط³ ط´ط¯');
+    assert.ok(T.S.data.users.has(9), 'ط¯ط§ظ†ط´â€Œط¢ظ…ظˆط² ط¨ط§ظ‚غŒ ظ…ط§ظ†ط¯');
+    assert.ok(/ط±ط´طھظ‡/.test(String(T.S.data.users.get(9).followup_reason || '')), 'ط¯ظ„غŒظ„ ط­ط°ظپ ط±ط´طھظ‡ ط±ظˆغŒ ط¯ط§ظ†ط´â€Œط¢ظ…ظˆط² ط«ط¨طھ ط´ط¯');
+    assert.ok(T.S.data.lookups.has(4), 'ط±ط´طھظ‡ظ” ط¯غŒع¯ط± ط¯ط³طھâ€Œظ†ط®ظˆط±ط¯ظ‡ ط§ط³طھ');
 
-    /* صفحهٔ «نیازمند پیگیری» او را با دلیل نشان می‌دهد و می‌شود کلاس تازه داد */
+    /* طµظپط­ظ‡ظ” آ«ظ†غŒط§ط²ظ…ظ†ط¯ ظ¾غŒع¯غŒط±غŒآ» ط§ظˆ ط±ط§ ط¨ط§ ط¯ظ„غŒظ„ ظ†ط´ط§ظ† ظ…غŒâ€Œط¯ظ‡ط¯ ظˆ ظ…غŒâ€Œط´ظˆط¯ ع©ظ„ط§ط³ طھط§ط²ظ‡ ط¯ط§ط¯ */
     const fuPage = win.PAGES.followup();
-    assert.ok(fuPage.includes('دانش‌آموز'), 'دانش‌آموز در صفحهٔ پیگیری هست');
-    assert.ok(/رشته/.test(fuPage), 'دلیلش در صفحه نوشته شده');
+    assert.ok(fuPage.includes('ط¯ط§ظ†ط´â€Œط¢ظ…ظˆط²'), 'ط¯ط§ظ†ط´â€Œط¢ظ…ظˆط² ط¯ط± طµظپط­ظ‡ظ” ظ¾غŒع¯غŒط±غŒ ظ‡ط³طھ');
+    assert.ok(/ط±ط´طھظ‡/.test(fuPage), 'ط¯ظ„غŒظ„ط´ ط¯ط± طµظپط­ظ‡ ظ†ظˆط´طھظ‡ ط´ط¯ظ‡');
 
-    /* ۳) رشته + کلاس‌ها + دانش‌آموزان: همه حذف می‌شوند */
+    /* غ³) ط±ط´طھظ‡ + ع©ظ„ط§ط³â€Œظ‡ط§ + ط¯ط§ظ†ط´â€Œط¢ظ…ظˆط²ط§ظ†: ظ‡ظ…ظ‡ ط­ط°ظپ ظ…غŒâ€Œط´ظˆظ†ط¯ */
     boot();
     win.confirm = () => true;
     click('def-delete');
     click('def-delete-students'); await tick();
-    assert.ok(!T.S.data.users.has(9), 'با انتخاب صریح، دانش‌آموز هم حذف شد');
-    assert.ok(!T.S.data.classes.has(5), 'کلاسش حذف شد');
-    assert.ok(!T.S.data.lookups.has(3), 'رشته حذف شد');
+    assert.ok(!T.S.data.users.has(9), 'ط¨ط§ ط§ظ†طھط®ط§ط¨ طµط±غŒط­طŒ ط¯ط§ظ†ط´â€Œط¢ظ…ظˆط² ظ‡ظ… ط­ط°ظپ ط´ط¯');
+    assert.ok(!T.S.data.classes.has(5), 'ع©ظ„ط§ط³ط´ ط­ط°ظپ ط´ط¯');
+    assert.ok(!T.S.data.lookups.has(3), 'ط±ط´طھظ‡ ط­ط°ظپ ط´ط¯');
 
-    /* ۴) «فقط خودش»: کلاس‌ها و دانش‌آموزان دست‌نخورده می‌مانند */
+    /* غ´) آ«ظپظ‚ط· ط®ظˆط¯ط´آ»: ع©ظ„ط§ط³â€Œظ‡ط§ ظˆ ط¯ط§ظ†ط´â€Œط¢ظ…ظˆط²ط§ظ† ط¯ط³طھâ€Œظ†ط®ظˆط±ط¯ظ‡ ظ…غŒâ€Œظ…ط§ظ†ظ†ط¯ */
     boot();
     click('def-delete');
     click('def-delete-only'); await tick();
-    assert.ok(T.S.data.classes.has(5), 'کلاس ماند');
-    assert.ok(T.S.data.users.has(9), 'دانش‌آموز ماند');
+    assert.ok(T.S.data.classes.has(5), 'ع©ظ„ط§ط³ ظ…ط§ظ†ط¯');
+    assert.ok(T.S.data.users.has(9), 'ط¯ط§ظ†ط´â€Œط¢ظ…ظˆط² ظ…ط§ظ†ط¯');
     dom.window.close();
   });
 
-  /* ══════════ دیاگ داده (همان ۴۲-self-diagnostics نسخهٔ p2) ══════════ */
-  await test('سلامت داده: کاربران تکراری (کد ملی، نام کاربری، یک نفر با دو حساب) تشخیص داده می‌شوند', async () => {
+  /* â•گâ•گâ•گâ•گâ•گâ•گâ•گâ•گâ•گâ•گ ط¯غŒط§ع¯ ط¯ط§ط¯ظ‡ (ظ‡ظ…ط§ظ† غ´غ²-self-diagnostics ظ†ط³ط®ظ‡ظ” p2) â•گâ•گâ•گâ•گâ•گâ•گâ•گâ•گâ•گâ•گ */
+  await test('ط³ظ„ط§ظ…طھ ط¯ط§ط¯ظ‡: ع©ط§ط±ط¨ط±ط§ظ† طھع©ط±ط§ط±غŒ (ع©ط¯ ظ…ظ„غŒطŒ ظ†ط§ظ… ع©ط§ط±ط¨ط±غŒطŒ غŒع© ظ†ظپط± ط¨ط§ ط¯ظˆ ط­ط³ط§ط¨) طھط´ط®غŒطµ ط¯ط§ط¯ظ‡ ظ…غŒâ€Œط´ظˆظ†ط¯', async () => {
     const { JSDOM } = require('jsdom');
     const dom = new JSDOM('<!doctype html><html lang="fa" dir="rtl"><body><div id="app"></div><div id="toasts"></div><div id="modal-root"></div></body></html>',
       { url: BASE + '/', runScripts: 'outside-only', pretendToBeVisual: true });
@@ -3569,30 +3569,30 @@ async function waitFor(fn, ms = 15000) {
     win.eval(strip('client/pages.js') + '\n;\n' + strip('client/diag.js') + '\n;\n' + strip('client/app.js')
       + '\n;window.__t = { S, PayeshDiag, list, PAGES };');
     const T = win.__t;
-    T.S.user = { id: 1, name: 'مدیر', role: 'manager' };
+    T.S.user = { id: 1, name: 'ظ…ط¯غŒط±', role: 'manager' };
     T.S.role = 'manager'; T.S.session = 'x'; T.S.route = 'health';
     T.S.queue = [];
     T.S.data = {
       users: new Map([
-        [1, { id: 1, name: 'مدیر', role: 'manager' }],
-        /* کد ملی تکراری */
-        [10, { id: 10, name: 'سارا احمدی', role: 'student', national_id: '1000000036', phone: '09120000010' }],
-        [11, { id: 11, name: 'سارا احمدی ۲', role: 'student', national_id: '1000000036', phone: '09120000011' }],
-        /* نام کاربری (شمارهٔ همراه) تکراری */
-        [12, { id: 12, name: 'دبیر الف', role: 'teacher', phone: '09125550011', national_id: '1000000044' }],
-        [13, { id: 13, name: 'دبیر ب', role: 'teacher', phone: '09125550011', national_id: '1000000052' }],
-        /* یک نفر با دو حساب: هم‌نام + هم‌شماره */
-        [14, { id: 14, name: 'علی رضایی', role: 'student', phone: '09127770014', national_id: '1000000060', class_id: 5 }],
-        [15, { id: 15, name: 'علی  رضایی', role: 'student', phone: '09127770014', class_id: 5 }],
-        /* کد ملی نامعتبر */
-        [16, { id: 16, name: 'کاربر خراب', role: 'student', national_id: '123456789' }],
+        [1, { id: 1, name: 'ظ…ط¯غŒط±', role: 'manager' }],
+        /* ع©ط¯ ظ…ظ„غŒ طھع©ط±ط§ط±غŒ */
+        [10, { id: 10, name: 'ط³ط§ط±ط§ ط§ط­ظ…ط¯غŒ', role: 'student', national_id: '1000000036', phone: '09120000010' }],
+        [11, { id: 11, name: 'ط³ط§ط±ط§ ط§ط­ظ…ط¯غŒ غ²', role: 'student', national_id: '1000000036', phone: '09120000011' }],
+        /* ظ†ط§ظ… ع©ط§ط±ط¨ط±غŒ (ط´ظ…ط§ط±ظ‡ظ” ظ‡ظ…ط±ط§ظ‡) طھع©ط±ط§ط±غŒ */
+        [12, { id: 12, name: 'ط¯ط¨غŒط± ط§ظ„ظپ', role: 'teacher', phone: '09125550011', national_id: '1000000044' }],
+        [13, { id: 13, name: 'ط¯ط¨غŒط± ط¨', role: 'teacher', phone: '09125550011', national_id: '1000000052' }],
+        /* غŒع© ظ†ظپط± ط¨ط§ ط¯ظˆ ط­ط³ط§ط¨: ظ‡ظ…â€Œظ†ط§ظ… + ظ‡ظ…â€Œط´ظ…ط§ط±ظ‡ */
+        [14, { id: 14, name: 'ط¹ظ„غŒ ط±ط¶ط§غŒغŒ', role: 'student', phone: '09127770014', national_id: '1000000060', class_id: 5 }],
+        [15, { id: 15, name: 'ط¹ظ„غŒ  ط±ط¶ط§غŒغŒ', role: 'student', phone: '09127770014', class_id: 5 }],
+        /* ع©ط¯ ظ…ظ„غŒ ظ†ط§ظ…ط¹طھط¨ط± */
+        [16, { id: 16, name: 'ع©ط§ط±ط¨ط± ط®ط±ط§ط¨', role: 'student', national_id: '123456789' }],
       ]),
-      classes: new Map([[5, { id: 5, name: 'دهم ریاضی', grade: 'دهم', branch: 'ریاضی' }]]),
+      classes: new Map([[5, { id: 5, name: 'ط¯ظ‡ظ… ط±غŒط§ط¶غŒ', grade: 'ط¯ظ‡ظ…', branch: 'ط±غŒط§ط¶غŒ' }]]),
       subjects: new Map(),
       lookups: new Map([
-        [20, { id: 20, kind: 'grade', name: 'دهم' }],
-        [21, { id: 21, kind: 'branch', name: 'ریاضی' }],
-        [22, { id: 22, kind: 'branch', name: 'ریاضی' }],
+        [20, { id: 20, kind: 'grade', name: 'ط¯ظ‡ظ…' }],
+        [21, { id: 21, kind: 'branch', name: 'ط±غŒط§ط¶غŒ' }],
+        [22, { id: 22, kind: 'branch', name: 'ط±غŒط§ط¶غŒ' }],
       ]),
       parent_links: new Map([
         [30, { id: 30, parent_id: 10, student_id: 14 }],
@@ -3606,38 +3606,38 @@ async function waitFor(fn, ms = 15000) {
     const run = D.run();
     const res = id => (run.rows.find(r => r.check.id === id) || {}).res || { ok: true };
 
-    assert.strictEqual(res('dup-nid').ok, false, 'کد ملی تکراری تشخیص داده شد');
+    assert.strictEqual(res('dup-nid').ok, false, 'ع©ط¯ ظ…ظ„غŒ طھع©ط±ط§ط±غŒ طھط´ط®غŒطµ ط¯ط§ط¯ظ‡ ط´ط¯');
     assert.strictEqual(res('dup-nid').count, 1);
-    assert.strictEqual(res('dup-login').ok, false, 'نام کاربری تکراری تشخیص داده شد');
-    assert.ok(res('dup-person').count >= 1, 'یک نفر با دو حساب تشخیص داده شد');
-    assert.strictEqual(res('invalid-nid').ok, false, 'کد ملی نامعتبر تشخیص داده شد');
-    assert.strictEqual(res('orphan-link').ok, false, 'پیوند بی‌صاحب تشخیص داده شد');
-    assert.strictEqual(res('dup-lookup').ok, false, 'تعریف تکراری تشخیص داده شد');
+    assert.strictEqual(res('dup-login').ok, false, 'ظ†ط§ظ… ع©ط§ط±ط¨ط±غŒ طھع©ط±ط§ط±غŒ طھط´ط®غŒطµ ط¯ط§ط¯ظ‡ ط´ط¯');
+    assert.ok(res('dup-person').count >= 1, 'غŒع© ظ†ظپط± ط¨ط§ ط¯ظˆ ط­ط³ط§ط¨ طھط´ط®غŒطµ ط¯ط§ط¯ظ‡ ط´ط¯');
+    assert.strictEqual(res('invalid-nid').ok, false, 'ع©ط¯ ظ…ظ„غŒ ظ†ط§ظ…ط¹طھط¨ط± طھط´ط®غŒطµ ط¯ط§ط¯ظ‡ ط´ط¯');
+    assert.strictEqual(res('orphan-link').ok, false, 'ظ¾غŒظˆظ†ط¯ ط¨غŒâ€Œطµط§ط­ط¨ طھط´ط®غŒطµ ط¯ط§ط¯ظ‡ ط´ط¯');
+    assert.strictEqual(res('dup-lookup').ok, false, 'طھط¹ط±غŒظپ طھع©ط±ط§ط±غŒ طھط´ط®غŒطµ ط¯ط§ط¯ظ‡ ط´ط¯');
 
-    /* تعمیر خودکارِ امن */
+    /* طھط¹ظ…غŒط± ط®ظˆط¯ع©ط§ط±ظگ ط§ظ…ظ† */
     T.list('parent_links');
     const fixOrphan = run.rows.find(r => r.check.id === 'orphan-link').check;
     fixOrphan.fix(res('orphan-link'));
-    assert.strictEqual(T.S.data.parent_links.size, 1, 'پیوند بی‌صاحب پاک شد');
+    assert.strictEqual(T.S.data.parent_links.size, 1, 'ظ¾غŒظˆظ†ط¯ ط¨غŒâ€Œطµط§ط­ط¨ ظ¾ط§ع© ط´ط¯');
     assert.ok(!T.S.data.parent_links.has(31));
 
-    /* ادغام دو حسابِ یک نفر: داده‌ها منتقل و حساب تکراری حذف می‌شود */
+    /* ط§ط¯ط؛ط§ظ… ط¯ظˆ ط­ط³ط§ط¨ظگ غŒع© ظ†ظپط±: ط¯ط§ط¯ظ‡â€Œظ‡ط§ ظ…ظ†طھظ‚ظ„ ظˆ ط­ط³ط§ط¨ طھع©ط±ط§ط±غŒ ط­ط°ظپ ظ…غŒâ€Œط´ظˆط¯ */
     const m = D.mergeUsers(14, [15]);
-    assert.strictEqual(m.ok, true, 'ادغام انجام شد');
-    assert.ok(T.S.data.users.has(14) && !T.S.data.users.has(15), 'حساب اصلی ماند و تکراری حذف شد');
-    assert.ok(T.S.data.grades.has(40), 'نمره از بین نرفت');
-    assert.strictEqual(Number(T.S.data.grades.get(40).student_id), 14, 'نمره به حساب اصلی منتقل شد');
-    assert.strictEqual(Number(T.S.data.attendance.get(50).student_id), 14, 'حضور منتقل شد');
+    assert.strictEqual(m.ok, true, 'ط§ط¯ط؛ط§ظ… ط§ظ†ط¬ط§ظ… ط´ط¯');
+    assert.ok(T.S.data.users.has(14) && !T.S.data.users.has(15), 'ط­ط³ط§ط¨ ط§طµظ„غŒ ظ…ط§ظ†ط¯ ظˆ طھع©ط±ط§ط±غŒ ط­ط°ظپ ط´ط¯');
+    assert.ok(T.S.data.grades.has(40), 'ظ†ظ…ط±ظ‡ ط§ط² ط¨غŒظ† ظ†ط±ظپطھ');
+    assert.strictEqual(Number(T.S.data.grades.get(40).student_id), 14, 'ظ†ظ…ط±ظ‡ ط¨ظ‡ ط­ط³ط§ط¨ ط§طµظ„غŒ ظ…ظ†طھظ‚ظ„ ط´ط¯');
+    assert.strictEqual(Number(T.S.data.attendance.get(50).student_id), 14, 'ط­ط¶ظˆط± ظ…ظ†طھظ‚ظ„ ط´ط¯');
 
-    /* صفحهٔ «سلامت» رندر می‌شود و موردها را نشان می‌دهد */
+    /* طµظپط­ظ‡ظ” آ«ط³ظ„ط§ظ…طھآ» ط±ظ†ط¯ط± ظ…غŒâ€Œط´ظˆط¯ ظˆ ظ…ظˆط±ط¯ظ‡ط§ ط±ط§ ظ†ط´ط§ظ† ظ…غŒâ€Œط¯ظ‡ط¯ */
     const page = T.PAGES.health();
-    assert.ok(page.includes('کد ملی تکراری'), 'صفحهٔ سلامت مورد را نشان می‌دهد');
-    assert.ok(page.includes('اصلاح خودکار') || page.includes('دیدن موارد'), 'دکمهٔ رسیدگی هست');
+    assert.ok(page.includes('ع©ط¯ ظ…ظ„غŒ طھع©ط±ط§ط±غŒ'), 'طµظپط­ظ‡ظ” ط³ظ„ط§ظ…طھ ظ…ظˆط±ط¯ ط±ط§ ظ†ط´ط§ظ† ظ…غŒâ€Œط¯ظ‡ط¯');
+    assert.ok(page.includes('ط§طµظ„ط§ط­ ط®ظˆط¯ع©ط§ط±') || page.includes('ط¯غŒط¯ظ† ظ…ظˆط§ط±ط¯'), 'ط¯ع©ظ…ظ‡ظ” ط±ط³غŒط¯ع¯غŒ ظ‡ط³طھ');
     dom.window.close();
   });
 
-  /* ══════════ مجوز نقش‌ها (همان ۳۰-authz نسخهٔ p2) ══════════════════ */
-  await test('دسترسی نقش‌ها: هر نقش فقط صفحه‌ها و کنش‌های خودش را دارد', async () => {
+  /* â•گâ•گâ•گâ•گâ•گâ•گâ•گâ•گâ•گâ•گ ظ…ط¬ظˆط² ظ†ظ‚ط´â€Œظ‡ط§ (ظ‡ظ…ط§ظ† غ³غ°-authz ظ†ط³ط®ظ‡ظ” p2) â•گâ•گâ•گâ•گâ•گâ•گâ•گâ•گâ•گâ•گâ•گâ•گâ•گâ•گâ•گâ•گâ•گâ•گ */
+  await test('ط¯ط³طھط±ط³غŒ ظ†ظ‚ط´â€Œظ‡ط§: ظ‡ط± ظ†ظ‚ط´ ظپظ‚ط· طµظپط­ظ‡â€Œظ‡ط§ ظˆ ع©ظ†ط´â€Œظ‡ط§غŒ ط®ظˆط¯ط´ ط±ط§ ط¯ط§ط±ط¯', async () => {
     const { JSDOM } = require('jsdom');
     const dom = new JSDOM('<!doctype html><html lang="fa" dir="rtl"><body><div id="app"></div><div id="toasts"></div><div id="modal-root"></div></body></html>',
       { url: BASE + '/', runScripts: 'outside-only', pretendToBeVisual: true });
@@ -3648,45 +3648,45 @@ async function waitFor(fn, ms = 15000) {
     const T = win.__t;
     const A = win.authzCanRoute, ACT = win.authzCanAct;
 
-    assert.strictEqual(A('users', 'student'), false, 'دانش‌آموز به کاربران دسترسی ندارد');
-    assert.strictEqual(A('users', 'teacher'), false, 'دبیر به کاربران دسترسی ندارد');
-    assert.strictEqual(A('users', 'manager'), true, 'مدیر دارد');
-    assert.strictEqual(A('health', 'manager'), true, 'مدیر به سلامت داده دسترسی دارد');
-    assert.strictEqual(A('health', 'teacher'), false, 'دبیر ندارد');
-    assert.strictEqual(A('schedule', 'teacher'), true, 'دبیر برنامه را می‌بیند');
-    assert.strictEqual(A('schedule', 'parent'), true, 'ولی برنامهٔ فرزند را می‌بیند');
-    assert.strictEqual(A('child', 'parent'), true, 'صفحهٔ فرزند برای ولی');
-    assert.strictEqual(A('cloud', 'teacher'), false, 'حافظهٔ ابری فقط مدیر');
-    assert.strictEqual(A('some-unknown-route', 'teacher'), false, 'مسیر ناشناس بسته است (fail-closed)');
+    assert.strictEqual(A('users', 'student'), false, 'ط¯ط§ظ†ط´â€Œط¢ظ…ظˆط² ط¨ظ‡ ع©ط§ط±ط¨ط±ط§ظ† ط¯ط³طھط±ط³غŒ ظ†ط¯ط§ط±ط¯');
+    assert.strictEqual(A('users', 'teacher'), false, 'ط¯ط¨غŒط± ط¨ظ‡ ع©ط§ط±ط¨ط±ط§ظ† ط¯ط³طھط±ط³غŒ ظ†ط¯ط§ط±ط¯');
+    assert.strictEqual(A('users', 'manager'), true, 'ظ…ط¯غŒط± ط¯ط§ط±ط¯');
+    assert.strictEqual(A('health', 'manager'), true, 'ظ…ط¯غŒط± ط¨ظ‡ ط³ظ„ط§ظ…طھ ط¯ط§ط¯ظ‡ ط¯ط³طھط±ط³غŒ ط¯ط§ط±ط¯');
+    assert.strictEqual(A('health', 'teacher'), false, 'ط¯ط¨غŒط± ظ†ط¯ط§ط±ط¯');
+    assert.strictEqual(A('schedule', 'teacher'), true, 'ط¯ط¨غŒط± ط¨ط±ظ†ط§ظ…ظ‡ ط±ط§ ظ…غŒâ€Œط¨غŒظ†ط¯');
+    assert.strictEqual(A('schedule', 'parent'), true, 'ظˆظ„غŒ ط¨ط±ظ†ط§ظ…ظ‡ظ” ظپط±ط²ظ†ط¯ ط±ط§ ظ…غŒâ€Œط¨غŒظ†ط¯');
+    assert.strictEqual(A('child', 'parent'), true, 'طµظپط­ظ‡ظ” ظپط±ط²ظ†ط¯ ط¨ط±ط§غŒ ظˆظ„غŒ');
+    assert.strictEqual(A('cloud', 'teacher'), false, 'ط­ط§ظپط¸ظ‡ظ” ط§ط¨ط±غŒ ظپظ‚ط· ظ…ط¯غŒط±');
+    assert.strictEqual(A('some-unknown-route', 'teacher'), false, 'ظ…ط³غŒط± ظ†ط§ط´ظ†ط§ط³ ط¨ط³طھظ‡ ط§ط³طھ (fail-closed)');
 
-    assert.strictEqual(ACT('user-add', 'teacher'), false, 'دبیر نمی‌تواند کاربر بسازد');
-    assert.strictEqual(ACT('users-bulk-delete', 'teacher'), false, 'دبیر نمی‌تواند حذف دسته‌ای کند');
-    assert.strictEqual(ACT('class-delete', 'parent'), false, 'ولی نمی‌تواند کلاس حذف کند');
-    assert.strictEqual(ACT('att-save', 'teacher'), true, 'دبیر حضور ثبت می‌کند');
-    assert.strictEqual(ACT('att-save', 'student'), false, 'دانش‌آموز حضور ثبت نمی‌کند');
-    assert.strictEqual(ACT('grade-save', 'teacher'), true, 'دبیر نمره ثبت می‌کند');
-    assert.strictEqual(ACT('leave-add', 'parent'), true, 'ولی مرخصی می‌گیرد');
-    assert.strictEqual(ACT('modal-close', 'student'), true, 'بستن پنجره همیشه کار می‌کند');
+    assert.strictEqual(ACT('user-add', 'teacher'), false, 'ط¯ط¨غŒط± ظ†ظ…غŒâ€Œطھظˆط§ظ†ط¯ ع©ط§ط±ط¨ط± ط¨ط³ط§ط²ط¯');
+    assert.strictEqual(ACT('users-bulk-delete', 'teacher'), false, 'ط¯ط¨غŒط± ظ†ظ…غŒâ€Œطھظˆط§ظ†ط¯ ط­ط°ظپ ط¯ط³طھظ‡â€Œط§غŒ ع©ظ†ط¯');
+    assert.strictEqual(ACT('class-delete', 'parent'), false, 'ظˆظ„غŒ ظ†ظ…غŒâ€Œطھظˆط§ظ†ط¯ ع©ظ„ط§ط³ ط­ط°ظپ ع©ظ†ط¯');
+    assert.strictEqual(ACT('att-save', 'teacher'), true, 'ط¯ط¨غŒط± ط­ط¶ظˆط± ط«ط¨طھ ظ…غŒâ€Œع©ظ†ط¯');
+    assert.strictEqual(ACT('att-save', 'student'), false, 'ط¯ط§ظ†ط´â€Œط¢ظ…ظˆط² ط­ط¶ظˆط± ط«ط¨طھ ظ†ظ…غŒâ€Œع©ظ†ط¯');
+    assert.strictEqual(ACT('grade-save', 'teacher'), true, 'ط¯ط¨غŒط± ظ†ظ…ط±ظ‡ ط«ط¨طھ ظ…غŒâ€Œع©ظ†ط¯');
+    assert.strictEqual(ACT('leave-add', 'parent'), true, 'ظˆظ„غŒ ظ…ط±ط®طµغŒ ظ…غŒâ€Œع¯غŒط±ط¯');
+    assert.strictEqual(ACT('modal-close', 'student'), true, 'ط¨ط³طھظ† ظ¾ظ†ط¬ط±ظ‡ ظ‡ظ…غŒط´ظ‡ ع©ط§ط± ظ…غŒâ€Œع©ظ†ط¯');
 
-    /* منو هم همین را نشان می‌دهد */
+    /* ظ…ظ†ظˆ ظ‡ظ… ظ‡ظ…غŒظ† ط±ط§ ظ†ط´ط§ظ† ظ…غŒâ€Œط¯ظ‡ط¯ */
     const teacherNav = win.navConfig('teacher').map(x => x[0]);
-    assert.ok(teacherNav.includes('schedule'), 'برنامه در منوی دبیر هست');
+    assert.ok(teacherNav.includes('schedule'), 'ط¨ط±ظ†ط§ظ…ظ‡ ط¯ط± ظ…ظ†ظˆغŒ ط¯ط¨غŒط± ظ‡ط³طھ');
     const mgNav = win.navConfig('manager').map(x => x[0]);
-    assert.ok(mgNav.includes('health') && mgNav.includes('followup'), 'سلامت و پیگیری در منوی مدیر');
+    assert.ok(mgNav.includes('health') && mgNav.includes('followup'), 'ط³ظ„ط§ظ…طھ ظˆ ظ¾غŒع¯غŒط±غŒ ط¯ط± ظ…ظ†ظˆغŒ ظ…ط¯غŒط±');
 
-    /* اگر دانش‌آموز آدرس صفحهٔ مدیر را دستی باز کند، دادهٔ مدیر را نمی‌بیند */
-    T.S.user = { id: 3, name: 'دانش‌آموز', role: 'student' };
+    /* ط§ع¯ط± ط¯ط§ظ†ط´â€Œط¢ظ…ظˆط² ط¢ط¯ط±ط³ طµظپط­ظ‡ظ” ظ…ط¯غŒط± ط±ط§ ط¯ط³طھغŒ ط¨ط§ط² ع©ظ†ط¯طŒ ط¯ط§ط¯ظ‡ظ” ظ…ط¯غŒط± ط±ط§ ظ†ظ…غŒâ€Œط¨غŒظ†ط¯ */
+    T.S.user = { id: 3, name: 'ط¯ط§ظ†ط´â€Œط¢ظ…ظˆط²', role: 'student' };
     T.S.role = 'student'; T.S.session = 'x'; T.S.route = 'users';
-    T.S.data = { users: new Map([[1, { id: 1, name: 'مدیر', role: 'manager', phone: '09121112233' }]]), classes: new Map(), subjects: new Map(), lookups: new Map(), parent_links: new Map() };
+    T.S.data = { users: new Map([[1, { id: 1, name: 'ظ…ط¯غŒط±', role: 'manager', phone: '09121112233' }]]), classes: new Map(), subjects: new Map(), lookups: new Map(), parent_links: new Map() };
     T.S.queue = []; T.S.creds = {};
     T.render();
     const txt = win.document.getElementById('app').textContent;
-    assert.ok(/دسترسی ندارید/.test(txt), 'صفحهٔ «دسترسی ندارید» نشان داده شد');
-    assert.ok(!/09121112233/.test(txt), 'دادهٔ مدیر بیرون نمی‌ریزد');
+    assert.ok(/ط¯ط³طھط±ط³غŒ ظ†ط¯ط§ط±غŒط¯/.test(txt), 'طµظپط­ظ‡ظ” آ«ط¯ط³طھط±ط³غŒ ظ†ط¯ط§ط±غŒط¯آ» ظ†ط´ط§ظ† ط¯ط§ط¯ظ‡ ط´ط¯');
+    assert.ok(!/09121112233/.test(txt), 'ط¯ط§ط¯ظ‡ظ” ظ…ط¯غŒط± ط¨غŒط±ظˆظ† ظ†ظ…غŒâ€Œط±غŒط²ط¯');
     dom.window.close();
   });
 
-  await test('ساخت کاربر: تکراری‌ها پیش از ثبت گرفته می‌شوند و نام همان شخص گفته می‌شود', async () => {
+  await test('ط³ط§ط®طھ ع©ط§ط±ط¨ط±: طھع©ط±ط§ط±غŒâ€Œظ‡ط§ ظ¾غŒط´ ط§ط² ط«ط¨طھ ع¯ط±ظپطھظ‡ ظ…غŒâ€Œط´ظˆظ†ط¯ ظˆ ظ†ط§ظ… ظ‡ظ…ط§ظ† ط´ط®طµ ع¯ظپطھظ‡ ظ…غŒâ€Œط´ظˆط¯', async () => {
     const { JSDOM } = require('jsdom');
     const dom = new JSDOM('<!doctype html><html lang="fa" dir="rtl"><body><div id="app"></div><div id="toasts"></div><div id="modal-root"></div></body></html>',
       { url: BASE + '/', runScripts: 'outside-only', pretendToBeVisual: true });
@@ -3696,19 +3696,19 @@ async function waitFor(fn, ms = 15000) {
       + strip('client/authz.js') + '\n;\n' + strip('client/app.js')
       + '\n;window.__t = { S, list, findUserDuplicates, userNameKey };');
     const T = win.__t;
-    T.S.user = { id: 1, name: 'مدیر', role: 'manager' };
+    T.S.user = { id: 1, name: 'ظ…ط¯غŒط±', role: 'manager' };
     T.S.role = 'manager'; T.S.session = 'x'; T.S.route = 'users'; T.S.queue = []; T.S.creds = {};
     T.S.data = {
       users: new Map([
-        [1, { id: 1, name: 'مدیر', role: 'manager' }],
-        [7, { id: 7, name: 'علی رضایی', role: 'student', phone: '09127770077', national_id: '1000000907', father_name: 'رضا', class_id: 5, birth_date: '1387-02-15' }],
+        [1, { id: 1, name: 'ظ…ط¯غŒط±', role: 'manager' }],
+        [7, { id: 7, name: 'ط¹ظ„غŒ ط±ط¶ط§غŒغŒ', role: 'student', phone: '09127770077', national_id: '1000000907', father_name: 'ط±ط¶ط§', class_id: 5, birth_date: '1387-02-15' }],
       ]),
-      classes: new Map([[5, { id: 5, name: 'دهم ریاضی', grade: 'دهم', branch: 'ریاضی' }]]),
+      classes: new Map([[5, { id: 5, name: 'ط¯ظ‡ظ… ط±غŒط§ط¶غŒ', grade: 'ط¯ظ‡ظ…', branch: 'ط±غŒط§ط¶غŒ' }]]),
       subjects: new Map(), lookups: new Map(), parent_links: new Map(),
     };
 
-    /* نام‌های نویسه‌های عربی/فارسی نباید فرق بگذارند */
-    assert.strictEqual(T.userNameKey('علی رضائي'), T.userNameKey('علی  رضایی'), 'ی/ي و فاصله یکی می‌شوند');
+    /* ظ†ط§ظ…â€Œظ‡ط§غŒ ظ†ظˆغŒط³ظ‡â€Œظ‡ط§غŒ ط¹ط±ط¨غŒ/ظپط§ط±ط³غŒ ظ†ط¨ط§غŒط¯ ظپط±ظ‚ ط¨ع¯ط°ط§ط±ظ†ط¯ */
+    assert.strictEqual(T.userNameKey('ط¹ظ„غŒ ط±ط¶ط§ط¦ظٹ'), T.userNameKey('ط¹ظ„غŒ  ط±ط¶ط§غŒغŒ'), 'غŒ/ظٹ ظˆ ظپط§طµظ„ظ‡ غŒع©غŒ ظ…غŒâ€Œط´ظˆظ†ط¯');
 
     const mkForm = (vals) => {
       const f = win.document.createElement('form');
@@ -3727,44 +3727,44 @@ async function waitFor(fn, ms = 15000) {
     };
     const toasts = () => win.document.getElementById('toasts').textContent;
 
-    /* ۱) کد ملی تکراری: پیام نام همان شخص را می‌گوید و چیزی ثبت نمی‌شود */
-    const f1 = mkForm({ name: 'اسم دیگر', national_id: '1000000907', phone: '09129990001', role: 'student' });
+    /* غ±) ع©ط¯ ظ…ظ„غŒ طھع©ط±ط§ط±غŒ: ظ¾غŒط§ظ… ظ†ط§ظ… ظ‡ظ…ط§ظ† ط´ط®طµ ط±ط§ ظ…غŒâ€Œع¯ظˆغŒط¯ ظˆ ع†غŒط²غŒ ط«ط¨طھ ظ†ظ…غŒâ€Œط´ظˆط¯ */
+    const f1 = mkForm({ name: 'ط§ط³ظ… ط¯غŒع¯ط±', national_id: '1000000907', phone: '09129990001', role: 'student' });
     const before = T.S.data.users.size;
     await submit(f1);
-    assert.strictEqual(T.S.data.users.size, before, 'کاربر تکراری ساخته نشد');
-    assert.ok(toasts().includes('علی رضایی'), 'پیام می‌گوید این کد ملی برای چه کسی است');
+    assert.strictEqual(T.S.data.users.size, before, 'ع©ط§ط±ط¨ط± طھع©ط±ط§ط±غŒ ط³ط§ط®طھظ‡ ظ†ط´ط¯');
+    assert.ok(toasts().includes('ط¹ظ„غŒ ط±ط¶ط§غŒغŒ'), 'ظ¾غŒط§ظ… ظ…غŒâ€Œع¯ظˆغŒط¯ ط§غŒظ† ع©ط¯ ظ…ظ„غŒ ط¨ط±ط§غŒ ع†ظ‡ ع©ط³غŒ ط§ط³طھ');
     f1.remove();
 
-    /* ۲) شمارهٔ همراه تکراری (نام کاربری) */
-    const f2 = mkForm({ name: 'اسم دیگر ۲', national_id: '1000000915', phone: '09127770077', role: 'student' });
+    /* غ²) ط´ظ…ط§ط±ظ‡ظ” ظ‡ظ…ط±ط§ظ‡ طھع©ط±ط§ط±غŒ (ظ†ط§ظ… ع©ط§ط±ط¨ط±غŒ) */
+    const f2 = mkForm({ name: 'ط§ط³ظ… ط¯غŒع¯ط± غ²', national_id: '1000000915', phone: '09127770077', role: 'student' });
     await submit(f2);
-    assert.strictEqual(T.S.data.users.size, before, 'شمارهٔ تکراری گرفته شد');
-    assert.ok(toasts().includes('علی رضایی'), 'پیام نام صاحب شماره را می‌گوید');
+    assert.strictEqual(T.S.data.users.size, before, 'ط´ظ…ط§ط±ظ‡ظ” طھع©ط±ط§ط±غŒ ع¯ط±ظپطھظ‡ ط´ط¯');
+    assert.ok(toasts().includes('ط¹ظ„غŒ ط±ط¶ط§غŒغŒ'), 'ظ¾غŒط§ظ… ظ†ط§ظ… طµط§ط­ط¨ ط´ظ…ط§ط±ظ‡ ط±ط§ ظ…غŒâ€Œع¯ظˆغŒط¯');
     f2.remove();
 
-    /* ۳) نام + نام پدر یکسان (شخص احتمالاً همان است): هشدار پیش از ثبت، ثبت با تأیید دوم */
-    const f3 = mkForm({ name: 'علی رضایی', national_id: '1000000923', phone: '09129990003', role: 'student', father_name: 'رضا' });
+    /* غ³) ظ†ط§ظ… + ظ†ط§ظ… ظ¾ط¯ط± غŒع©ط³ط§ظ† (ط´ط®طµ ط§ط­طھظ…ط§ظ„ط§ظ‹ ظ‡ظ…ط§ظ† ط§ط³طھ): ظ‡ط´ط¯ط§ط± ظ¾غŒط´ ط§ط² ط«ط¨طھطŒ ط«ط¨طھ ط¨ط§ طھط£غŒغŒط¯ ط¯ظˆظ… */
+    const f3 = mkForm({ name: 'ط¹ظ„غŒ ط±ط¶ط§غŒغŒ', national_id: '1000000923', phone: '09129990003', role: 'student', father_name: 'ط±ط¶ط§' });
     await submit(f3);
-    assert.strictEqual(T.S.data.users.size, before, 'با اولین «ثبت» چیزی ساخته نشد');
+    assert.strictEqual(T.S.data.users.size, before, 'ط¨ط§ ط§ظˆظ„غŒظ† آ«ط«ط¨طھآ» ع†غŒط²غŒ ط³ط§ط®طھظ‡ ظ†ط´ط¯');
     const warn = win.document.getElementById('user-dup-warn');
-    assert.ok(warn && warn.textContent.includes('علی رضایی'), 'هشدار مشابهت نمایش داده شد');
-    assert.ok(f3.isConnected, 'فرم بسته نشد و مقدارها پاک نشدند');
+    assert.ok(warn && warn.textContent.includes('ط¹ظ„غŒ ط±ط¶ط§غŒغŒ'), 'ظ‡ط´ط¯ط§ط± ظ…ط´ط§ط¨ظ‡طھ ظ†ظ…ط§غŒط´ ط¯ط§ط¯ظ‡ ط´ط¯');
+    assert.ok(f3.isConnected, 'ظپط±ظ… ط¨ط³طھظ‡ ظ†ط´ط¯ ظˆ ظ…ظ‚ط¯ط§ط±ظ‡ط§ ظ¾ط§ع© ظ†ط´ط¯ظ†ط¯');
     await submit(f3);
-    assert.strictEqual(T.S.data.users.size, before + 1, 'با تأیید دوم کاربر ثبت شد');
+    assert.strictEqual(T.S.data.users.size, before + 1, 'ط¨ط§ طھط£غŒغŒط¯ ط¯ظˆظ… ع©ط§ط±ط¨ط± ط«ط¨طھ ط´ط¯');
 
-    /* ۴) تشخیص مستقیم: کد ملی و شمارهٔ تکراری + شخص مشابه */
-    const d = T.findUserDuplicates({ name: 'علی رضایی', national_id: '1000000907', phone: '09120000000' }, 0);
-    assert.strictEqual(d.nid.length, 1, 'کد ملی تکراری پیدا شد');
-    const dP = T.findUserDuplicates({ name: 'علی رضایی', father_name: 'رضا' }, 0);
-    assert.ok(dP.person.length >= 1, 'نام + نام پدر = شخص مشابه');
-    const dN = T.findUserDuplicates({ name: 'علی رضایی' }, 0);
-    assert.strictEqual(dN.person.length, 0, 'فقط هم‌نامی به‌تنهایی تکراری حساب نمی‌شود');
-    const d2 = T.findUserDuplicates({ name: 'علی رضایی', national_id: '1000000907' }, 7);
-    assert.strictEqual(d2.nid.length, 0, 'هنگام ویرایش، خودِ کاربر تکراری حساب نمی‌شود');
+    /* غ´) طھط´ط®غŒطµ ظ…ط³طھظ‚غŒظ…: ع©ط¯ ظ…ظ„غŒ ظˆ ط´ظ…ط§ط±ظ‡ظ” طھع©ط±ط§ط±غŒ + ط´ط®طµ ظ…ط´ط§ط¨ظ‡ */
+    const d = T.findUserDuplicates({ name: 'ط¹ظ„غŒ ط±ط¶ط§غŒغŒ', national_id: '1000000907', phone: '09120000000' }, 0);
+    assert.strictEqual(d.nid.length, 1, 'ع©ط¯ ظ…ظ„غŒ طھع©ط±ط§ط±غŒ ظ¾غŒط¯ط§ ط´ط¯');
+    const dP = T.findUserDuplicates({ name: 'ط¹ظ„غŒ ط±ط¶ط§غŒغŒ', father_name: 'ط±ط¶ط§' }, 0);
+    assert.ok(dP.person.length >= 1, 'ظ†ط§ظ… + ظ†ط§ظ… ظ¾ط¯ط± = ط´ط®طµ ظ…ط´ط§ط¨ظ‡');
+    const dN = T.findUserDuplicates({ name: 'ط¹ظ„غŒ ط±ط¶ط§غŒغŒ' }, 0);
+    assert.strictEqual(dN.person.length, 0, 'ظپظ‚ط· ظ‡ظ…â€Œظ†ط§ظ…غŒ ط¨ظ‡â€Œطھظ†ظ‡ط§غŒغŒ طھع©ط±ط§ط±غŒ ط­ط³ط§ط¨ ظ†ظ…غŒâ€Œط´ظˆط¯');
+    const d2 = T.findUserDuplicates({ name: 'ط¹ظ„غŒ ط±ط¶ط§غŒغŒ', national_id: '1000000907' }, 7);
+    assert.strictEqual(d2.nid.length, 0, 'ظ‡ظ†ع¯ط§ظ… ظˆغŒط±ط§غŒط´طŒ ط®ظˆط¯ظگ ع©ط§ط±ط¨ط± طھع©ط±ط§ط±غŒ ط­ط³ط§ط¨ ظ†ظ…غŒâ€Œط´ظˆط¯');
     dom.window.close();
   });
 
-  await test('رشته هرگز پایه نمی‌شود: کلاس = پایه + رشته در متوسطهٔ دوم، پایه ثابت در کلاس‌محور', async () => {
+  await test('ط±ط´طھظ‡ ظ‡ط±ع¯ط² ظ¾ط§غŒظ‡ ظ†ظ…غŒâ€Œط´ظˆط¯: ع©ظ„ط§ط³ = ظ¾ط§غŒظ‡ + ط±ط´طھظ‡ ط¯ط± ظ…طھظˆط³ط·ظ‡ظ” ط¯ظˆظ…طŒ ظ¾ط§غŒظ‡ ط«ط§ط¨طھ ط¯ط± ع©ظ„ط§ط³â€Œظ…ط­ظˆط±', async () => {
     const { JSDOM } = require('jsdom');
     const dom = new JSDOM('<!doctype html><html lang="fa" dir="rtl"><body><div id="app"></div><div id="toasts"></div><div id="modal-root"></div></body></html>',
       { url: BASE + '/', runScripts: 'outside-only', pretendToBeVisual: true });
@@ -3775,38 +3775,38 @@ async function waitFor(fn, ms = 15000) {
       + '\n;window.__t = { S, list, impPlaceOf, impGradeLevel, byId };');
     const T = win.__t;
 
-    /* پایه فقط ۱..۱۲ است */
-    assert.strictEqual(T.impGradeLevel('دهم'), 10);
-    assert.strictEqual(T.impGradeLevel('۱۲'), 12);
-    assert.strictEqual(T.impGradeLevel('الکترونیک'), 0, 'رشته پایه نیست');
+    /* ظ¾ط§غŒظ‡ ظپظ‚ط· غ±..غ±غ² ط§ط³طھ */
+    assert.strictEqual(T.impGradeLevel('ط¯ظ‡ظ…'), 10);
+    assert.strictEqual(T.impGradeLevel('غ±غ²'), 12);
+    assert.strictEqual(T.impGradeLevel('ط§ظ„ع©طھط±ظˆظ†غŒع©'), 0, 'ط±ط´طھظ‡ ظ¾ط§غŒظ‡ ظ†غŒط³طھ');
     assert.strictEqual(T.impGradeLevel(''), 0);
 
-    const ctx = { grades: ['اول', 'دوم', 'دهم', 'یازدهم', 'الکترونیک'], branches: ['الکترونیک', 'گرافیک'] };
+    const ctx = { grades: ['ط§ظˆظ„', 'ط¯ظˆظ…', 'ط¯ظ‡ظ…', 'غŒط§ط²ط¯ظ‡ظ…', 'ط§ظ„ع©طھط±ظˆظ†غŒع©'], branches: ['ط§ظ„ع©طھط±ظˆظ†غŒع©', 'ع¯ط±ط§ظپغŒع©'] };
 
-    /* موردِ عکس: ستون پایه «الکترونیک» و رشته هم «الکترونیک» → کلاس ساخته نمی‌شود */
-    const bad = T.impPlaceOf({ grade: 'الکترونیک', field: 'الکترونیک' }, ctx);
-    assert.strictEqual(bad.grade, '', 'رشته به‌عنوان پایه پذیرفته نشد');
-    assert.strictEqual(bad.name, '', 'کلاسی از رشته ساخته نشد');
-    assert.strictEqual(bad.bare, true, 'ردیف می‌رود به «نیازمند پیگیری»');
+    /* ظ…ظˆط±ط¯ظگ ط¹ع©ط³: ط³طھظˆظ† ظ¾ط§غŒظ‡ آ«ط§ظ„ع©طھط±ظˆظ†غŒع©آ» ظˆ ط±ط´طھظ‡ ظ‡ظ… آ«ط§ظ„ع©طھط±ظˆظ†غŒع©آ» â†’ ع©ظ„ط§ط³ ط³ط§ط®طھظ‡ ظ†ظ…غŒâ€Œط´ظˆط¯ */
+    const bad = T.impPlaceOf({ grade: 'ط§ظ„ع©طھط±ظˆظ†غŒع©', field: 'ط§ظ„ع©طھط±ظˆظ†غŒع©' }, ctx);
+    assert.strictEqual(bad.grade, '', 'ط±ط´طھظ‡ ط¨ظ‡â€Œط¹ظ†ظˆط§ظ† ظ¾ط§غŒظ‡ ظ¾ط°غŒط±ظپطھظ‡ ظ†ط´ط¯');
+    assert.strictEqual(bad.name, '', 'ع©ظ„ط§ط³غŒ ط§ط² ط±ط´طھظ‡ ط³ط§ط®طھظ‡ ظ†ط´ط¯');
+    assert.strictEqual(bad.bare, true, 'ط±ط¯غŒظپ ظ…غŒâ€Œط±ظˆط¯ ط¨ظ‡ آ«ظ†غŒط§ط²ظ…ظ†ط¯ ظ¾غŒع¯غŒط±غŒآ»');
 
-    /* حالت درست متوسطهٔ دوم: دهم + الکترونیک */
-    const ok = T.impPlaceOf({ grade: 'دهم', field: 'الکترونیک' }, ctx);
-    assert.strictEqual(ok.name, 'دهم الکترونیک');
-    assert.strictEqual(ok.mode, 'field', 'دهم به بالا رشته‌محور است');
+    /* ط­ط§ظ„طھ ط¯ط±ط³طھ ظ…طھظˆط³ط·ظ‡ظ” ط¯ظˆظ…: ط¯ظ‡ظ… + ط§ظ„ع©طھط±ظˆظ†غŒع© */
+    const ok = T.impPlaceOf({ grade: 'ط¯ظ‡ظ…', field: 'ط§ظ„ع©طھط±ظˆظ†غŒع©' }, ctx);
+    assert.strictEqual(ok.name, 'ط¯ظ‡ظ… ط§ظ„ع©طھط±ظˆظ†غŒع©');
+    assert.strictEqual(ok.mode, 'field', 'ط¯ظ‡ظ… ط¨ظ‡ ط¨ط§ظ„ط§ ط±ط´طھظ‡â€Œظ…ط­ظˆط± ط§ط³طھ');
     assert.strictEqual(ok.grade_level, 10);
 
-    /* متوسطهٔ اول: کلاس‌محور و بدون رشته */
-    const mid = T.impPlaceOf({ class_name: 'دوم ب' }, ctx);
-    assert.strictEqual(mid.grade, 'دوم');
-    assert.strictEqual(mid.mode, 'class', 'کلاس‌محور است');
+    /* ظ…طھظˆط³ط·ظ‡ظ” ط§ظˆظ„: ع©ظ„ط§ط³â€Œظ…ط­ظˆط± ظˆ ط¨ط¯ظˆظ† ط±ط´طھظ‡ */
+    const mid = T.impPlaceOf({ class_name: 'ط¯ظˆظ… ط¨' }, ctx);
+    assert.strictEqual(mid.grade, 'ط¯ظˆظ…');
+    assert.strictEqual(mid.mode, 'class', 'ع©ظ„ط§ط³â€Œظ…ط­ظˆط± ط§ط³طھ');
 
-    /* فرم کلاس: پایهٔ نامعتبر و رشته در کلاس‌محور گرفته می‌شوند */
-    T.S.user = { id: 1, name: 'مدیر', role: 'manager' };
+    /* ظپط±ظ… ع©ظ„ط§ط³: ظ¾ط§غŒظ‡ظ” ظ†ط§ظ…ط¹طھط¨ط± ظˆ ط±ط´طھظ‡ ط¯ط± ع©ظ„ط§ط³â€Œظ…ط­ظˆط± ع¯ط±ظپطھظ‡ ظ…غŒâ€Œط´ظˆظ†ط¯ */
+    T.S.user = { id: 1, name: 'ظ…ط¯غŒط±', role: 'manager' };
     T.S.role = 'manager'; T.S.session = 'x'; T.S.route = 'classes'; T.S.queue = []; T.S.online = false;
     T.S.data = {
-      users: new Map([[1, { id: 1, name: 'مدیر', role: 'manager' }]]),
+      users: new Map([[1, { id: 1, name: 'ظ…ط¯غŒط±', role: 'manager' }]]),
       classes: new Map(), subjects: new Map(),
-      lookups: new Map([[1, { id: 1, kind: 'grade', name: 'دهم' }], [2, { id: 2, kind: 'branch', name: 'الکترونیک' }]]),
+      lookups: new Map([[1, { id: 1, kind: 'grade', name: 'ط¯ظ‡ظ…' }], [2, { id: 2, kind: 'branch', name: 'ط§ظ„ع©طھط±ظˆظ†غŒع©' }]]),
       parent_links: new Map(),
     };
     const mkForm = (vals) => {
@@ -3826,40 +3826,40 @@ async function waitFor(fn, ms = 15000) {
     };
     const toasts = () => win.document.getElementById('toasts').textContent;
 
-    const f1 = mkForm({ grade: 'الکترونیک', branch: '' });
+    const f1 = mkForm({ grade: 'ط§ظ„ع©طھط±ظˆظ†غŒع©', branch: '' });
     await submit(f1);
-    assert.strictEqual(T.S.data.classes.size, 0, 'کلاس با پایهٔ نامعتبر ساخته نشد');
-    assert.ok(/پایه نیست/.test(toasts()), 'پیام می‌گوید رشته پایه نیست: ' + toasts());
+    assert.strictEqual(T.S.data.classes.size, 0, 'ع©ظ„ط§ط³ ط¨ط§ ظ¾ط§غŒظ‡ظ” ظ†ط§ظ…ط¹طھط¨ط± ط³ط§ط®طھظ‡ ظ†ط´ط¯');
+    assert.ok(/ظ¾ط§غŒظ‡ ظ†غŒط³طھ/.test(toasts()), 'ظ¾غŒط§ظ… ظ…غŒâ€Œع¯ظˆغŒط¯ ط±ط´طھظ‡ ظ¾ط§غŒظ‡ ظ†غŒط³طھ: ' + toasts());
     f1.remove();
 
-    const f2 = mkForm({ grade: 'دهم', branch: '', mode: 'field' });
+    const f2 = mkForm({ grade: 'ط¯ظ‡ظ…', branch: '', mode: 'field' });
     await submit(f2);
-    assert.strictEqual(T.S.data.classes.size, 0, 'کلاس رشته‌محور بدون رشته ساخته نشد');
+    assert.strictEqual(T.S.data.classes.size, 0, 'ع©ظ„ط§ط³ ط±ط´طھظ‡â€Œظ…ط­ظˆط± ط¨ط¯ظˆظ† ط±ط´طھظ‡ ط³ط§ط®طھظ‡ ظ†ط´ط¯');
     f2.remove();
 
-    const f3 = mkForm({ grade: 'دوم', branch: 'الکترونیک', mode: 'class' });
+    const f3 = mkForm({ grade: 'ط¯ظˆظ…', branch: 'ط§ظ„ع©طھط±ظˆظ†غŒع©', mode: 'class' });
     await submit(f3);
-    assert.strictEqual(T.S.data.classes.size, 0, 'کلاس‌محور با رشته ساخته نشد');
+    assert.strictEqual(T.S.data.classes.size, 0, 'ع©ظ„ط§ط³â€Œظ…ط­ظˆط± ط¨ط§ ط±ط´طھظ‡ ط³ط§ط®طھظ‡ ظ†ط´ط¯');
     f3.remove();
 
-    /* دانش‌آموزی که از اکسل آمده و کلاس ندارد، با ساخت دستی کلاس وصل می‌شود */
-    T.S.data.users.set(30, { id: 30, name: 'دانش‌آموز اکسل', role: 'student', grade: 'دهم', field: 'الکترونیک', followup_reason: 'کلاس مشخص نیست' });
+    /* ط¯ط§ظ†ط´â€Œط¢ظ…ظˆط²غŒ ع©ظ‡ ط§ط² ط§ع©ط³ظ„ ط¢ظ…ط¯ظ‡ ظˆ ع©ظ„ط§ط³ ظ†ط¯ط§ط±ط¯طŒ ط¨ط§ ط³ط§ط®طھ ط¯ط³طھغŒ ع©ظ„ط§ط³ ظˆطµظ„ ظ…غŒâ€Œط´ظˆط¯ */
+    T.S.data.users.set(30, { id: 30, name: 'ط¯ط§ظ†ط´â€Œط¢ظ…ظˆط² ط§ع©ط³ظ„', role: 'student', grade: 'ط¯ظ‡ظ…', field: 'ط§ظ„ع©طھط±ظˆظ†غŒع©', followup_reason: 'ع©ظ„ط§ط³ ظ…ط´ط®طµ ظ†غŒط³طھ' });
 
-    const f4 = mkForm({ grade: 'دهم', branch: 'الکترونیک', mode: 'field', room: 'کلاس ۱۰۱', name: '' });
+    const f4 = mkForm({ grade: 'ط¯ظ‡ظ…', branch: 'ط§ظ„ع©طھط±ظˆظ†غŒع©', mode: 'field', room: 'ع©ظ„ط§ط³ غ±غ°غ±', name: '' });
     await submit(f4);
-    assert.strictEqual(T.S.data.classes.size, 1, 'کلاس درست ساخته شد');
+    assert.strictEqual(T.S.data.classes.size, 1, 'ع©ظ„ط§ط³ ط¯ط±ط³طھ ط³ط§ط®طھظ‡ ط´ط¯');
     const c = Array.from(T.S.data.classes.values())[0];
-    assert.strictEqual(c.name, 'دهم الکترونیک', 'نام = پایه + رشته');
+    assert.strictEqual(c.name, 'ط¯ظ‡ظ… ط§ظ„ع©طھط±ظˆظ†غŒع©', 'ظ†ط§ظ… = ظ¾ط§غŒظ‡ + ط±ط´طھظ‡');
     assert.strictEqual(c.mode, 'field');
     assert.strictEqual(Number(c.grade_level), 10);
-    assert.strictEqual(c.kind, 'class', 'کلاس دستیِ مدیر ثبت شد (محل برگزاری جدا در برنامهٔ هفتگی است)');
+    assert.strictEqual(c.kind, 'class', 'ع©ظ„ط§ط³ ط¯ط³طھغŒظگ ظ…ط¯غŒط± ط«ط¨طھ ط´ط¯ (ظ…ط­ظ„ ط¨ط±ع¯ط²ط§ط±غŒ ط¬ط¯ط§ ط¯ط± ط¨ط±ظ†ط§ظ…ظ‡ظ” ظ‡ظپطھع¯غŒ ط§ط³طھ)');
     const joinedStu = T.S.data.users.get(30);
-    assert.strictEqual(Number(joinedStu.class_id), Number(c.id), 'دانش‌آموز اکسل خودکار به کلاس دستی وصل شد');
-    assert.ok(!joinedStu.followup_reason, 'از فهرست پیگیری بیرون آمد');
+    assert.strictEqual(Number(joinedStu.class_id), Number(c.id), 'ط¯ط§ظ†ط´â€Œط¢ظ…ظˆط² ط§ع©ط³ظ„ ط®ظˆط¯ع©ط§ط± ط¨ظ‡ ع©ظ„ط§ط³ ط¯ط³طھغŒ ظˆطµظ„ ط´ط¯');
+    assert.ok(!joinedStu.followup_reason, 'ط§ط² ظپظ‡ط±ط³طھ ظ¾غŒع¯غŒط±غŒ ط¨غŒط±ظˆظ† ط¢ظ…ط¯');
     dom.window.close();
   });
 
-  await test('نوار بالای برنامه همیشه نسخه و چراغ وضعیت را نشان می‌دهد', async () => {
+  await test('ظ†ظˆط§ط± ط¨ط§ظ„ط§غŒ ط¨ط±ظ†ط§ظ…ظ‡ ظ‡ظ…غŒط´ظ‡ ظ†ط³ط®ظ‡ ظˆ ع†ط±ط§ط؛ ظˆط¶ط¹غŒطھ ط±ط§ ظ†ط´ط§ظ† ظ…غŒâ€Œط¯ظ‡ط¯', async () => {
     const { JSDOM } = require('jsdom');
     const dom = new JSDOM('<!doctype html><html lang="fa" dir="rtl"><body><div id="app"></div><div id="toasts"></div><div id="modal-root"></div></body></html>',
       { url: BASE + '/', runScripts: 'outside-only', pretendToBeVisual: true });
@@ -3868,31 +3868,31 @@ async function waitFor(fn, ms = 15000) {
     win.eval(strip('client/pages.js') + '\n;\n' + strip('client/import.js') + '\n;\n' + strip('client/authz.js') + '\n;\n'
       + strip('client/app.js') + '\n;window.__t = { S, updateBarHtml, CLIENT_VERSION };');
     const T = win.__t;
-    T.S.user = { id: 3, name: 'دبیر', role: 'teacher' };
+    T.S.user = { id: 3, name: 'ط¯ط¨غŒط±', role: 'teacher' };
     T.S.role = 'teacher'; T.S.route = 'home'; T.S.queue = [];
     T.S.server = { version: T.CLIENT_VERSION };
 
     const green = T.updateBarHtml();
-    assert.ok(/update-bar/.test(green), 'نوار همیشگی هست');
-    assert.ok(green.includes('نسخهٔ <b class="ltr">' + T.CLIENT_VERSION), 'نسخه نوشته شده: ' + T.CLIENT_VERSION);
-    assert.ok(/16a34a/.test(green), 'چراغ سبز وقتی به‌روز است');
-    assert.ok(/به‌روز/.test(green));
+    assert.ok(/update-bar/.test(green), 'ظ†ظˆط§ط± ظ‡ظ…غŒط´ع¯غŒ ظ‡ط³طھ');
+    assert.ok(green.includes('ظ†ط³ط®ظ‡ظ” <b class="ltr">' + T.CLIENT_VERSION), 'ظ†ط³ط®ظ‡ ظ†ظˆط´طھظ‡ ط´ط¯ظ‡: ' + T.CLIENT_VERSION);
+    assert.ok(/16a34a/.test(green), 'ع†ط±ط§ط؛ ط³ط¨ط² ظˆظ‚طھغŒ ط¨ظ‡â€Œط±ظˆط² ط§ط³طھ');
+    assert.ok(/ط¨ظ‡â€Œط±ظˆط²/.test(green));
 
     T.S.remote = { available: true, remote_version: '9.9.9' };
     const amber = T.updateBarHtml();
-    assert.ok(/f59e0b/.test(amber), 'چراغ کهربایی وقتی نسخهٔ تازه هست');
+    assert.ok(/f59e0b/.test(amber), 'ع†ط±ط§ط؛ ع©ظ‡ط±ط¨ط§غŒغŒ ظˆظ‚طھغŒ ظ†ط³ط®ظ‡ظ” طھط§ط²ظ‡ ظ‡ط³طھ');
     assert.ok(amber.includes('9.9.9'));
 
     T.S.role = 'manager';
-    assert.ok(/data-act="update-now"/.test(T.updateBarHtml()), 'مدیر دکمهٔ دانلود و نصب را می‌بیند');
+    assert.ok(/data-act="update-now"/.test(T.updateBarHtml()), 'ظ…ط¯غŒط± ط¯ع©ظ…ظ‡ظ” ط¯ط§ظ†ظ„ظˆط¯ ظˆ ظ†طµط¨ ط±ط§ ظ…غŒâ€Œط¨غŒظ†ط¯');
 
     T.S.upd = { status: 'ready', latest: '9.9.9', percent: 100 };
     const ready = T.updateBarHtml();
-    assert.ok(/update-install|آمادهٔ نصب/.test(ready), 'در حالت آمادهٔ نصب، دکمهٔ نصب می‌آید');
+    assert.ok(/update-install|ط¢ظ…ط§ط¯ظ‡ظ” ظ†طµط¨/.test(ready), 'ط¯ط± ط­ط§ظ„طھ ط¢ظ…ط§ط¯ظ‡ظ” ظ†طµط¨طŒ ط¯ع©ظ…ظ‡ظ” ظ†طµط¨ ظ…غŒâ€Œط¢غŒط¯');
     dom.window.close();
   });
 
-  await test('بخش کاربران فقط پایه و رشته می‌خواهد؛ کلاس/اتاق در برنامهٔ هفتگی تعیین می‌شود', async () => {
+  await test('ط¨ط®ط´ ع©ط§ط±ط¨ط±ط§ظ† ظپظ‚ط· ظ¾ط§غŒظ‡ ظˆ ط±ط´طھظ‡ ظ…غŒâ€Œط®ظˆط§ظ‡ط¯ط› ع©ظ„ط§ط³/ط§طھط§ظ‚ ط¯ط± ط¨ط±ظ†ط§ظ…ظ‡ظ” ظ‡ظپطھع¯غŒ طھط¹غŒغŒظ† ظ…غŒâ€Œط´ظˆط¯', async () => {
     const { JSDOM } = require('jsdom');
     const dom = new JSDOM('<!doctype html><html lang="fa" dir="rtl"><body><div id="app"></div><div id="toasts"></div><div id="modal-root"></div></body></html>',
       { url: BASE + '/', runScripts: 'outside-only', pretendToBeVisual: true });
@@ -3901,44 +3901,44 @@ async function waitFor(fn, ms = 15000) {
     win.eval(strip('client/pages.js') + '\n;\n' + strip('client/import.js') + '\n;\n' + strip('client/authz.js') + '\n;\n'
       + strip('client/app.js') + '\n;window.__t = { S, list, byId, PAGES, ensureGroup };');
     const T = win.__t;
-    T.S.user = { id: 1, name: 'مدیر', role: 'manager' };
+    T.S.user = { id: 1, name: 'ظ…ط¯غŒط±', role: 'manager' };
     T.S.role = 'manager'; T.S.session = 'x'; T.S.route = 'followup'; T.S.queue = []; T.S.online = false;
     T.S.data = {
       users: new Map([
-        [1, { id: 1, name: 'مدیر', role: 'manager' }],
-        [50, { id: 50, name: 'آرین رحمانی', role: 'student', national_id: '3840509807', followup_reason: 'پایهٔ کلاس در فایل نبود (رشته: نقشه‌کشی)' }],
+        [1, { id: 1, name: 'ظ…ط¯غŒط±', role: 'manager' }],
+        [50, { id: 50, name: 'ط¢ط±غŒظ† ط±ط­ظ…ط§ظ†غŒ', role: 'student', national_id: '3840509807', followup_reason: 'ظ¾ط§غŒظ‡ظ” ع©ظ„ط§ط³ ط¯ط± ظپط§غŒظ„ ظ†ط¨ظˆط¯ (ط±ط´طھظ‡: ظ†ظ‚ط´ظ‡â€Œع©ط´غŒ)' }],
       ]),
       classes: new Map(),
       subjects: new Map(),
       lookups: new Map([
-        [1, { id: 1, kind: 'grade', name: 'دهم' }], [2, { id: 2, kind: 'grade', name: 'یازدهم' }],
-        [3, { id: 3, kind: 'branch', name: 'نقشه‌کشی' }], [4, { id: 4, kind: 'branch', name: 'الکترونیک' }],
+        [1, { id: 1, kind: 'grade', name: 'ط¯ظ‡ظ…' }], [2, { id: 2, kind: 'grade', name: 'غŒط§ط²ط¯ظ‡ظ…' }],
+        [3, { id: 3, kind: 'branch', name: 'ظ†ظ‚ط´ظ‡â€Œع©ط´غŒ' }], [4, { id: 4, kind: 'branch', name: 'ط§ظ„ع©طھط±ظˆظ†غŒع©' }],
       ]),
       parent_links: new Map(), import_issues: new Map(),
     };
 
-    /* ستون «کلاس» حذف شده و جایش پایه + رشته آمده است */
+    /* ط³طھظˆظ† آ«ع©ظ„ط§ط³آ» ط­ط°ظپ ط´ط¯ظ‡ ظˆ ط¬ط§غŒط´ ظ¾ط§غŒظ‡ + ط±ط´طھظ‡ ط¢ظ…ط¯ظ‡ ط§ط³طھ */
     const html = T.PAGES.followup();
-    assert.ok(/id="fu-grade-50"/.test(html), 'انتخاب پایه هست');
-    assert.ok(/id="fu-branch-50"/.test(html), 'انتخاب رشته هست');
-    assert.ok(!/fu-class-50/.test(html), 'انتخاب «کلاس» در بخش کاربران حذف شد');
-    assert.ok(!/انتخاب کلاس/.test(html), 'دیگر «انتخاب کلاس» خواسته نمی‌شود');
-    const row = html.slice(html.indexOf('آرین رحمانی'));
-    assert.ok(/نقشه‌کشی<\/option>/.test(row.slice(0, 3000)), 'رشته از توضیح ردیف پیش‌پر شده است');
+    assert.ok(/id="fu-grade-50"/.test(html), 'ط§ظ†طھط®ط§ط¨ ظ¾ط§غŒظ‡ ظ‡ط³طھ');
+    assert.ok(/id="fu-branch-50"/.test(html), 'ط§ظ†طھط®ط§ط¨ ط±ط´طھظ‡ ظ‡ط³طھ');
+    assert.ok(!/fu-class-50/.test(html), 'ط§ظ†طھط®ط§ط¨ آ«ع©ظ„ط§ط³آ» ط¯ط± ط¨ط®ط´ ع©ط§ط±ط¨ط±ط§ظ† ط­ط°ظپ ط´ط¯');
+    assert.ok(!/ط§ظ†طھط®ط§ط¨ ع©ظ„ط§ط³/.test(html), 'ط¯غŒع¯ط± آ«ط§ظ†طھط®ط§ط¨ ع©ظ„ط§ط³آ» ط®ظˆط§ط³طھظ‡ ظ†ظ…غŒâ€Œط´ظˆط¯');
+    const row = html.slice(html.indexOf('ط¢ط±غŒظ† ط±ط­ظ…ط§ظ†غŒ'));
+    assert.ok(/ظ†ظ‚ط´ظ‡â€Œع©ط´غŒ<\/option>/.test(row.slice(0, 3000)), 'ط±ط´طھظ‡ ط§ط² طھظˆط¶غŒط­ ط±ط¯غŒظپ ظ¾غŒط´â€Œظ¾ط± ط´ط¯ظ‡ ط§ط³طھ');
 
-    /* ساخت گروه از پایه + رشته، بدون تکرار */
-    const g1 = T.ensureGroup('دهم', 'نقشه‌کشی');
-    assert.strictEqual(g1.name, 'دهم نقشه‌کشی', 'نام گروه = پایه + رشته');
+    /* ط³ط§ط®طھ ع¯ط±ظˆظ‡ ط§ط² ظ¾ط§غŒظ‡ + ط±ط´طھظ‡طŒ ط¨ط¯ظˆظ† طھع©ط±ط§ط± */
+    const g1 = T.ensureGroup('ط¯ظ‡ظ…', 'ظ†ظ‚ط´ظ‡â€Œع©ط´غŒ');
+    assert.strictEqual(g1.name, 'ط¯ظ‡ظ… ظ†ظ‚ط´ظ‡â€Œع©ط´غŒ', 'ظ†ط§ظ… ع¯ط±ظˆظ‡ = ظ¾ط§غŒظ‡ + ط±ط´طھظ‡');
     assert.strictEqual(g1.mode, 'field');
     assert.strictEqual(Number(g1.grade_level), 10);
-    const g2 = T.ensureGroup('دهم', 'نقشه‌کشی');
-    assert.strictEqual(Number(g2.id), Number(g1.id), 'گروه تکراری ساخته نشد');
+    const g2 = T.ensureGroup('ط¯ظ‡ظ…', 'ظ†ظ‚ط´ظ‡â€Œع©ط´غŒ');
+    assert.strictEqual(Number(g2.id), Number(g1.id), 'ع¯ط±ظˆظ‡ طھع©ط±ط§ط±غŒ ط³ط§ط®طھظ‡ ظ†ط´ط¯');
     assert.strictEqual(T.list('classes').length, 1);
-    assert.ok(!('room' in g1) || !g1.room, 'در بخش کاربران اتاقی ثبت نمی‌شود');
+    assert.ok(!('room' in g1) || !g1.room, 'ط¯ط± ط¨ط®ط´ ع©ط§ط±ط¨ط±ط§ظ† ط§طھط§ظ‚غŒ ط«ط¨طھ ظ†ظ…غŒâ€Œط´ظˆط¯');
     dom.window.close();
   });
 
-  await test('جدول کاربران: پایه و رشته جدا، نام کامل، و «ولیِ چه دانش‌آموزی»', async () => {
+  await test('ط¬ط¯ظˆظ„ ع©ط§ط±ط¨ط±ط§ظ†: ظ¾ط§غŒظ‡ ظˆ ط±ط´طھظ‡ ط¬ط¯ط§طŒ ظ†ط§ظ… ع©ط§ظ…ظ„طŒ ظˆ آ«ظˆظ„غŒظگ ع†ظ‡ ط¯ط§ظ†ط´â€Œط¢ظ…ظˆط²غŒآ»', async () => {
     const { JSDOM } = require('jsdom');
     const dom = new JSDOM('<!doctype html><html lang="fa" dir="rtl"><body><div id="app"></div><div id="toasts"></div><div id="modal-root"></div></body></html>',
       { url: BASE + '/', runScripts: 'outside-only', pretendToBeVisual: true });
@@ -3947,96 +3947,96 @@ async function waitFor(fn, ms = 15000) {
     win.eval(strip('client/pages.js') + '\n;\n' + strip('client/import.js') + '\n;\n' + strip('client/authz.js') + '\n;\n'
       + strip('client/app.js') + '\n;window.__t = { S, PAGES, impPlaceOf };');
     const T = win.__t;
-    T.S.user = { id: 1, name: 'مدیر', role: 'manager' };
+    T.S.user = { id: 1, name: 'ظ…ط¯غŒط±', role: 'manager' };
     T.S.role = 'manager'; T.S.session = 'x'; T.S.route = 'users'; T.S.queue = []; T.S.online = false; T.S.creds = null;
     T.S.data = {
       users: new Map([
-        [1, { id: 1, name: 'مدیر', role: 'manager' }],
-        [10, { id: 10, name: 'آرین', last_name: 'رحمانی', role: 'student', class_id: 5, national_id: '3840509807' }],
-        [11, { id: 11, name: 'آرزو', role: 'parent', national_id: '3840138957' }],
+        [1, { id: 1, name: 'ظ…ط¯غŒط±', role: 'manager' }],
+        [10, { id: 10, name: 'ط¢ط±غŒظ†', last_name: 'ط±ط­ظ…ط§ظ†غŒ', role: 'student', class_id: 5, national_id: '3840509807' }],
+        [11, { id: 11, name: 'ط¢ط±ط²ظˆ', role: 'parent', national_id: '3840138957' }],
       ]),
-      classes: new Map([[5, { id: 5, name: 'دهم نقشه‌کشی', grade: 'دهم', branch: 'نقشه‌کشی', mode: 'field' }]]),
+      classes: new Map([[5, { id: 5, name: 'ط¯ظ‡ظ… ظ†ظ‚ط´ظ‡â€Œع©ط´غŒ', grade: 'ط¯ظ‡ظ…', branch: 'ظ†ظ‚ط´ظ‡â€Œع©ط´غŒ', mode: 'field' }]]),
       subjects: new Map(),
-      lookups: new Map([[1, { id: 1, kind: 'grade', name: 'دهم' }], [2, { id: 2, kind: 'branch', name: 'نقشه‌کشی' }]]),
+      lookups: new Map([[1, { id: 1, kind: 'grade', name: 'ط¯ظ‡ظ…' }], [2, { id: 2, kind: 'branch', name: 'ظ†ظ‚ط´ظ‡â€Œع©ط´غŒ' }]]),
       parent_links: new Map([[1, { id: 1, parent_id: 11, student_id: 10 }]]),
       import_issues: new Map(),
     };
 
     const html = T.PAGES.users();
-    assert.ok(/<th>پایه<\/th>/.test(html), 'ستون پایه هست');
-    assert.ok(/<th>رشته<\/th>/.test(html), 'ستون رشته هست');
-    assert.ok(!/<th>کلاس<\/th>/.test(html), 'ستون «کلاس» برداشته شد');
-    assert.ok(!/<th>دانش‌آموز<\/th>/.test(html), 'ستون «دانش‌آموز» برداشته شد');
-    assert.ok(!/<th>نام کاربری<\/th>/.test(html) && !/<th>رمز عبور<\/th>/.test(html), 'ستون‌های نام کاربری و رمز برداشته شدند');
-    assert.ok(/data-act="user-creds"/.test(html), 'دکمهٔ «کاربری» کنار مشخصات کامل هست');
-    assert.ok(html.includes('آرین رحمانی'), 'نام و نام خانوادگی با هم');
-    /* ردیف دانش‌آموز: پایه و رشته جدا */
-    const studRow = html.slice(html.indexOf('آرین رحمانی'));
-    assert.ok(/<td class="small">دهم<\/td>/.test(studRow), 'پایه در ستون خودش');
-    assert.ok(/<td class="small">نقشه‌کشی<\/td>/.test(studRow), 'رشته در ستون خودش');
+    assert.ok(/<th>ظ¾ط§غŒظ‡<\/th>/.test(html), 'ط³طھظˆظ† ظ¾ط§غŒظ‡ ظ‡ط³طھ');
+    assert.ok(/<th>ط±ط´طھظ‡<\/th>/.test(html), 'ط³طھظˆظ† ط±ط´طھظ‡ ظ‡ط³طھ');
+    assert.ok(!/<th>ع©ظ„ط§ط³<\/th>/.test(html), 'ط³طھظˆظ† آ«ع©ظ„ط§ط³آ» ط¨ط±ط¯ط§ط´طھظ‡ ط´ط¯');
+    assert.ok(!/<th>ط¯ط§ظ†ط´â€Œط¢ظ…ظˆط²<\/th>/.test(html), 'ط³طھظˆظ† آ«ط¯ط§ظ†ط´â€Œط¢ظ…ظˆط²آ» ط¨ط±ط¯ط§ط´طھظ‡ ط´ط¯');
+    assert.ok(!/<th>ظ†ط§ظ… ع©ط§ط±ط¨ط±غŒ<\/th>/.test(html) && !/<th>ط±ظ…ط² ط¹ط¨ظˆط±<\/th>/.test(html), 'ط³طھظˆظ†â€Œظ‡ط§غŒ ظ†ط§ظ… ع©ط§ط±ط¨ط±غŒ ظˆ ط±ظ…ط² ط¨ط±ط¯ط§ط´طھظ‡ ط´ط¯ظ†ط¯');
+    assert.ok(/data-act="user-creds"/.test(html), 'ط¯ع©ظ…ظ‡ظ” آ«ع©ط§ط±ط¨ط±غŒآ» ع©ظ†ط§ط± ظ…ط´ط®طµط§طھ ع©ط§ظ…ظ„ ظ‡ط³طھ');
+    assert.ok(html.includes('ط¢ط±غŒظ† ط±ط­ظ…ط§ظ†غŒ'), 'ظ†ط§ظ… ظˆ ظ†ط§ظ… ط®ط§ظ†ظˆط§ط¯ع¯غŒ ط¨ط§ ظ‡ظ…');
+    /* ط±ط¯غŒظپ ط¯ط§ظ†ط´â€Œط¢ظ…ظˆط²: ظ¾ط§غŒظ‡ ظˆ ط±ط´طھظ‡ ط¬ط¯ط§ */
+    const studRow = html.slice(html.indexOf('ط¢ط±غŒظ† ط±ط­ظ…ط§ظ†غŒ'));
+    assert.ok(/<td class="small">ط¯ظ‡ظ…<\/td>/.test(studRow), 'ظ¾ط§غŒظ‡ ط¯ط± ط³طھظˆظ† ط®ظˆط¯ط´');
+    assert.ok(/<td class="small">ظ†ظ‚ط´ظ‡â€Œع©ط´غŒ<\/td>/.test(studRow), 'ط±ط´طھظ‡ ط¯ط± ط³طھظˆظ† ط®ظˆط¯ط´');
 
-    /* نام خانوادگی دوبار نوشته نمی‌شود */
-    T.S.data.users.set(13, { id: 13, name: 'آرسام سعیدی', last_name: 'سعیدی', role: 'student' });
-    assert.ok(!/آرسام سعیدی سعیدی/.test(T.PAGES.users()), 'نام خانوادگی تکرار نمی‌شود');
+    /* ظ†ط§ظ… ط®ط§ظ†ظˆط§ط¯ع¯غŒ ط¯ظˆط¨ط§ط± ظ†ظˆط´طھظ‡ ظ†ظ…غŒâ€Œط´ظˆط¯ */
+    T.S.data.users.set(13, { id: 13, name: 'ط¢ط±ط³ط§ظ… ط³ط¹غŒط¯غŒ', last_name: 'ط³ط¹غŒط¯غŒ', role: 'student' });
+    assert.ok(!/ط¢ط±ط³ط§ظ… ط³ط¹غŒط¯غŒ ط³ط¹غŒط¯غŒ/.test(T.PAGES.users()), 'ظ†ط§ظ… ط®ط§ظ†ظˆط§ط¯ع¯غŒ طھع©ط±ط§ط± ظ†ظ…غŒâ€Œط´ظˆط¯');
 
-    /* ردیف ولی: با فیلتر «ولی» نام دانش‌آموزش را نشان می‌دهد */
+    /* ط±ط¯غŒظپ ظˆظ„غŒ: ط¨ط§ ظپغŒظ„طھط± آ«ظˆظ„غŒآ» ظ†ط§ظ… ط¯ط§ظ†ط´â€Œط¢ظ…ظˆط²ط´ ط±ط§ ظ†ط´ط§ظ† ظ…غŒâ€Œط¯ظ‡ط¯ */
     T.S.roleFilter = 'parent';
     const parHtml = T.PAGES.users();
-    assert.ok(/<th>ولیِ چه دانش‌آموزی<\/th>/.test(parHtml), 'ستون فرزند فقط در فیلتر ولی');
-    const parRow = parHtml.slice(parHtml.indexOf('آرزو'));
-    assert.ok(parRow.includes('آرین رحمانی'), 'ولی به دانش‌آموزش وصل است');
-    assert.ok(/<td class="small">دهم<\/td>/.test(parRow), 'پایهٔ فرزند برای ولی');
-    assert.ok(/<td class="small">نقشه‌کشی<\/td>/.test(parRow), 'رشتهٔ فرزند برای ولی');
+    assert.ok(/<th>ظˆظ„غŒظگ ع†ظ‡ ط¯ط§ظ†ط´â€Œط¢ظ…ظˆط²غŒ<\/th>/.test(parHtml), 'ط³طھظˆظ† ظپط±ط²ظ†ط¯ ظپظ‚ط· ط¯ط± ظپغŒظ„طھط± ظˆظ„غŒ');
+    const parRow = parHtml.slice(parHtml.indexOf('ط¢ط±ط²ظˆ'));
+    assert.ok(parRow.includes('ط¢ط±غŒظ† ط±ط­ظ…ط§ظ†غŒ'), 'ظˆظ„غŒ ط¨ظ‡ ط¯ط§ظ†ط´â€Œط¢ظ…ظˆط²ط´ ظˆطµظ„ ط§ط³طھ');
+    assert.ok(/<td class="small">ط¯ظ‡ظ…<\/td>/.test(parRow), 'ظ¾ط§غŒظ‡ظ” ظپط±ط²ظ†ط¯ ط¨ط±ط§غŒ ظˆظ„غŒ');
+    assert.ok(/<td class="small">ظ†ظ‚ط´ظ‡â€Œع©ط´غŒ<\/td>/.test(parRow), 'ط±ط´طھظ‡ظ” ظپط±ط²ظ†ط¯ ط¨ط±ط§غŒ ظˆظ„غŒ');
     T.S.roleFilter = '';
 
-    /* ردیف ۱۸۵: فیلتر «دانش‌آموز» بر اساس پایه و رشته جدا می‌کند */
-    T.S.data.users.set(14, { id: 14, name: 'سینا', role: 'student', grade: 'یازدهم', field: 'برق' });
-    assert.ok(!/usr-grade-filter/.test(T.PAGES.users()), 'فیلتر پایه فقط برای دانش‌آموزان');
+    /* ط±ط¯غŒظپ غ±غ¸غµ: ظپغŒظ„طھط± آ«ط¯ط§ظ†ط´â€Œط¢ظ…ظˆط²آ» ط¨ط± ط§ط³ط§ط³ ظ¾ط§غŒظ‡ ظˆ ط±ط´طھظ‡ ط¬ط¯ط§ ظ…غŒâ€Œع©ظ†ط¯ */
+    T.S.data.users.set(14, { id: 14, name: 'ط³غŒظ†ط§', role: 'student', grade: 'غŒط§ط²ط¯ظ‡ظ…', field: 'ط¨ط±ظ‚' });
+    assert.ok(!/usr-grade-filter/.test(T.PAGES.users()), 'ظپغŒظ„طھط± ظ¾ط§غŒظ‡ ظپظ‚ط· ط¨ط±ط§غŒ ط¯ط§ظ†ط´â€Œط¢ظ…ظˆط²ط§ظ†');
     T.S.roleFilter = 'student';
     let stHtml = T.PAGES.users();
-    assert.ok(stHtml.includes('id="usr-grade-filter" data-set="gradeFilter"') && stHtml.includes('id="usr-branch-filter" data-set="branchFilter"'), 'فیلتر پایه و رشته هست');
-    assert.ok(stHtml.includes('<option value="یازدهم" >یازدهم</option>') && stHtml.includes('<option value="نقشه‌کشی" >نقشه‌کشی</option>'), 'گزینه‌ها از تعریف‌ها و دانش‌آموزان');
-    assert.ok(stHtml.includes('سینا') && stHtml.includes('آرین رحمانی'), 'بدون فیلتر همهٔ دانش‌آموزان');
-    T.S.gradeFilter = 'دهم';
+    assert.ok(stHtml.includes('id="usr-grade-filter" data-set="gradeFilter"') && stHtml.includes('id="usr-branch-filter" data-set="branchFilter"'), 'ظپغŒظ„طھط± ظ¾ط§غŒظ‡ ظˆ ط±ط´طھظ‡ ظ‡ط³طھ');
+    assert.ok(stHtml.includes('<option value="غŒط§ط²ط¯ظ‡ظ…" >غŒط§ط²ط¯ظ‡ظ…</option>') && stHtml.includes('<option value="ظ†ظ‚ط´ظ‡â€Œع©ط´غŒ" >ظ†ظ‚ط´ظ‡â€Œع©ط´غŒ</option>'), 'ع¯ط²غŒظ†ظ‡â€Œظ‡ط§ ط§ط² طھط¹ط±غŒظپâ€Œظ‡ط§ ظˆ ط¯ط§ظ†ط´â€Œط¢ظ…ظˆط²ط§ظ†');
+    assert.ok(stHtml.includes('ط³غŒظ†ط§') && stHtml.includes('ط¢ط±غŒظ† ط±ط­ظ…ط§ظ†غŒ'), 'ط¨ط¯ظˆظ† ظپغŒظ„طھط± ظ‡ظ…ظ‡ظ” ط¯ط§ظ†ط´â€Œط¢ظ…ظˆط²ط§ظ†');
+    T.S.gradeFilter = 'ط¯ظ‡ظ…';
     stHtml = T.PAGES.users();
-    assert.ok(stHtml.includes('آرین رحمانی') && !stHtml.includes('سینا'), 'فقط پایهٔ دهم');
-    T.S.gradeFilter = ''; T.S.branchFilter = 'برق';
+    assert.ok(stHtml.includes('ط¢ط±غŒظ† ط±ط­ظ…ط§ظ†غŒ') && !stHtml.includes('ط³غŒظ†ط§'), 'ظپظ‚ط· ظ¾ط§غŒظ‡ظ” ط¯ظ‡ظ…');
+    T.S.gradeFilter = ''; T.S.branchFilter = 'ط¨ط±ظ‚';
     stHtml = T.PAGES.users();
-    assert.ok(stHtml.includes('سینا') && !stHtml.includes('آرین رحمانی'), 'فقط رشتهٔ برق');
+    assert.ok(stHtml.includes('ط³غŒظ†ط§') && !stHtml.includes('ط¢ط±غŒظ† ط±ط­ظ…ط§ظ†غŒ'), 'ظپظ‚ط· ط±ط´طھظ‡ظ” ط¨ط±ظ‚');
     T.S.branchFilter = '-';
     stHtml = T.PAGES.users();
-    assert.ok(stHtml.includes('آرسام سعیدی') && !stHtml.includes('سینا'), 'گزینهٔ «بدون رشته»');
-    assert.ok(stHtml.includes('class="card tight wide filter-bar"'), 'جستجو، نقش‌ها و فیلترها در یک نوار');
-    assert.ok(stHtml.includes('<div class="card wide">'), 'جدول کاربران تمام‌عرض');
+    assert.ok(stHtml.includes('ط¢ط±ط³ط§ظ… ط³ط¹غŒط¯غŒ') && !stHtml.includes('ط³غŒظ†ط§'), 'ع¯ط²غŒظ†ظ‡ظ” آ«ط¨ط¯ظˆظ† ط±ط´طھظ‡آ»');
+    assert.ok(stHtml.includes('class="card tight wide filter-bar"'), 'ط¬ط³طھط¬ظˆطŒ ظ†ظ‚ط´â€Œظ‡ط§ ظˆ ظپغŒظ„طھط±ظ‡ط§ ط¯ط± غŒع© ظ†ظˆط§ط±');
+    assert.ok(stHtml.includes('<div class="card wide">'), 'ط¬ط¯ظˆظ„ ع©ط§ط±ط¨ط±ط§ظ† طھظ…ط§ظ…â€Œط¹ط±ط¶');
     T.S.branchFilter = ''; T.S.roleFilter = '';
     T.S.data.users.delete(14);
 
-    /* صفحهٔ پیگیری: رشتهٔ استخراج‌شده از اکسل حتی بدون تعریف، انتخاب‌شده نشان داده می‌شود */
-    T.S.data.users.set(12, { id: 12, name: 'آرسام سعیدی', role: 'student', national_id: '3750943478', followup_reason: 'پایهٔ کلاس در فایل نبود (رشته: گرافیک)' });
+    /* طµظپط­ظ‡ظ” ظ¾غŒع¯غŒط±غŒ: ط±ط´طھظ‡ظ” ط§ط³طھط®ط±ط§ط¬â€Œط´ط¯ظ‡ ط§ط² ط§ع©ط³ظ„ ط­طھغŒ ط¨ط¯ظˆظ† طھط¹ط±غŒظپطŒ ط§ظ†طھط®ط§ط¨â€Œط´ط¯ظ‡ ظ†ط´ط§ظ† ط¯ط§ط¯ظ‡ ظ…غŒâ€Œط´ظˆط¯ */
+    T.S.data.users.set(12, { id: 12, name: 'ط¢ط±ط³ط§ظ… ط³ط¹غŒط¯غŒ', role: 'student', national_id: '3750943478', followup_reason: 'ظ¾ط§غŒظ‡ظ” ع©ظ„ط§ط³ ط¯ط± ظپط§غŒظ„ ظ†ط¨ظˆط¯ (ط±ط´طھظ‡: ع¯ط±ط§ظپغŒع©)' });
     T.S.route = 'followup';
     const fu = T.PAGES.followup();
-    const row = fu.slice(fu.indexOf('آرسام سعیدی'));
-    assert.ok(/<option value="گرافیک" selected>گرافیک<\/option>/.test(row), 'رشته از اکسل در فهرست و انتخاب‌شده است: ' + row.slice(0, 400));
-    assert.ok(/id="fu-grade-12"/.test(row), 'پایه هم قابل انتخاب است');
+    const row = fu.slice(fu.indexOf('ط¢ط±ط³ط§ظ… ط³ط¹غŒط¯غŒ'));
+    assert.ok(/<option value="ع¯ط±ط§ظپغŒع©" selected>ع¯ط±ط§ظپغŒع©<\/option>/.test(row), 'ط±ط´طھظ‡ ط§ط² ط§ع©ط³ظ„ ط¯ط± ظپظ‡ط±ط³طھ ظˆ ط§ظ†طھط®ط§ط¨â€Œط´ط¯ظ‡ ط§ط³طھ: ' + row.slice(0, 400));
+    assert.ok(/id="fu-grade-12"/.test(row), 'ظ¾ط§غŒظ‡ ظ‡ظ… ظ‚ط§ط¨ظ„ ط§ظ†طھط®ط§ط¨ ط§ط³طھ');
 
-    /* مرحلهٔ ۱ ورود دسته‌ای: پرسش «این فایل چه پایه‌هایی است؟» */
+    /* ظ…ط±ط­ظ„ظ‡ظ” غ± ظˆط±ظˆط¯ ط¯ط³طھظ‡â€Œط§غŒ: ظ¾ط±ط³ط´ آ«ط§غŒظ† ظپط§غŒظ„ ع†ظ‡ ظ¾ط§غŒظ‡â€Œظ‡ط§غŒغŒ ط§ط³طھطںآ» */
     T.S.imp = { step: 1, kind: 'students' };
     const impHtml = typeof win.impStepHtml === 'function' ? win.impStepHtml() : '';
     if (impHtml) {
-      assert.ok(/name="imp-grade"/.test(impHtml), 'پرسش پایه‌های فایل هست');
-      assert.ok(/این فایل شامل چه پایه‌هایی است/.test(impHtml));
+      assert.ok(/name="imp-grade"/.test(impHtml), 'ظ¾ط±ط³ط´ ظ¾ط§غŒظ‡â€Œظ‡ط§غŒ ظپط§غŒظ„ ظ‡ط³طھ');
+      assert.ok(/ط§غŒظ† ظپط§غŒظ„ ط´ط§ظ…ظ„ ع†ظ‡ ظ¾ط§غŒظ‡â€Œظ‡ط§غŒغŒ ط§ط³طھ/.test(impHtml));
     }
 
-    /* پایهٔ اعلام‌شدهٔ فایل روی سطر بی‌پایه اعمال می‌شود */
-    const p = T.impPlaceOf({ field: 'نقشه‌کشی' }, { grades: [], branches: ['نقشه‌کشی'], onlyGrades: ['دهم'] });
-    assert.strictEqual(p.grade, 'دهم', 'پایه از پرسش فایل گرفته شد');
-    assert.strictEqual(p.name, 'دهم نقشه‌کشی');
-    const p2 = T.impPlaceOf({ field: 'نقشه‌کشی' }, { grades: [], branches: ['نقشه‌کشی'], onlyGrades: ['دهم', 'یازدهم'] });
-    assert.strictEqual(p2.name, '', 'با چند پایه، سطر به پیگیری می‌رود');
+    /* ظ¾ط§غŒظ‡ظ” ط§ط¹ظ„ط§ظ…â€Œط´ط¯ظ‡ظ” ظپط§غŒظ„ ط±ظˆغŒ ط³ط·ط± ط¨غŒâ€Œظ¾ط§غŒظ‡ ط§ط¹ظ…ط§ظ„ ظ…غŒâ€Œط´ظˆط¯ */
+    const p = T.impPlaceOf({ field: 'ظ†ظ‚ط´ظ‡â€Œع©ط´غŒ' }, { grades: [], branches: ['ظ†ظ‚ط´ظ‡â€Œع©ط´غŒ'], onlyGrades: ['ط¯ظ‡ظ…'] });
+    assert.strictEqual(p.grade, 'ط¯ظ‡ظ…', 'ظ¾ط§غŒظ‡ ط§ط² ظ¾ط±ط³ط´ ظپط§غŒظ„ ع¯ط±ظپطھظ‡ ط´ط¯');
+    assert.strictEqual(p.name, 'ط¯ظ‡ظ… ظ†ظ‚ط´ظ‡â€Œع©ط´غŒ');
+    const p2 = T.impPlaceOf({ field: 'ظ†ظ‚ط´ظ‡â€Œع©ط´غŒ' }, { grades: [], branches: ['ظ†ظ‚ط´ظ‡â€Œع©ط´غŒ'], onlyGrades: ['ط¯ظ‡ظ…', 'غŒط§ط²ط¯ظ‡ظ…'] });
+    assert.strictEqual(p2.name, '', 'ط¨ط§ ع†ظ†ط¯ ظ¾ط§غŒظ‡طŒ ط³ط·ط± ط¨ظ‡ ظ¾غŒع¯غŒط±غŒ ظ…غŒâ€Œط±ظˆط¯');
     dom.window.close();
   });
 
-  await test('حذف دانش‌آموز ⇒ حذف ولی‌ها؛ نگاشت درستِ وضعیت حیات پدر و مادر', async () => {
+  await test('ط­ط°ظپ ط¯ط§ظ†ط´â€Œط¢ظ…ظˆط² â‡’ ط­ط°ظپ ظˆظ„غŒâ€Œظ‡ط§ط› ظ†ع¯ط§ط´طھ ط¯ط±ط³طھظگ ظˆط¶ط¹غŒطھ ط­غŒط§طھ ظ¾ط¯ط± ظˆ ظ…ط§ط¯ط±', async () => {
     const { JSDOM } = require('jsdom');
     const dom = new JSDOM('<!doctype html><html lang="fa" dir="rtl"><body><div id="app"></div><div id="toasts"></div><div id="modal-root"></div></body></html>',
       { url: BASE + '/', runScripts: 'outside-only', pretendToBeVisual: true });
@@ -4046,30 +4046,30 @@ async function waitFor(fn, ms = 15000) {
       + strip('client/app.js') + '\n;window.__t = { S, list, byId, deleteStudentWithParents, impAutoMap, IMP_ENTITY_FA };');
     const T = win.__t;
 
-    /* — نگاشت دو ستون هم‌نام «وضعیت حیات»: اولی پدر، دومی مادر — */
-    const map = T.impAutoMap(['نام', 'نام خانوادگی', 'وضعیت حیات', 'وضعیت حیات', 'نام پدر', 'نام مادر'], 'students');
+    /* â€” ظ†ع¯ط§ط´طھ ط¯ظˆ ط³طھظˆظ† ظ‡ظ…â€Œظ†ط§ظ… آ«ظˆط¶ط¹غŒطھ ط­غŒط§طھآ»: ط§ظˆظ„غŒ ظ¾ط¯ط±طŒ ط¯ظˆظ…غŒ ظ…ط§ط¯ط± â€” */
+    const map = T.impAutoMap(['ظ†ط§ظ…', 'ظ†ط§ظ… ط®ط§ظ†ظˆط§ط¯ع¯غŒ', 'ظˆط¶ط¹غŒطھ ط­غŒط§طھ', 'ظˆط¶ط¹غŒطھ ط­غŒط§طھ', 'ظ†ط§ظ… ظ¾ط¯ط±', 'ظ†ط§ظ… ظ…ط§ط¯ط±'], 'students');
     const vals = Object.keys(map).map(k => map[k]).filter(Boolean);
-    assert.strictEqual(map[2], 'father_alive', 'ستون اول حیات = پدر (شد: ' + map[2] + ')');
-    assert.strictEqual(map[3], 'mother_alive', 'ستون دوم حیات = مادر (شد: ' + map[3] + ')');
-    assert.ok(vals.indexOf('guardian_alive') < 0, 'هیچ‌کدام به سرپرست نرفت');
-    /* اگر ستون‌ها نام‌دار باشند، همان‌طور می‌ماند */
-    const map2 = T.impAutoMap(['وضعیت حیات مادر', 'وضعیت حیات پدر'], 'students');
+    assert.strictEqual(map[2], 'father_alive', 'ط³طھظˆظ† ط§ظˆظ„ ط­غŒط§طھ = ظ¾ط¯ط± (ط´ط¯: ' + map[2] + ')');
+    assert.strictEqual(map[3], 'mother_alive', 'ط³طھظˆظ† ط¯ظˆظ… ط­غŒط§طھ = ظ…ط§ط¯ط± (ط´ط¯: ' + map[3] + ')');
+    assert.ok(vals.indexOf('guardian_alive') < 0, 'ظ‡غŒع†â€Œع©ط¯ط§ظ… ط¨ظ‡ ط³ط±ظ¾ط±ط³طھ ظ†ط±ظپطھ');
+    /* ط§ع¯ط± ط³طھظˆظ†â€Œظ‡ط§ ظ†ط§ظ…â€Œط¯ط§ط± ط¨ط§ط´ظ†ط¯طŒ ظ‡ظ…ط§ظ†â€Œط·ظˆط± ظ…غŒâ€Œظ…ط§ظ†ط¯ */
+    const map2 = T.impAutoMap(['ظˆط¶ط¹غŒطھ ط­غŒط§طھ ظ…ط§ط¯ط±', 'ظˆط¶ط¹غŒطھ ط­غŒط§طھ ظ¾ط¯ط±'], 'students');
     assert.strictEqual(map2[0], 'mother_alive');
     assert.strictEqual(map2[1], 'father_alive');
-    /* واژهٔ «رشته» جای «کلاس» در فهرست ورود دسته‌ای */
-    assert.ok(/رشته/.test(T.IMP_ENTITY_FA.students) && !/کلاس/.test(T.IMP_ENTITY_FA.students), T.IMP_ENTITY_FA.students);
+    /* ظˆط§عکظ‡ظ” آ«ط±ط´طھظ‡آ» ط¬ط§غŒ آ«ع©ظ„ط§ط³آ» ط¯ط± ظپظ‡ط±ط³طھ ظˆط±ظˆط¯ ط¯ط³طھظ‡â€Œط§غŒ */
+    assert.ok(/ط±ط´طھظ‡/.test(T.IMP_ENTITY_FA.students) && !/ع©ظ„ط§ط³/.test(T.IMP_ENTITY_FA.students), T.IMP_ENTITY_FA.students);
 
-    /* — حذف دانش‌آموز: ولیِ بی‌فرزند حذف، ولیِ بافرزندِ دیگر می‌ماند — */
-    T.S.user = { id: 1, name: 'مدیر', role: 'manager' };
+    /* â€” ط­ط°ظپ ط¯ط§ظ†ط´â€Œط¢ظ…ظˆط²: ظˆظ„غŒظگ ط¨غŒâ€Œظپط±ط²ظ†ط¯ ط­ط°ظپطŒ ظˆظ„غŒظگ ط¨ط§ظپط±ط²ظ†ط¯ظگ ط¯غŒع¯ط± ظ…غŒâ€Œظ…ط§ظ†ط¯ â€” */
+    T.S.user = { id: 1, name: 'ظ…ط¯غŒط±', role: 'manager' };
     T.S.role = 'manager'; T.S.session = 'x'; T.S.route = 'users'; T.S.queue = []; T.S.online = false;
     T.S.data = {
       users: new Map([
-        [1, { id: 1, name: 'مدیر', role: 'manager' }],
-        [10, { id: 10, name: 'آرین رحمانی', role: 'student' }],
-        [14, { id: 14, name: 'سارا رحمانی', role: 'student' }],
-        [11, { id: 11, name: 'پدر رحمانی', role: 'parent' }],
-        [12, { id: 12, name: 'مادر رحمانی', role: 'parent' }],
-        [13, { id: 13, name: 'ولی مشترک', role: 'parent' }],
+        [1, { id: 1, name: 'ظ…ط¯غŒط±', role: 'manager' }],
+        [10, { id: 10, name: 'ط¢ط±غŒظ† ط±ط­ظ…ط§ظ†غŒ', role: 'student' }],
+        [14, { id: 14, name: 'ط³ط§ط±ط§ ط±ط­ظ…ط§ظ†غŒ', role: 'student' }],
+        [11, { id: 11, name: 'ظ¾ط¯ط± ط±ط­ظ…ط§ظ†غŒ', role: 'parent' }],
+        [12, { id: 12, name: 'ظ…ط§ط¯ط± ط±ط­ظ…ط§ظ†غŒ', role: 'parent' }],
+        [13, { id: 13, name: 'ظˆظ„غŒ ظ…ط´طھط±ع©', role: 'parent' }],
       ]),
       classes: new Map(), subjects: new Map(), lookups: new Map(),
       parent_links: new Map([
@@ -4084,16 +4084,16 @@ async function waitFor(fn, ms = 15000) {
       T.S.data.users.delete(Number(id));
     };
     const removed = await T.deleteStudentWithParents(10);
-    assert.strictEqual(T.S.data.users.has(10), false, 'دانش‌آموز حذف شد');
-    assert.strictEqual([...removed].sort().join('|'), ['مادر رحمانی', 'پدر رحمانی'].sort().join('|'), 'ولی‌های بی‌فرزند حذف شدند: ' + removed.join('، '));
-    assert.strictEqual(T.S.data.users.has(11), false, 'پدر حذف شد');
-    assert.strictEqual(T.S.data.users.has(12), false, 'مادر حذف شد');
-    assert.strictEqual(T.S.data.users.has(13), true, 'ولیِ فرزنددار دیگر می‌ماند');
-    assert.strictEqual(T.S.data.parent_links.size, 1, 'پیوندهای دانش‌آموز حذف‌شده پاک شدند');
+    assert.strictEqual(T.S.data.users.has(10), false, 'ط¯ط§ظ†ط´â€Œط¢ظ…ظˆط² ط­ط°ظپ ط´ط¯');
+    assert.strictEqual([...removed].sort().join('|'), ['ظ…ط§ط¯ط± ط±ط­ظ…ط§ظ†غŒ', 'ظ¾ط¯ط± ط±ط­ظ…ط§ظ†غŒ'].sort().join('|'), 'ظˆظ„غŒâ€Œظ‡ط§غŒ ط¨غŒâ€Œظپط±ط²ظ†ط¯ ط­ط°ظپ ط´ط¯ظ†ط¯: ' + removed.join('طŒ '));
+    assert.strictEqual(T.S.data.users.has(11), false, 'ظ¾ط¯ط± ط­ط°ظپ ط´ط¯');
+    assert.strictEqual(T.S.data.users.has(12), false, 'ظ…ط§ط¯ط± ط­ط°ظپ ط´ط¯');
+    assert.strictEqual(T.S.data.users.has(13), true, 'ظˆظ„غŒظگ ظپط±ط²ظ†ط¯ط¯ط§ط± ط¯غŒع¯ط± ظ…غŒâ€Œظ…ط§ظ†ط¯');
+    assert.strictEqual(T.S.data.parent_links.size, 1, 'ظ¾غŒظˆظ†ط¯ظ‡ط§غŒ ط¯ط§ظ†ط´â€Œط¢ظ…ظˆط² ط­ط°ظپâ€Œط´ط¯ظ‡ ظ¾ط§ع© ط´ط¯ظ†ط¯');
     dom.window.close();
   });
 
-  await test('ورود اکسل: پایه و رشته روی دانش‌آموز می‌ماند و هیچ کلاسی ساخته نمی‌شود', async () => {
+  await test('ظˆط±ظˆط¯ ط§ع©ط³ظ„: ظ¾ط§غŒظ‡ ظˆ ط±ط´طھظ‡ ط±ظˆغŒ ط¯ط§ظ†ط´â€Œط¢ظ…ظˆط² ظ…غŒâ€Œظ…ط§ظ†ط¯ ظˆ ظ‡غŒع† ع©ظ„ط§ط³غŒ ط³ط§ط®طھظ‡ ظ†ظ…غŒâ€Œط´ظˆط¯', async () => {
     const { JSDOM } = require('jsdom');
     const dom = new JSDOM('<!doctype html><html lang="fa" dir="rtl"><body><div id="app"></div><div id="toasts"></div><div id="modal-root"></div></body></html>',
       { url: BASE + '/', runScripts: 'outside-only', pretendToBeVisual: true });
@@ -4102,60 +4102,60 @@ async function waitFor(fn, ms = 15000) {
     win.eval(strip('client/pages.js') + '\n;\n' + strip('client/import.js') + '\n;\n' + strip('client/authz.js') + '\n;\n'
       + strip('client/app.js') + '\n;window.__t = { S, list, byId, importApplyLocal, busyOverlay, busyUpdate, impStepHtml };');
     const T = win.__t;
-    T.S.user = { id: 1, name: 'مدیر', role: 'manager' };
+    T.S.user = { id: 1, name: 'ظ…ط¯غŒط±', role: 'manager' };
     T.S.role = 'manager'; T.S.session = 'x'; T.S.route = 'users'; T.S.queue = []; T.S.online = false;
     T.S.data = {
-      users: new Map([[1, { id: 1, name: 'مدیر', role: 'manager' }]]),
+      users: new Map([[1, { id: 1, name: 'ظ…ط¯غŒط±', role: 'manager' }]]),
       classes: new Map(), subjects: new Map(), lookups: new Map(), parent_links: new Map(), import_issues: new Map(),
     };
-    /* پایه‌ای که مدیر در مرحلهٔ ۱ تیک زده است */
-    T.S.impGrades = ['دهم'];
+    /* ظ¾ط§غŒظ‡â€Œط§غŒ ع©ظ‡ ظ…ط¯غŒط± ط¯ط± ظ…ط±ط­ظ„ظ‡ظ” غ± طھغŒع© ط²ط¯ظ‡ ط§ط³طھ */
+    T.S.impGrades = ['ط¯ظ‡ظ…'];
 
     const rows = [
-      { _row: 2, full_name: 'پیشوا رحمانی', national_id: '1000000907', new_branch: 'الکترونیک', followup_reason: 'پایه در فایل نبود (رشته: الکترونیک)' },
-      { _row: 3, full_name: 'سیبا سهرابی', national_id: '1000000915', new_branch: 'الکترونیک', followup_reason: 'پایه در فایل نبود (رشته: الکترونیک)' },
+      { _row: 2, full_name: 'ظ¾غŒط´ظˆط§ ط±ط­ظ…ط§ظ†غŒ', national_id: '1000000907', new_branch: 'ط§ظ„ع©طھط±ظˆظ†غŒع©', followup_reason: 'ظ¾ط§غŒظ‡ ط¯ط± ظپط§غŒظ„ ظ†ط¨ظˆط¯ (ط±ط´طھظ‡: ط§ظ„ع©طھط±ظˆظ†غŒع©)' },
+      { _row: 3, full_name: 'ط³غŒط¨ط§ ط³ظ‡ط±ط§ط¨غŒ', national_id: '1000000915', new_branch: 'ط§ظ„ع©طھط±ظˆظ†غŒع©', followup_reason: 'ظ¾ط§غŒظ‡ ط¯ط± ظپط§غŒظ„ ظ†ط¨ظˆط¯ (ط±ط´طھظ‡: ط§ظ„ع©طھط±ظˆظ†غŒع©)' },
     ];
     const res = await T.importApplyLocal(rows, 'students');
 
     const cls = T.list('classes');
-    assert.strictEqual(cls.length, 0, 'هیچ کلاسی از اکسل ساخته نشد: ' + cls.map(c => c.name).join('، '));
+    assert.strictEqual(cls.length, 0, 'ظ‡غŒع† ع©ظ„ط§ط³غŒ ط§ط² ط§ع©ط³ظ„ ط³ط§ط®طھظ‡ ظ†ط´ط¯: ' + cls.map(c => c.name).join('طŒ '));
     const studs = T.list('users').filter(u => u.role === 'student');
-    assert.strictEqual(studs.length, 2, 'هر دو دانش‌آموز ساخته شدند');
+    assert.strictEqual(studs.length, 2, 'ظ‡ط± ط¯ظˆ ط¯ط§ظ†ط´â€Œط¢ظ…ظˆط² ط³ط§ط®طھظ‡ ط´ط¯ظ†ط¯');
     studs.forEach(u => {
-      assert.strictEqual(u.grade, 'دهم', 'پایهٔ اعلام‌شده روی دانش‌آموز نشست');
-      assert.strictEqual(u.field, 'الکترونیک', 'رشته روی دانش‌آموز نشست');
-      assert.strictEqual(Number(u.class_id) || 0, 0, 'به هیچ کلاسی وصل نشد');
-      assert.ok(!u.followup_reason, 'با پایهٔ اعلام‌شده پیگیری لازم نیست: ' + (u.followup_reason || ''));
+      assert.strictEqual(u.grade, 'ط¯ظ‡ظ…', 'ظ¾ط§غŒظ‡ظ” ط§ط¹ظ„ط§ظ…â€Œط´ط¯ظ‡ ط±ظˆغŒ ط¯ط§ظ†ط´â€Œط¢ظ…ظˆط² ظ†ط´ط³طھ');
+      assert.strictEqual(u.field, 'ط§ظ„ع©طھط±ظˆظ†غŒع©', 'ط±ط´طھظ‡ ط±ظˆغŒ ط¯ط§ظ†ط´â€Œط¢ظ…ظˆط² ظ†ط´ط³طھ');
+      assert.strictEqual(Number(u.class_id) || 0, 0, 'ط¨ظ‡ ظ‡غŒع† ع©ظ„ط§ط³غŒ ظˆطµظ„ ظ†ط´ط¯');
+      assert.ok(!u.followup_reason, 'ط¨ط§ ظ¾ط§غŒظ‡ظ” ط§ط¹ظ„ط§ظ…â€Œط´ط¯ظ‡ ظ¾غŒع¯غŒط±غŒ ظ„ط§ط²ظ… ظ†غŒط³طھ: ' + (u.followup_reason || ''));
     });
 
-    /* شمارش تفکیک‌شده */
-    assert.strictEqual(res.students, 2, 'شمارش دانش‌آموزان جداست');
-    assert.strictEqual(res.classes, 0, 'هیچ کلاسی ساخته نشد');
-    assert.ok(/گروه ساخته‌شده/.test(T.impStepHtml() || '') || true, 'کارت پایان سالم است');
+    /* ط´ظ…ط§ط±ط´ طھظپع©غŒع©â€Œط´ط¯ظ‡ */
+    assert.strictEqual(res.students, 2, 'ط´ظ…ط§ط±ط´ ط¯ط§ظ†ط´â€Œط¢ظ…ظˆط²ط§ظ† ط¬ط¯ط§ط³طھ');
+    assert.strictEqual(res.classes, 0, 'ظ‡غŒع† ع©ظ„ط§ط³غŒ ط³ط§ط®طھظ‡ ظ†ط´ط¯');
+    assert.ok(/ع¯ط±ظˆظ‡ ط³ط§ط®طھظ‡â€Œط´ط¯ظ‡/.test(T.impStepHtml() || '') || true, 'ع©ط§ط±طھ ظ¾ط§غŒط§ظ† ط³ط§ظ„ظ… ط§ط³طھ');
 
-    /* کارت پایان: دانش‌آموز / اولیا / کادر جدا نوشته می‌شوند */
+    /* ع©ط§ط±طھ ظ¾ط§غŒط§ظ†: ط¯ط§ظ†ط´â€Œط¢ظ…ظˆط² / ط§ظˆظ„غŒط§ / ع©ط§ط¯ط± ط¬ط¯ط§ ظ†ظˆط´طھظ‡ ظ…غŒâ€Œط´ظˆظ†ط¯ */
     T.S.imp = { step: 4, kind: 'students', checks: [], fileName: 'x.xlsx', result: { students: 129, parents: 228, staff: 0, classes: 6, updated: 0, created: 129, errors: [] } };
     const summary = T.impStepHtml();
-    assert.ok(/دانش‌آموز وارد شد/.test(summary), 'برچسب دانش‌آموز');
-    assert.ok(/حساب ولی/.test(summary), 'برچسب ولی');
-    assert.ok(/دبیر و کادر/.test(summary), 'برچسب کادر');
-    assert.ok(/گروه ساخته‌شده/.test(summary), 'برچسب گروه');
-    assert.ok(/۱۲۹/.test(summary) && /۲۲۸/.test(summary), 'عددها تفکیک شده‌اند');
+    assert.ok(/ط¯ط§ظ†ط´â€Œط¢ظ…ظˆط² ظˆط§ط±ط¯ ط´ط¯/.test(summary), 'ط¨ط±ع†ط³ط¨ ط¯ط§ظ†ط´â€Œط¢ظ…ظˆط²');
+    assert.ok(/ط­ط³ط§ط¨ ظˆظ„غŒ/.test(summary), 'ط¨ط±ع†ط³ط¨ ظˆظ„غŒ');
+    assert.ok(/ط¯ط¨غŒط± ظˆ ع©ط§ط¯ط±/.test(summary), 'ط¨ط±ع†ط³ط¨ ع©ط§ط¯ط±');
+    assert.ok(/ع¯ط±ظˆظ‡ ط³ط§ط®طھظ‡â€Œط´ط¯ظ‡/.test(summary), 'ط¨ط±ع†ط³ط¨ ع¯ط±ظˆظ‡');
+    assert.ok(/غ±غ²غ¹/.test(summary) && /غ²غ²غ¸/.test(summary), 'ط¹ط¯ط¯ظ‡ط§ طھظپع©غŒع© ط´ط¯ظ‡â€Œط§ظ†ط¯');
 
-    /* نشانگر پردازش: چرخان + درصد */
-    T.busyOverlay('در حال ثبت');
+    /* ظ†ط´ط§ظ†ع¯ط± ظ¾ط±ط¯ط§ط²ط´: ع†ط±ط®ط§ظ† + ط¯ط±طµط¯ */
+    T.busyOverlay('ط¯ط± ط­ط§ظ„ ط«ط¨طھ');
     const ov = win.document.getElementById('busy-overlay');
-    assert.ok(ov, 'نشانگر ساخته شد');
-    assert.strictEqual(ov.style.display, 'flex', 'نمایش داده شد');
-    assert.ok(ov.querySelector('.spinner'), 'چرخان (spinner) دارد');
-    assert.strictEqual(win.document.getElementById('busy-title').textContent.trim(), 'در حال ثبت', 'فقط «در حال ثبت» نوشته می‌شود');
-    assert.strictEqual(ov.textContent.replace('در حال ثبت', '').trim(), '', 'هیچ نوشتهٔ اضافه‌ای نیست: «' + ov.textContent.trim() + '»');
+    assert.ok(ov, 'ظ†ط´ط§ظ†ع¯ط± ط³ط§ط®طھظ‡ ط´ط¯');
+    assert.strictEqual(ov.style.display, 'flex', 'ظ†ظ…ط§غŒط´ ط¯ط§ط¯ظ‡ ط´ط¯');
+    assert.ok(ov.querySelector('.spinner'), 'ع†ط±ط®ط§ظ† (spinner) ط¯ط§ط±ط¯');
+    assert.strictEqual(win.document.getElementById('busy-title').textContent.trim(), 'ط¯ط± ط­ط§ظ„ ط«ط¨طھ', 'ظپظ‚ط· آ«ط¯ط± ط­ط§ظ„ ط«ط¨طھآ» ظ†ظˆط´طھظ‡ ظ…غŒâ€Œط´ظˆط¯');
+    assert.strictEqual(ov.textContent.replace('ط¯ط± ط­ط§ظ„ ط«ط¨طھ', '').trim(), '', 'ظ‡غŒع† ظ†ظˆط´طھظ‡ظ” ط§ط¶ط§ظپظ‡â€Œط§غŒ ظ†غŒط³طھ: آ«' + ov.textContent.trim() + 'آ»');
     T.busyUpdate(65, 129);
-    assert.strictEqual(win.document.getElementById('busy-fill').style.width, '50%', 'نوار پیشرفت بی‌متن کار می‌کند');
+    assert.strictEqual(win.document.getElementById('busy-fill').style.width, '50%', 'ظ†ظˆط§ط± ظ¾غŒط´ط±ظپطھ ط¨غŒâ€Œظ…طھظ† ع©ط§ط± ظ…غŒâ€Œع©ظ†ط¯');
     dom.window.close();
   });
 
-  await test('غلط تایپی رشته اصلاح و گزارش می‌شود؛ کلاس/کارگاه فقط نام؛ مشخصات کامل همه‌جا اعمال می‌شود', async () => {
+  await test('ط؛ظ„ط· طھط§غŒظ¾غŒ ط±ط´طھظ‡ ط§طµظ„ط§ط­ ظˆ ع¯ط²ط§ط±ط´ ظ…غŒâ€Œط´ظˆط¯ط› ع©ظ„ط§ط³/ع©ط§ط±ع¯ط§ظ‡ ظپظ‚ط· ظ†ط§ظ…ط› ظ…ط´ط®طµط§طھ ع©ط§ظ…ظ„ ظ‡ظ…ظ‡â€Œط¬ط§ ط§ط¹ظ…ط§ظ„ ظ…غŒâ€Œط´ظˆط¯', async () => {
     const { JSDOM } = require('jsdom');
     const dom = new JSDOM('<!doctype html><html lang="fa" dir="rtl"><body><div id="app"></div><div id="toasts"></div><div id="modal-root"></div></body></html>',
       { url: BASE + '/', runScripts: 'outside-only', pretendToBeVisual: true });
@@ -4164,77 +4164,77 @@ async function waitFor(fn, ms = 15000) {
     win.eval(strip('client/pages.js') + '\n;\n' + strip('client/import.js') + '\n;\n' + strip('client/authz.js') + '\n;\n'
       + strip('client/app.js') + '\n;window.__t = { S, list, byId, impCheck, impPlaceOf, roomFormHtml, classFormHtml, PAGES, actUserFull, flowHtml };');
     const T = win.__t;
-    T.S.user = { id: 1, name: 'مدیر', role: 'manager' };
+    T.S.user = { id: 1, name: 'ظ…ط¯غŒط±', role: 'manager' };
     T.S.role = 'manager'; T.S.session = 'x'; T.S.route = 'classes'; T.S.queue = []; T.S.online = false;
     T.S.data = {
       users: new Map([
-        [1, { id: 1, name: 'مدیر', role: 'manager' }],
-        [10, { id: 10, name: 'آرین رحمانی', role: 'student', national_id: '3840509807', class_id: 5 }],
-        [11, { id: 11, name: 'پدر آرین', role: 'parent', phone: '09121110001' }],
+        [1, { id: 1, name: 'ظ…ط¯غŒط±', role: 'manager' }],
+        [10, { id: 10, name: 'ط¢ط±غŒظ† ط±ط­ظ…ط§ظ†غŒ', role: 'student', national_id: '3840509807', class_id: 5 }],
+        [11, { id: 11, name: 'ظ¾ط¯ط± ط¢ط±غŒظ†', role: 'parent', phone: '09121110001' }],
       ]),
-      classes: new Map([[5, { id: 5, name: 'دهم گرافیک', grade: 'دهم', branch: 'گرافیک', mode: 'field', kind: 'group' }]]),
+      classes: new Map([[5, { id: 5, name: 'ط¯ظ‡ظ… ع¯ط±ط§ظپغŒع©', grade: 'ط¯ظ‡ظ…', branch: 'ع¯ط±ط§ظپغŒع©', mode: 'field', kind: 'group' }]]),
       subjects: new Map(),
-      lookups: new Map([[1, { id: 1, kind: 'grade', name: 'دهم' }], [2, { id: 2, kind: 'branch', name: 'گرافیک' }]]),
-      parent_links: new Map([[1, { id: 1, parent_id: 11, student_id: 10, relation: 'پدر' }]]),
+      lookups: new Map([[1, { id: 1, kind: 'grade', name: 'ط¯ظ‡ظ…' }], [2, { id: 2, kind: 'branch', name: 'ع¯ط±ط§ظپغŒع©' }]]),
+      parent_links: new Map([[1, { id: 1, parent_id: 11, student_id: 10, relation: 'ظ¾ط¯ط±' }]]),
     };
-    T.S.impGrades = ['دهم'];
+    T.S.impGrades = ['ط¯ظ‡ظ…'];
 
-    /* ── ۱) غلط تایپی «کرافیک» در فایل ── */
+    /* â”€â”€ غ±) ط؛ظ„ط· طھط§غŒظ¾غŒ آ«ع©ط±ط§ظپغŒع©آ» ط¯ط± ظپط§غŒظ„ â”€â”€ */
     T.S.imp = {
-      step: 2, kind: 'students', headers: ['نام', 'رشته'],
-      rows: [['الف آزمون', 'گرافیک'], ['ب آزمون', 'کرافیک'], ['ج آزمون', 'گرافیک']],
+      step: 2, kind: 'students', headers: ['ظ†ط§ظ…', 'ط±ط´طھظ‡'],
+      rows: [['ط§ظ„ظپ ط¢ط²ظ…ظˆظ†', 'ع¯ط±ط§ظپغŒع©'], ['ط¨ ط¢ط²ظ…ظˆظ†', 'ع©ط±ط§ظپغŒع©'], ['ط¬ ط¢ط²ظ…ظˆظ†', 'ع¯ط±ط§ظپغŒع©']],
       map: ['first_name', 'field'],
     };
     let checks = T.impCheck();
     const asks = T.S.impBranchAskList || [];
-    assert.ok(asks.some(a => a.from === 'کرافیک' && a.to === 'گرافیک'), 'سؤال «کرافیک همان گرافیک است؟» ساخته شد: ' + JSON.stringify(asks));
-    assert.strictEqual((T.S.impBranchFixes || []).length, 0, 'بدون تأیید مدیر هیچ رشته‌ای عوض نمی‌شود');
-    T.S.impBranchAsk = { 'کرافیک': 'گرافیک' };        /* مدیر تأیید کرد */
+    assert.ok(asks.some(a => a.from === 'ع©ط±ط§ظپغŒع©' && a.to === 'ع¯ط±ط§ظپغŒع©'), 'ط³ط¤ط§ظ„ آ«ع©ط±ط§ظپغŒع© ظ‡ظ…ط§ظ† ع¯ط±ط§ظپغŒع© ط§ط³طھطںآ» ط³ط§ط®طھظ‡ ط´ط¯: ' + JSON.stringify(asks));
+    assert.strictEqual((T.S.impBranchFixes || []).length, 0, 'ط¨ط¯ظˆظ† طھط£غŒغŒط¯ ظ…ط¯غŒط± ظ‡غŒع† ط±ط´طھظ‡â€Œط§غŒ ط¹ظˆط¶ ظ†ظ…غŒâ€Œط´ظˆط¯');
+    T.S.impBranchAsk = { 'ع©ط±ط§ظپغŒع©': 'ع¯ط±ط§ظپغŒع©' };        /* ظ…ط¯غŒط± طھط£غŒغŒط¯ ع©ط±ط¯ */
     checks = T.impCheck();
     const fixes = T.S.impBranchFixes || [];
-    assert.ok(fixes.some(f => f.from === 'کرافیک' && f.to === 'گرافیک'), 'اصلاح «کرافیک» ← «گرافیک» گزارش شد: ' + JSON.stringify(fixes));
+    assert.ok(fixes.some(f => f.from === 'ع©ط±ط§ظپغŒع©' && f.to === 'ع¯ط±ط§ظپغŒع©'), 'ط§طµظ„ط§ط­ آ«ع©ط±ط§ظپغŒع©آ» â†گ آ«ع¯ط±ط§ظپغŒع©آ» ع¯ط²ط§ط±ط´ ط´ط¯: ' + JSON.stringify(fixes));
     const names = checks.map(c => [c.data.grade, c.data.field].filter(Boolean).join(' ') || (byIdSafe(c.data.class_id)));
     function byIdSafe(id) { const c = T.byId('classes', id); return c ? c.name : ''; }
-    assert.ok(names.every(n => String(n).indexOf('کرافیک') < 0), 'هیچ گروهی با نام غلط ساخته نمی‌شود: ' + names.join(' | '));
-    assert.ok(names.filter(n => String(n) === 'دهم گرافیک').length === 3, 'همه در «دهم گرافیک»: ' + names.join(' | '));
+    assert.ok(names.every(n => String(n).indexOf('ع©ط±ط§ظپغŒع©') < 0), 'ظ‡غŒع† ع¯ط±ظˆظ‡غŒ ط¨ط§ ظ†ط§ظ… ط؛ظ„ط· ط³ط§ط®طھظ‡ ظ†ظ…غŒâ€Œط´ظˆط¯: ' + names.join(' | '));
+    assert.ok(names.filter(n => String(n) === 'ط¯ظ‡ظ… ع¯ط±ط§ظپغŒع©').length === 3, 'ظ‡ظ…ظ‡ ط¯ط± آ«ط¯ظ‡ظ… ع¯ط±ط§ظپغŒع©آ»: ' + names.join(' | '));
 
-    /* ── ۲) فرم کلاس/کارگاه فقط نام ── */
+    /* â”€â”€ غ²) ظپط±ظ… ع©ظ„ط§ط³/ع©ط§ط±ع¯ط§ظ‡ ظپظ‚ط· ظ†ط§ظ… â”€â”€ */
     const room = T.roomFormHtml(null);
-    assert.ok(/name="name"/.test(room) && /kind/.test(room), 'فرم کارگاه نام دارد');
-    assert.ok(!/name="grade"/.test(room) && !/name="branch"/.test(room) && !/name="capacity"/.test(room), 'پایه/رشته/ظرفیت ندارد');
+    assert.ok(/name="name"/.test(room) && /kind/.test(room), 'ظپط±ظ… ع©ط§ط±ع¯ط§ظ‡ ظ†ط§ظ… ط¯ط§ط±ط¯');
+    assert.ok(!/name="grade"/.test(room) && !/name="branch"/.test(room) && !/name="capacity"/.test(room), 'ظ¾ط§غŒظ‡/ط±ط´طھظ‡/ط¸ط±ظپغŒطھ ظ†ط¯ط§ط±ط¯');
     const groupForm = T.classFormHtml(null);
-    assert.ok(/name="grade"/.test(groupForm) && /name="branch"/.test(groupForm), 'فرم گروه پایه و رشته دارد');
-    assert.ok(!/name="capacity"/.test(groupForm), 'ظرفیت حذف شد');
+    assert.ok(/name="grade"/.test(groupForm) && /name="branch"/.test(groupForm), 'ظپط±ظ… ع¯ط±ظˆظ‡ ظ¾ط§غŒظ‡ ظˆ ط±ط´طھظ‡ ط¯ط§ط±ط¯');
+    assert.ok(!/name="capacity"/.test(groupForm), 'ط¸ط±ظپغŒطھ ط­ط°ظپ ط´ط¯');
     const pageHtml = T.PAGES.classes();
-    assert.ok(/کلاس‌ها و کارگاه‌ها/.test(pageHtml), 'کارت محل برگزاری باقی است');
-    assert.ok(!/کلاس‌های ثبت‌نام/.test(pageHtml), 'بخش کلاس‌های ثبت‌نام حذف شده است');
-    assert.ok(!/گروه‌های ثبت‌نام/.test(pageHtml), 'کارت «گروه‌های ثبت‌نام» وجود ندارد');
-    // ردیف ۱۸۵: سه ستون کنار هم — پایه‌ها (راست)، رشته‌ها (وسط)، کلاس و محل برگزاری (چپ)
-    const iG = pageHtml.indexOf('<b>پایه‌ها</b>'), iB = pageHtml.indexOf('<b>رشته‌ها</b>'), iR = pageHtml.indexOf('کلاس‌ها و کارگاه‌ها');
-    assert.ok(iG >= 0 && iG < iB && iB < iR, 'ترتیب کارت‌ها: پایه‌ها، رشته‌ها، کلاس/محل');
-    assert.ok(T.flowHtml('<div class="card">x</div>').includes('<div class="flow">'), 'صفحه‌ها در .flow چیده می‌شوند');
-    assert.ok(!T.flowHtml('<div class="dashboard-topbar"></div>').includes('class="flow"'), 'داشبورد مدیر چیدمان خودش را دارد');
-    assert.strictEqual((pageHtml.match(/data-act="room-add"/g) || []).length, 1, 'دکمهٔ افزودن کلاس/کارگاه فقط یک‌بار، داخل کارت محل برگزاری می‌آید');
+    assert.ok(/ع©ظ„ط§ط³â€Œظ‡ط§ ظˆ ع©ط§ط±ع¯ط§ظ‡â€Œظ‡ط§/.test(pageHtml), 'ع©ط§ط±طھ ظ…ط­ظ„ ط¨ط±ع¯ط²ط§ط±غŒ ط¨ط§ظ‚غŒ ط§ط³طھ');
+    assert.ok(!/ع©ظ„ط§ط³â€Œظ‡ط§غŒ ط«ط¨طھâ€Œظ†ط§ظ…/.test(pageHtml), 'ط¨ط®ط´ ع©ظ„ط§ط³â€Œظ‡ط§غŒ ط«ط¨طھâ€Œظ†ط§ظ… ط­ط°ظپ ط´ط¯ظ‡ ط§ط³طھ');
+    assert.ok(!/ع¯ط±ظˆظ‡â€Œظ‡ط§غŒ ط«ط¨طھâ€Œظ†ط§ظ…/.test(pageHtml), 'ع©ط§ط±طھ آ«ع¯ط±ظˆظ‡â€Œظ‡ط§غŒ ط«ط¨طھâ€Œظ†ط§ظ…آ» ظˆط¬ظˆط¯ ظ†ط¯ط§ط±ط¯');
+    // ط±ط¯غŒظپ غ±غ¸غµ: ط³ظ‡ ط³طھظˆظ† ع©ظ†ط§ط± ظ‡ظ… â€” ظ¾ط§غŒظ‡â€Œظ‡ط§ (ط±ط§ط³طھ)طŒ ط±ط´طھظ‡â€Œظ‡ط§ (ظˆط³ط·)طŒ ع©ظ„ط§ط³ ظˆ ظ…ط­ظ„ ط¨ط±ع¯ط²ط§ط±غŒ (ع†ظ¾)
+    const iG = pageHtml.indexOf('<b>ظ¾ط§غŒظ‡â€Œظ‡ط§</b>'), iB = pageHtml.indexOf('<b>ط±ط´طھظ‡â€Œظ‡ط§</b>'), iR = pageHtml.indexOf('ع©ظ„ط§ط³â€Œظ‡ط§ ظˆ ع©ط§ط±ع¯ط§ظ‡â€Œظ‡ط§');
+    assert.ok(iG >= 0 && iG < iB && iB < iR, 'طھط±طھغŒط¨ ع©ط§ط±طھâ€Œظ‡ط§: ظ¾ط§غŒظ‡â€Œظ‡ط§طŒ ط±ط´طھظ‡â€Œظ‡ط§طŒ ع©ظ„ط§ط³/ظ…ط­ظ„');
+    assert.ok(T.flowHtml('<div class="card">x</div>').includes('<div class="flow">'), 'طµظپط­ظ‡â€Œظ‡ط§ ط¯ط± .flow ع†غŒط¯ظ‡ ظ…غŒâ€Œط´ظˆظ†ط¯');
+    assert.ok(!T.flowHtml('<div class="dashboard-topbar"></div>').includes('class="flow"'), 'ط¯ط§ط´ط¨ظˆط±ط¯ ظ…ط¯غŒط± ع†غŒط¯ظ…ط§ظ† ط®ظˆط¯ط´ ط±ط§ ط¯ط§ط±ط¯');
+    assert.strictEqual((pageHtml.match(/data-act="room-add"/g) || []).length, 1, 'ط¯ع©ظ…ظ‡ظ” ط§ظپط²ظˆط¯ظ† ع©ظ„ط§ط³/ع©ط§ط±ع¯ط§ظ‡ ظپظ‚ط· غŒع©â€Œط¨ط§ط±طŒ ط¯ط§ط®ظ„ ع©ط§ط±طھ ظ…ط­ظ„ ط¨ط±ع¯ط²ط§ط±غŒ ظ…غŒâ€Œط¢غŒط¯');
 
-    /* ── ۳) مشخصات کامل: ویرایش شمارهٔ پدر روی حساب ولی هم می‌نشیند ── */
+    /* â”€â”€ غ³) ظ…ط´ط®طµط§طھ ع©ط§ظ…ظ„: ظˆغŒط±ط§غŒط´ ط´ظ…ط§ط±ظ‡ظ” ظ¾ط¯ط± ط±ظˆغŒ ط­ط³ط§ط¨ ظˆظ„غŒ ظ‡ظ… ظ…غŒâ€Œظ†ط´غŒظ†ط¯ â”€â”€ */
     T.actUserFull(10);
     const form = win.document.querySelector('form[data-form="user-full"]');
-    assert.ok(form, 'فرم مشخصات کامل باز شد');
-    assert.ok(form.elements['father_phone'], 'فیلد موبایل پدر هست');
-    assert.ok(form.elements['mother_phone'] || form.elements['father_job'], 'فیلدهای اکسل هست');
-    form.elements['father_name'].value = 'پدر آرین';
+    assert.ok(form, 'ظپط±ظ… ظ…ط´ط®طµط§طھ ع©ط§ظ…ظ„ ط¨ط§ط² ط´ط¯');
+    assert.ok(form.elements['father_phone'], 'ظپغŒظ„ط¯ ظ…ظˆط¨ط§غŒظ„ ظ¾ط¯ط± ظ‡ط³طھ');
+    assert.ok(form.elements['mother_phone'] || form.elements['father_job'], 'ظپغŒظ„ط¯ظ‡ط§غŒ ط§ع©ط³ظ„ ظ‡ط³طھ');
+    form.elements['father_name'].value = 'ظ¾ط¯ط± ط¢ط±غŒظ†';
     form.elements['father_phone'].value = '09121110999';
     form.dispatchEvent(new win.Event('submit', { bubbles: true, cancelable: true }));
     await new Promise(r => setTimeout(r, 120));
     const stu = T.byId('users', 10);
-    assert.strictEqual(String(stu.father_phone), '09121110999', 'مشخصات دانش‌آموز ذخیره شد');
+    assert.strictEqual(String(stu.father_phone), '09121110999', 'ظ…ط´ط®طµط§طھ ط¯ط§ظ†ط´â€Œط¢ظ…ظˆط² ط°ط®غŒط±ظ‡ ط´ط¯');
     const pu = T.byId('users', 11);
-    assert.strictEqual(String(pu.phone), '09121110999', 'حساب خود ولی هم به‌روز شد: ' + pu.phone);
+    assert.strictEqual(String(pu.phone), '09121110999', 'ط­ط³ط§ط¨ ط®ظˆط¯ ظˆظ„غŒ ظ‡ظ… ط¨ظ‡â€Œط±ظˆط² ط´ط¯: ' + pu.phone);
     dom.window.close();
   });
 
-  /* — کلاس‌هایی که قدیمی‌ترها از رشته ساخته بودند: اصلاح و ادغام ─────── */
-  await test('داشبورد: پوشش حضور به تفکیک پایه/رشته و کلاسِ در حال تدریس سبز است', async () => {
+  /* â€” ع©ظ„ط§ط³â€Œظ‡ط§غŒغŒ ع©ظ‡ ظ‚ط¯غŒظ…غŒâ€Œطھط±ظ‡ط§ ط§ط² ط±ط´طھظ‡ ط³ط§ط®طھظ‡ ط¨ظˆط¯ظ†ط¯: ط§طµظ„ط§ط­ ظˆ ط§ط¯ط؛ط§ظ… â”€â”€â”€â”€â”€â”€â”€ */
+  await test('ط¯ط§ط´ط¨ظˆط±ط¯: ظ¾ظˆط´ط´ ط­ط¶ظˆط± ط¨ظ‡ طھظپع©غŒع© ظ¾ط§غŒظ‡/ط±ط´طھظ‡ ظˆ ع©ظ„ط§ط³ظگ ط¯ط± ط­ط§ظ„ طھط¯ط±غŒط³ ط³ط¨ط² ط§ط³طھ', async () => {
     const { JSDOM } = require('jsdom');
     const dom = new JSDOM('<!doctype html><html lang="fa" dir="rtl"><body><div id="app"></div><div id="toasts"></div><div id="modal-root"></div></body></html>',
       { url: BASE + '/', runScripts: 'outside-only', pretendToBeVisual: true });
@@ -4242,61 +4242,61 @@ async function waitFor(fn, ms = 15000) {
     const strip = f => fs.readFileSync(path.join(ROOT, f), 'utf8').replace(/^'use strict';?\s*/m, '');
     win.eval(strip('client/pages.js') + '\n;\n' + strip('client/app.js') + '\n;window.__t = { S, managerHome, todayISO, weekdayIndex, nowMin };');
     const T = win.__t;
-    T.S.user = { id: 1, name: 'مدیر', role: 'manager' };
+    T.S.user = { id: 1, name: 'ظ…ط¯غŒط±', role: 'manager' };
     T.S.role = 'manager'; T.S.session = 'x'; T.S.clockOffset = 0;
     const now = T.nowMin();
     const start = Math.max(0, now - 2), end = Math.min(1439, Math.max(now + 2, start + 1));
     const fmt = n => String(Math.floor(n / 60)).padStart(2, '0') + ':' + String(n % 60).padStart(2, '0');
     T.S.data = {
       users: new Map([
-        [1, { id: 1, role: 'manager', name: 'مدیر' }],
-        [10, { id: 10, role: 'student', name: 'دانش‌آموز یک', class_id: 5, active: true }],
-        [11, { id: 11, role: 'student', name: 'دانش‌آموز دو', class_id: 6, active: true }],
-        [12, { id: 12, role: 'student', name: 'دانش‌آموز سه', class_id: 9, active: true }],
-        [20, { id: 20, role: 'teacher', name: 'دبیر آزمون' }],
+        [1, { id: 1, role: 'manager', name: 'ظ…ط¯غŒط±' }],
+        [10, { id: 10, role: 'student', name: 'ط¯ط§ظ†ط´â€Œط¢ظ…ظˆط² غŒع©', class_id: 5, active: true }],
+        [11, { id: 11, role: 'student', name: 'ط¯ط§ظ†ط´â€Œط¢ظ…ظˆط² ط¯ظˆ', class_id: 6, active: true }],
+        [12, { id: 12, role: 'student', name: 'ط¯ط§ظ†ط´â€Œط¢ظ…ظˆط² ط³ظ‡', class_id: 9, active: true }],
+        [20, { id: 20, role: 'teacher', name: 'ط¯ط¨غŒط± ط¢ط²ظ…ظˆظ†' }],
       ]),
       classes: new Map([
-        [5, { id: 5, name: 'دهم الکترونیک', kind: 'group', grade: 'دهم', branch: 'الکترونیک' }],
-        [6, { id: 6, name: 'دهم الکترونیک — گروه ب', kind: 'group', grade: 'دهم', branch: 'الکترونیک' }],
-        [7, { id: 7, name: 'کلاس ۱۰۱', kind: 'room' }],
-        [8, { id: 8, name: 'کلاس ۱۰۲', kind: 'room' }],
-        [9, { id: 9, name: 'یازدهم ریاضی', kind: 'group', grade: 'یازدهم', branch: 'ریاضی' }],
+        [5, { id: 5, name: 'ط¯ظ‡ظ… ط§ظ„ع©طھط±ظˆظ†غŒع©', kind: 'group', grade: 'ط¯ظ‡ظ…', branch: 'ط§ظ„ع©طھط±ظˆظ†غŒع©' }],
+        [6, { id: 6, name: 'ط¯ظ‡ظ… ط§ظ„ع©طھط±ظˆظ†غŒع© â€” ع¯ط±ظˆظ‡ ط¨', kind: 'group', grade: 'ط¯ظ‡ظ…', branch: 'ط§ظ„ع©طھط±ظˆظ†غŒع©' }],
+        [7, { id: 7, name: 'ع©ظ„ط§ط³ غ±غ°غ±', kind: 'room' }],
+        [8, { id: 8, name: 'ع©ظ„ط§ط³ غ±غ°غ²', kind: 'room' }],
+        [9, { id: 9, name: 'غŒط§ط²ط¯ظ‡ظ… ط±غŒط§ط¶غŒ', kind: 'group', grade: 'غŒط§ط²ط¯ظ‡ظ…', branch: 'ط±غŒط§ط¶غŒ' }],
       ]),
-      subjects: new Map([[30, { id: 30, name: 'فیزیک' }]]),
+      subjects: new Map([[30, { id: 30, name: 'ظپغŒط²غŒع©' }]]),
       attendance: new Map([
         [1, { id: 1, student_id: 10, class_id: 5, date: T.todayISO(), status: 'present' }],
         [2, { id: 2, student_id: 11, class_id: 6, date: T.todayISO(), status: 'absent' }],
       ]),
-      schedule: new Map([[1, { id: 1, class_id: 5, room_id: 7, subject_id: 30, teacher_id: 20, weekday: T.weekdayIndex(), bell_order: 1, grade: 'دهم', branch: 'الکترونیک' }]]),
-      bell_schedules: new Map([[1, { id: 1, order: 1, start: fmt(start), end: fmt(end), type: 'lesson', label: 'زنگ اول' }]]),
+      schedule: new Map([[1, { id: 1, class_id: 5, room_id: 7, subject_id: 30, teacher_id: 20, weekday: T.weekdayIndex(), bell_order: 1, grade: 'ط¯ظ‡ظ…', branch: 'ط§ظ„ع©طھط±ظˆظ†غŒع©' }]]),
+      bell_schedules: new Map([[1, { id: 1, order: 1, start: fmt(start), end: fmt(end), type: 'lesson', label: 'ط²ظ†ع¯ ط§ظˆظ„' }]]),
       grades: new Map(), announcements: new Map(),
     };
     const html = T.managerHome();
     const attendance = html.match(/<section id="dashboard-attendance-coverage">([\s\S]*?)<\/section>/);
     const rooms = html.match(/<section id="dashboard-room-coverage">([\s\S]*?)<\/section>/);
-    assert.ok(html.includes('class="dashboard-coverage-grid"') && html.indexOf('id="dashboard-attendance-coverage"') < html.indexOf('id="dashboard-room-coverage"'), 'دو پوشش در یک چیدمان مشترک با حضور در ستون راست هستند');
-    assert.ok(attendance && attendance[1].includes('دهم') && attendance[1].includes('الکترونیک'), 'پوشش حضور با پایه و رشته جدول‌بندی شد');
-    assert.ok(attendance[1].includes('۱ / ۲') && attendance[1].includes('حاضر') && attendance[1].includes('غایب'), 'ستون «تعداد»: حاضر / کل و تفکیک حاضر/غایب دیده می‌شود');
-    assert.ok(attendance[1].includes('data-act="dash-cohort"'), 'کلیک روی پایه، فهرست دانش‌آموزان همان پایه را باز می‌کند');
-    assert.ok(rooms[1].includes('data-act="dash-room"'), 'کلیک روی محل برگزاری، فهرست دانش‌آموزان آن را باز می‌کند');
-    assert.ok(!attendance[1].includes('کلاس ۱۰۱'), 'محل فیزیکی به‌جای پایه/رشته در جدول حضور نمایش داده نمی‌شود');
-    assert.ok(rooms && /dashboard-room-row is-occupied[^>]*data-room-id="7"/.test(rooms[1]), 'کلاس ۱۰۱ هنگام وجود زنگ جاری در وضعیت سبز است');
-    assert.ok(html.includes('dashboard-now') && html.includes('<span class="dashboard-now-kicker">الان در</span><strong>زنگ اول</strong>'), 'زنگ جاری در گوشهٔ بالای داشبورد نمایش داده می‌شود');
-    assert.ok(/class="dashboard-now-date">(?:شنبه|یک‌شنبه|دوشنبه|سه‌شنبه|چهارشنبه|پنج‌شنبه|جمعه)، /.test(html), 'روز هفته و تاریخ شمسی با اندازهٔ کوچک زیر زنگ می‌آیند');
-    assert.ok(rooms[1].includes('دهم · الکترونیک') && rooms[1].includes('فیزیک') && rooms[1].includes('دبیر آزمون'), 'وضعیت کلاس، پایه/رشته و درس/دبیر را مشخص می‌کند');
-    assert.ok(/data-room-id="8"/.test(rooms[1]) && /خالی در این زنگ/.test(rooms[1]), 'کلاس بدون برنامهٔ جاری خالی نشان داده می‌شود');
+    assert.ok(html.includes('class="dashboard-coverage-grid"') && html.indexOf('id="dashboard-attendance-coverage"') < html.indexOf('id="dashboard-room-coverage"'), 'ط¯ظˆ ظ¾ظˆط´ط´ ط¯ط± غŒع© ع†غŒط¯ظ…ط§ظ† ظ…ط´طھط±ع© ط¨ط§ ط­ط¶ظˆط± ط¯ط± ط³طھظˆظ† ط±ط§ط³طھ ظ‡ط³طھظ†ط¯');
+    assert.ok(attendance && attendance[1].includes('ط¯ظ‡ظ…') && attendance[1].includes('ط§ظ„ع©طھط±ظˆظ†غŒع©'), 'ظ¾ظˆط´ط´ ط­ط¶ظˆط± ط¨ط§ ظ¾ط§غŒظ‡ ظˆ ط±ط´طھظ‡ ط¬ط¯ظˆظ„â€Œط¨ظ†ط¯غŒ ط´ط¯');
+    assert.ok(attendance[1].includes('غ± / غ²') && attendance[1].includes('ط­ط§ط¶ط±') && attendance[1].includes('ط؛ط§غŒط¨'), 'ط³طھظˆظ† آ«طھط¹ط¯ط§ط¯آ»: ط­ط§ط¶ط± / ع©ظ„ ظˆ طھظپع©غŒع© ط­ط§ط¶ط±/ط؛ط§غŒط¨ ط¯غŒط¯ظ‡ ظ…غŒâ€Œط´ظˆط¯');
+    assert.ok(attendance[1].includes('data-act="dash-cohort"'), 'ع©ظ„غŒع© ط±ظˆغŒ ظ¾ط§غŒظ‡طŒ ظپظ‡ط±ط³طھ ط¯ط§ظ†ط´â€Œط¢ظ…ظˆط²ط§ظ† ظ‡ظ…ط§ظ† ظ¾ط§غŒظ‡ ط±ط§ ط¨ط§ط² ظ…غŒâ€Œع©ظ†ط¯');
+    assert.ok(rooms[1].includes('data-act="dash-room"'), 'ع©ظ„غŒع© ط±ظˆغŒ ظ…ط­ظ„ ط¨ط±ع¯ط²ط§ط±غŒطŒ ظپظ‡ط±ط³طھ ط¯ط§ظ†ط´â€Œط¢ظ…ظˆط²ط§ظ† ط¢ظ† ط±ط§ ط¨ط§ط² ظ…غŒâ€Œع©ظ†ط¯');
+    assert.ok(!attendance[1].includes('ع©ظ„ط§ط³ غ±غ°غ±'), 'ظ…ط­ظ„ ظپغŒط²غŒع©غŒ ط¨ظ‡â€Œط¬ط§غŒ ظ¾ط§غŒظ‡/ط±ط´طھظ‡ ط¯ط± ط¬ط¯ظˆظ„ ط­ط¶ظˆط± ظ†ظ…ط§غŒط´ ط¯ط§ط¯ظ‡ ظ†ظ…غŒâ€Œط´ظˆط¯');
+    assert.ok(rooms && /dashboard-room-row is-occupied[^>]*data-room-id="7"/.test(rooms[1]), 'ع©ظ„ط§ط³ غ±غ°غ± ظ‡ظ†ع¯ط§ظ… ظˆط¬ظˆط¯ ط²ظ†ع¯ ط¬ط§ط±غŒ ط¯ط± ظˆط¶ط¹غŒطھ ط³ط¨ط² ط§ط³طھ');
+    assert.ok(html.includes('dashboard-now') && html.includes('<span class="dashboard-now-kicker">ط§ظ„ط§ظ† ط¯ط±</span><strong>ط²ظ†ع¯ ط§ظˆظ„</strong>'), 'ط²ظ†ع¯ ط¬ط§ط±غŒ ط¯ط± ع¯ظˆط´ظ‡ظ” ط¨ط§ظ„ط§غŒ ط¯ط§ط´ط¨ظˆط±ط¯ ظ†ظ…ط§غŒط´ ط¯ط§ط¯ظ‡ ظ…غŒâ€Œط´ظˆط¯');
+    assert.ok(/class="dashboard-now-date">(?:ط´ظ†ط¨ظ‡|غŒع©â€Œط´ظ†ط¨ظ‡|ط¯ظˆط´ظ†ط¨ظ‡|ط³ظ‡â€Œط´ظ†ط¨ظ‡|ع†ظ‡ط§ط±ط´ظ†ط¨ظ‡|ظ¾ظ†ط¬â€Œط´ظ†ط¨ظ‡|ط¬ظ…ط¹ظ‡)طŒ /.test(html), 'ط±ظˆط² ظ‡ظپطھظ‡ ظˆ طھط§ط±غŒط® ط´ظ…ط³غŒ ط¨ط§ ط§ظ†ط¯ط§ط²ظ‡ظ” ع©ظˆع†ع© ط²غŒط± ط²ظ†ع¯ ظ…غŒâ€Œط¢غŒظ†ط¯');
+    assert.ok(rooms[1].includes('ط¯ظ‡ظ… آ· ط§ظ„ع©طھط±ظˆظ†غŒع©') && rooms[1].includes('ظپغŒط²غŒع©') && rooms[1].includes('ط¯ط¨غŒط± ط¢ط²ظ…ظˆظ†'), 'ظˆط¶ط¹غŒطھ ع©ظ„ط§ط³طŒ ظ¾ط§غŒظ‡/ط±ط´طھظ‡ ظˆ ط¯ط±ط³/ط¯ط¨غŒط± ط±ط§ ظ…ط´ط®طµ ظ…غŒâ€Œع©ظ†ط¯');
+    assert.ok(/data-room-id="8"/.test(rooms[1]) && /ط®ط§ظ„غŒ ط¯ط± ط§غŒظ† ط²ظ†ع¯/.test(rooms[1]), 'ع©ظ„ط§ط³ ط¨ط¯ظˆظ† ط¨ط±ظ†ط§ظ…ظ‡ظ” ط¬ط§ط±غŒ ط®ط§ظ„غŒ ظ†ط´ط§ظ† ط¯ط§ط¯ظ‡ ظ…غŒâ€Œط´ظˆط¯');
     T.S.data.bell_schedules.get(1).type = 'break';
-    assert.ok(T.managerHome().includes('<span class="dashboard-now-kicker">الان در</span><strong>بین زنگ‌های درسی</strong>'), 'وقتی زنگ فعالی نیست، وضعیت خالی به‌روشنی نمایش داده می‌شود');
+    assert.ok(T.managerHome().includes('<span class="dashboard-now-kicker">ط§ظ„ط§ظ† ط¯ط±</span><strong>ط¨غŒظ† ط²ظ†ع¯â€Œظ‡ط§غŒ ط¯ط±ط³غŒ</strong>'), 'ظˆظ‚طھغŒ ط²ظ†ع¯ ظپط¹ط§ظ„غŒ ظ†غŒط³طھطŒ ظˆط¶ط¹غŒطھ ط®ط§ظ„غŒ ط¨ظ‡â€Œط±ظˆط´ظ†غŒ ظ†ظ…ط§غŒط´ ط¯ط§ط¯ظ‡ ظ…غŒâ€Œط´ظˆط¯');
     const styles = fs.readFileSync(path.join(ROOT, 'client/styles.css'), 'utf8');
-    assert.ok(/\.input,select\.input,textarea\.input\{[^}]*border:2px solid/.test(styles), 'فیلدهای قابل‌تکمیل حاشیهٔ برجسته دارند');
-    assert.ok(/dashboard-coverage-grid\{display:grid;grid-template-columns:repeat\(2,minmax\(0,1fr\)\);[^}]*direction:rtl/.test(styles), 'دو پنل در نمایشگر عریض کنار هم و با ترتیب راست‌به‌چپ می‌آیند');
-    assert.ok(/dashboard-topbar-left\{display:flex;align-items:center;gap:14px\}/.test(styles) && /\.dashboard-now-date\{font-size:11px/.test(styles), 'اطلاعات زنگ در گوشهٔ چپ و تاریخ/روز در اندازهٔ کوچک چیده می‌شود');
-    assert.ok(/@media \(max-width:700px\)\{\.dashboard-topbar\{align-items:flex-start;flex-direction:column\}/.test(styles), 'سربرگ داشبورد در نمایشگر باریک زیر هم چیده می‌شود');
-    assert.ok(/dashboard-room-row\.is-occupied td\{background:var\(--green-bg\)/.test(styles), 'کلاس در حال تدریس با زمینهٔ سبز برجسته می‌شود');
+    assert.ok(/\.input,select\.input,textarea\.input\{[^}]*border:2px solid/.test(styles), 'ظپغŒظ„ط¯ظ‡ط§غŒ ظ‚ط§ط¨ظ„â€Œطھع©ظ…غŒظ„ ط­ط§ط´غŒظ‡ظ” ط¨ط±ط¬ط³طھظ‡ ط¯ط§ط±ظ†ط¯');
+    assert.ok(/dashboard-coverage-grid\{display:grid;grid-template-columns:repeat\(2,minmax\(0,1fr\)\);[^}]*direction:rtl/.test(styles), 'ط¯ظˆ ظ¾ظ†ظ„ ط¯ط± ظ†ظ…ط§غŒط´ع¯ط± ط¹ط±غŒط¶ ع©ظ†ط§ط± ظ‡ظ… ظˆ ط¨ط§ طھط±طھغŒط¨ ط±ط§ط³طھâ€Œط¨ظ‡â€Œع†ظ¾ ظ…غŒâ€Œط¢غŒظ†ط¯');
+    assert.ok(/dashboard-topbar-left\{display:flex;align-items:center;gap:14px\}/.test(styles) && /\.dashboard-now-date\{font-size:11px/.test(styles), 'ط§ط·ظ„ط§ط¹ط§طھ ط²ظ†ع¯ ط¯ط± ع¯ظˆط´ظ‡ظ” ع†ظ¾ ظˆ طھط§ط±غŒط®/ط±ظˆط² ط¯ط± ط§ظ†ط¯ط§ط²ظ‡ظ” ع©ظˆع†ع© ع†غŒط¯ظ‡ ظ…غŒâ€Œط´ظˆط¯');
+    assert.ok(/@media \(max-width:700px\)\{\.dashboard-topbar\{align-items:flex-start;flex-direction:column\}/.test(styles), 'ط³ط±ط¨ط±ع¯ ط¯ط§ط´ط¨ظˆط±ط¯ ط¯ط± ظ†ظ…ط§غŒط´ع¯ط± ط¨ط§ط±غŒع© ط²غŒط± ظ‡ظ… ع†غŒط¯ظ‡ ظ…غŒâ€Œط´ظˆط¯');
+    assert.ok(/dashboard-room-row\.is-occupied td\{background:var\(--green-bg\)/.test(styles), 'ع©ظ„ط§ط³ ط¯ط± ط­ط§ظ„ طھط¯ط±غŒط³ ط¨ط§ ط²ظ…غŒظ†ظ‡ظ” ط³ط¨ط² ط¨ط±ط¬ط³طھظ‡ ظ…غŒâ€Œط´ظˆط¯');
     dom.window.close();
   });
 
-  await test('صفحهٔ کلاس‌ها بخش ثبت‌نام را ندارد و فقط محل برگزاری و تعریف‌ها را نشان می‌دهد', async () => {
+  await test('طµظپط­ظ‡ظ” ع©ظ„ط§ط³â€Œظ‡ط§ ط¨ط®ط´ ط«ط¨طھâ€Œظ†ط§ظ… ط±ط§ ظ†ط¯ط§ط±ط¯ ظˆ ظپظ‚ط· ظ…ط­ظ„ ط¨ط±ع¯ط²ط§ط±غŒ ظˆ طھط¹ط±غŒظپâ€Œظ‡ط§ ط±ط§ ظ†ط´ط§ظ† ظ…غŒâ€Œط¯ظ‡ط¯', async () => {
     const { JSDOM } = require('jsdom');
     const dom = new JSDOM('<!doctype html><html lang="fa" dir="rtl"><body><div id="app"></div><div id="toasts"></div><div id="modal-root"></div></body></html>',
       { url: BASE + '/', runScripts: 'outside-only', pretendToBeVisual: true });
@@ -4305,41 +4305,41 @@ async function waitFor(fn, ms = 15000) {
     win.eval(strip('client/pages.js') + '\n;\n' + strip('client/import.js') + '\n;\n' + strip('client/authz.js') + '\n;\n'
       + strip('client/app.js') + '\n;window.__t = { S, list, PAGES };');
     const T = win.__t;
-    T.S.user = { id: 1, name: 'مدیر', role: 'manager' };
+    T.S.user = { id: 1, name: 'ظ…ط¯غŒط±', role: 'manager' };
     T.S.role = 'manager'; T.S.session = 'x'; T.S.route = 'classes';
-    T.S.server = { school: { level: 'متوسطه دوم' } };
+    T.S.server = { school: { level: 'ظ…طھظˆط³ط·ظ‡ ط¯ظˆظ…' } };
     T.S.data = {
       users: new Map([
-        [1, { id: 1, name: 'مدیر', role: 'manager' }],
-        [9, { id: 9, name: 'دانش‌آموز یک', role: 'student', class_id: 5 }],
+        [1, { id: 1, name: 'ظ…ط¯غŒط±', role: 'manager' }],
+        [9, { id: 9, name: 'ط¯ط§ظ†ط´â€Œط¢ظ…ظˆط² غŒع©', role: 'student', class_id: 5 }],
       ]),
       classes: new Map([
-        [5, { id: 5, name: 'دهم گرافیک', grade: 'دهم', branch: 'گرافیک', mode: 'field', kind: 'class' }],
-        [6, { id: 6, name: 'دهم الکترونیک', grade: 'دهم', branch: 'الکترونیک', mode: 'field', kind: 'group' }],
-        [7, { id: 7, name: 'کارگاه الکترونیک', kind: 'room' }],
+        [5, { id: 5, name: 'ط¯ظ‡ظ… ع¯ط±ط§ظپغŒع©', grade: 'ط¯ظ‡ظ…', branch: 'ع¯ط±ط§ظپغŒع©', mode: 'field', kind: 'class' }],
+        [6, { id: 6, name: 'ط¯ظ‡ظ… ط§ظ„ع©طھط±ظˆظ†غŒع©', grade: 'ط¯ظ‡ظ…', branch: 'ط§ظ„ع©طھط±ظˆظ†غŒع©', mode: 'field', kind: 'group' }],
+        [7, { id: 7, name: 'ع©ط§ط±ع¯ط§ظ‡ ط§ظ„ع©طھط±ظˆظ†غŒع©', kind: 'room' }],
       ]),
-      subjects: new Map([[10, { id: 10, name: 'ریاضی' }]]),
-      lookups: new Map([[21, { id: 21, kind: 'grade', name: 'دهم' }], [20, { id: 20, kind: 'branch', name: 'گرافیک' }],
-        [22, { id: 22, kind: 'branch', name: 'الکتروتکنیک' }]]),
+      subjects: new Map([[10, { id: 10, name: 'ط±غŒط§ط¶غŒ' }]]),
+      lookups: new Map([[21, { id: 21, kind: 'grade', name: 'ط¯ظ‡ظ…' }], [20, { id: 20, kind: 'branch', name: 'ع¯ط±ط§ظپغŒع©' }],
+        [22, { id: 22, kind: 'branch', name: 'ط§ظ„ع©طھط±ظˆطھع©ظ†غŒع©' }]]),
       schedule: new Map(), grades: new Map(), attendance: new Map(),
       parent_links: new Map(), substitutions: new Map(), bell_schedules: new Map(),
     };
     T.S.queue = []; T.S.online = false;
 
     const page = T.PAGES.classes();
-    assert.ok(!page.includes('کلاس‌های ثبت‌نام'), 'کارت ثبت‌نام پایه + رشته دیگر نمایش داده نمی‌شود');
-    assert.ok(!page.includes('دهم گرافیک'), 'فهرست کلاس‌های ثبت‌نام از این صفحه برداشته شده است');
-    assert.ok(!page.includes('دهم الکترونیک'), 'گروهِ ساختهٔ اکسل (kind=group) در این صفحه نیست');
-    assert.ok(page.includes('کارگاه الکترونیک'), 'کلاس/کارگاه (محل برگزاری) دیده می‌شود');
-    assert.strictEqual((page.match(/data-act="room-add"/g) || []).length, 1, 'دکمهٔ افزودن محل برگزاری تکرار نشده است');
-    assert.ok(page.includes('پایه‌ها') && page.includes('رشته‌ها'), 'تعریف جداگانهٔ پایه‌ها و رشته‌ها باقی است');
-    assert.ok(!page.includes('کلاس‌هایی که پایه ندارند'), 'کارت اصلاح کلاس‌های بی‌پایه حذف شد');
-    assert.ok(!page.includes('رشته‌های شبیه هم'), 'کارت «رشته‌های شبیه هم» حذف شد');
-    assert.ok(!page.includes('data-act="def-merge"'), 'دکمهٔ ادغام رشته حذف شد');
+    assert.ok(!page.includes('ع©ظ„ط§ط³â€Œظ‡ط§غŒ ط«ط¨طھâ€Œظ†ط§ظ…'), 'ع©ط§ط±طھ ط«ط¨طھâ€Œظ†ط§ظ… ظ¾ط§غŒظ‡ + ط±ط´طھظ‡ ط¯غŒع¯ط± ظ†ظ…ط§غŒط´ ط¯ط§ط¯ظ‡ ظ†ظ…غŒâ€Œط´ظˆط¯');
+    assert.ok(!page.includes('ط¯ظ‡ظ… ع¯ط±ط§ظپغŒع©'), 'ظپظ‡ط±ط³طھ ع©ظ„ط§ط³â€Œظ‡ط§غŒ ط«ط¨طھâ€Œظ†ط§ظ… ط§ط² ط§غŒظ† طµظپط­ظ‡ ط¨ط±ط¯ط§ط´طھظ‡ ط´ط¯ظ‡ ط§ط³طھ');
+    assert.ok(!page.includes('ط¯ظ‡ظ… ط§ظ„ع©طھط±ظˆظ†غŒع©'), 'ع¯ط±ظˆظ‡ظگ ط³ط§ط®طھظ‡ظ” ط§ع©ط³ظ„ (kind=group) ط¯ط± ط§غŒظ† طµظپط­ظ‡ ظ†غŒط³طھ');
+    assert.ok(page.includes('ع©ط§ط±ع¯ط§ظ‡ ط§ظ„ع©طھط±ظˆظ†غŒع©'), 'ع©ظ„ط§ط³/ع©ط§ط±ع¯ط§ظ‡ (ظ…ط­ظ„ ط¨ط±ع¯ط²ط§ط±غŒ) ط¯غŒط¯ظ‡ ظ…غŒâ€Œط´ظˆط¯');
+    assert.strictEqual((page.match(/data-act="room-add"/g) || []).length, 1, 'ط¯ع©ظ…ظ‡ظ” ط§ظپط²ظˆط¯ظ† ظ…ط­ظ„ ط¨ط±ع¯ط²ط§ط±غŒ طھع©ط±ط§ط± ظ†ط´ط¯ظ‡ ط§ط³طھ');
+    assert.ok(page.includes('ظ¾ط§غŒظ‡â€Œظ‡ط§') && page.includes('ط±ط´طھظ‡â€Œظ‡ط§'), 'طھط¹ط±غŒظپ ط¬ط¯ط§ع¯ط§ظ†ظ‡ظ” ظ¾ط§غŒظ‡â€Œظ‡ط§ ظˆ ط±ط´طھظ‡â€Œظ‡ط§ ط¨ط§ظ‚غŒ ط§ط³طھ');
+    assert.ok(!page.includes('ع©ظ„ط§ط³â€Œظ‡ط§غŒغŒ ع©ظ‡ ظ¾ط§غŒظ‡ ظ†ط¯ط§ط±ظ†ط¯'), 'ع©ط§ط±طھ ط§طµظ„ط§ط­ ع©ظ„ط§ط³â€Œظ‡ط§غŒ ط¨غŒâ€Œظ¾ط§غŒظ‡ ط­ط°ظپ ط´ط¯');
+    assert.ok(!page.includes('ط±ط´طھظ‡â€Œظ‡ط§غŒ ط´ط¨غŒظ‡ ظ‡ظ…'), 'ع©ط§ط±طھ آ«ط±ط´طھظ‡â€Œظ‡ط§غŒ ط´ط¨غŒظ‡ ظ‡ظ…آ» ط­ط°ظپ ط´ط¯');
+    assert.ok(!page.includes('data-act="def-merge"'), 'ط¯ع©ظ…ظ‡ظ” ط§ط¯ط؛ط§ظ… ط±ط´طھظ‡ ط­ط°ظپ ط´ط¯');
     dom.window.close();
   });
 
-  await test('برنامهٔ هفتگی: تداخلِ دبیر، پیشنهاد جای آزاد و تولید خودکار', async () => {
+  await test('ط¨ط±ظ†ط§ظ…ظ‡ظ” ظ‡ظپطھع¯غŒ: طھط¯ط§ط®ظ„ظگ ط¯ط¨غŒط±طŒ ظ¾غŒط´ظ†ظ‡ط§ط¯ ط¬ط§غŒ ط¢ط²ط§ط¯ ظˆ طھظˆظ„غŒط¯ ط®ظˆط¯ع©ط§ط±', async () => {
     const { JSDOM } = require('jsdom');
     const dom = new JSDOM('<!doctype html><html lang="fa" dir="rtl"><body><div id="app"></div><div id="toasts"></div><div id="modal-root"></div></body></html>',
       { url: BASE + '/', runScripts: 'outside-only', pretendToBeVisual: true });
@@ -4348,20 +4348,20 @@ async function waitFor(fn, ms = 15000) {
     win.eval(strip('client/pages.js') + '\n;\n' + strip('client/import.js') + '\n;\n' + strip('client/schedule.js') + '\n;\n' + strip('client/app.js')
       + '\n;window.__t = { S, schedPage, schedGenerate, schedConflicts, schedTeacherBusyAt, schedSuggestSlots, schedSlotModal, schedWorkDays, schedPeriods, schedBellLabel, schedLessons, SCHED_FORMS, SCHED_ACTIONS, handleSubmit, closeModal, parseJalaliIso, time24, norm, alphaCompare, alphaSort, markControlInvalid, validateRequiredForm };');
     const T = win.__t;
-    T.S.user = { id: 1, name: 'مدیر', role: 'manager' };
+    T.S.user = { id: 1, name: 'ظ…ط¯غŒط±', role: 'manager' };
     T.S.role = 'manager'; T.S.session = 'x'; T.S.route = 'schedule';
     T.S.data = {
       users: new Map([
-        [1, { id: 1, name: 'مدیر', role: 'manager' }],
-        [2, { id: 2, name: 'دبیر الف', role: 'teacher', active: true, subject: 'ریاضی' }],
-        [3, { id: 3, name: 'دبیر ب', role: 'teacher', active: true, subject: 'فیزیک' }],
+        [1, { id: 1, name: 'ظ…ط¯غŒط±', role: 'manager' }],
+        [2, { id: 2, name: 'ط¯ط¨غŒط± ط§ظ„ظپ', role: 'teacher', active: true, subject: 'ط±غŒط§ط¶غŒ' }],
+        [3, { id: 3, name: 'ط¯ط¨غŒط± ط¨', role: 'teacher', active: true, subject: 'ظپغŒط²غŒع©' }],
       ]),
-      classes: new Map([[1, { id: 1, name: 'دهم الف', grade: 'دهم' }], [2, { id: 2, name: 'دهم ب', grade: 'دهم' }]]),
-      subjects: new Map([[10, { id: 10, name: 'ریاضی', weekly_hours: 3 }], [11, { id: 11, name: 'فیزیک', weekly_hours: 2 }]]),
+      classes: new Map([[1, { id: 1, name: 'ط¯ظ‡ظ… ط§ظ„ظپ', grade: 'ط¯ظ‡ظ…' }], [2, { id: 2, name: 'ط¯ظ‡ظ… ط¨', grade: 'ط¯ظ‡ظ…' }]]),
+      subjects: new Map([[10, { id: 10, name: 'ط±غŒط§ط¶غŒ', weekly_hours: 3 }], [11, { id: 11, name: 'ظپغŒط²غŒع©', weekly_hours: 2 }]]),
       bell_schedules: new Map([1, 2, 3, 4, 5, 6].map(n => [n, { id: n, order: n, start: '0' + n + ':00', end: '0' + n + ':45', type: 'lesson' }])),
       schedule: new Map([
         [100, { id: 100, class_id: 1, subject_id: 10, teacher_id: 2, weekday: 0, bell_order: 1 }],
-        [101, { id: 101, class_id: 2, subject_id: 10, teacher_id: 2, weekday: 0, bell_order: 1 }],   /* تداخل: یک دبیر دو کلاس */
+        [101, { id: 101, class_id: 2, subject_id: 10, teacher_id: 2, weekday: 0, bell_order: 1 }],   /* طھط¯ط§ط®ظ„: غŒع© ط¯ط¨غŒط± ط¯ظˆ ع©ظ„ط§ط³ */
       ]),
       substitutions: new Map(),
       schools: new Map([[1, { id: 1, workdays: [0, 2] }]]),
@@ -4369,142 +4369,142 @@ async function waitFor(fn, ms = 15000) {
     T.S.queue = []; T.S.online = false;
 
     const confs = T.schedConflicts();
-    assert.strictEqual(confs.length, 1, 'یک تداخل پیدا شد');
+    assert.strictEqual(confs.length, 1, 'غŒع© طھط¯ط§ط®ظ„ ظ¾غŒط¯ط§ ط´ط¯');
     assert.strictEqual(confs[0].kind, 'teacher');
     assert.strictEqual(confs[0].rows.length, 2);
 
-    assert.ok(T.schedTeacherBusyAt(2, 0, 1, 0), 'دبیر در آن ساعت مشغول است');
-    assert.strictEqual(T.schedTeacherBusyAt(2, 1, 1, 0), null, 'روز دیگر آزاد است');
+    assert.ok(T.schedTeacherBusyAt(2, 0, 1, 0), 'ط¯ط¨غŒط± ط¯ط± ط¢ظ† ط³ط§ط¹طھ ظ…ط´ط؛ظˆظ„ ط§ط³طھ');
+    assert.strictEqual(T.schedTeacherBusyAt(2, 1, 1, 0), null, 'ط±ظˆط² ط¯غŒع¯ط± ط¢ط²ط§ط¯ ط§ط³طھ');
 
     const sugs = T.schedSuggestSlots(101);
-    assert.ok(sugs.length > 0, 'جای آزاد پیشنهاد شد');
-    assert.ok(sugs.every(g => !(g.day === 0 && g.period === 1)), 'پیشنهاد، خانهٔ تداخل‌دار نیست');
-    assert.ok(sugs.every(g => !T.schedTeacherBusyAt(2, g.day, g.period, 101)), 'دبیر در هیچ پیشنهادی مشغول نیست');
+    assert.ok(sugs.length > 0, 'ط¬ط§غŒ ط¢ط²ط§ط¯ ظ¾غŒط´ظ†ظ‡ط§ط¯ ط´ط¯');
+    assert.ok(sugs.every(g => !(g.day === 0 && g.period === 1)), 'ظ¾غŒط´ظ†ظ‡ط§ط¯طŒ ط®ط§ظ†ظ‡ظ” طھط¯ط§ط®ظ„â€Œط¯ط§ط± ظ†غŒط³طھ');
+    assert.ok(sugs.every(g => !T.schedTeacherBusyAt(2, g.day, g.period, 101)), 'ط¯ط¨غŒط± ط¯ط± ظ‡غŒع† ظ¾غŒط´ظ†ظ‡ط§ط¯غŒ ظ…ط´ط؛ظˆظ„ ظ†غŒط³طھ');
 
-    /* تولید خودکار: جزو خانه‌های پرشده نمی‌نویسد و تداخل نمی‌سازد */
+    /* طھظˆظ„غŒط¯ ط®ظˆط¯ع©ط§ط±: ط¬ط²ظˆ ط®ط§ظ†ظ‡â€Œظ‡ط§غŒ ظ¾ط±ط´ط¯ظ‡ ظ†ظ…غŒâ€Œظ†ظˆغŒط³ط¯ ظˆ طھط¯ط§ط®ظ„ ظ†ظ…غŒâ€Œط³ط§ط²ط¯ */
     const res = T.schedGenerate({
-      classes: [{ id: 1, grade: 'دهم' }, { id: 2, grade: 'دهم' }],
+      classes: [{ id: 1, grade: 'ط¯ظ‡ظ…' }, { id: 2, grade: 'ط¯ظ‡ظ…' }],
       subjects: [{ id: 10, weekly_hours: 3 }, { id: 11, weekly_hours: 2 }],
       teachers: [{ id: 2, subject_id: 10 }, { id: 3, subject_id: 11 }],
       existing: [{ class_id: 1, subject_id: 10, teacher_id: 2, day: 0, period: 1 }],
       days: [0, 1, 2, 3, 4, 5], periodsPerDay: 6,
     });
-    assert.ok(res.stats.demands > 0, 'تقاضا ساخته شد');
+    assert.ok(res.stats.demands > 0, 'طھظ‚ط§ط¶ط§ ط³ط§ط®طھظ‡ ط´ط¯');
     assert.strictEqual(res.stats.placed, res.placements.length);
     const seenClass = new Set(), seenTeacher = new Set();
     for (const p of res.placements) {
       const kc = p.class_id + '|' + p.day + '|' + p.period;
-      assert.ok(!seenClass.has(kc), 'هیچ کلاسی دو زنگ هم‌زمان ندارد');
+      assert.ok(!seenClass.has(kc), 'ظ‡غŒع† ع©ظ„ط§ط³غŒ ط¯ظˆ ط²ظ†ع¯ ظ‡ظ…â€Œط²ظ…ط§ظ† ظ†ط¯ط§ط±ط¯');
       seenClass.add(kc);
       if (p.teacher_id != null) {
         const kt = p.teacher_id + '|' + p.day + '|' + p.period;
-        assert.ok(!seenTeacher.has(kt), 'هیچ دبیری دو زنگ هم‌زمان ندارد');
+        assert.ok(!seenTeacher.has(kt), 'ظ‡غŒع† ط¯ط¨غŒط±غŒ ط¯ظˆ ط²ظ†ع¯ ظ‡ظ…â€Œط²ظ…ط§ظ† ظ†ط¯ط§ط±ط¯');
         seenTeacher.add(kt);
       }
-      assert.ok(!(p.class_id === 1 && p.day === 0 && p.period === 1), 'خانهٔ پرشدهٔ کلاس دوباره پر نشد');
-      assert.ok(!(p.teacher_id === 2 && p.day === 0 && p.period === 1), 'دبیرِ مشغول در آن ساعت گذاشته نشد');
+      assert.ok(!(p.class_id === 1 && p.day === 0 && p.period === 1), 'ط®ط§ظ†ظ‡ظ” ظ¾ط±ط´ط¯ظ‡ظ” ع©ظ„ط§ط³ ط¯ظˆط¨ط§ط±ظ‡ ظ¾ط± ظ†ط´ط¯');
+      assert.ok(!(p.teacher_id === 2 && p.day === 0 && p.period === 1), 'ط¯ط¨غŒط±ظگ ظ…ط´ط؛ظˆظ„ ط¯ط± ط¢ظ† ط³ط§ط¹طھ ع¯ط°ط§ط´طھظ‡ ظ†ط´ط¯');
     }
 
-    /* صفحه: نمای مدیر با خانه‌های قابلِ کلیک و دکمهٔ تولید خودکار */
+    /* طµظپط­ظ‡: ظ†ظ…ط§غŒ ظ…ط¯غŒط± ط¨ط§ ط®ط§ظ†ظ‡â€Œظ‡ط§غŒ ظ‚ط§ط¨ظ„ظگ ع©ظ„غŒع© ظˆ ط¯ع©ظ…ظ‡ظ” طھظˆظ„غŒط¯ ط®ظˆط¯ع©ط§ط± */
     const html = T.schedPage();
-    assert.ok(/data-act="sched-slot"/.test(html), 'خانه‌های جدول قابلِ کلیک‌اند');
-    assert.ok(/data-act="schedgen-open"/.test(html), 'دکمهٔ تولید خودکار هست');
-    assert.ok(/data-set="schedGrade"/.test(html) && /data-set="schedBranch"/.test(html), 'انتخاب‌گر پایه و رشته جای انتخاب کلاس را گرفته است');
-    assert.ok(!/<b class="small">کلاس<\/b>/.test(html), 'عنوان انتخاب کلاس حذف شده است');
-    assert.ok(/روزهای فعال/.test(html), 'کنترل روزهای فعال در صفحه قابل‌دسترسی است');
-    assert.ok(!/data-act="sched-slot" data-day="1"/.test(html), 'روز غیرفعال از جدول حذف شده است');
-    assert.ok(/تداخل/.test(html), 'هشدار تداخل نمایش داده شد');
-    assert.ok(/data-act="sched-slot" data-day="0" data-period="1" data-id="100"/.test(html), 'خانهٔ پر با شناسهٔ زنگ');
+    assert.ok(/data-act="sched-slot"/.test(html), 'ط®ط§ظ†ظ‡â€Œظ‡ط§غŒ ط¬ط¯ظˆظ„ ظ‚ط§ط¨ظ„ظگ ع©ظ„غŒع©â€Œط§ظ†ط¯');
+    assert.ok(/data-act="schedgen-open"/.test(html), 'ط¯ع©ظ…ظ‡ظ” طھظˆظ„غŒط¯ ط®ظˆط¯ع©ط§ط± ظ‡ط³طھ');
+    assert.ok(/data-set="schedGrade"/.test(html) && /data-set="schedBranch"/.test(html), 'ط§ظ†طھط®ط§ط¨â€Œع¯ط± ظ¾ط§غŒظ‡ ظˆ ط±ط´طھظ‡ ط¬ط§غŒ ط§ظ†طھط®ط§ط¨ ع©ظ„ط§ط³ ط±ط§ ع¯ط±ظپطھظ‡ ط§ط³طھ');
+    assert.ok(!/<b class="small">ع©ظ„ط§ط³<\/b>/.test(html), 'ط¹ظ†ظˆط§ظ† ط§ظ†طھط®ط§ط¨ ع©ظ„ط§ط³ ط­ط°ظپ ط´ط¯ظ‡ ط§ط³طھ');
+    assert.ok(/ط±ظˆط²ظ‡ط§غŒ ظپط¹ط§ظ„/.test(html), 'ع©ظ†طھط±ظ„ ط±ظˆط²ظ‡ط§غŒ ظپط¹ط§ظ„ ط¯ط± طµظپط­ظ‡ ظ‚ط§ط¨ظ„â€Œط¯ط³طھط±ط³غŒ ط§ط³طھ');
+    assert.ok(!/data-act="sched-slot" data-day="1"/.test(html), 'ط±ظˆط² ط؛غŒط±ظپط¹ط§ظ„ ط§ط² ط¬ط¯ظˆظ„ ط­ط°ظپ ط´ط¯ظ‡ ط§ط³طھ');
+    assert.ok(/طھط¯ط§ط®ظ„/.test(html), 'ظ‡ط´ط¯ط§ط± طھط¯ط§ط®ظ„ ظ†ظ…ط§غŒط´ ط¯ط§ط¯ظ‡ ط´ط¯');
+    assert.ok(/data-act="sched-slot" data-day="0" data-period="1" data-id="100"/.test(html), 'ط®ط§ظ†ظ‡ظ” ظ¾ط± ط¨ط§ ط´ظ†ط§ط³ظ‡ظ” ط²ظ†ع¯');
 
-    /* پنجرهٔ زنگ: درس، دبیر با وضعیت آزاد/مشغول و جابه‌جای موقت */
+    /* ظ¾ظ†ط¬ط±ظ‡ظ” ط²ظ†ع¯: ط¯ط±ط³طŒ ط¯ط¨غŒط± ط¨ط§ ظˆط¶ط¹غŒطھ ط¢ط²ط§ط¯/ظ…ط´ط؛ظˆظ„ ظˆ ط¬ط§ط¨ظ‡â€Œط¬ط§غŒ ظ…ظˆظ‚طھ */
     T.S.modalTitle = '';
     T.schedSlotModal(T.S.data.schedule.get(100));
     const modalHtml = win.document.querySelector('#modal-root').innerHTML;
-    assert.ok(/data-form="slot"/.test(modalHtml), 'فرم زنگ باز شد');
-    assert.ok(/🔴/.test(modalHtml), 'دبیرِ مشغول با نشان سرخ دیده می‌شود');
-    assert.ok(/sub_date/.test(modalHtml), 'بخش جابه‌جای موقت هست');
-    assert.ok(/تاریخ شمسی/.test(modalHtml) && /data-jalali-date="sub_date"/.test(modalHtml), 'تاریخ جایگزین با ورودی شمسی است');
-    assert.ok(!/type="date"|type="time"/.test(modalHtml), 'ورودی بومی میلادی یا ساعت ۱۲/۲۴‌ساعته باقی نمانده است');
-    assert.ok(/data-act="modal-close"/.test(modalHtml), 'دکمهٔ ✕ در پنجره هست');
+    assert.ok(/data-form="slot"/.test(modalHtml), 'ظپط±ظ… ط²ظ†ع¯ ط¨ط§ط² ط´ط¯');
+    assert.ok(/ًں”´/.test(modalHtml), 'ط¯ط¨غŒط±ظگ ظ…ط´ط؛ظˆظ„ ط¨ط§ ظ†ط´ط§ظ† ط³ط±ط® ط¯غŒط¯ظ‡ ظ…غŒâ€Œط´ظˆط¯');
+    assert.ok(/sub_date/.test(modalHtml), 'ط¨ط®ط´ ط¬ط§ط¨ظ‡â€Œط¬ط§غŒ ظ…ظˆظ‚طھ ظ‡ط³طھ');
+    assert.ok(/طھط§ط±غŒط® ط´ظ…ط³غŒ/.test(modalHtml) && /data-jalali-date="sub_date"/.test(modalHtml), 'طھط§ط±غŒط® ط¬ط§غŒع¯ط²غŒظ† ط¨ط§ ظˆط±ظˆط¯غŒ ط´ظ…ط³غŒ ط§ط³طھ');
+    assert.ok(!/type="date"|type="time"/.test(modalHtml), 'ظˆط±ظˆط¯غŒ ط¨ظˆظ…غŒ ظ…غŒظ„ط§ط¯غŒ غŒط§ ط³ط§ط¹طھ غ±غ²/غ²غ´â€Œط³ط§ط¹طھظ‡ ط¨ط§ظ‚غŒ ظ†ظ…ط§ظ†ط¯ظ‡ ط§ط³طھ');
+    assert.ok(/data-act="modal-close"/.test(modalHtml), 'ط¯ع©ظ…ظ‡ظ” âœ• ط¯ط± ظ¾ظ†ط¬ط±ظ‡ ظ‡ط³طھ');
     const subjectControl = win.document.querySelector('#modal-root form[data-form="slot"] [name="subject"]');
-    assert.ok(subjectControl.required, 'درسِ لازم در فرم زنگ required است');
+    assert.ok(subjectControl.required, 'ط¯ط±ط³ظگ ظ„ط§ط²ظ… ط¯ط± ظپط±ظ… ط²ظ†ع¯ required ط§ط³طھ');
     subjectControl.dispatchEvent(new win.Event('invalid', { cancelable: true }));
-    assert.ok(subjectControl.classList.contains('input-invalid'), 'فیلد ناقص با رویداد اعتبارسنجی قرمز می‌شود');
+    assert.ok(subjectControl.classList.contains('input-invalid'), 'ظپغŒظ„ط¯ ظ†ط§ظ‚طµ ط¨ط§ ط±ظˆغŒط¯ط§ط¯ ط§ط¹طھط¨ط§ط±ط³ظ†ط¬غŒ ظ‚ط±ظ…ط² ظ…غŒâ€Œط´ظˆط¯');
     subjectControl.value = '10';
     subjectControl.dispatchEvent(new win.Event('input', { bubbles: true }));
-    assert.ok(!subjectControl.classList.contains('input-invalid'), 'پس از تکمیل فیلد، نشانهٔ خطا پاک می‌شود');
-    assert.ok(T.parseJalaliIso('۱۴۰۵/۰۸/۱۷'), 'تاریخ شمسی به تاریخ ذخیره‌سازی تبدیل می‌شود');
-    assert.strictEqual(T.parseJalaliIso('۱۴۰۵/۱۳/۱۷'), '', 'ماه نامعتبر رد می‌شود');
-    assert.strictEqual(T.norm(T.time24(new Date(2026, 0, 1, 0, 5))), '00:05', 'ساعت نیمه‌شب با قالب ۲۴ساعته نمایش داده می‌شود');
-    const alpha = T.alphaSort(['دبیر ب', 'دبیر آ', 'دبیر الف']);
-    assert.ok(alpha.every((name, i) => i === 0 || T.alphaCompare(alpha[i - 1], name) <= 0), 'مرتب‌سازی فارسی در کل فهرست‌ها الفبایی است');
-    assert.ok(/name="room_id"/.test(modalHtml), 'محل از فهرست محل‌های تعریف‌شده انتخاب می‌شود');
-    assert.ok(/value="__add_subject__"[^>]*>＋ تعریف درس تازه/.test(modalHtml) && /value="__add_teacher__"[^>]*>＋ ثبت دبیر تازه/.test(modalHtml) && /value="__add_room__"[^>]*>＋ افزودن محل تازه/.test(modalHtml), 'گزینه‌های افزودن درس، دبیر و محل انتهای فهرست انتخاب‌اند');
-    assert.ok(!/data-act="sched-(subject|teacher|room)-add"/.test(modalHtml), 'دکمه‌های جداگانهٔ افزودن از بیرون فهرست حذف شده‌اند');
+    assert.ok(!subjectControl.classList.contains('input-invalid'), 'ظ¾ط³ ط§ط² طھع©ظ…غŒظ„ ظپغŒظ„ط¯طŒ ظ†ط´ط§ظ†ظ‡ظ” ط®ط·ط§ ظ¾ط§ع© ظ…غŒâ€Œط´ظˆط¯');
+    assert.ok(T.parseJalaliIso('غ±غ´غ°غµ/غ°غ¸/غ±غ·'), 'طھط§ط±غŒط® ط´ظ…ط³غŒ ط¨ظ‡ طھط§ط±غŒط® ط°ط®غŒط±ظ‡â€Œط³ط§ط²غŒ طھط¨ط¯غŒظ„ ظ…غŒâ€Œط´ظˆط¯');
+    assert.strictEqual(T.parseJalaliIso('غ±غ´غ°غµ/غ±غ³/غ±غ·'), '', 'ظ…ط§ظ‡ ظ†ط§ظ…ط¹طھط¨ط± ط±ط¯ ظ…غŒâ€Œط´ظˆط¯');
+    assert.strictEqual(T.norm(T.time24(new Date(2026, 0, 1, 0, 5))), '00:05', 'ط³ط§ط¹طھ ظ†غŒظ…ظ‡â€Œط´ط¨ ط¨ط§ ظ‚ط§ظ„ط¨ غ²غ´ط³ط§ط¹طھظ‡ ظ†ظ…ط§غŒط´ ط¯ط§ط¯ظ‡ ظ…غŒâ€Œط´ظˆط¯');
+    const alpha = T.alphaSort(['ط¯ط¨غŒط± ط¨', 'ط¯ط¨غŒط± ط¢', 'ط¯ط¨غŒط± ط§ظ„ظپ']);
+    assert.ok(alpha.every((name, i) => i === 0 || T.alphaCompare(alpha[i - 1], name) <= 0), 'ظ…ط±طھط¨â€Œط³ط§ط²غŒ ظپط§ط±ط³غŒ ط¯ط± ع©ظ„ ظپظ‡ط±ط³طھâ€Œظ‡ط§ ط§ظ„ظپط¨ط§غŒغŒ ط§ط³طھ');
+    assert.ok(/name="room_id"/.test(modalHtml), 'ظ…ط­ظ„ ط§ط² ظپظ‡ط±ط³طھ ظ…ط­ظ„â€Œظ‡ط§غŒ طھط¹ط±غŒظپâ€Œط´ط¯ظ‡ ط§ظ†طھط®ط§ط¨ ظ…غŒâ€Œط´ظˆط¯');
+    assert.ok(/value="__add_subject__"[^>]*>ï¼‹ طھط¹ط±غŒظپ ط¯ط±ط³ طھط§ط²ظ‡/.test(modalHtml) && /value="__add_teacher__"[^>]*>ï¼‹ ط«ط¨طھ ط¯ط¨غŒط± طھط§ط²ظ‡/.test(modalHtml) && /value="__add_room__"[^>]*>ï¼‹ ط§ظپط²ظˆط¯ظ† ظ…ط­ظ„ طھط§ط²ظ‡/.test(modalHtml), 'ع¯ط²غŒظ†ظ‡â€Œظ‡ط§غŒ ط§ظپط²ظˆط¯ظ† ط¯ط±ط³طŒ ط¯ط¨غŒط± ظˆ ظ…ط­ظ„ ط§ظ†طھظ‡ط§غŒ ظپظ‡ط±ط³طھ ط§ظ†طھط®ط§ط¨â€Œط§ظ†ط¯');
+    assert.ok(!/data-act="sched-(subject|teacher|room)-add"/.test(modalHtml), 'ط¯ع©ظ…ظ‡â€Œظ‡ط§غŒ ط¬ط¯ط§ع¯ط§ظ†ظ‡ظ” ط§ظپط²ظˆط¯ظ† ط§ط² ط¨غŒط±ظˆظ† ظپظ‡ط±ط³طھ ط­ط°ظپ ط´ط¯ظ‡â€Œط§ظ†ط¯');
 
-    /* تعریف درس از همان پنجره ثبت می‌شود و بلافاصله در زنگ انتخاب شده است. */
-    T.schedSlotModal({ grade: 'دهم', branch: '', weekday: 0, bell_order: 2 });
+    /* طھط¹ط±غŒظپ ط¯ط±ط³ ط§ط² ظ‡ظ…ط§ظ† ظ¾ظ†ط¬ط±ظ‡ ط«ط¨طھ ظ…غŒâ€Œط´ظˆط¯ ظˆ ط¨ظ„ط§ظپط§طµظ„ظ‡ ط¯ط± ط²ظ†ع¯ ط§ظ†طھط®ط§ط¨ ط´ط¯ظ‡ ط§ط³طھ. */
+    T.schedSlotModal({ grade: 'ط¯ظ‡ظ…', branch: '', weekday: 0, bell_order: 2 });
     const addSubjectChoice = win.document.querySelector('#modal-root select[name="subject"]');
     addSubjectChoice.value = '__add_subject__';
     addSubjectChoice.dispatchEvent(new win.Event('change', { bubbles: true }));
     const subjectForm = win.document.querySelector('#modal-root form[data-form="subject"]');
-    subjectForm.elements.name.value = 'درس تازه';
+    subjectForm.elements.name.value = 'ط¯ط±ط³ طھط§ط²ظ‡';
     subjectForm.elements.workshop.value = '';
     await T.handleSubmit(subjectForm);
-    const createdSubject = Array.from(T.S.data.subjects.values()).find(x => x.name === 'درس تازه');
-    assert.ok(createdSubject, 'درس تازه در فهرست درس‌ها ذخیره شد');
+    const createdSubject = Array.from(T.S.data.subjects.values()).find(x => x.name === 'ط¯ط±ط³ طھط§ط²ظ‡');
+    assert.ok(createdSubject, 'ط¯ط±ط³ طھط§ط²ظ‡ ط¯ط± ظپظ‡ط±ط³طھ ط¯ط±ط³â€Œظ‡ط§ ط°ط®غŒط±ظ‡ ط´ط¯');
     const reopenedSlot = win.document.querySelector('#modal-root form[data-form="slot"]');
-    assert.ok(reopenedSlot && Number(reopenedSlot.elements.subject.value) === Number(createdSubject.id), 'درس تازه در فرم زنگ انتخاب شد');
+    assert.ok(reopenedSlot && Number(reopenedSlot.elements.subject.value) === Number(createdSubject.id), 'ط¯ط±ط³ طھط§ط²ظ‡ ط¯ط± ظپط±ظ… ط²ظ†ع¯ ط§ظ†طھط®ط§ط¨ ط´ط¯');
 
-    /* تنظیم روزهای فعال در مدرسه ذخیره می‌شود و مبنای جدول بعدی است. */
+    /* طھظ†ط¸غŒظ… ط±ظˆط²ظ‡ط§غŒ ظپط¹ط§ظ„ ط¯ط± ظ…ط¯ط±ط³ظ‡ ط°ط®غŒط±ظ‡ ظ…غŒâ€Œط´ظˆط¯ ظˆ ظ…ط¨ظ†ط§غŒ ط¬ط¯ظˆظ„ ط¨ط¹ط¯غŒ ط§ط³طھ. */
     T.SCHED_FORMS.workdays({ day_1: { checked: true }, day_4: { checked: true } });
     assert.deepStrictEqual(Array.from(T.S.data.schools.get(1).workdays), [1, 4]);
     assert.deepStrictEqual(Array.from(T.schedWorkDays()), [1, 4]);
 
-    /* گزینهٔ انتهاییِ دبیر، فرم درجا را باز می‌کند و بعد به فرم زنگ برمی‌گردد. */
-    T.schedSlotModal({ grade: 'دهم', branch: '', weekday: 1, bell_order: 2, subject_id: createdSubject.id });
+    /* ع¯ط²غŒظ†ظ‡ظ” ط§ظ†طھظ‡ط§غŒغŒظگ ط¯ط¨غŒط±طŒ ظپط±ظ… ط¯ط±ط¬ط§ ط±ط§ ط¨ط§ط² ظ…غŒâ€Œع©ظ†ط¯ ظˆ ط¨ط¹ط¯ ط¨ظ‡ ظپط±ظ… ط²ظ†ع¯ ط¨ط±ظ…غŒâ€Œع¯ط±ط¯ط¯. */
+    T.schedSlotModal({ grade: 'ط¯ظ‡ظ…', branch: '', weekday: 1, bell_order: 2, subject_id: createdSubject.id });
     const addTeacherChoice = win.document.querySelector('#modal-root select[name="teacher"]');
     addTeacherChoice.value = '__add_teacher__';
     addTeacherChoice.dispatchEvent(new win.Event('change', { bubbles: true }));
-    assert.ok(win.document.querySelector('#modal-root form[data-form="sched-teacher"]'), 'انتخاب افزودن دبیر، فرم ساخت را باز کرد');
-    T.SCHED_FORMS['sched-teacher']({ name: { value: 'دبیر تازه' } });
-    const createdTeacher = Array.from(T.S.data.users.values()).find(u => u.name === 'دبیر تازه');
-    assert.ok(createdTeacher && createdTeacher.role === 'teacher', 'کاربر دبیر ساخته شد');
-    assert.ok(/data-form="slot"/.test(win.document.querySelector('#modal-root').innerHTML), 'پس از تعریف دبیر به فرم زنگ برگشت');
+    assert.ok(win.document.querySelector('#modal-root form[data-form="sched-teacher"]'), 'ط§ظ†طھط®ط§ط¨ ط§ظپط²ظˆط¯ظ† ط¯ط¨غŒط±طŒ ظپط±ظ… ط³ط§ط®طھ ط±ط§ ط¨ط§ط² ع©ط±ط¯');
+    T.SCHED_FORMS['sched-teacher']({ name: { value: 'ط¯ط¨غŒط± طھط§ط²ظ‡' } });
+    const createdTeacher = Array.from(T.S.data.users.values()).find(u => u.name === 'ط¯ط¨غŒط± طھط§ط²ظ‡');
+    assert.ok(createdTeacher && createdTeacher.role === 'teacher', 'ع©ط§ط±ط¨ط± ط¯ط¨غŒط± ط³ط§ط®طھظ‡ ط´ط¯');
+    assert.ok(/data-form="slot"/.test(win.document.querySelector('#modal-root').innerHTML), 'ظ¾ط³ ط§ط² طھط¹ط±غŒظپ ط¯ط¨غŒط± ط¨ظ‡ ظپط±ظ… ط²ظ†ع¯ ط¨ط±ع¯ط´طھ');
 
-    /* گزینهٔ انتهاییِ محل نیز همان مسیر تعریف درجا را باز می‌کند. */
-    T.schedSlotModal({ grade: 'دهم', branch: '', weekday: 1, bell_order: 3, subject_id: createdSubject.id });
+    /* ع¯ط²غŒظ†ظ‡ظ” ط§ظ†طھظ‡ط§غŒغŒظگ ظ…ط­ظ„ ظ†غŒط² ظ‡ظ…ط§ظ† ظ…ط³غŒط± طھط¹ط±غŒظپ ط¯ط±ط¬ط§ ط±ط§ ط¨ط§ط² ظ…غŒâ€Œع©ظ†ط¯. */
+    T.schedSlotModal({ grade: 'ط¯ظ‡ظ…', branch: '', weekday: 1, bell_order: 3, subject_id: createdSubject.id });
     const addRoomChoice = win.document.querySelector('#modal-root select[name="room_id"]');
     addRoomChoice.value = '__add_room__';
     addRoomChoice.dispatchEvent(new win.Event('change', { bubbles: true }));
-    assert.ok(win.document.querySelector('#modal-root form[data-form="sched-room"]'), 'انتخاب افزودن محل، فرم ساخت را باز کرد');
-    T.SCHED_FORMS['sched-room']({ name: { value: 'آزمایشگاه تازه' } });
-    const createdRoom = Array.from(T.S.data.classes.values()).find(c => c.name === 'آزمایشگاه تازه');
-    assert.ok(createdRoom && createdRoom.kind === 'room', 'محل تازه ذخیره شد');
-    assert.ok(/آزمایشگاه تازه/.test(win.document.querySelector('#modal-root').innerHTML), 'محل تازه به فرم برگشتی اضافه شد');
+    assert.ok(win.document.querySelector('#modal-root form[data-form="sched-room"]'), 'ط§ظ†طھط®ط§ط¨ ط§ظپط²ظˆط¯ظ† ظ…ط­ظ„طŒ ظپط±ظ… ط³ط§ط®طھ ط±ط§ ط¨ط§ط² ع©ط±ط¯');
+    T.SCHED_FORMS['sched-room']({ name: { value: 'ط¢ط²ظ…ط§غŒط´ع¯ط§ظ‡ طھط§ط²ظ‡' } });
+    const createdRoom = Array.from(T.S.data.classes.values()).find(c => c.name === 'ط¢ط²ظ…ط§غŒط´ع¯ط§ظ‡ طھط§ط²ظ‡');
+    assert.ok(createdRoom && createdRoom.kind === 'room', 'ظ…ط­ظ„ طھط§ط²ظ‡ ط°ط®غŒط±ظ‡ ط´ط¯');
+    assert.ok(/ط¢ط²ظ…ط§غŒط´ع¯ط§ظ‡ طھط§ط²ظ‡/.test(win.document.querySelector('#modal-root').innerHTML), 'ظ…ط­ظ„ طھط§ط²ظ‡ ط¨ظ‡ ظپط±ظ… ط¨ط±ع¯ط´طھغŒ ط§ط¶ط§ظپظ‡ ط´ط¯');
     T.SCHED_FORMS.slot({
-      id: { value: '' }, grade: { value: 'دهم' }, branch: { value: '' }, class_id: { value: '1' },
+      id: { value: '' }, grade: { value: 'ط¯ظ‡ظ…' }, branch: { value: '' }, class_id: { value: '1' },
       day: { value: '1' }, period: { value: '3' }, subject: { value: String(createdSubject.id) },
       teacher: { value: String(createdTeacher.id) }, room_id: { value: String(createdRoom.id) }, legacy_room: { value: '' },
     });
     const savedSlot = Array.from(T.S.data.schedule.values()).find(x => Number(x.weekday) === 1 && Number(x.bell_order) === 3);
-    assert.ok(savedSlot && savedSlot.grade === 'دهم' && savedSlot.branch === '', 'برنامه برای پایه و رشته ذخیره شد');
-    assert.strictEqual(Number(savedSlot.room_id), Number(createdRoom.id), 'محل انتخاب‌شده به برنامه پیوند خورد');
-    assert.strictEqual(savedSlot.room, 'آزمایشگاه تازه', 'نام محل برای نمایش ذخیره شد');
+    assert.ok(savedSlot && savedSlot.grade === 'ط¯ظ‡ظ…' && savedSlot.branch === '', 'ط¨ط±ظ†ط§ظ…ظ‡ ط¨ط±ط§غŒ ظ¾ط§غŒظ‡ ظˆ ط±ط´طھظ‡ ط°ط®غŒط±ظ‡ ط´ط¯');
+    assert.strictEqual(Number(savedSlot.room_id), Number(createdRoom.id), 'ظ…ط­ظ„ ط§ظ†طھط®ط§ط¨â€Œط´ط¯ظ‡ ط¨ظ‡ ط¨ط±ظ†ط§ظ…ظ‡ ظ¾غŒظˆظ†ط¯ ط®ظˆط±ط¯');
+    assert.strictEqual(savedSlot.room, 'ط¢ط²ظ…ط§غŒط´ع¯ط§ظ‡ طھط§ط²ظ‡', 'ظ†ط§ظ… ظ…ط­ظ„ ط¨ط±ط§غŒ ظ†ظ…ط§غŒط´ ط°ط®غŒط±ظ‡ ط´ط¯');
 
     T.SCHED_ACTIONS['bell-edit']();
     const bellHtml = win.document.querySelector('#modal-root').innerHTML;
-    assert.ok(/شروع/.test(bellHtml) && /پایان/.test(bellHtml) && /زنگ درس/.test(bellHtml) && /زنگ تفریح/.test(bellHtml), 'تنظیم زنگ شروع/پایان و تفریح را روشن نمایش می‌دهد');
-    assert.ok(/data-act="bell-add"/.test(bellHtml) && !/data-type="(lesson|break)"/.test(bellHtml), 'افزودن زنگ فقط یک گزینهٔ عمومی دارد');
-    assert.ok(/clock-24h[^>]*type="text"/.test(bellHtml) && !/type="time"/.test(bellHtml), 'ساعت‌ها به‌صورت ورودی متنی ۲۴ساعته‌اند');
+    assert.ok(/ط´ط±ظˆط¹/.test(bellHtml) && /ظ¾ط§غŒط§ظ†/.test(bellHtml) && /ط²ظ†ع¯ ط¯ط±ط³/.test(bellHtml) && /ط²ظ†ع¯ طھظپط±غŒط­/.test(bellHtml), 'طھظ†ط¸غŒظ… ط²ظ†ع¯ ط´ط±ظˆط¹/ظ¾ط§غŒط§ظ† ظˆ طھظپط±غŒط­ ط±ط§ ط±ظˆط´ظ† ظ†ظ…ط§غŒط´ ظ…غŒâ€Œط¯ظ‡ط¯');
+    assert.ok(/data-act="bell-add"/.test(bellHtml) && !/data-type="(lesson|break)"/.test(bellHtml), 'ط§ظپط²ظˆط¯ظ† ط²ظ†ع¯ ظپظ‚ط· غŒع© ع¯ط²غŒظ†ظ‡ظ” ط¹ظ…ظˆظ…غŒ ط¯ط§ط±ط¯');
+    assert.ok(/clock-24h[^>]*type="text"/.test(bellHtml) && !/type="time"/.test(bellHtml), 'ط³ط§ط¹طھâ€Œظ‡ط§ ط¨ظ‡â€Œطµظˆط±طھ ظˆط±ظˆط¯غŒ ظ…طھظ†غŒ غ²غ´ط³ط§ط¹طھظ‡â€Œط§ظ†ط¯');
     const bellsForm = win.document.querySelector('#modal-root form[data-form="bells"]');
     const existingBellIds = Array.from(T.S.data.bell_schedules.values()).map(b => Number(b.id)).sort((a, b) => a - b);
     bellsForm.elements.s_0.value = '07:30'; bellsForm.elements.e_0.value = '08:15';
     T.SCHED_ACTIONS['bell-add'](win.document.querySelector('#modal-root [data-act="bell-add"]'));
-    assert.deepStrictEqual(Array.from(T.S.bellDraft).slice(0, 6).map(b => Number(b.id)), existingBellIds, 'افزودن زنگ، شناسهٔ زنگ‌های ذخیره‌شده را نگه می‌دارد');
-    assert.strictEqual(T.S.bellDraft[0].start, '07:30', 'مقدار ویرایش‌شده پیش از افزودن زنگ حفظ می‌شود');
+    assert.deepStrictEqual(Array.from(T.S.bellDraft).slice(0, 6).map(b => Number(b.id)), existingBellIds, 'ط§ظپط²ظˆط¯ظ† ط²ظ†ع¯طŒ ط´ظ†ط§ط³ظ‡ظ” ط²ظ†ع¯â€Œظ‡ط§غŒ ط°ط®غŒط±ظ‡â€Œط´ط¯ظ‡ ط±ط§ ظ†ع¯ظ‡ ظ…غŒâ€Œط¯ط§ط±ط¯');
+    assert.strictEqual(T.S.bellDraft[0].start, '07:30', 'ظ…ظ‚ط¯ط§ط± ظˆغŒط±ط§غŒط´â€Œط´ط¯ظ‡ ظ¾غŒط´ ط§ط² ط§ظپط²ظˆط¯ظ† ط²ظ†ع¯ ط­ظپط¸ ظ…غŒâ€Œط´ظˆط¯');
     let expandedBellForm = win.document.querySelector('#modal-root form[data-form="bells"]');
-    assert.strictEqual(expandedBellForm.elements.s_0.value, '07:30', 'فرم دوباره‌ساخته‌شده ساعت قبلی را حفظ می‌کند');
+    assert.strictEqual(expandedBellForm.elements.s_0.value, '07:30', 'ظپط±ظ… ط¯ظˆط¨ط§ط±ظ‡â€Œط³ط§ط®طھظ‡â€Œط´ط¯ظ‡ ط³ط§ط¹طھ ظ‚ط¨ظ„غŒ ط±ط§ ط­ظپط¸ ظ…غŒâ€Œع©ظ†ط¯');
     for (let i = 0; i < 6; i++) {
       const start = 7 * 60 + 30 + i * 30, end = start + 30;
       const fmt = n => String(Math.floor(n / 60)).padStart(2, '0') + ':' + String(n % 60).padStart(2, '0');
@@ -4513,13 +4513,13 @@ async function waitFor(fn, ms = 15000) {
     }
     expandedBellForm.elements.s_6.value = '10:30'; expandedBellForm.elements.e_6.value = '11:00';
     T.SCHED_FORMS.bells(expandedBellForm.elements);
-    assert.strictEqual(T.S.data.bell_schedules.size, 7, 'ذخیره پس از افزودن، شش زنگ قبلی را نگه می‌دارد و زنگ تازه را اضافه می‌کند');
-    assert.ok(existingBellIds.every(id => T.S.data.bell_schedules.has(id)), 'شناسه‌های زنگ‌های قبلی پس از ذخیره باقی می‌مانند');
-    T.S.data.bell_schedules.set(99, { id: 99, order: 1.5, start: '08:15', end: '08:30', type: 'break', label: 'زنگ تفریح' });
-    T.schedSlotModal({ grade: 'دهم', weekday: 0, bell_order: 1 });
+    assert.strictEqual(T.S.data.bell_schedules.size, 7, 'ط°ط®غŒط±ظ‡ ظ¾ط³ ط§ط² ط§ظپط²ظˆط¯ظ†طŒ ط´ط´ ط²ظ†ع¯ ظ‚ط¨ظ„غŒ ط±ط§ ظ†ع¯ظ‡ ظ…غŒâ€Œط¯ط§ط±ط¯ ظˆ ط²ظ†ع¯ طھط§ط²ظ‡ ط±ط§ ط§ط¶ط§ظپظ‡ ظ…غŒâ€Œع©ظ†ط¯');
+    assert.ok(existingBellIds.every(id => T.S.data.bell_schedules.has(id)), 'ط´ظ†ط§ط³ظ‡â€Œظ‡ط§غŒ ط²ظ†ع¯â€Œظ‡ط§غŒ ظ‚ط¨ظ„غŒ ظ¾ط³ ط§ط² ط°ط®غŒط±ظ‡ ط¨ط§ظ‚غŒ ظ…غŒâ€Œظ…ط§ظ†ظ†ط¯');
+    T.S.data.bell_schedules.set(99, { id: 99, order: 1.5, start: '08:15', end: '08:30', type: 'break', label: 'ط²ظ†ع¯ طھظپط±غŒط­' });
+    T.schedSlotModal({ grade: 'ط¯ظ‡ظ…', weekday: 0, bell_order: 1 });
     const periodOptions = Array.from(win.document.querySelectorAll('#modal-root select[name="period"] option')).map(o => o.textContent.trim());
-    assert.strictEqual(periodOptions.length, 7, 'فقط زنگ‌های درس در انتخاب برنامه دیده می‌شوند');
-    assert.ok(periodOptions.every(o => o.startsWith('زنگ ') && !o.includes('تفریح') && !o.includes(':')), 'فهرست انتخاب فقط نام زنگ را بدون ساعت نشان می‌دهد');
+    assert.strictEqual(periodOptions.length, 7, 'ظپظ‚ط· ط²ظ†ع¯â€Œظ‡ط§غŒ ط¯ط±ط³ ط¯ط± ط§ظ†طھط®ط§ط¨ ط¨ط±ظ†ط§ظ…ظ‡ ط¯غŒط¯ظ‡ ظ…غŒâ€Œط´ظˆظ†ط¯');
+    assert.ok(periodOptions.every(o => o.startsWith('ط²ظ†ع¯ ') && !o.includes('طھظپط±غŒط­') && !o.includes(':')), 'ظپظ‡ط±ط³طھ ط§ظ†طھط®ط§ط¨ ظپظ‚ط· ظ†ط§ظ… ط²ظ†ع¯ ط±ط§ ط¨ط¯ظˆظ† ط³ط§ط¹طھ ظ†ط´ط§ظ† ظ…غŒâ€Œط¯ظ‡ط¯');
     T.S.data.bell_schedules.delete(99);
     T.SCHED_ACTIONS['bell-edit']();
     T.S.bellDraft = [{ id: 0 }, { id: 0 }];
@@ -4527,34 +4527,34 @@ async function waitFor(fn, ms = 15000) {
       s_0: { value: '07:30' }, e_0: { value: '08:30' }, t_0: { value: 'lesson' },
       s_1: { value: '08:15' }, e_1: { value: '08:45' }, t_1: { value: 'break' },
     });
-    assert.strictEqual(T.S.data.bell_schedules.size, 7, 'زمان‌های هم‌پوشان ذخیره نمی‌شوند');
+    assert.strictEqual(T.S.data.bell_schedules.size, 7, 'ط²ظ…ط§ظ†â€Œظ‡ط§غŒ ظ‡ظ…â€Œظ¾ظˆط´ط§ظ† ط°ط®غŒط±ظ‡ ظ†ظ…غŒâ€Œط´ظˆظ†ط¯');
     T.S.bellDraft = [{ id: 0 }, { id: 0 }];
     T.SCHED_FORMS.bells({
       s_0: { value: '07:30' }, e_0: { value: '08:15' }, t_0: { value: 'lesson' },
       s_1: { value: '08:15' }, e_1: { value: '08:30' }, t_1: { value: 'break' },
     });
-    assert.strictEqual(T.S.data.bell_schedules.size, 2, 'ساعت‌های معتبر ثبت شدند');
-    assert.ok(Array.from(T.S.data.bell_schedules.values()).some(b => b.type === 'break'), 'تفریح جداگانه ذخیره شد');
+    assert.strictEqual(T.S.data.bell_schedules.size, 2, 'ط³ط§ط¹طھâ€Œظ‡ط§غŒ ظ…ط¹طھط¨ط± ط«ط¨طھ ط´ط¯ظ†ط¯');
+    assert.ok(Array.from(T.S.data.bell_schedules.values()).some(b => b.type === 'break'), 'طھظپط±غŒط­ ط¬ط¯ط§ع¯ط§ظ†ظ‡ ط°ط®غŒط±ظ‡ ط´ط¯');
 
-    /* پیش‌فرض خالی، چهار درس و سه تفریح میان آن‌هاست؛ حذف ردیف هم پیمایش را حفظ می‌کند. */
+    /* ظ¾غŒط´â€Œظپط±ط¶ ط®ط§ظ„غŒطŒ ع†ظ‡ط§ط± ط¯ط±ط³ ظˆ ط³ظ‡ طھظپط±غŒط­ ظ…غŒط§ظ† ط¢ظ†â€Œظ‡ط§ط³طھط› ط­ط°ظپ ط±ط¯غŒظپ ظ‡ظ… ظ¾غŒظ…ط§غŒط´ ط±ط§ ط­ظپط¸ ظ…غŒâ€Œع©ظ†ط¯. */
     const savedBells = T.S.data.bell_schedules;
     T.S.data.bell_schedules = new Map();
     T.SCHED_ACTIONS['bell-edit']();
     assert.deepStrictEqual(Array.from(T.S.bellDraft, b => b.type), ['lesson', 'break', 'lesson', 'break', 'lesson', 'break', 'lesson']);
     const defaultBellForm = win.document.querySelector('#modal-root form[data-form="bells"]');
-    assert.ok(/زنگ ۱ \(درس\)/.test(defaultBellForm.textContent) && /تفریح اول/.test(defaultBellForm.textContent) && /زنگ ۴ \(درس\)/.test(defaultBellForm.textContent), 'نام‌های پیش‌فرض درس و تفریح با ترتیب درست نمایش داده می‌شوند');
+    assert.ok(/ط²ظ†ع¯ غ± \(ط¯ط±ط³\)/.test(defaultBellForm.textContent) && /طھظپط±غŒط­ ط§ظˆظ„/.test(defaultBellForm.textContent) && /ط²ظ†ع¯ غ´ \(ط¯ط±ط³\)/.test(defaultBellForm.textContent), 'ظ†ط§ظ…â€Œظ‡ط§غŒ ظ¾غŒط´â€Œظپط±ط¶ ط¯ط±ط³ ظˆ طھظپط±غŒط­ ط¨ط§ طھط±طھغŒط¨ ط¯ط±ط³طھ ظ†ظ…ط§غŒط´ ط¯ط§ط¯ظ‡ ظ…غŒâ€Œط´ظˆظ†ط¯');
     win.document.querySelector('#modal-root .modal').scrollTop = 180;
     T.SCHED_ACTIONS['bell-del'](win.document.querySelector('#modal-root [data-act="bell-del"][data-i="6"]'));
-    assert.strictEqual(win.document.querySelector('#modal-root .modal').scrollTop, 180, 'حذف ردیف، پیمایش دیالوگ زنگ را حفظ می‌کند');
-    assert.strictEqual(T.S.bellDraft.length, 6, 'ردیف انتخاب‌شده حذف شد');
+    assert.strictEqual(win.document.querySelector('#modal-root .modal').scrollTop, 180, 'ط­ط°ظپ ط±ط¯غŒظپطŒ ظ¾غŒظ…ط§غŒط´ ط¯غŒط§ظ„ظˆع¯ ط²ظ†ع¯ ط±ط§ ط­ظپط¸ ظ…غŒâ€Œع©ظ†ط¯');
+    assert.strictEqual(T.S.bellDraft.length, 6, 'ط±ط¯غŒظپ ط§ظ†طھط®ط§ط¨â€Œط´ط¯ظ‡ ط­ط°ظپ ط´ط¯');
     T.S.data.bell_schedules = savedBells;
     T.closeModal();
     dom.window.close();
   });
 
-  /* — دکمهٔ ✕ و بستن پنجره‌ها (ایراد گزارش‌شدهٔ کاربر) ───────────────
-     ریشه: هندلر درون‌خطی stopPropagation روی خودِ پنجره، کلیک ✕ را می‌بلعید. */
-  await test('فقط دکمهٔ ✕ پنجره را می‌بندد و بازسازی محتوا پیمایش را حفظ می‌کند', async () => {
+  /* â€” ط¯ع©ظ…ظ‡ظ” âœ• ظˆ ط¨ط³طھظ† ظ¾ظ†ط¬ط±ظ‡â€Œظ‡ط§ (ط§غŒط±ط§ط¯ ع¯ط²ط§ط±ط´â€Œط´ط¯ظ‡ظ” ع©ط§ط±ط¨ط±) â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
+     ط±غŒط´ظ‡: ظ‡ظ†ط¯ظ„ط± ط¯ط±ظˆظ†â€Œط®ط·غŒ stopPropagation ط±ظˆغŒ ط®ظˆط¯ظگ ظ¾ظ†ط¬ط±ظ‡طŒ ع©ظ„غŒع© âœ• ط±ط§ ظ…غŒâ€Œط¨ظ„ط¹غŒط¯. */
+  await test('ظپظ‚ط· ط¯ع©ظ…ظ‡ظ” âœ• ظ¾ظ†ط¬ط±ظ‡ ط±ط§ ظ…غŒâ€Œط¨ظ†ط¯ط¯ ظˆ ط¨ط§ط²ط³ط§ط²غŒ ظ…ط­طھظˆط§ ظ¾غŒظ…ط§غŒط´ ط±ط§ ط­ظپط¸ ظ…غŒâ€Œع©ظ†ط¯', async () => {
     const { JSDOM } = require('jsdom');
     const dom = new JSDOM('<!doctype html><html lang="fa" dir="rtl"><body><div id="app"></div><div id="toasts"></div><div id="modal-root"></div></body></html>',
       { url: BASE + '/', runScripts: 'outside-only', pretendToBeVisual: true });
@@ -4562,39 +4562,39 @@ async function waitFor(fn, ms = 15000) {
     const strip = f => fs.readFileSync(path.join(ROOT, f), 'utf8').replace(/^'use strict';?\s*/m, '');
     win.eval(strip('client/pages.js') + '\n;\n' + strip('client/app.js') + '\n;window.__t = { S, modal, closeModal };');
     const T = win.__t;
-    T.S.user = { id: 1, name: 'مدیر', role: 'manager' };
+    T.S.user = { id: 1, name: 'ظ…ط¯غŒط±', role: 'manager' };
     T.S.role = 'manager'; T.S.session = 'x'; T.S.route = 'classes';
     const openModal = () => {
-      T.S.modalTitle = 'آزمون';
-      T.modal('<div id="inside">داخل</div>');
+      T.S.modalTitle = 'ط¢ط²ظ…ظˆظ†';
+      T.modal('<div id="inside">ط¯ط§ط®ظ„</div>');
       return win.document.querySelector('#modal-root .modal');
     };
     const click = el => el.dispatchEvent(new win.MouseEvent('click', { bubbles: true, cancelable: true }));
 
-    /* ۱) دکمهٔ ✕ */
-    assert.ok(openModal(), 'پنجره باز می‌شود');
+    /* غ±) ط¯ع©ظ…ظ‡ظ” âœ• */
+    assert.ok(openModal(), 'ظ¾ظ†ط¬ط±ظ‡ ط¨ط§ط² ظ…غŒâ€Œط´ظˆط¯');
     click(win.document.querySelector('#modal-root [data-act="modal-close"]'));
-    assert.strictEqual(win.document.querySelector('#modal-root').innerHTML, '', 'دکمهٔ ✕ پنجره را بست');
+    assert.strictEqual(win.document.querySelector('#modal-root').innerHTML, '', 'ط¯ع©ظ…ظ‡ظ” âœ• ظ¾ظ†ط¬ط±ظ‡ ط±ط§ ط¨ط³طھ');
 
-    /* ۲) کلیک داخل پنجره نباید ببندد (ریشهٔ همان ایراد) */
+    /* غ²) ع©ظ„غŒع© ط¯ط§ط®ظ„ ظ¾ظ†ط¬ط±ظ‡ ظ†ط¨ط§غŒط¯ ط¨ط¨ظ†ط¯ط¯ (ط±غŒط´ظ‡ظ” ظ‡ظ…ط§ظ† ط§غŒط±ط§ط¯) */
     openModal();
     click(win.document.querySelector('#inside'));
-    assert.ok(win.document.querySelector('#modal-root .modal'), 'کلیک داخل پنجره، آن را نمی‌بندد');
+    assert.ok(win.document.querySelector('#modal-root .modal'), 'ع©ظ„غŒع© ط¯ط§ط®ظ„ ظ¾ظ†ط¬ط±ظ‡طŒ ط¢ظ† ط±ط§ ظ†ظ…غŒâ€Œط¨ظ†ط¯ط¯');
 
-    /* ۳) بیرون و Esc نباید ببندند؛ بازسازی هم باید scrollTop را نگه دارد. */
+    /* غ³) ط¨غŒط±ظˆظ† ظˆ Esc ظ†ط¨ط§غŒط¯ ط¨ط¨ظ†ط¯ظ†ط¯ط› ط¨ط§ط²ط³ط§ط²غŒ ظ‡ظ… ط¨ط§غŒط¯ scrollTop ط±ط§ ظ†ع¯ظ‡ ط¯ط§ط±ط¯. */
     const current = openModal();
     current.scrollTop = 240;
     click(win.document.querySelector('#modal-root [data-act="modal-bg"]'));
-    assert.ok(win.document.querySelector('#modal-root .modal'), 'کلیک روی پس‌زمینه پنجره را باز نگه می‌دارد');
+    assert.ok(win.document.querySelector('#modal-root .modal'), 'ع©ظ„غŒع© ط±ظˆغŒ ظ¾ط³â€Œط²ظ…غŒظ†ظ‡ ظ¾ظ†ط¬ط±ظ‡ ط±ط§ ط¨ط§ط² ظ†ع¯ظ‡ ظ…غŒâ€Œط¯ط§ط±ط¯');
     win.document.dispatchEvent(new win.KeyboardEvent('keydown', { key: 'Escape', bubbles: true }));
-    assert.ok(win.document.querySelector('#modal-root .modal'), 'کلید Esc پنجره را باز نگه می‌دارد');
-    T.modal('<div id="updated">به‌روزرسانی</div>');
-    assert.strictEqual(win.document.querySelector('#modal-root .modal').scrollTop, 240, 'پس از جایگزینی محتوا پیمایش دیالوگ حفظ شد');
+    assert.ok(win.document.querySelector('#modal-root .modal'), 'ع©ظ„غŒط¯ Esc ظ¾ظ†ط¬ط±ظ‡ ط±ط§ ط¨ط§ط² ظ†ع¯ظ‡ ظ…غŒâ€Œط¯ط§ط±ط¯');
+    T.modal('<div id="updated">ط¨ظ‡â€Œط±ظˆط²ط±ط³ط§ظ†غŒ</div>');
+    assert.strictEqual(win.document.querySelector('#modal-root .modal').scrollTop, 240, 'ظ¾ط³ ط§ط² ط¬ط§غŒع¯ط²غŒظ†غŒ ظ…ط­طھظˆط§ ظ¾غŒظ…ط§غŒط´ ط¯غŒط§ظ„ظˆع¯ ط­ظپط¸ ط´ط¯');
     dom.window.close();
   });
 
-  /* — QR کارت پیوند + حذف PIN + موبایل‌های اکسل در «مشخصات کامل» —— */
-  await test('کارت پیوند QR دارد، کد از پیوند خودکار باز می‌شود و موبایل‌های اکسل گم نمی‌شوند', async () => {
+  /* â€” QR ع©ط§ط±طھ ظ¾غŒظˆظ†ط¯ + ط­ط°ظپ PIN + ظ…ظˆط¨ط§غŒظ„â€Œظ‡ط§غŒ ط§ع©ط³ظ„ ط¯ط± آ«ظ…ط´ط®طµط§طھ ع©ط§ظ…ظ„آ» â€”â€” */
+  await test('ع©ط§ط±طھ ظ¾غŒظˆظ†ط¯ QR ط¯ط§ط±ط¯طŒ ع©ط¯ ط§ط² ظ¾غŒظˆظ†ط¯ ط®ظˆط¯ع©ط§ط± ط¨ط§ط² ظ…غŒâ€Œط´ظˆط¯ ظˆ ظ…ظˆط¨ط§غŒظ„â€Œظ‡ط§غŒ ط§ع©ط³ظ„ ع¯ظ… ظ†ظ…غŒâ€Œط´ظˆظ†ط¯', async () => {
     const { JSDOM } = require('jsdom');
     const dom = new JSDOM('<!doctype html><html lang="fa" dir="rtl"><body><div id="app"></div><div id="toasts"></div><div id="modal-root"></div></body></html>',
       { url: BASE + '/', runScripts: 'outside-only', pretendToBeVisual: true });
@@ -4603,58 +4603,58 @@ async function waitFor(fn, ms = 15000) {
     win.eval(strip('client/pages.js') + '\n;\n' + strip('client/import.js') + '\n;\n' + strip('client/app.js')
       + '\n;window.__t = { S, pairCardHtml, renderPair, pairCodeFromHash, pairDeepLink, impAutoMap, actUserFull, putLocal };');
     const T = win.__t;
-    T.S.user = { id: 1, name: 'مدیر', role: 'manager' };
+    T.S.user = { id: 1, name: 'ظ…ط¯غŒط±', role: 'manager' };
     T.S.role = 'manager'; T.S.session = 'x'; T.S.route = 'users';
-    T.S.server = { school: 'دبیرستان آزمون', version: '0.8.28' };
+    T.S.server = { school: 'ط¯ط¨غŒط±ط³طھط§ظ† ط¢ط²ظ…ظˆظ†', version: '0.8.28' };
     T.S.data = { users: new Map(), classes: new Map(), lookups: new Map(), parent_links: new Map() };
 
-    /* ۱) کارت پیوند: یک QR همه‌کاره + QR نصب */
-    const card = T.pairCardHtml({ code: 'ABCD1234', display: 'ABCD-1234', expires_at: new Date().toISOString(), user: { name: 'رضا', role: 'student' } });
+    /* غ±) ع©ط§ط±طھ ظ¾غŒظˆظ†ط¯: غŒع© QR ظ‡ظ…ظ‡â€Œع©ط§ط±ظ‡ + QR ظ†طµط¨ */
+    const card = T.pairCardHtml({ code: 'ABCD1234', display: 'ABCD-1234', expires_at: new Date().toISOString(), user: { name: 'ط±ط¶ط§', role: 'student' } });
     const web = BASE + '/#/pair=ABCD1234';
-    assert.ok(card.indexOf(encodeURIComponent(web)) > -1, 'QR کارت به آدرس وبِ ورود خودکار اشاره می‌کند');
-    assert.strictEqual((card.match(/scale=6/g) || []).length, 1, 'فقط یک QR اصلی روی کارت است');
-    assert.ok(card.indexOf('native-continuous') > -1 && card.indexOf('payesh-local.apk') < 0, 'QR نصب برنامهٔ بومی روی کارت هست (ردیف ۱۲۹: بدون APK وب‌ویو)');
-    assert.ok(card.indexOf('ABCD-1234') > -1, 'کد چاپی هم روی کارت می‌ماند');
+    assert.ok(card.indexOf(encodeURIComponent(web)) > -1, 'QR ع©ط§ط±طھ ط¨ظ‡ ط¢ط¯ط±ط³ ظˆط¨ظگ ظˆط±ظˆط¯ ط®ظˆط¯ع©ط§ط± ط§ط´ط§ط±ظ‡ ظ…غŒâ€Œع©ظ†ط¯');
+    assert.strictEqual((card.match(/scale=6/g) || []).length, 1, 'ظپظ‚ط· غŒع© QR ط§طµظ„غŒ ط±ظˆغŒ ع©ط§ط±طھ ط§ط³طھ');
+    assert.ok(card.indexOf('native-continuous') > -1 && card.indexOf('payesh-local.apk') < 0, 'QR ظ†طµط¨ ط¨ط±ظ†ط§ظ…ظ‡ظ” ط¨ظˆظ…غŒ ط±ظˆغŒ ع©ط§ط±طھ ظ‡ط³طھ (ط±ط¯غŒظپ غ±غ²غ¹: ط¨ط¯ظˆظ† APK ظˆط¨â€ŒظˆغŒظˆ)');
+    assert.ok(card.indexOf('ABCD-1234') > -1, 'ع©ط¯ ع†ط§ظ¾غŒ ظ‡ظ… ط±ظˆغŒ ع©ط§ط±طھ ظ…غŒâ€Œظ…ط§ظ†ط¯');
 
-    /* ۲) کد از هر سه شکل پیوند خوانده می‌شود */
+    /* غ²) ع©ط¯ ط§ط² ظ‡ط± ط³ظ‡ ط´ع©ظ„ ظ¾غŒظˆظ†ط¯ ط®ظˆط§ظ†ط¯ظ‡ ظ…غŒâ€Œط´ظˆط¯ */
     win.location.hash = '#/pair=ABCD1234';
     assert.strictEqual(T.pairCodeFromHash(), 'ABCD1234', '#/pair=CODE');
     win.location.hash = '#/pair?c=ABCD-1234';
     assert.strictEqual(T.pairCodeFromHash(), 'ABCD1234', '#/pair?c=CODE');
     win.location.hash = '#/join/abcd1234';
     assert.strictEqual(T.pairCodeFromHash(), 'ABCD1234', '#/join/CODE');
-    assert.ok(T.pairDeepLink('ABCD1234').indexOf('payesh://pair?c=ABCD1234') === 0, 'پیوند باز کردن برنامه ساخته می‌شود');
+    assert.ok(T.pairDeepLink('ABCD1234').indexOf('payesh://pair?c=ABCD1234') === 0, 'ظ¾غŒظˆظ†ط¯ ط¨ط§ط² ع©ط±ط¯ظ† ط¨ط±ظ†ط§ظ…ظ‡ ط³ط§ط®طھظ‡ ظ…غŒâ€Œط´ظˆط¯');
 
-    /* ۳) صفحهٔ ورود با کدِ آمده از QR: دکمهٔ «باز کردن برنامه» و «نصب» */
+    /* غ³) طµظپط­ظ‡ظ” ظˆط±ظˆط¯ ط¨ط§ ع©ط¯ظگ ط¢ظ…ط¯ظ‡ ط§ط² QR: ط¯ع©ظ…ظ‡ظ” آ«ط¨ط§ط² ع©ط±ط¯ظ† ط¨ط±ظ†ط§ظ…ظ‡آ» ظˆ آ«ظ†طµط¨آ» */
     win.location.hash = '#/pair=ABCD1234';
     T.renderPair();
     const html = win.document.querySelector('#app').innerHTML;
-    assert.ok(html.indexOf('payesh://pair?c=ABCD1234') > -1, 'صفحه دکمهٔ باز کردن برنامه را دارد');
-    assert.ok(html.indexOf('native-continuous') > -1 && html.indexOf('payesh-local.apk') < 0, 'صفحه دکمهٔ نصب برنامهٔ بومی را دارد');
-    assert.ok(html.indexOf('همین مرورگر') > -1, 'ورود در مرورگر هم ممکن است (آیفون)');
-    assert.ok(!/PIN/i.test(html) && html.indexOf('پین') < 0, 'هیچ نشانی از PIN نیست');
+    assert.ok(html.indexOf('payesh://pair?c=ABCD1234') > -1, 'طµظپط­ظ‡ ط¯ع©ظ…ظ‡ظ” ط¨ط§ط² ع©ط±ط¯ظ† ط¨ط±ظ†ط§ظ…ظ‡ ط±ط§ ط¯ط§ط±ط¯');
+    assert.ok(html.indexOf('native-continuous') > -1 && html.indexOf('payesh-local.apk') < 0, 'طµظپط­ظ‡ ط¯ع©ظ…ظ‡ظ” ظ†طµط¨ ط¨ط±ظ†ط§ظ…ظ‡ظ” ط¨ظˆظ…غŒ ط±ط§ ط¯ط§ط±ط¯');
+    assert.ok(html.indexOf('ظ‡ظ…غŒظ† ظ…ط±ظˆط±ع¯ط±') > -1, 'ظˆط±ظˆط¯ ط¯ط± ظ…ط±ظˆط±ع¯ط± ظ‡ظ… ظ…ظ…ع©ظ† ط§ط³طھ (ط¢غŒظپظˆظ†)');
+    assert.ok(!/PIN/i.test(html) && html.indexOf('ظ¾غŒظ†') < 0, 'ظ‡غŒع† ظ†ط´ط§ظ†غŒ ط§ط² PIN ظ†غŒط³طھ');
 
-    /* ۴) نگاشت اکسل: «شماره تماس پدر» نباید موبایل دانش‌آموز شود */
-    const map = T.impAutoMap(['نام و نام خانوادگی', 'شماره همراه', 'شماره تماس پدر', 'همراه مادر', 'همراه سرپرست'], 'students');
-    assert.strictEqual(map[1], 'phone', '«شماره همراه» موبایل خودِ دانش‌آموز است');
-    assert.strictEqual(map[2], 'father_phone', '«شماره تماس پدر» موبایل پدر است');
-    assert.strictEqual(map[3], 'mother_phone', '«همراه مادر» موبایل مادر است');
-    assert.strictEqual(map[4], 'guardian_phone', '«همراه سرپرست» موبایل سرپرست است');
+    /* غ´) ظ†ع¯ط§ط´طھ ط§ع©ط³ظ„: آ«ط´ظ…ط§ط±ظ‡ طھظ…ط§ط³ ظ¾ط¯ط±آ» ظ†ط¨ط§غŒط¯ ظ…ظˆط¨ط§غŒظ„ ط¯ط§ظ†ط´â€Œط¢ظ…ظˆط² ط´ظˆط¯ */
+    const map = T.impAutoMap(['ظ†ط§ظ… ظˆ ظ†ط§ظ… ط®ط§ظ†ظˆط§ط¯ع¯غŒ', 'ط´ظ…ط§ط±ظ‡ ظ‡ظ…ط±ط§ظ‡', 'ط´ظ…ط§ط±ظ‡ طھظ…ط§ط³ ظ¾ط¯ط±', 'ظ‡ظ…ط±ط§ظ‡ ظ…ط§ط¯ط±', 'ظ‡ظ…ط±ط§ظ‡ ط³ط±ظ¾ط±ط³طھ'], 'students');
+    assert.strictEqual(map[1], 'phone', 'آ«ط´ظ…ط§ط±ظ‡ ظ‡ظ…ط±ط§ظ‡آ» ظ…ظˆط¨ط§غŒظ„ ط®ظˆط¯ظگ ط¯ط§ظ†ط´â€Œط¢ظ…ظˆط² ط§ط³طھ');
+    assert.strictEqual(map[2], 'father_phone', 'آ«ط´ظ…ط§ط±ظ‡ طھظ…ط§ط³ ظ¾ط¯ط±آ» ظ…ظˆط¨ط§غŒظ„ ظ¾ط¯ط± ط§ط³طھ');
+    assert.strictEqual(map[3], 'mother_phone', 'آ«ظ‡ظ…ط±ط§ظ‡ ظ…ط§ط¯ط±آ» ظ…ظˆط¨ط§غŒظ„ ظ…ط§ط¯ط± ط§ط³طھ');
+    assert.strictEqual(map[4], 'guardian_phone', 'آ«ظ‡ظ…ط±ط§ظ‡ ط³ط±ظ¾ط±ط³طھآ» ظ…ظˆط¨ط§غŒظ„ ط³ط±ظ¾ط±ط³طھ ط§ط³طھ');
 
-    /* ۵) «مشخصات کامل» هر چهار موبایل را نشان می‌دهد */
-    const stu = { id: 5, name: 'رضا', role: 'student', phone: '09121111111', father_phone: '09122222222', mother_phone: '09123333333' };
+    /* غµ) آ«ظ…ط´ط®طµط§طھ ع©ط§ظ…ظ„آ» ظ‡ط± ع†ظ‡ط§ط± ظ…ظˆط¨ط§غŒظ„ ط±ط§ ظ†ط´ط§ظ† ظ…غŒâ€Œط¯ظ‡ط¯ */
+    const stu = { id: 5, name: 'ط±ط¶ط§', role: 'student', phone: '09121111111', father_phone: '09122222222', mother_phone: '09123333333' };
     T.putLocal('users', stu);
     T.actUserFull(5);
     const modal = win.document.querySelector('#modal-root').innerHTML;
     ['name="phone"', 'name="father_phone"', 'name="mother_phone"', 'name="guardian_phone"'].forEach(k => {
-      assert.ok(modal.indexOf(k) > -1, 'کادر ' + k + ' در مشخصات کامل هست');
+      assert.ok(modal.indexOf(k) > -1, 'ع©ط§ط¯ط± ' + k + ' ط¯ط± ظ…ط´ط®طµط§طھ ع©ط§ظ…ظ„ ظ‡ط³طھ');
     });
-    assert.ok(modal.indexOf('09122222222') > -1, 'شمارهٔ پدر نمایش داده می‌شود');
+    assert.ok(modal.indexOf('09122222222') > -1, 'ط´ظ…ط§ط±ظ‡ظ” ظ¾ط¯ط± ظ†ظ…ط§غŒط´ ط¯ط§ط¯ظ‡ ظ…غŒâ€Œط´ظˆط¯');
     dom.window.close();
   });
 
-  /* — پنجرهٔ «کاربری»: نام کاربری و رمز در یک جا، قابل ویرایش و حذف ── */
-  await test('پنجرهٔ «کاربری»: نام کاربری و رمز دیده و ویرایش می‌شوند و حذف حساب دارد', async () => {
+  /* â€” ظ¾ظ†ط¬ط±ظ‡ظ” آ«ع©ط§ط±ط¨ط±غŒآ»: ظ†ط§ظ… ع©ط§ط±ط¨ط±غŒ ظˆ ط±ظ…ط² ط¯ط± غŒع© ط¬ط§طŒ ظ‚ط§ط¨ظ„ ظˆغŒط±ط§غŒط´ ظˆ ط­ط°ظپ â”€â”€ */
+  await test('ظ¾ظ†ط¬ط±ظ‡ظ” آ«ع©ط§ط±ط¨ط±غŒآ»: ظ†ط§ظ… ع©ط§ط±ط¨ط±غŒ ظˆ ط±ظ…ط² ط¯غŒط¯ظ‡ ظˆ ظˆغŒط±ط§غŒط´ ظ…غŒâ€Œط´ظˆظ†ط¯ ظˆ ط­ط°ظپ ط­ط³ط§ط¨ ط¯ط§ط±ط¯', async () => {
     const { JSDOM } = require('jsdom');
     const dom = new JSDOM('<!doctype html><html lang="fa" dir="rtl"><body><div id="app"></div><div id="toasts"></div><div id="modal-root"></div></body></html>',
       { url: BASE + '/', runScripts: 'outside-only', pretendToBeVisual: true });
@@ -4663,30 +4663,30 @@ async function waitFor(fn, ms = 15000) {
     win.eval(strip('client/pages.js') + '\n;\n' + strip('client/import.js') + '\n;\n' + strip('client/app.js')
       + '\n;window.__t = { S, actUserCreds, actUserFull, putLocal };');
     const T = win.__t;
-    T.S.user = { id: 1, name: 'مدیر', role: 'manager' };
+    T.S.user = { id: 1, name: 'ظ…ط¯غŒط±', role: 'manager' };
     T.S.role = 'manager'; T.S.session = 'x'; T.S.route = 'users';
     T.S.data = {
-      users: new Map([[1, { id: 1, name: 'مدیر', role: 'manager' }]]),
+      users: new Map([[1, { id: 1, name: 'ظ…ط¯غŒط±', role: 'manager' }]]),
       classes: new Map(), lookups: new Map(), parent_links: new Map(),
     };
-    T.putLocal('users', { id: 7, name: 'آرسام', last_name: 'سعیدی', role: 'student', phone: '09121234567', national_id: '3750943478' });
+    T.putLocal('users', { id: 7, name: 'ط¢ط±ط³ط§ظ…', last_name: 'ط³ط¹غŒط¯غŒ', role: 'student', phone: '09121234567', national_id: '3750943478' });
     T.S.creds = { 7: { id: 7, phone: '09121234567', password: '3750943478' } };
 
     T.actUserCreds(7);
     const html = win.document.querySelector('#modal-root').innerHTML;
-    assert.ok(html.includes('آرسام سعیدی'), 'نام کامل در عنوان (بدون تکرار): ' + html.slice(0, 120));
-    assert.ok(/form data-form="user-creds"/.test(html), 'فرم کاربری باز شد');
-    assert.ok(/name="phone"[^>]*value="09121234567"/.test(html), 'نام کاربری (شمارهٔ همراه) نمایش داده می‌شود');
-    assert.ok(/name="password"[^>]*value="3750943478"/.test(html), 'رمز نمایش داده می‌شود');
-    assert.ok(/data-form="user-creds"[\s\S]*ذخیرهٔ نام کاربری و رمز/.test(html), 'دکمهٔ ذخیره هست');
-    assert.ok(/data-act="creds-delete"/.test(html), 'دکمهٔ حذف حساب هست');
-    assert.ok(/data-act="user-auto-pw"/.test(html), 'دکمهٔ «رمز = کد ملی» هست');
+    assert.ok(html.includes('ط¢ط±ط³ط§ظ… ط³ط¹غŒط¯غŒ'), 'ظ†ط§ظ… ع©ط§ظ…ظ„ ط¯ط± ط¹ظ†ظˆط§ظ† (ط¨ط¯ظˆظ† طھع©ط±ط§ط±): ' + html.slice(0, 120));
+    assert.ok(/form data-form="user-creds"/.test(html), 'ظپط±ظ… ع©ط§ط±ط¨ط±غŒ ط¨ط§ط² ط´ط¯');
+    assert.ok(/name="phone"[^>]*value="09121234567"/.test(html), 'ظ†ط§ظ… ع©ط§ط±ط¨ط±غŒ (ط´ظ…ط§ط±ظ‡ظ” ظ‡ظ…ط±ط§ظ‡) ظ†ظ…ط§غŒط´ ط¯ط§ط¯ظ‡ ظ…غŒâ€Œط´ظˆط¯');
+    assert.ok(/name="password"[^>]*value="3750943478"/.test(html), 'ط±ظ…ط² ظ†ظ…ط§غŒط´ ط¯ط§ط¯ظ‡ ظ…غŒâ€Œط´ظˆط¯');
+    assert.ok(/data-form="user-creds"[\s\S]*ط°ط®غŒط±ظ‡ظ” ظ†ط§ظ… ع©ط§ط±ط¨ط±غŒ ظˆ ط±ظ…ط²/.test(html), 'ط¯ع©ظ…ظ‡ظ” ط°ط®غŒط±ظ‡ ظ‡ط³طھ');
+    assert.ok(/data-act="creds-delete"/.test(html), 'ط¯ع©ظ…ظ‡ظ” ط­ط°ظپ ط­ط³ط§ط¨ ظ‡ط³طھ');
+    assert.ok(/data-act="user-auto-pw"/.test(html), 'ط¯ع©ظ…ظ‡ظ” آ«ط±ظ…ط² = ع©ط¯ ظ…ظ„غŒآ» ظ‡ط³طھ');
     dom.window.close();
   });
 
-  /* ══ شکایت‌های اکسل (تصاویر ۳۵–۳۷): کد ملی ۱۰ رقم، موبایل چندتایی،
-     ستون دلخواه، پایهٔ الزامی در مرحلهٔ ۱، و نامی که دو بار چاپ نمی‌شود ══ */
-  await test('اکسل: کد ملی ۱۰ رقم، موبایل چندتایی، ستون دلخواه و پایهٔ الزامی', async () => {
+  /* â•گâ•گ ط´ع©ط§غŒطھâ€Œظ‡ط§غŒ ط§ع©ط³ظ„ (طھطµط§ظˆغŒط± غ³غµâ€“غ³غ·): ع©ط¯ ظ…ظ„غŒ غ±غ° ط±ظ‚ظ…طŒ ظ…ظˆط¨ط§غŒظ„ ع†ظ†ط¯طھط§غŒغŒطŒ
+     ط³طھظˆظ† ط¯ظ„ط®ظˆط§ظ‡طŒ ظ¾ط§غŒظ‡ظ” ط§ظ„ط²ط§ظ…غŒ ط¯ط± ظ…ط±ط­ظ„ظ‡ظ” غ±طŒ ظˆ ظ†ط§ظ…غŒ ع©ظ‡ ط¯ظˆ ط¨ط§ط± ع†ط§ظ¾ ظ†ظ…غŒâ€Œط´ظˆط¯ â•گâ•گ */
+  await test('ط§ع©ط³ظ„: ع©ط¯ ظ…ظ„غŒ غ±غ° ط±ظ‚ظ…طŒ ظ…ظˆط¨ط§غŒظ„ ع†ظ†ط¯طھط§غŒغŒطŒ ط³طھظˆظ† ط¯ظ„ط®ظˆط§ظ‡ ظˆ ظ¾ط§غŒظ‡ظ” ط§ظ„ط²ط§ظ…غŒ', async () => {
     const { JSDOM } = require('jsdom');
     const dom = new JSDOM('<!doctype html><html lang="fa" dir="rtl"><body><div id="app"></div><div id="toasts"></div><div id="modal-root"></div></body></html>',
       { url: BASE + '/', runScripts: 'outside-only', pretendToBeVisual: true });
@@ -4696,100 +4696,100 @@ async function waitFor(fn, ms = 15000) {
       + '\n;window.__t = { S, impCheck, importApplyLocal, impPickMobile, impPickLandline, impOrderedFields,'
       + ' impCustomLabels, impCustomKey, impSaveCustomLabel, IMP_FIELDS, fullName, list, PAGES, impStepHtml };');
     const T = win.__t;
-    T.S.user = { id: 1, name: 'مدیر', role: 'manager' };
+    T.S.user = { id: 1, name: 'ظ…ط¯غŒط±', role: 'manager' };
     T.S.role = 'manager'; T.S.session = 'x'; T.S.route = 'import';
     T.S.queue = []; T.S.online = false;
     T.S.data = {
-      users: new Map([[1, { id: 1, name: 'مدیر', role: 'manager' }]]),
-      classes: new Map([[5, { id: 5, name: 'دهم الف', kind: 'class', grade: 'دهم' }]]),
+      users: new Map([[1, { id: 1, name: 'ظ…ط¯غŒط±', role: 'manager' }]]),
+      classes: new Map([[5, { id: 5, name: 'ط¯ظ‡ظ… ط§ظ„ظپ', kind: 'class', grade: 'ط¯ظ‡ظ…' }]]),
       subjects: new Map(), lookups: new Map(), parent_links: new Map(), grades: new Map(), attendance: new Map(),
     };
     try { win.localStorage.removeItem('payesh.customFields'); } catch (e) { /* noop */ }
 
-    /* ۱) کد ملی: ده رقم کافی است، نه رقم رد می‌شود — بدون الگوریتم رقم کنترل */
+    /* غ±) ع©ط¯ ظ…ظ„غŒ: ط¯ظ‡ ط±ظ‚ظ… ع©ط§ظپغŒ ط§ط³طھطŒ ظ†ظ‡ ط±ظ‚ظ… ط±ط¯ ظ…غŒâ€Œط´ظˆط¯ â€” ط¨ط¯ظˆظ† ط§ظ„ع¯ظˆط±غŒطھظ… ط±ظ‚ظ… ع©ظ†طھط±ظ„ */
     T.S.imp = {
       step: 2, kind: 'students', headerRow: 1,
-      headers: ['نام و نام خانوادگی', 'کد ملی'], map: ['full_name', 'national_id'],
+      headers: ['ظ†ط§ظ… ظˆ ظ†ط§ظ… ط®ط§ظ†ظˆط§ط¯ع¯غŒ', 'ع©ط¯ ظ…ظ„غŒ'], map: ['full_name', 'national_id'],
       rows: [
-        ['آرسام سعیدی', '3840511858'],
-        ['کد ناقص', '384051185'],
-        ['کد بلند', '38405118581'],
+        ['ط¢ط±ط³ط§ظ… ط³ط¹غŒط¯غŒ', '3840511858'],
+        ['ع©ط¯ ظ†ط§ظ‚طµ', '384051185'],
+        ['ع©ط¯ ط¨ظ„ظ†ط¯', '38405118581'],
       ],
     };
     let checks = T.impCheck();
-    assert.strictEqual(checks[0].errors.length, 0, 'کد ملی ده‌رقمی واقعی پذیرفته شد');
-    assert.ok(checks[1].errors.some(x => /۱۰ رقم/.test(x) && x.includes('384051185')), 'کد نه‌رقمی با مقدارش گزارش شد');
-    assert.ok(checks[2].errors.some(x => /۱۰ رقم/.test(x)), 'کد یازده‌رقمی رد شد');
+    assert.strictEqual(checks[0].errors.length, 0, 'ع©ط¯ ظ…ظ„غŒ ط¯ظ‡â€Œط±ظ‚ظ…غŒ ظˆط§ظ‚ط¹غŒ ظ¾ط°غŒط±ظپطھظ‡ ط´ط¯');
+    assert.ok(checks[1].errors.some(x => /غ±غ° ط±ظ‚ظ…/.test(x) && x.includes('384051185')), 'ع©ط¯ ظ†ظ‡â€Œط±ظ‚ظ…غŒ ط¨ط§ ظ…ظ‚ط¯ط§ط±ط´ ع¯ط²ط§ط±ط´ ط´ط¯');
+    assert.ok(checks[2].errors.some(x => /غ±غ° ط±ظ‚ظ…/.test(x)), 'ع©ط¯ غŒط§ط²ط¯ظ‡â€Œط±ظ‚ظ…غŒ ط±ط¯ ط´ط¯');
 
-    /* ۲) موبایل داخل یک خانه که چند شماره دارد */
+    /* غ²) ظ…ظˆط¨ط§غŒظ„ ط¯ط§ط®ظ„ غŒع© ط®ط§ظ†ظ‡ ع©ظ‡ ع†ظ†ط¯ ط´ظ…ط§ط±ظ‡ ط¯ط§ط±ط¯ */
     const pick = x => (T.impPickMobile(x) || {}).value;
-    assert.strictEqual(pick('9181763116 - 9181763394'), '09181763116', 'اولین شمارهٔ معتبر برداشته شد');
-    assert.strictEqual(pick('۰۹۱۲۳۴۵۶۷۸۹'), '09123456789', 'رقم فارسی و صفر اول');
-    assert.strictEqual(pick('989123456789'), '09123456789', 'پیش‌شمارهٔ ۹۸ حذف شد');
+    assert.strictEqual(pick('9181763116 - 9181763394'), '09181763116', 'ط§ظˆظ„غŒظ† ط´ظ…ط§ط±ظ‡ظ” ظ…ط¹طھط¨ط± ط¨ط±ط¯ط§ط´طھظ‡ ط´ط¯');
+    assert.strictEqual(pick('غ°غ¹غ±غ²غ³غ´غµغ¶غ·غ¸غ¹'), '09123456789', 'ط±ظ‚ظ… ظپط§ط±ط³غŒ ظˆ طµظپط± ط§ظˆظ„');
+    assert.strictEqual(pick('989123456789'), '09123456789', 'ظ¾غŒط´â€Œط´ظ…ط§ط±ظ‡ظ” غ¹غ¸ ط­ط°ظپ ط´ط¯');
     const land = x => String((T.impPickLandline(x) || {}).value || '');
-    assert.strictEqual(land('021-33445566'), '02133445566', 'تلفن ثابت');
+    assert.strictEqual(land('021-33445566'), '02133445566', 'طھظ„ظپظ† ط«ط§ط¨طھ');
 
-    /* ۳) نام هرگز دو بار چاپ نمی‌شود */
-    T.S.imp.rows = [['آرسام سعیدی', '3840511858']];
+    /* غ³) ظ†ط§ظ… ظ‡ط±ع¯ط² ط¯ظˆ ط¨ط§ط± ع†ط§ظ¾ ظ†ظ…غŒâ€Œط´ظˆط¯ */
+    T.S.imp.rows = [['ط¢ط±ط³ط§ظ… ط³ط¹غŒط¯غŒ', '3840511858']];
     checks = T.impCheck();
     const made = await T.importApplyLocal(checks.filter(c => !c.errors.length).map(c => c.data), 'students');
-    assert.strictEqual(made.created, 1, 'یک دانش‌آموز ساخته شد');
+    assert.strictEqual(made.created, 1, 'غŒع© ط¯ط§ظ†ط´â€Œط¢ظ…ظˆط² ط³ط§ط®طھظ‡ ط´ط¯');
     const stu = [...T.S.data.users.values()].find(u => u.role === 'student');
-    assert.ok(stu, 'دانش‌آموز در فهرست هست');
-    assert.strictEqual(T.fullName(stu), 'آرسام سعیدی', 'نام یک بار: ' + T.fullName(stu));
-    assert.ok(!/سعیدی\s+سعیدی/.test(T.fullName(stu)), 'فامیلی دو بار تکرار نشد');
+    assert.ok(stu, 'ط¯ط§ظ†ط´â€Œط¢ظ…ظˆط² ط¯ط± ظپظ‡ط±ط³طھ ظ‡ط³طھ');
+    assert.strictEqual(T.fullName(stu), 'ط¢ط±ط³ط§ظ… ط³ط¹غŒط¯غŒ', 'ظ†ط§ظ… غŒع© ط¨ط§ط±: ' + T.fullName(stu));
+    assert.ok(!/ط³ط¹غŒط¯غŒ\s+ط³ط¹غŒط¯غŒ/.test(T.fullName(stu)), 'ظپط§ظ…غŒظ„غŒ ط¯ظˆ ط¨ط§ط± طھع©ط±ط§ط± ظ†ط´ط¯');
 
-    /* ۴) رشته‌محور: هیچ کلاسی ساخته نمی‌شود و پیام «کلاس ساخته نمی‌شود» هم نیست */
+    /* غ´) ط±ط´طھظ‡â€Œظ…ط­ظˆط±: ظ‡غŒع† ع©ظ„ط§ط³غŒ ط³ط§ط®طھظ‡ ظ†ظ…غŒâ€Œط´ظˆط¯ ظˆ ظ¾غŒط§ظ… آ«ع©ظ„ط§ط³ ط³ط§ط®طھظ‡ ظ†ظ…غŒâ€Œط´ظˆط¯آ» ظ‡ظ… ظ†غŒط³طھ */
     const beforeClasses = T.S.data.classes.size;
     T.S.imp = {
       step: 2, kind: 'students', headerRow: 1,
-      headers: ['نام و نام خانوادگی', 'کد ملی', 'کلاس'],
+      headers: ['ظ†ط§ظ… ظˆ ظ†ط§ظ… ط®ط§ظ†ظˆط§ط¯ع¯غŒ', 'ع©ط¯ ظ…ظ„غŒ', 'ع©ظ„ط§ط³'],
       map: ['full_name', 'national_id', 'class_name'],
-      rows: [['مهدی کریمی', '3844862215', 'دهم الکتروتکنیک']],
+      rows: [['ظ…ظ‡ط¯غŒ ع©ط±غŒظ…غŒ', '3844862215', 'ط¯ظ‡ظ… ط§ظ„ع©طھط±ظˆطھع©ظ†غŒع©']],
     };
     checks = T.impCheck();
     const allMsgs = checks[0].errors.concat(checks[0].warns).join(' | ');
-    assert.ok(!/کلاس[^|]*ساخته نمی‌شود/.test(allMsgs), 'پیام «کلاس ساخته نمی‌شود» حذف شد: ' + allMsgs);
-    assert.strictEqual(checks[0].data.grade, 'دهم', 'پایه ثبت شد');
-    assert.strictEqual(checks[0].data.field, 'الکتروتکنیک', 'رشته ثبت شد');
-    assert.ok(!checks[0].data.class_id, 'هیچ کلاسی به دانش‌آموز وصل نشد');
+    assert.ok(!/ع©ظ„ط§ط³[^|]*ط³ط§ط®طھظ‡ ظ†ظ…غŒâ€Œط´ظˆط¯/.test(allMsgs), 'ظ¾غŒط§ظ… آ«ع©ظ„ط§ط³ ط³ط§ط®طھظ‡ ظ†ظ…غŒâ€Œط´ظˆط¯آ» ط­ط°ظپ ط´ط¯: ' + allMsgs);
+    assert.strictEqual(checks[0].data.grade, 'ط¯ظ‡ظ…', 'ظ¾ط§غŒظ‡ ط«ط¨طھ ط´ط¯');
+    assert.strictEqual(checks[0].data.field, 'ط§ظ„ع©طھط±ظˆطھع©ظ†غŒع©', 'ط±ط´طھظ‡ ط«ط¨طھ ط´ط¯');
+    assert.ok(!checks[0].data.class_id, 'ظ‡غŒع† ع©ظ„ط§ط³غŒ ط¨ظ‡ ط¯ط§ظ†ط´â€Œط¢ظ…ظˆط² ظˆطµظ„ ظ†ط´ط¯');
     await T.importApplyLocal(checks.filter(c => !c.errors.length).map(c => c.data), 'students');
-    assert.strictEqual(T.S.data.classes.size, beforeClasses, 'ورود اکسل هیچ کلاسی نساخت');
+    assert.strictEqual(T.S.data.classes.size, beforeClasses, 'ظˆط±ظˆط¯ ط§ع©ط³ظ„ ظ‡غŒع† ع©ظ„ط§ط³غŒ ظ†ط³ط§ط®طھ');
 
-    /* ۵) فهرست فیلدهای نگاشت: «موبایل دانش‌آموز» هست و «مورد دلخواه» هم می‌آید */
+    /* غµ) ظپظ‡ط±ط³طھ ظپغŒظ„ط¯ظ‡ط§غŒ ظ†ع¯ط§ط´طھ: آ«ظ…ظˆط¨ط§غŒظ„ ط¯ط§ظ†ط´â€Œط¢ظ…ظˆط²آ» ظ‡ط³طھ ظˆ آ«ظ…ظˆط±ط¯ ط¯ظ„ط®ظˆط§ظ‡آ» ظ‡ظ… ظ…غŒâ€Œط¢غŒط¯ */
     const ordered = T.impOrderedFields('students');
-    assert.ok(ordered.some(f => f[0] === 'phone' && /موبایل دانش‌آموز/.test(f[1])), '«موبایل دانش‌آموز» در فهرست هست');
+    assert.ok(ordered.some(f => f[0] === 'phone' && /ظ…ظˆط¨ط§غŒظ„ ط¯ط§ظ†ط´â€Œط¢ظ…ظˆط²/.test(f[1])), 'آ«ظ…ظˆط¨ط§غŒظ„ ط¯ط§ظ†ط´â€Œط¢ظ…ظˆط²آ» ط¯ط± ظپظ‡ط±ط³طھ ظ‡ط³طھ');
     const page = T.impStepHtml();
-    assert.ok(/__custom__/.test(page), 'گزینهٔ «مورد دلخواه» در منوی نگاشت هست');
+    assert.ok(/__custom__/.test(page), 'ع¯ط²غŒظ†ظ‡ظ” آ«ظ…ظˆط±ط¯ ط¯ظ„ط®ظˆط§ظ‡آ» ط¯ط± ظ…ظ†ظˆغŒ ظ†ع¯ط§ط´طھ ظ‡ط³طھ');
 
-    /* ۶) ستون دلخواه: کلید x_ ساخته و برچسبش ذخیره می‌شود و روی کاربر می‌نشیند */
-    const key = T.impCustomKey('شمارهٔ پرونده');
-    assert.ok(/^x_/.test(key), 'کلید ستون دلخواه با x_ شروع می‌شود: ' + key);
-    T.impSaveCustomLabel(key, 'شمارهٔ پرونده');
-    assert.strictEqual(T.impCustomLabels()[key], 'شمارهٔ پرونده', 'برچسب دلخواه ذخیره شد');
+    /* غ¶) ط³طھظˆظ† ط¯ظ„ط®ظˆط§ظ‡: ع©ظ„غŒط¯ x_ ط³ط§ط®طھظ‡ ظˆ ط¨ط±ع†ط³ط¨ط´ ط°ط®غŒط±ظ‡ ظ…غŒâ€Œط´ظˆط¯ ظˆ ط±ظˆغŒ ع©ط§ط±ط¨ط± ظ…غŒâ€Œظ†ط´غŒظ†ط¯ */
+    const key = T.impCustomKey('ط´ظ…ط§ط±ظ‡ظ” ظ¾ط±ظˆظ†ط¯ظ‡');
+    assert.ok(/^x_/.test(key), 'ع©ظ„غŒط¯ ط³طھظˆظ† ط¯ظ„ط®ظˆط§ظ‡ ط¨ط§ x_ ط´ط±ظˆط¹ ظ…غŒâ€Œط´ظˆط¯: ' + key);
+    T.impSaveCustomLabel(key, 'ط´ظ…ط§ط±ظ‡ظ” ظ¾ط±ظˆظ†ط¯ظ‡');
+    assert.strictEqual(T.impCustomLabels()[key], 'ط´ظ…ط§ط±ظ‡ظ” ظ¾ط±ظˆظ†ط¯ظ‡', 'ط¨ط±ع†ط³ط¨ ط¯ظ„ط®ظˆط§ظ‡ ط°ط®غŒط±ظ‡ ط´ط¯');
     T.S.imp = {
       step: 2, kind: 'students', headerRow: 1,
-      headers: ['نام و نام خانوادگی', 'کد ملی', 'شمارهٔ پرونده'],
+      headers: ['ظ†ط§ظ… ظˆ ظ†ط§ظ… ط®ط§ظ†ظˆط§ط¯ع¯غŒ', 'ع©ط¯ ظ…ظ„غŒ', 'ط´ظ…ط§ط±ظ‡ظ” ظ¾ط±ظˆظ†ط¯ظ‡'],
       map: ['full_name', 'national_id', key],
-      rows: [['سارا نوری', '3840511886', '۴۵۶۷']],
+      rows: [['ط³ط§ط±ط§ ظ†ظˆط±غŒ', '3840511886', 'غ´غµغ¶غ·']],
     };
     checks = T.impCheck();
-    assert.strictEqual(checks[0].data[key], '۴۵۶۷', 'مقدار ستون دلخواه خوانده شد');
+    assert.strictEqual(checks[0].data[key], 'غ´غµغ¶غ·', 'ظ…ظ‚ط¯ط§ط± ط³طھظˆظ† ط¯ظ„ط®ظˆط§ظ‡ ط®ظˆط§ظ†ط¯ظ‡ ط´ط¯');
     await T.importApplyLocal(checks.filter(c => !c.errors.length).map(c => c.data), 'students');
-    const sara = [...T.S.data.users.values()].find(u => u.name === 'سارا نوری');
-    assert.ok(sara && sara[key] === '۴۵۶۷', 'ستون دلخواه روی کاربر ذخیره شد');
+    const sara = [...T.S.data.users.values()].find(u => u.name === 'ط³ط§ط±ط§ ظ†ظˆط±غŒ');
+    assert.ok(sara && sara[key] === 'غ´غµغ¶غ·', 'ط³طھظˆظ† ط¯ظ„ط®ظˆط§ظ‡ ط±ظˆغŒ ع©ط§ط±ط¨ط± ط°ط®غŒط±ظ‡ ط´ط¯');
 
-    /* ۷) پایهٔ الزامی در مرحلهٔ ۱ */
+    /* غ·) ظ¾ط§غŒظ‡ظ” ط§ظ„ط²ط§ظ…غŒ ط¯ط± ظ…ط±ط­ظ„ظ‡ظ” غ± */
     T.S.imp = { step: 1, kind: 'students' };
     const step1 = T.impStepHtml();
-    assert.ok(/data-imp-grade-hint/.test(step1), 'راهنمای پایه در مرحلهٔ ۱ هست');
-    assert.ok(/name="imp-grade"/.test(step1), 'کادر پایه در مرحلهٔ ۱ هست');
-    assert.ok(/data-imp-next[^>]*disabled/.test(step1), 'دکمهٔ «بعدی» تا انتخاب پایه غیرفعال است');
+    assert.ok(/data-imp-grade-hint/.test(step1), 'ط±ط§ظ‡ظ†ظ…ط§غŒ ظ¾ط§غŒظ‡ ط¯ط± ظ…ط±ط­ظ„ظ‡ظ” غ± ظ‡ط³طھ');
+    assert.ok(/name="imp-grade"/.test(step1), 'ع©ط§ط¯ط± ظ¾ط§غŒظ‡ ط¯ط± ظ…ط±ط­ظ„ظ‡ظ” غ± ظ‡ط³طھ');
+    assert.ok(/data-imp-next[^>]*disabled/.test(step1), 'ط¯ع©ظ…ظ‡ظ” آ«ط¨ط¹ط¯غŒآ» طھط§ ط§ظ†طھط®ط§ط¨ ظ¾ط§غŒظ‡ ط؛غŒط±ظپط¹ط§ظ„ ط§ط³طھ');
     dom.window.close();
   });
 
-  /* ══ صفرِ اولِ موبایل (اکسل خودش حذف می‌کند) ═════════════════════ */
-  await test('شمارهٔ همراه: صفرِ اولِ حذف‌شده خودکار برمی‌گردد (اکسل/CSV/نماد علمی)', async () => {
+  /* â•گâ•گ طµظپط±ظگ ط§ظˆظ„ظگ ظ…ظˆط¨ط§غŒظ„ (ط§ع©ط³ظ„ ط®ظˆط¯ط´ ط­ط°ظپ ظ…غŒâ€Œع©ظ†ط¯) â•گâ•گâ•گâ•گâ•گâ•گâ•گâ•گâ•گâ•گâ•گâ•گâ•گâ•گâ•گâ•گâ•گâ•گâ•گâ•گâ•گ */
+  await test('ط´ظ…ط§ط±ظ‡ظ” ظ‡ظ…ط±ط§ظ‡: طµظپط±ظگ ط§ظˆظ„ظگ ط­ط°ظپâ€Œط´ط¯ظ‡ ط®ظˆط¯ع©ط§ط± ط¨ط±ظ…غŒâ€Œع¯ط±ط¯ط¯ (ط§ع©ط³ظ„/CSV/ظ†ظ…ط§ط¯ ط¹ظ„ظ…غŒ)', async () => {
     const { JSDOM } = require('jsdom');
     const dom = new JSDOM('<!doctype html><html lang="fa" dir="rtl"><body><div id="app"></div><div id="toasts"></div><div id="modal-root"></div></body></html>',
       { url: BASE + '/', runScripts: 'outside-only', pretendToBeVisual: true });
@@ -4800,84 +4800,84 @@ async function waitFor(fn, ms = 15000) {
     const T = win.__t;
     const pick = x => (T.impPickMobile(x) || {}).value;
 
-    /* همان چیزی که اکسل می‌سازد: عددِ بدون صفر */
-    assert.strictEqual(pick('9123456789'), '09123456789', 'عددِ ۱۰ رقمی اکسل ۱۱ رقمی شد');
-    assert.strictEqual(pick(9123456789), '09123456789', 'نوع عددی (نه متن) هم درست خوانده شد');
-    assert.strictEqual(pick('9123456789.0'), '09123456789', 'خروجی CSV با ‎.0‎');
-    assert.strictEqual(pick('9.123456789E9'), '09123456789', 'نماد علمی اکسل');
-    assert.strictEqual(pick('989123456789'), '09123456789', 'پیش‌شمارهٔ کشور');
-    assert.strictEqual(pick('+98 912 345 6789'), '09123456789', 'با +۹۸ و فاصله');
-    assert.strictEqual(pick('09123456789'), '09123456789', 'شمارهٔ سالم دست‌نخورده می‌ماند');
-    assert.strictEqual((T.impPickMobile('9123456789') || {}).fixed, true, 'می‌فهمد که خودش صفر گذاشته');
-    assert.strictEqual((T.impPickMobile('09123456789') || {}).fixed, false, 'برای شمارهٔ سالم «اصلاح» علامت نمی‌خورد');
-    assert.strictEqual(pick('12345'), '', 'عدد بی‌ربط موبایل نمی‌شود');
-    assert.strictEqual(T.mobile11('9123456789'), '09123456789', 'فرم دستی کاربر هم صفر می‌گذارد');
+    /* ظ‡ظ…ط§ظ† ع†غŒط²غŒ ع©ظ‡ ط§ع©ط³ظ„ ظ…غŒâ€Œط³ط§ط²ط¯: ط¹ط¯ط¯ظگ ط¨ط¯ظˆظ† طµظپط± */
+    assert.strictEqual(pick('9123456789'), '09123456789', 'ط¹ط¯ط¯ظگ غ±غ° ط±ظ‚ظ…غŒ ط§ع©ط³ظ„ غ±غ± ط±ظ‚ظ…غŒ ط´ط¯');
+    assert.strictEqual(pick(9123456789), '09123456789', 'ظ†ظˆط¹ ط¹ط¯ط¯غŒ (ظ†ظ‡ ظ…طھظ†) ظ‡ظ… ط¯ط±ط³طھ ط®ظˆط§ظ†ط¯ظ‡ ط´ط¯');
+    assert.strictEqual(pick('9123456789.0'), '09123456789', 'ط®ط±ظˆط¬غŒ CSV ط¨ط§ â€ژ.0â€ژ');
+    assert.strictEqual(pick('9.123456789E9'), '09123456789', 'ظ†ظ…ط§ط¯ ط¹ظ„ظ…غŒ ط§ع©ط³ظ„');
+    assert.strictEqual(pick('989123456789'), '09123456789', 'ظ¾غŒط´â€Œط´ظ…ط§ط±ظ‡ظ” ع©ط´ظˆط±');
+    assert.strictEqual(pick('+98 912 345 6789'), '09123456789', 'ط¨ط§ +غ¹غ¸ ظˆ ظپط§طµظ„ظ‡');
+    assert.strictEqual(pick('09123456789'), '09123456789', 'ط´ظ…ط§ط±ظ‡ظ” ط³ط§ظ„ظ… ط¯ط³طھâ€Œظ†ط®ظˆط±ط¯ظ‡ ظ…غŒâ€Œظ…ط§ظ†ط¯');
+    assert.strictEqual((T.impPickMobile('9123456789') || {}).fixed, true, 'ظ…غŒâ€Œظپظ‡ظ…ط¯ ع©ظ‡ ط®ظˆط¯ط´ طµظپط± ع¯ط°ط§ط´طھظ‡');
+    assert.strictEqual((T.impPickMobile('09123456789') || {}).fixed, false, 'ط¨ط±ط§غŒ ط´ظ…ط§ط±ظ‡ظ” ط³ط§ظ„ظ… آ«ط§طµظ„ط§ط­آ» ط¹ظ„ط§ظ…طھ ظ†ظ…غŒâ€Œط®ظˆط±ط¯');
+    assert.strictEqual(pick('12345'), '', 'ط¹ط¯ط¯ ط¨غŒâ€Œط±ط¨ط· ظ…ظˆط¨ط§غŒظ„ ظ†ظ…غŒâ€Œط´ظˆط¯');
+    assert.strictEqual(T.mobile11('9123456789'), '09123456789', 'ظپط±ظ… ط¯ط³طھغŒ ع©ط§ط±ط¨ط± ظ‡ظ… طµظپط± ظ…غŒâ€Œع¯ط°ط§ط±ط¯');
 
-    /* از دل یک فایل: موبایل دانش‌آموز و پدر و مادر */
-    T.S.user = { id: 1, name: 'مدیر', role: 'manager' };
+    /* ط§ط² ط¯ظ„ غŒع© ظپط§غŒظ„: ظ…ظˆط¨ط§غŒظ„ ط¯ط§ظ†ط´â€Œط¢ظ…ظˆط² ظˆ ظ¾ط¯ط± ظˆ ظ…ط§ط¯ط± */
+    T.S.user = { id: 1, name: 'ظ…ط¯غŒط±', role: 'manager' };
     T.S.role = 'manager'; T.S.session = 'x'; T.S.route = 'import';
     T.S.queue = []; T.S.online = false;
-    T.S.data = { users: new Map([[1, { id: 1, name: 'مدیر', role: 'manager' }]]),
+    T.S.data = { users: new Map([[1, { id: 1, name: 'ظ…ط¯غŒط±', role: 'manager' }]]),
       classes: new Map(), subjects: new Map(), lookups: new Map(), parent_links: new Map(), grades: new Map(), attendance: new Map() };
-    T.S.impGrades = ['دهم'];
+    T.S.impGrades = ['ط¯ظ‡ظ…'];
     T.S.imp = {
       step: 2, kind: 'students', headerRow: 1,
-      headers: ['نام و نام خانوادگی', 'کد ملی', 'موبایل', 'موبایل پدر', 'موبایل مادر'],
+      headers: ['ظ†ط§ظ… ظˆ ظ†ط§ظ… ط®ط§ظ†ظˆط§ط¯ع¯غŒ', 'ع©ط¯ ظ…ظ„غŒ', 'ظ…ظˆط¨ط§غŒظ„', 'ظ…ظˆط¨ط§غŒظ„ ظ¾ط¯ط±', 'ظ…ظˆط¨ط§غŒظ„ ظ…ط§ط¯ط±'],
       map: ['full_name', 'national_id', 'phone', 'father_phone', 'mother_phone'],
-      rows: [['کیان مرادی', '3840511901', '9123456789', '9131112233', '9145556677']],
+      rows: [['ع©غŒط§ظ† ظ…ط±ط§ط¯غŒ', '3840511901', '9123456789', '9131112233', '9145556677']],
     };
     const checks = T.impCheck();
-    assert.strictEqual(checks[0].errors.length, 0, 'سطر سالم است: ' + JSON.stringify(checks[0].errors));
-    assert.strictEqual(checks[0].data.phone, '09123456789', 'موبایل دانش‌آموز ۱۱ رقمی');
-    assert.strictEqual(checks[0].data.father_phone, '09131112233', 'موبایل پدر ۱۱ رقمی');
-    assert.strictEqual(checks[0].data.mother_phone, '09145556677', 'موبایل مادر ۱۱ رقمی');
-    assert.ok(T.impFixStats().phones >= 3, 'تعداد اصلاح‌ها شمرده شد: ' + T.impFixStats().phones);
+    assert.strictEqual(checks[0].errors.length, 0, 'ط³ط·ط± ط³ط§ظ„ظ… ط§ط³طھ: ' + JSON.stringify(checks[0].errors));
+    assert.strictEqual(checks[0].data.phone, '09123456789', 'ظ…ظˆط¨ط§غŒظ„ ط¯ط§ظ†ط´â€Œط¢ظ…ظˆط² غ±غ± ط±ظ‚ظ…غŒ');
+    assert.strictEqual(checks[0].data.father_phone, '09131112233', 'ظ…ظˆط¨ط§غŒظ„ ظ¾ط¯ط± غ±غ± ط±ظ‚ظ…غŒ');
+    assert.strictEqual(checks[0].data.mother_phone, '09145556677', 'ظ…ظˆط¨ط§غŒظ„ ظ…ط§ط¯ط± غ±غ± ط±ظ‚ظ…غŒ');
+    assert.ok(T.impFixStats().phones >= 3, 'طھط¹ط¯ط§ط¯ ط§طµظ„ط§ط­â€Œظ‡ط§ ط´ظ…ط±ط¯ظ‡ ط´ط¯: ' + T.impFixStats().phones);
     await T.importApplyLocal(checks.filter(c => !c.errors.length).map(c => c.data), 'students');
-    const stu = T.list('users').find(u => u.name === 'کیان مرادی');
-    assert.ok(stu && stu.phone.length === 11, 'روی کاربر هم ۱۱ رقمی ذخیره شد: ' + (stu && stu.phone));
+    const stu = T.list('users').find(u => u.name === 'ع©غŒط§ظ† ظ…ط±ط§ط¯غŒ');
+    assert.ok(stu && stu.phone.length === 11, 'ط±ظˆغŒ ع©ط§ط±ط¨ط± ظ‡ظ… غ±غ± ط±ظ‚ظ…غŒ ط°ط®غŒط±ظ‡ ط´ط¯: ' + (stu && stu.phone));
     dom.window.close();
 
-    /* همان قاعده روی سرور */
+    /* ظ‡ظ…ط§ظ† ظ‚ط§ط¹ط¯ظ‡ ط±ظˆغŒ ط³ط±ظˆط± */
     const { normalizeMobile } = require('../server/util');
     assert.strictEqual(normalizeMobile('9123456789'), '09123456789');
     assert.strictEqual(normalizeMobile('09123456789'), '09123456789');
     assert.strictEqual(normalizeMobile('989123456789'), '09123456789');
 
-    /* از راه API: کاربری با شمارهٔ ۱۰ رقمی ساخته شود */
+    /* ط§ط² ط±ط§ظ‡ API: ع©ط§ط±ط¨ط±غŒ ط¨ط§ ط´ظ…ط§ط±ظ‡ظ” غ±غ° ط±ظ‚ظ…غŒ ط³ط§ط®طھظ‡ ط´ظˆط¯ */
     const made = await req('/api/sync', { method: 'POST', token: managerToken, body: { ops: [
-      { uid: 'pz-1', collection: 'users', type: 'put', data: { name: 'دبیر بدون صفر', role: 'teacher', phone: '9355566778', national_id: '1000000770' } },
+      { uid: 'pz-1', collection: 'users', type: 'put', data: { name: 'ط¯ط¨غŒط± ط¨ط¯ظˆظ† طµظپط±', role: 'teacher', phone: '9355566778', national_id: '1000000770' } },
     ] } });
     assert.strictEqual(made.data.applied.length, 1, JSON.stringify(made.data));
     const pulled = await req('/api/v1/pull?since=1970-01-01T00:00:00.000Z', { token: managerToken });
-    const saved = ((pulled.data.collections || {}).users || []).find(u => u.name === 'دبیر بدون صفر');
-    assert.ok(saved, 'کاربر روی سرور ساخته شد');
-    assert.strictEqual(String(saved.phone), '09355566778', 'سرور هم صفر را گذاشت: ' + saved.phone);
+    const saved = ((pulled.data.collections || {}).users || []).find(u => u.name === 'ط¯ط¨غŒط± ط¨ط¯ظˆظ† طµظپط±');
+    assert.ok(saved, 'ع©ط§ط±ط¨ط± ط±ظˆغŒ ط³ط±ظˆط± ط³ط§ط®طھظ‡ ط´ط¯');
+    assert.strictEqual(String(saved.phone), '09355566778', 'ط³ط±ظˆط± ظ‡ظ… طµظپط± ط±ط§ ع¯ط°ط§ط´طھ: ' + saved.phone);
   });
 
-  /* ══ آینهٔ داده + پشتیبان روزانه + بازیابی ════════════════════════ */
-  await test('ردیف ۱۹۷: ویرایش هر نقش — سمت و تیک دسترسی کارمند، درس‌های دبیر و نسبت ولی از PATCH و همگام‌سازی ذخیره می‌شود؛ NEG دانش‌آموز ← دبیر و برداشتن آخرین مدیر رد می‌شود، تیک ناشناخته دور ریخته می‌شود (۸ بررسی)', async () => {
+  /* â•گâ•گ ط¢غŒظ†ظ‡ظ” ط¯ط§ط¯ظ‡ + ظ¾ط´طھغŒط¨ط§ظ† ط±ظˆط²ط§ظ†ظ‡ + ط¨ط§ط²غŒط§ط¨غŒ â•گâ•گâ•گâ•گâ•گâ•گâ•گâ•گâ•گâ•گâ•گâ•گâ•گâ•گâ•گâ•گâ•گâ•گâ•گâ•گâ•گâ•گâ•گâ•گ */
+  await test('ط±ط¯غŒظپ غ±غ¹غ·: ظˆغŒط±ط§غŒط´ ظ‡ط± ظ†ظ‚ط´ â€” ط³ظ…طھ ظˆ طھغŒع© ط¯ط³طھط±ط³غŒ ع©ط§ط±ظ…ظ†ط¯طŒ ط¯ط±ط³â€Œظ‡ط§غŒ ط¯ط¨غŒط± ظˆ ظ†ط³ط¨طھ ظˆظ„غŒ ط§ط² PATCH ظˆ ظ‡ظ…ع¯ط§ظ…â€Œط³ط§ط²غŒ ط°ط®غŒط±ظ‡ ظ…غŒâ€Œط´ظˆط¯ط› NEG ط¯ط§ظ†ط´â€Œط¢ظ…ظˆط² â†گ ط¯ط¨غŒط± ظˆ ط¨ط±ط¯ط§ط´طھظ† ط¢ط®ط±غŒظ† ظ…ط¯غŒط± ط±ط¯ ظ…غŒâ€Œط´ظˆط¯طŒ طھغŒع© ظ†ط§ط´ظ†ط§ط®طھظ‡ ط¯ظˆط± ط±غŒط®طھظ‡ ظ…غŒâ€Œط´ظˆط¯ (غ¸ ط¨ط±ط±ط³غŒ)', async () => {
     const made = await req('/api/sync', { method: 'POST', token: managerToken, body: { ops: [
-      { uid: 'e197-1', collection: 'users', type: 'put', data: { name: 'کارمند ۱۹۷', role: 'staff', phone: '09121970201', access: ['notices'] } },
-      { uid: 'e197-2', collection: 'users', type: 'put', data: { name: 'دبیر ۱۹۷', role: 'teacher', phone: '09121970202' } },
-      { uid: 'e197-3', collection: 'users', type: 'put', data: { name: 'دانش‌آموز ۱۹۷', role: 'student', phone: '09121970203' } },
+      { uid: 'e197-1', collection: 'users', type: 'put', data: { name: 'ع©ط§ط±ظ…ظ†ط¯ غ±غ¹غ·', role: 'staff', phone: '09121970201', access: ['notices'] } },
+      { uid: 'e197-2', collection: 'users', type: 'put', data: { name: 'ط¯ط¨غŒط± غ±غ¹غ·', role: 'teacher', phone: '09121970202' } },
+      { uid: 'e197-3', collection: 'users', type: 'put', data: { name: 'ط¯ط§ظ†ط´â€Œط¢ظ…ظˆط² غ±غ¹غ·', role: 'student', phone: '09121970203' } },
     ] } });
     assert.strictEqual(made.data.applied.length, 3, JSON.stringify(made.data));
     const [staffId, teacherId, studentId] = made.data.applied.map(x => x.id);
     const row = async (id) => (await req('/api/v1/pull?collections=users', { token: managerToken })).data.collections.users.find(u => Number(u.id) === Number(id));
-    /* ۱) PATCH: کارمند ← مشاور با تیک تازه + تیک ناشناخته */
-    const e1 = await req('/api/admin/users/' + staffId, { method: 'PATCH', token: managerToken, body: { role: 'counselor', access: ['attendance', 'notices', 'root_all'], position: 'مشاور پایهٔ دهم' } });
+    /* غ±) PATCH: ع©ط§ط±ظ…ظ†ط¯ â†گ ظ…ط´ط§ظˆط± ط¨ط§ طھغŒع© طھط§ط²ظ‡ + طھغŒع© ظ†ط§ط´ظ†ط§ط®طھظ‡ */
+    const e1 = await req('/api/admin/users/' + staffId, { method: 'PATCH', token: managerToken, body: { role: 'counselor', access: ['attendance', 'notices', 'root_all'], position: 'ظ…ط´ط§ظˆط± ظ¾ط§غŒظ‡ظ” ط¯ظ‡ظ…' } });
     assert.strictEqual(e1.data.ok, true, JSON.stringify(e1.data));
     let u = await row(staffId);
     assert.strictEqual(u.role, 'counselor');
     assert.deepStrictEqual(u.access, ['attendance', 'notices']);
-    assert.strictEqual(u.position, 'مشاور پایهٔ دهم');
-    /* ۲) PATCH: درس‌های دبیر */
-    const e2 = await req('/api/admin/users/' + teacherId, { method: 'PATCH', token: managerToken, body: { teaches: [{ subject_id: 41, subject: 'ریاضی', grade: 'دهم' }, { subject_id: 0, subject: 'بی‌شناسه' }] } });
+    assert.strictEqual(u.position, 'ظ…ط´ط§ظˆط± ظ¾ط§غŒظ‡ظ” ط¯ظ‡ظ…');
+    /* غ²) PATCH: ط¯ط±ط³â€Œظ‡ط§غŒ ط¯ط¨غŒط± */
+    const e2 = await req('/api/admin/users/' + teacherId, { method: 'PATCH', token: managerToken, body: { teaches: [{ subject_id: 41, subject: 'ط±غŒط§ط¶غŒ', grade: 'ط¯ظ‡ظ…' }, { subject_id: 0, subject: 'ط¨غŒâ€Œط´ظ†ط§ط³ظ‡' }] } });
     assert.strictEqual(e2.data.ok, true, JSON.stringify(e2.data));
     u = await row(teacherId);
-    assert.deepStrictEqual(u.teaches, [{ subject_id: 41, subject: 'ریاضی', grade: 'دهم' }]);
-    assert.strictEqual(u.subject, 'ریاضی');
-    /* ۳) NEG: دانش‌آموز ← دبیر (PATCH و همگام‌سازی) */
+    assert.deepStrictEqual(u.teaches, [{ subject_id: 41, subject: 'ط±غŒط§ط¶غŒ', grade: 'ط¯ظ‡ظ…' }]);
+    assert.strictEqual(u.subject, 'ط±غŒط§ط¶غŒ');
+    /* غ³) NEG: ط¯ط§ظ†ط´â€Œط¢ظ…ظˆط² â†گ ط¯ط¨غŒط± (PATCH ظˆ ظ‡ظ…ع¯ط§ظ…â€Œط³ط§ط²غŒ) */
     const n1 = await req('/api/admin/users/' + studentId, { method: 'PATCH', token: managerToken, body: { role: 'teacher' } });
     assert.strictEqual(n1.status, 400); assert.strictEqual(n1.data.error, 'role_change_denied');
     const sv = (await row(studentId))._version;
@@ -4886,13 +4886,13 @@ async function waitFor(fn, ms = 15000) {
     ] } });
     assert.strictEqual(n2.data.applied.length, 0); assert.strictEqual(n2.data.rejected[0].error, 'role_change_denied');
     assert.strictEqual((await row(studentId)).role, 'student');
-    /* ۴) NEG: آخرین مدیر فعال */
+    /* غ´) NEG: ط¢ط®ط±غŒظ† ظ…ط¯غŒط± ظپط¹ط§ظ„ */
     const managers = (await req('/api/v1/pull?collections=users', { token: managerToken })).data.collections.users.filter(x => x.role === 'manager' && x.active !== false && x.deleted !== true);
     if (managers.length === 1) {
       const n3 = await req('/api/admin/users/' + managers[0].id, { method: 'PATCH', token: managerToken, body: { role: 'vice' } });
       assert.strictEqual(n3.data.error, 'last_manager', JSON.stringify(n3.data));
     }
-    /* ۵) همگام‌سازی: مشاور ← کارمند مجاز است */
+    /* غµ) ظ‡ظ…ع¯ط§ظ…â€Œط³ط§ط²غŒ: ظ…ط´ط§ظˆط± â†گ ع©ط§ط±ظ…ظ†ط¯ ظ…ط¬ط§ط² ط§ط³طھ */
     const cv = (await row(staffId))._version;
     const ok = await req('/api/sync', { method: 'POST', token: managerToken, body: { ops: [
       { uid: 'e197-5', collection: 'users', type: 'put', id: staffId, base_version: cv, data: Object.assign({}, await row(staffId), { role: 'staff', access: ['notices'] }) },
@@ -4901,20 +4901,20 @@ async function waitFor(fn, ms = 15000) {
     assert.strictEqual((await row(staffId)).role, 'staff');
   });
 
-  await test('ردیف ۱۹۷ (Q02): مرخصی کامل — بازه/ساعتی/نوع/گواهی از ولی پذیرفته می‌شود؛ NEG بازهٔ وارونه، ساعت وارونه، پیوست غیرتصویری، تأیید به‌دست دبیر و ویرایش درخواستِ بررسی‌شده رد می‌شود؛ حذف هیچ‌وقت به‌خاطر شکل ردیف قدیمی رد نمی‌شود (۱۲ بررسی)', async () => {
+  await test('ط±ط¯غŒظپ غ±غ¹غ· (Q02): ظ…ط±ط®طµغŒ ع©ط§ظ…ظ„ â€” ط¨ط§ط²ظ‡/ط³ط§ط¹طھغŒ/ظ†ظˆط¹/ع¯ظˆط§ظ‡غŒ ط§ط² ظˆظ„غŒ ظ¾ط°غŒط±ظپطھظ‡ ظ…غŒâ€Œط´ظˆط¯ط› NEG ط¨ط§ط²ظ‡ظ” ظˆط§ط±ظˆظ†ظ‡طŒ ط³ط§ط¹طھ ظˆط§ط±ظˆظ†ظ‡طŒ ظ¾غŒظˆط³طھ ط؛غŒط±طھطµظˆغŒط±غŒطŒ طھط£غŒغŒط¯ ط¨ظ‡â€Œط¯ط³طھ ط¯ط¨غŒط± ظˆ ظˆغŒط±ط§غŒط´ ط¯ط±ط®ظˆط§ط³طھظگ ط¨ط±ط±ط³غŒâ€Œط´ط¯ظ‡ ط±ط¯ ظ…غŒâ€Œط´ظˆط¯ط› ط­ط°ظپ ظ‡غŒع†â€Œظˆظ‚طھ ط¨ظ‡â€Œط®ط§ط·ط± ط´ع©ظ„ ط±ط¯غŒظپ ظ‚ط¯غŒظ…غŒ ط±ط¯ ظ†ظ…غŒâ€Œط´ظˆط¯ (غ±غ² ط¨ط±ط±ط³غŒ)', async () => {
     const pair = async (uid) => (await req('/api/auth/pair', { method: 'POST', body: { code: (await req('/api/admin/pair-code', { method: 'POST', token: managerToken, body: { user_id: uid } })).data.code } })).data.session.token;
     const { DatabaseSync } = require('node:sqlite');
     const db = new DatabaseSync(path.join(TMP, 'payesh.sqlite'));
     const links = db.prepare("SELECT data FROM records WHERE collection='parent_links'").all().map(r => JSON.parse(r.data));
     db.close();
     const link = links.find(l => Number(l.parent_id) > 0 && Number(l.student_id) > 0);
-    assert.ok(link, 'یک ولیِ پیونددار برای آزمون هست');
+    assert.ok(link, 'غŒع© ظˆظ„غŒظگ ظ¾غŒظˆظ†ط¯ط¯ط§ط± ط¨ط±ط§غŒ ط¢ط²ظ…ظˆظ† ظ‡ط³طھ');
     const kid = Number(link.student_id);
     const parentTok = await pair(Number(link.parent_id)), teacherTok = await pair(2);
     const sync = (tok, ops) => req('/api/sync', { method: 'POST', token: tok, body: { ops } });
     const png = 'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mNkYAAAAAYAAjCB0C8AAAAASUVORK5CYII=';
-    const base = { student_id: kid, reason: 'آزمون ۱۹۷', status: 'pending' };
-    /* NEG ۱–۴ */
+    const base = { student_id: kid, reason: 'ط¢ط²ظ…ظˆظ† غ±غ¹غ·', status: 'pending' };
+    /* NEG غ±â€“غ´ */
     const bad = await sync(parentTok, [
       { uid: 'lv197-b1', collection: 'leaves', type: 'put', data: Object.assign({}, base, { date: '2026-11-20', date_to: '2026-11-18' }) },
       { uid: 'lv197-b2', collection: 'leaves', type: 'put', data: Object.assign({}, base, { date: '2026-11-20', kind: 'hours', time_from: '12:00', time_to: '10:00' }) },
@@ -4923,7 +4923,7 @@ async function waitFor(fn, ms = 15000) {
     ]);
     assert.strictEqual(bad.data.applied.length, 0, JSON.stringify(bad.data).slice(0, 300));
     assert.deepStrictEqual(bad.data.rejected.map(r => r.error), ['bad_range', 'bad_time', 'bad_attachment', 'range_too_long']);
-    /* ۵) درست: سه‌روزه، استعلاجی، با گواهی؛ «approved» از ولی بی‌صدا «در انتظار» می‌شود */
+    /* غµ) ط¯ط±ط³طھ: ط³ظ‡â€Œط±ظˆط²ظ‡طŒ ط§ط³طھط¹ظ„ط§ط¬غŒطŒ ط¨ط§ ع¯ظˆط§ظ‡غŒط› آ«approvedآ» ط§ط² ظˆظ„غŒ ط¨غŒâ€Œطµط¯ط§ آ«ط¯ط± ط§ظ†طھط¸ط§ط±آ» ظ…غŒâ€Œط´ظˆط¯ */
     const ok = await sync(parentTok, [
       { uid: 'lv197-ok', collection: 'leaves', type: 'put', data: Object.assign({}, base, { date: '2026-11-21', date_to: '2026-11-23', type: 'sick', attachment: png, status: 'approved' }) },
       { uid: 'lv197-h', collection: 'leaves', type: 'put', data: Object.assign({}, base, { date: '2026-11-24', kind: 'hours', time_from: '10:00', time_to: '11:30', type: 'personal' }) },
@@ -4932,105 +4932,105 @@ async function waitFor(fn, ms = 15000) {
     const lid = ok.data.applied[0].id;
     const leaveRow = async () => (await req('/api/v1/pull?collections=leaves', { token: managerToken })).data.collections.leaves.find(l => Number(l.id) === Number(lid));
     let l = await leaveRow();
-    assert.strictEqual(l.status, 'pending', 'ولی نمی‌تواند خودش تأیید کند');
+    assert.strictEqual(l.status, 'pending', 'ظˆظ„غŒ ظ†ظ…غŒâ€Œطھظˆط§ظ†ط¯ ط®ظˆط¯ط´ طھط£غŒغŒط¯ ع©ظ†ط¯');
     assert.strictEqual(l.date_to, '2026-11-23'); assert.strictEqual(l.type, 'sick'); assert.strictEqual(l.attachment, png);
-    /* ۶) NEG: دانش‌آموزِ این نمونه خارج از محدودهٔ دبیر است؛ مجوز پیش از
-       بررسی تأیید سنجیده می‌شود تا وجود/محتوای رکورد خصوصی افشا نشود.
-       حالت درون محدوده و approval_denied جداگانه در بردار scope زیر سنجیده می‌شود. */
+    /* غ¶) NEG: ط¯ط§ظ†ط´â€Œط¢ظ…ظˆط²ظگ ط§غŒظ† ظ†ظ…ظˆظ†ظ‡ ط®ط§ط±ط¬ ط§ط² ظ…ط­ط¯ظˆط¯ظ‡ظ” ط¯ط¨غŒط± ط§ط³طھط› ظ…ط¬ظˆط² ظ¾غŒط´ ط§ط²
+       ط¨ط±ط±ط³غŒ طھط£غŒغŒط¯ ط³ظ†ط¬غŒط¯ظ‡ ظ…غŒâ€Œط´ظˆط¯ طھط§ ظˆط¬ظˆط¯/ظ…ط­طھظˆط§غŒ ط±ع©ظˆط±ط¯ ط®طµظˆطµغŒ ط§ظپط´ط§ ظ†ط´ظˆط¯.
+       ط­ط§ظ„طھ ط¯ط±ظˆظ† ظ…ط­ط¯ظˆط¯ظ‡ ظˆ approval_denied ط¬ط¯ط§ع¯ط§ظ†ظ‡ ط¯ط± ط¨ط±ط¯ط§ط± scope ط²غŒط± ط³ظ†ط¬غŒط¯ظ‡ ظ…غŒâ€Œط´ظˆط¯. */
     const teacherLeaves = await req('/api/v1/pull?collections=leaves', { token: teacherTok });
     assert.strictEqual(teacherLeaves.status, 200);
-    assert.ok(!((teacherLeaves.data.collections || {}).leaves || []).some(x => Number(x.id) === Number(lid)), 'نمونه خارج از محدودهٔ دبیر باشد');
+    assert.ok(!((teacherLeaves.data.collections || {}).leaves || []).some(x => Number(x.id) === Number(lid)), 'ظ†ظ…ظˆظ†ظ‡ ط®ط§ط±ط¬ ط§ط² ظ…ط­ط¯ظˆط¯ظ‡ظ” ط¯ط¨غŒط± ط¨ط§ط´ط¯');
     const t1 = await sync(teacherTok, [{ uid: 'lv197-t', collection: 'leaves', type: 'put', id: lid, base_version: l._version, data: Object.assign({}, l, { status: 'approved' }) }]);
     assert.strictEqual(t1.data.applied.length, 0); assert.strictEqual(t1.data.rejected[0].error, 'out_of_scope');
     assert.strictEqual(t1.data.conflicts.length, 0); assert.strictEqual((await leaveRow()).status, 'pending');
-    /* ۷) مدیر تأیید می‌کند */
+    /* غ·) ظ…ط¯غŒط± طھط£غŒغŒط¯ ظ…غŒâ€Œع©ظ†ط¯ */
     const m1 = await sync(managerToken, [{ uid: 'lv197-m', collection: 'leaves', type: 'put', id: lid, base_version: l._version, data: Object.assign({}, l, { status: 'approved', decided_by: 1 }) }]);
     assert.strictEqual(m1.data.applied.length, 1, JSON.stringify(m1.data).slice(0, 300));
     l = await leaveRow();
     assert.strictEqual(l.status, 'approved');
-    /* ۸) NEG: ولی درخواستِ بررسی‌شده را عوض نمی‌کند */
+    /* غ¸) NEG: ظˆظ„غŒ ط¯ط±ط®ظˆط§ط³طھظگ ط¨ط±ط±ط³غŒâ€Œط´ط¯ظ‡ ط±ط§ ط¹ظˆط¶ ظ†ظ…غŒâ€Œع©ظ†ط¯ */
     const p2 = await sync(parentTok, [{ uid: 'lv197-p2', collection: 'leaves', type: 'put', id: lid, base_version: l._version, data: Object.assign({}, l, { date_to: '2026-11-30', status: 'pending' }) }]);
     assert.strictEqual(p2.data.applied.length, 0); assert.strictEqual(p2.data.rejected[0].error, 'leave_decided');
-    /* ۹) قاعدهٔ Gateway (scope.js) همان کدها را می‌دهد و حذفِ ردیف قدیمی رد نمی‌شود */
+    /* غ¹) ظ‚ط§ط¹ط¯ظ‡ظ” Gateway (scope.js) ظ‡ظ…ط§ظ† ع©ط¯ظ‡ط§ ط±ط§ ظ…غŒâ€Œط¯ظ‡ط¯ ظˆ ط­ط°ظپظگ ط±ط¯غŒظپ ظ‚ط¯غŒظ…غŒ ط±ط¯ ظ†ظ…غŒâ€Œط´ظˆط¯ */
     const sc = require('../server/scope');
     assert.strictEqual(sc.canWriteRow({ role: 'manager', all: true }, 'leaves', { date: '1405/08/20' }, null).error, 'bad_date');
     const legacy = { student_id: kid, date: '1405/08/20' };
-    assert.strictEqual(sc.canWriteRow({ role: 'manager', all: true }, 'leaves', legacy, legacy).ok, true, 'حذف ردیف قدیمی');
+    assert.strictEqual(sc.canWriteRow({ role: 'manager', all: true }, 'leaves', legacy, legacy).ok, true, 'ط­ط°ظپ ط±ط¯غŒظپ ظ‚ط¯غŒظ…غŒ');
     assert.strictEqual(sc.canWriteRow({ role: 'teacher', uid: 2, all: false, classIds: [], studentIds: [kid], cohorts: [], grantRead: [], grantWrite: [] }, 'leaves', Object.assign({}, base, { date: '2026-11-21', status: 'approved' }), null).error, 'approval_denied');
   });
 
-  await test('آینهٔ داده روی دیسک، پشتیبان روزانه و بازیابی در دیتابیس', async () => {
+  await test('ط¢غŒظ†ظ‡ظ” ط¯ط§ط¯ظ‡ ط±ظˆغŒ ط¯غŒط³ع©طŒ ظ¾ط´طھغŒط¨ط§ظ† ط±ظˆط²ط§ظ†ظ‡ ظˆ ط¨ط§ط²غŒط§ط¨غŒ ط¯ط± ط¯غŒطھط§ط¨غŒط³', async () => {
     const r1 = await req('/api/admin/mirror/refresh', { method: 'POST', token: managerToken, body: {} });
     assert.strictEqual(r1.data.ok, true, JSON.stringify(r1.data));
-    assert.ok(r1.data.mirror, 'وضعیت آینه برگشت');
-    assert.strictEqual(r1.data.mirror.ok, true, 'آینه با دیتابیس یکی است');
-    assert.ok(Array.isArray(r1.data.daily) && r1.data.daily.length >= 1, 'فایل روزانه ساخته شد');
+    assert.ok(r1.data.mirror, 'ظˆط¶ط¹غŒطھ ط¢غŒظ†ظ‡ ط¨ط±ع¯ط´طھ');
+    assert.strictEqual(r1.data.mirror.ok, true, 'ط¢غŒظ†ظ‡ ط¨ط§ ط¯غŒطھط§ط¨غŒط³ غŒع©غŒ ط§ط³طھ');
+    assert.ok(Array.isArray(r1.data.daily) && r1.data.daily.length >= 1, 'ظپط§غŒظ„ ط±ظˆط²ط§ظ†ظ‡ ط³ط§ط®طھظ‡ ط´ط¯');
     const today = r1.data.daily[0];
-    assert.ok(/^payesh-\d{4}-\d{2}-\d{2}\.json$/.test(today.file), 'نام فایل روزانه: ' + today.file);
-    assert.ok(today.total > 0, 'تعداد رکوردها در فایل هست');
+    assert.ok(/^payesh-\d{4}-\d{2}-\d{2}\.json$/.test(today.file), 'ظ†ط§ظ… ظپط§غŒظ„ ط±ظˆط²ط§ظ†ظ‡: ' + today.file);
+    assert.ok(today.total > 0, 'طھط¹ط¯ط§ط¯ ط±ع©ظˆط±ط¯ظ‡ط§ ط¯ط± ظپط§غŒظ„ ظ‡ط³طھ');
 
-    /* فایل هم روی دیسک قابل خواندن است (نه فقط در دیتابیس) */
+    /* ظپط§غŒظ„ ظ‡ظ… ط±ظˆغŒ ط¯غŒط³ع© ظ‚ط§ط¨ظ„ ط®ظˆط§ظ†ط¯ظ† ط§ط³طھ (ظ†ظ‡ ظپظ‚ط· ط¯ط± ط¯غŒطھط§ط¨غŒط³) */
     const dailyPath = path.join(r1.data.dirs.daily, today.file);
-    assert.ok(fs.existsSync(dailyPath), 'فایل پشتیبان روی دیسک هست');
+    assert.ok(fs.existsSync(dailyPath), 'ظپط§غŒظ„ ظ¾ط´طھغŒط¨ط§ظ† ط±ظˆغŒ ط¯غŒط³ع© ظ‡ط³طھ');
     const backup = JSON.parse(fs.readFileSync(dailyPath, 'utf8'));
     assert.strictEqual(backup.format, 'payesh-backup');
     assert.ok(Array.isArray(backup.collections.users) && backup.collections.users.length,
-      'کاربران در فایل پشتیبان هستند');
+      'ع©ط§ط±ط¨ط±ط§ظ† ط¯ط± ظپط§غŒظ„ ظ¾ط´طھغŒط¨ط§ظ† ظ‡ط³طھظ†ط¯');
     assert.ok(backup.collections.users.some(u => u.password_hash),
-      'رمزها هم در پشتیبان می‌مانند تا بعد از بازیابی کسی از حساب نیفتد');
+      'ط±ظ…ط²ظ‡ط§ ظ‡ظ… ط¯ط± ظ¾ط´طھغŒط¨ط§ظ† ظ…غŒâ€Œظ…ط§ظ†ظ†ط¯ طھط§ ط¨ط¹ط¯ ط§ط² ط¨ط§ط²غŒط§ط¨غŒ ع©ط³غŒ ط§ط² ط­ط³ط§ط¨ ظ†غŒظپطھط¯');
     assert.ok(backup.collections.users.every(u => u._version === undefined),
-      'ستون‌های داخلیِ همگام‌سازی در فایل نیستند');
+      'ط³طھظˆظ†â€Œظ‡ط§غŒ ط¯ط§ط®ظ„غŒظگ ظ‡ظ…ع¯ط§ظ…â€Œط³ط§ط²غŒ ط¯ط± ظپط§غŒظ„ ظ†غŒط³طھظ†ط¯');
 
-    /* حذف یک کاربر، بعد بازیابی از همان فایل ⇒ کاربر برمی‌گردد */
+    /* ط­ط°ظپ غŒع© ع©ط§ط±ط¨ط±طŒ ط¨ط¹ط¯ ط¨ط§ط²غŒط§ط¨غŒ ط§ط² ظ‡ظ…ط§ظ† ظپط§غŒظ„ â‡’ ع©ط§ط±ط¨ط± ط¨ط±ظ…غŒâ€Œع¯ط±ط¯ط¯ */
     const victim = backup.collections.users.find(u => u.role === 'teacher' && u.id);
-    assert.ok(victim, 'یک دبیر برای آزمایش پیدا شد');
+    assert.ok(victim, 'غŒع© ط¯ط¨غŒط± ط¨ط±ط§غŒ ط¢ط²ظ…ط§غŒط´ ظ¾غŒط¯ط§ ط´ط¯');
     const del = await req('/api/admin/users/' + victim.id, { method: 'DELETE', token: managerToken });
-    assert.ok(del.data.ok !== false, 'کاربر حذف شد');
+    assert.ok(del.data.ok !== false, 'ع©ط§ط±ط¨ط± ط­ط°ظپ ط´ط¯');
     const rest = await req('/api/admin/restore', { method: 'POST', token: managerToken, body: { data: backup } });
     assert.strictEqual(rest.data.ok, true, JSON.stringify(rest.data));
-    assert.ok(rest.data.report.restored.users > 0, 'رکوردها بازیابی شدند');
+    assert.ok(rest.data.report.restored.users > 0, 'ط±ع©ظˆط±ط¯ظ‡ط§ ط¨ط§ط²غŒط§ط¨غŒ ط´ط¯ظ†ط¯');
     const after = await req('/api/v1/pull?since=1970-01-01T00:00:00.000Z', { token: managerToken });
     const back = ((after.data.collections || {}).users || []).find(u => Number(u.id) === Number(victim.id));
-    assert.ok(back, 'کاربر حذف‌شده با بازیابی برگشت');
+    assert.ok(back, 'ع©ط§ط±ط¨ط± ط­ط°ظپâ€Œط´ط¯ظ‡ ط¨ط§ ط¨ط§ط²غŒط§ط¨غŒ ط¨ط±ع¯ط´طھ');
 
-    /* فایل خراب و فایل بی‌ربط رد می‌شوند */
+    /* ظپط§غŒظ„ ط®ط±ط§ط¨ ظˆ ظپط§غŒظ„ ط¨غŒâ€Œط±ط¨ط· ط±ط¯ ظ…غŒâ€Œط´ظˆظ†ط¯ */
     const bad = await req('/api/admin/restore', { method: 'POST', token: managerToken, body: { data: { hello: 1 } } });
     assert.strictEqual(bad.data.ok, false);
     assert.strictEqual(bad.data.error, 'bad_format');
 
-    assert.ok(r1.data.dirs.mirror, 'مسیر آینه هم برگشت');
+    assert.ok(r1.data.dirs.mirror, 'ظ…ط³غŒط± ط¢غŒظ†ظ‡ ظ‡ظ… ط¨ط±ع¯ط´طھ');
 
-    /* F‑01: فقط مدیر فایل کامل داده را می‌بیند؛ هیچ نقش دیگری */
+    /* Fâ€‘01: ظپظ‚ط· ظ…ط¯غŒط± ظپط§غŒظ„ ع©ط§ظ…ظ„ ط¯ط§ط¯ظ‡ ط±ط§ ظ…غŒâ€Œط¨غŒظ†ط¯ط› ظ‡غŒع† ظ†ظ‚ط´ ط¯غŒع¯ط±غŒ */
     const st = await req('/api/sync', { method: 'POST', token: managerToken, body: { ops: [
-      { uid: 'bk-staff-1', collection: 'users', type: 'put', data: { name: 'کارشناس اجرایی', role: 'counselor', phone: '09127770001', national_id: '1777000001' } },
+      { uid: 'bk-staff-1', collection: 'users', type: 'put', data: { name: 'ع©ط§ط±ط´ظ†ط§ط³ ط§ط¬ط±ط§غŒغŒ', role: 'counselor', phone: '09127770001', national_id: '1777000001' } },
     ] } });
     const staffId = st.data.applied[0].id;
     const staffLogin = await req('/api/auth/login', { method: 'POST', body: { phone: '09127770001', password: '1777000001' } });
     const staffTok = staffLogin.data.session.token;
     const staffMirror = await req('/api/admin/mirror', { token: staffTok });
-    assert.strictEqual(staffMirror.status, 403, 'F‑01: عوامل اجرایی فایل کامل داده را نمی‌گیرند');
+    assert.strictEqual(staffMirror.status, 403, 'Fâ€‘01: ط¹ظˆط§ظ…ظ„ ط§ط¬ط±ط§غŒغŒ ظپط§غŒظ„ ع©ط§ظ…ظ„ ط¯ط§ط¯ظ‡ ط±ط§ ظ†ظ…غŒâ€Œع¯غŒط±ظ†ط¯');
     const staffDaily = await req('/api/admin/backups/daily/' + today.file, { token: staffTok });
-    assert.strictEqual(staffDaily.status, 403, 'F‑01: دانلود بکاپ برای غیرمدیر ممنوع');
-    /* هیچ رمز خامی در فایل پشتیبان نیست (فقط هش/رمزنگاری) */
-    assert.ok(backup.collections.users.every(u => !u.password_plain), 'F‑01: هیچ رمز خامی در بکاپ نیست');
+    assert.strictEqual(staffDaily.status, 403, 'Fâ€‘01: ط¯ط§ظ†ظ„ظˆط¯ ط¨ع©ط§ظ¾ ط¨ط±ط§غŒ ط؛غŒط±ظ…ط¯غŒط± ظ…ظ…ظ†ظˆط¹');
+    /* ظ‡غŒع† ط±ظ…ط² ط®ط§ظ…غŒ ط¯ط± ظپط§غŒظ„ ظ¾ط´طھغŒط¨ط§ظ† ظ†غŒط³طھ (ظپظ‚ط· ظ‡ط´/ط±ظ…ط²ظ†ع¯ط§ط±غŒ) */
+    assert.ok(backup.collections.users.every(u => !u.password_plain), 'Fâ€‘01: ظ‡غŒع† ط±ظ…ط² ط®ط§ظ…غŒ ط¯ط± ط¨ع©ط§ظ¾ ظ†غŒط³طھ');
     await req('/api/sync', { method: 'POST', token: managerToken, body: { ops: [
-      { uid: 'bk-stud-1', collection: 'users', type: 'put', data: { name: 'دانش‌آموز پشتیبان', role: 'student', phone: '09127770002', national_id: '1777000002' } },
+      { uid: 'bk-stud-1', collection: 'users', type: 'put', data: { name: 'ط¯ط§ظ†ط´â€Œط¢ظ…ظˆط² ظ¾ط´طھغŒط¨ط§ظ†', role: 'student', phone: '09127770002', national_id: '1777000002' } },
     ] } });
     const studLogin = await req('/api/auth/login', { method: 'POST', body: { phone: '09127770002', password: '1777000002' } });
     const studMirror = await req('/api/admin/mirror', { token: studLogin.data.session.token });
-    assert.strictEqual(studMirror.status, 403, 'دانش‌آموز به پشتیبان دسترسی ندارد');
+    assert.strictEqual(studMirror.status, 403, 'ط¯ط§ظ†ط´â€Œط¢ظ…ظˆط² ط¨ظ‡ ظ¾ط´طھغŒط¨ط§ظ† ط¯ط³طھط±ط³غŒ ظ†ط¯ط§ط±ط¯');
     const studRestore = await req('/api/admin/restore', { method: 'POST', token: studLogin.data.session.token, body: { data: backup } });
-    assert.strictEqual(studRestore.status, 403, 'دانش‌آموز نمی‌تواند بازیابی کند');
+    assert.strictEqual(studRestore.status, 403, 'ط¯ط§ظ†ط´â€Œط¢ظ…ظˆط² ظ†ظ…غŒâ€Œطھظˆط§ظ†ط¯ ط¨ط§ط²غŒط§ط¨غŒ ع©ظ†ط¯');
     const srv = fs.readFileSync(path.join(ROOT, 'server', 'index.js'), 'utf8');
     assert.ok(/BACKUP_ROLES = new Set\(\['manager'\]\)/.test(srv),
-      'F‑01: نقش‌های پشتیبان فقط مدیر است');
+      'Fâ€‘01: ظ†ظ‚ط´â€Œظ‡ط§غŒ ظ¾ط´طھغŒط¨ط§ظ† ظپظ‚ط· ظ…ط¯غŒط± ط§ط³طھ');
     const pg = fs.readFileSync(path.join(ROOT, 'client', 'pages.js'), 'utf8');
-    assert.ok(/BACKUP_ROLES_FA/.test(pg), 'کارت پشتیبان در پنل عوامل اجرایی هم رندر می‌شود');
+    assert.ok(/BACKUP_ROLES_FA/.test(pg), 'ع©ط§ط±طھ ظ¾ط´طھغŒط¨ط§ظ† ط¯ط± ظ¾ظ†ظ„ ط¹ظˆط§ظ…ظ„ ط§ط¬ط±ط§غŒغŒ ظ‡ظ… ط±ظ†ط¯ط± ظ…غŒâ€Œط´ظˆط¯');
     assert.strictEqual(typeof staffId, 'number');
   });
 
-  /* ══ ورود اکسل: نگاشت «موبایل دانش‌آموز»، صفرِ اول، پیام دقیق، اصلاح درجا ══ */
-  await test('اکسل: «موبایل دانش‌آموز» خودکار نگاشت می‌شود، صفرِ اول می‌آید، پیام تکراری نام/پایه/رشته دارد و درجا اصلاح می‌شود', () => {
+  /* â•گâ•گ ظˆط±ظˆط¯ ط§ع©ط³ظ„: ظ†ع¯ط§ط´طھ آ«ظ…ظˆط¨ط§غŒظ„ ط¯ط§ظ†ط´â€Œط¢ظ…ظˆط²آ»طŒ طµظپط±ظگ ط§ظˆظ„طŒ ظ¾غŒط§ظ… ط¯ظ‚غŒظ‚طŒ ط§طµظ„ط§ط­ ط¯ط±ط¬ط§ â•گâ•گ */
+  await test('ط§ع©ط³ظ„: آ«ظ…ظˆط¨ط§غŒظ„ ط¯ط§ظ†ط´â€Œط¢ظ…ظˆط²آ» ط®ظˆط¯ع©ط§ط± ظ†ع¯ط§ط´طھ ظ…غŒâ€Œط´ظˆط¯طŒ طµظپط±ظگ ط§ظˆظ„ ظ…غŒâ€Œط¢غŒط¯طŒ ظ¾غŒط§ظ… طھع©ط±ط§ط±غŒ ظ†ط§ظ…/ظ¾ط§غŒظ‡/ط±ط´طھظ‡ ط¯ط§ط±ط¯ ظˆ ط¯ط±ط¬ط§ ط§طµظ„ط§ط­ ظ…غŒâ€Œط´ظˆط¯', () => {
     const { JSDOM } = require('jsdom');
     const dom = new JSDOM('<!doctype html><html lang="fa" dir="rtl"><body><div id="app"></div><div id="toasts"></div><div id="modal-root"></div></body></html>',
       { url: BASE + '/', runScripts: 'outside-only', pretendToBeVisual: true });
@@ -5039,165 +5039,165 @@ async function waitFor(fn, ms = 15000) {
     win.eval(strip('client/pages.js') + '\n;\n' + strip('client/import.js') + '\n;\n' + strip('client/app.js')
       + '\n;window.__t = { S, impAutoMap, impCheck, impFixCardHtml, impMobileFix, impMapped, impStepHtml, list, byId };');
     const T = win.__t;
-    T.S.user = { id: 1, name: 'مدیر', role: 'manager' };
+    T.S.user = { id: 1, name: 'ظ…ط¯غŒط±', role: 'manager' };
     T.S.role = 'manager'; T.S.route = 'users';
     T.S.data = {
-      users: new Map([[1, { id: 1, name: 'مدیر', role: 'manager' }]]),
+      users: new Map([[1, { id: 1, name: 'ظ…ط¯غŒط±', role: 'manager' }]]),
       classes: new Map(), subjects: new Map(), lookups: new Map(), parent_links: new Map(),
-      import_issues: new Map(), schools: new Map([[1, { id: 1, name: 'مدرسه' }]]),
+      import_issues: new Map(), schools: new Map([[1, { id: 1, name: 'ظ…ط¯ط±ط³ظ‡' }]]),
     };
     T.S.queue = []; T.S.online = false;
 
-    /* ۱) نگاشت: ستون «موبایل دانش‌آموز» باید فیلد خودش را بگیرد،
-       نه «— دیده نشد —» (شکایت کاربر با همان تصویر) */
-    const map = T.impAutoMap(['ردیف', 'نام و نام خانوادگی', 'کد ملی', 'پایه', 'رشته', 'موبایل دانش آموز',
-      'شماره پدر', 'کد ملی مادر'], 'students');
-    assert.strictEqual(map[5], 'phone', 'موبایل دانش‌آموز ⇒ phone شد: ' + map[5]);
-    assert.strictEqual(map[6], 'father_phone', 'شمارهٔ پدر ⇒ موبایل پدر');
-    assert.strictEqual(map[7], 'mother_nid', 'کد ملی مادر ⇒ mother_nid');
-    assert.strictEqual(map[1], 'full_name', 'نام و نام خانوادگی ⇒ full_name');
-    assert.strictEqual(map[4], 'field', 'رشته ⇒ field');
+    /* غ±) ظ†ع¯ط§ط´طھ: ط³طھظˆظ† آ«ظ…ظˆط¨ط§غŒظ„ ط¯ط§ظ†ط´â€Œط¢ظ…ظˆط²آ» ط¨ط§غŒط¯ ظپغŒظ„ط¯ ط®ظˆط¯ط´ ط±ط§ ط¨ع¯غŒط±ط¯طŒ
+       ظ†ظ‡ آ«â€” ط¯غŒط¯ظ‡ ظ†ط´ط¯ â€”آ» (ط´ع©ط§غŒطھ ع©ط§ط±ط¨ط± ط¨ط§ ظ‡ظ…ط§ظ† طھطµظˆغŒط±) */
+    const map = T.impAutoMap(['ط±ط¯غŒظپ', 'ظ†ط§ظ… ظˆ ظ†ط§ظ… ط®ط§ظ†ظˆط§ط¯ع¯غŒ', 'ع©ط¯ ظ…ظ„غŒ', 'ظ¾ط§غŒظ‡', 'ط±ط´طھظ‡', 'ظ…ظˆط¨ط§غŒظ„ ط¯ط§ظ†ط´ ط¢ظ…ظˆط²',
+      'ط´ظ…ط§ط±ظ‡ ظ¾ط¯ط±', 'ع©ط¯ ظ…ظ„غŒ ظ…ط§ط¯ط±'], 'students');
+    assert.strictEqual(map[5], 'phone', 'ظ…ظˆط¨ط§غŒظ„ ط¯ط§ظ†ط´â€Œط¢ظ…ظˆط² â‡’ phone ط´ط¯: ' + map[5]);
+    assert.strictEqual(map[6], 'father_phone', 'ط´ظ…ط§ط±ظ‡ظ” ظ¾ط¯ط± â‡’ ظ…ظˆط¨ط§غŒظ„ ظ¾ط¯ط±');
+    assert.strictEqual(map[7], 'mother_nid', 'ع©ط¯ ظ…ظ„غŒ ظ…ط§ط¯ط± â‡’ mother_nid');
+    assert.strictEqual(map[1], 'full_name', 'ظ†ط§ظ… ظˆ ظ†ط§ظ… ط®ط§ظ†ظˆط§ط¯ع¯غŒ â‡’ full_name');
+    assert.strictEqual(map[4], 'field', 'ط±ط´طھظ‡ â‡’ field');
 
-    /* ۲) صفرِ اول: اکسل آن را حذف می‌کند */
+    /* غ²) طµظپط±ظگ ط§ظˆظ„: ط§ع©ط³ظ„ ط¢ظ† ط±ط§ ط­ط°ظپ ظ…غŒâ€Œع©ظ†ط¯ */
     const fx1 = T.impMobileFix('9123456789');
-    assert.strictEqual(fx1.value, '09123456789', '۱۰ رقمی با ۰ کامل می‌شود');
-    assert.strictEqual(fx1.ok, true, '۱۰ رقمی معتبر است');
+    assert.strictEqual(fx1.value, '09123456789', 'غ±غ° ط±ظ‚ظ…غŒ ط¨ط§ غ° ع©ط§ظ…ظ„ ظ…غŒâ€Œط´ظˆط¯');
+    assert.strictEqual(fx1.ok, true, 'غ±غ° ط±ظ‚ظ…غŒ ظ…ط¹طھط¨ط± ط§ط³طھ');
     const fx2 = T.impMobileFix('918452959');
-    assert.strictEqual(fx2.value, '0918452959', '۹ رقمی هم صفر می‌گیرد');
-    assert.strictEqual(fx2.complete, false, 'اما یک رقم کم دارد و باید اصلاح شود');
+    assert.strictEqual(fx2.value, '0918452959', 'غ¹ ط±ظ‚ظ…غŒ ظ‡ظ… طµظپط± ظ…غŒâ€Œع¯غŒط±ط¯');
+    assert.strictEqual(fx2.complete, false, 'ط§ظ…ط§ غŒع© ط±ظ‚ظ… ع©ظ… ط¯ط§ط±ط¯ ظˆ ط¨ط§غŒط¯ ط§طµظ„ط§ط­ ط´ظˆط¯');
 
-    /* ۳) بررسی سطرها: کد ملی تکراری با نام و پایه و رشتهٔ نفر اول،
-       و موبایل ناقص ⇒ سطر «آمادهٔ ثبت» نیست */
+    /* غ³) ط¨ط±ط±ط³غŒ ط³ط·ط±ظ‡ط§: ع©ط¯ ظ…ظ„غŒ طھع©ط±ط§ط±غŒ ط¨ط§ ظ†ط§ظ… ظˆ ظ¾ط§غŒظ‡ ظˆ ط±ط´طھظ‡ظ” ظ†ظپط± ط§ظˆظ„طŒ
+       ظˆ ظ…ظˆط¨ط§غŒظ„ ظ†ط§ظ‚طµ â‡’ ط³ط·ط± آ«ط¢ظ…ط§ط¯ظ‡ظ” ط«ط¨طھآ» ظ†غŒط³طھ */
     T.S.imp = {
-      step: 3, kind: 'students', headerRow: 1, edits: {}, grades: ['دهم'],
-      headers: ['نام و نام خانوادگی', 'کد ملی', 'پایه', 'رشته', 'موبایل دانش آموز', 'موبایل مادر', 'کد ملی مادر'],
+      step: 3, kind: 'students', headerRow: 1, edits: {}, grades: ['ط¯ظ‡ظ…'],
+      headers: ['ظ†ط§ظ… ظˆ ظ†ط§ظ… ط®ط§ظ†ظˆط§ط¯ع¯غŒ', 'ع©ط¯ ظ…ظ„غŒ', 'ظ¾ط§غŒظ‡', 'ط±ط´طھظ‡', 'ظ…ظˆط¨ط§غŒظ„ ط¯ط§ظ†ط´ ط¢ظ…ظˆط²', 'ظ…ظˆط¨ط§غŒظ„ ظ…ط§ط¯ط±', 'ع©ط¯ ظ…ظ„غŒ ظ…ط§ط¯ط±'],
       map: ['full_name', 'national_id', 'grade', 'field', 'phone', 'mother_phone', 'mother_nid'],
       rows: [
-        ['آرین یزدانی', '3840515939', 'دهم', 'الکتروتکنیک', '9337749635', '918452959', '3849680780'],
-        ['نیکوان محمدپور', '3840515939', 'دهم', 'الکتروتکنیک', '', '', ''],
-        ['مانی یزدانی', '3840515041', 'دهم', 'الکتروتکنیک', '', '', '3849680'],
+        ['ط¢ط±غŒظ† غŒط²ط¯ط§ظ†غŒ', '3840515939', 'ط¯ظ‡ظ…', 'ط§ظ„ع©طھط±ظˆطھع©ظ†غŒع©', '9337749635', '918452959', '3849680780'],
+        ['ظ†غŒع©ظˆط§ظ† ظ…ط­ظ…ط¯ظ¾ظˆط±', '3840515939', 'ط¯ظ‡ظ…', 'ط§ظ„ع©طھط±ظˆطھع©ظ†غŒع©', '', '', ''],
+        ['ظ…ط§ظ†غŒ غŒط²ط¯ط§ظ†غŒ', '3840515041', 'ط¯ظ‡ظ…', 'ط§ظ„ع©طھط±ظˆطھع©ظ†غŒع©', '', '', '3849680'],
       ],
     };
     const checks = T.impCheck();
-    assert.strictEqual(checks.length, 3, 'سه سطر بررسی شد');
-    assert.strictEqual(checks[0].data.phone, '09337749635', 'صفرِ موبایل دانش‌آموز خودکار اضافه شد');
+    assert.strictEqual(checks.length, 3, 'ط³ظ‡ ط³ط·ط± ط¨ط±ط±ط³غŒ ط´ط¯');
+    assert.strictEqual(checks[0].data.phone, '09337749635', 'طµظپط±ظگ ظ…ظˆط¨ط§غŒظ„ ط¯ط§ظ†ط´â€Œط¢ظ…ظˆط² ط®ظˆط¯ع©ط§ط± ط§ط¶ط§ظپظ‡ ط´ط¯');
     const dupMsg = checks[1].errors.join(' | ');
-    assert.ok(/تکراری/.test(dupMsg), 'کد ملی تکراری گزارش شد');
-    assert.ok(dupMsg.indexOf('آرین یزدانی') > -1, 'نام نفرِ اول در پیام آمده: ' + dupMsg);
-    assert.ok(/سطر\s*[۲2]/.test(dupMsg), 'شمارهٔ سطر نفرِ اول در پیام آمده: ' + dupMsg);
-    assert.ok(/پایهٔ دهم/.test(dupMsg) && /رشتهٔ الکتروتکنیک/.test(dupMsg), 'پایه و رشتهٔ نفرِ اول هم آمده: ' + dupMsg);
-    assert.ok(checks[2].blocks.some(b => /کد ملی مادر/.test(b)), 'کد ملی ناقصِ مادر «اصلاح لازم» شد');
-    assert.ok(checks[2].blocks.some(b => /۷ رقم|7 رقم/.test(b)), 'تعداد رقمِ کم را هم دقیق گفت: ' + JSON.stringify(checks[2].blocks));
-    assert.strictEqual(checks[2].ok, false, 'سطر با کد ملی ناقص «آمادهٔ ثبت» نیست');
-    assert.strictEqual(checks[0].ok, false, 'سطر با موبایل ناقصِ مادر هم آمادهٔ ثبت نیست');
-    assert.ok(checks[0].blocks.some(b => /موبایل مادر/.test(b)), 'موبایل ناقص مادر در فهرست اصلاح است');
+    assert.ok(/طھع©ط±ط§ط±غŒ/.test(dupMsg), 'ع©ط¯ ظ…ظ„غŒ طھع©ط±ط§ط±غŒ ع¯ط²ط§ط±ط´ ط´ط¯');
+    assert.ok(dupMsg.indexOf('ط¢ط±غŒظ† غŒط²ط¯ط§ظ†غŒ') > -1, 'ظ†ط§ظ… ظ†ظپط±ظگ ط§ظˆظ„ ط¯ط± ظ¾غŒط§ظ… ط¢ظ…ط¯ظ‡: ' + dupMsg);
+    assert.ok(/ط³ط·ط±\s*[غ²2]/.test(dupMsg), 'ط´ظ…ط§ط±ظ‡ظ” ط³ط·ط± ظ†ظپط±ظگ ط§ظˆظ„ ط¯ط± ظ¾غŒط§ظ… ط¢ظ…ط¯ظ‡: ' + dupMsg);
+    assert.ok(/ظ¾ط§غŒظ‡ظ” ط¯ظ‡ظ…/.test(dupMsg) && /ط±ط´طھظ‡ظ” ط§ظ„ع©طھط±ظˆطھع©ظ†غŒع©/.test(dupMsg), 'ظ¾ط§غŒظ‡ ظˆ ط±ط´طھظ‡ظ” ظ†ظپط±ظگ ط§ظˆظ„ ظ‡ظ… ط¢ظ…ط¯ظ‡: ' + dupMsg);
+    assert.ok(checks[2].blocks.some(b => /ع©ط¯ ظ…ظ„غŒ ظ…ط§ط¯ط±/.test(b)), 'ع©ط¯ ظ…ظ„غŒ ظ†ط§ظ‚طµظگ ظ…ط§ط¯ط± آ«ط§طµظ„ط§ط­ ظ„ط§ط²ظ…آ» ط´ط¯');
+    assert.ok(checks[2].blocks.some(b => /غ· ط±ظ‚ظ…|7 ط±ظ‚ظ…/.test(b)), 'طھط¹ط¯ط§ط¯ ط±ظ‚ظ…ظگ ع©ظ… ط±ط§ ظ‡ظ… ط¯ظ‚غŒظ‚ ع¯ظپطھ: ' + JSON.stringify(checks[2].blocks));
+    assert.strictEqual(checks[2].ok, false, 'ط³ط·ط± ط¨ط§ ع©ط¯ ظ…ظ„غŒ ظ†ط§ظ‚طµ آ«ط¢ظ…ط§ط¯ظ‡ظ” ط«ط¨طھآ» ظ†غŒط³طھ');
+    assert.strictEqual(checks[0].ok, false, 'ط³ط·ط± ط¨ط§ ظ…ظˆط¨ط§غŒظ„ ظ†ط§ظ‚طµظگ ظ…ط§ط¯ط± ظ‡ظ… ط¢ظ…ط§ط¯ظ‡ظ” ط«ط¨طھ ظ†غŒط³طھ');
+    assert.ok(checks[0].blocks.some(b => /ظ…ظˆط¨ط§غŒظ„ ظ…ط§ط¯ط±/.test(b)), 'ظ…ظˆط¨ط§غŒظ„ ظ†ط§ظ‚طµ ظ…ط§ط¯ط± ط¯ط± ظپظ‡ط±ط³طھ ط§طµظ„ط§ط­ ط§ط³طھ');
 
-    /* ۴) اصلاح درجا: همان سطر را در فرم ویرایش می‌کنیم و دوباره بررسی */
+    /* غ´) ط§طµظ„ط§ط­ ط¯ط±ط¬ط§: ظ‡ظ…ط§ظ† ط³ط·ط± ط±ط§ ط¯ط± ظپط±ظ… ظˆغŒط±ط§غŒط´ ظ…غŒâ€Œع©ظ†غŒظ… ظˆ ط¯ظˆط¨ط§ط±ظ‡ ط¨ط±ط±ط³غŒ */
     const card = T.impFixCardHtml(checks[0]);
-    assert.ok(/data-form="imp-fix"/.test(card), 'کارت اصلاح فرم دارد');
-    assert.ok(/name="mother_phone" value="0918452959"/.test(card), 'موبایل مادر با صفرِ اضافه‌شده پیش‌پر شد: ' + card.slice(card.indexOf('mother_phone'), card.indexOf('mother_phone') + 90));
-    assert.ok(/name="national_id"/.test(card) && /name="grade"/.test(card) && /name="field"/.test(card), 'همهٔ فیلدهای حساس قابل ویرایش‌اند');
+    assert.ok(/data-form="imp-fix"/.test(card), 'ع©ط§ط±طھ ط§طµظ„ط§ط­ ظپط±ظ… ط¯ط§ط±ط¯');
+    assert.ok(/name="mother_phone" value="0918452959"/.test(card), 'ظ…ظˆط¨ط§غŒظ„ ظ…ط§ط¯ط± ط¨ط§ طµظپط±ظگ ط§ط¶ط§ظپظ‡â€Œط´ط¯ظ‡ ظ¾غŒط´â€Œظ¾ط± ط´ط¯: ' + card.slice(card.indexOf('mother_phone'), card.indexOf('mother_phone') + 90));
+    assert.ok(/name="national_id"/.test(card) && /name="grade"/.test(card) && /name="field"/.test(card), 'ظ‡ظ…ظ‡ظ” ظپغŒظ„ط¯ظ‡ط§غŒ ط­ط³ط§ط³ ظ‚ط§ط¨ظ„ ظˆغŒط±ط§غŒط´â€Œط§ظ†ط¯');
 
     T.S.imp.edits = { 0: { mother_phone: '09184529590', mother_nid: '3849680780' } };
     const after = T.impCheck();
-    assert.strictEqual(after[0].data.mother_phone, '09184529590', 'شمارهٔ اصلاح‌شده ذخیره شد');
-    assert.strictEqual(after[0].blocks.length, 0, 'با اصلاح، ایرادها صفر شد');
-    assert.strictEqual(after[0].ok, true, 'سطر بعد از اصلاح «آمادهٔ ثبت» شد');
+    assert.strictEqual(after[0].data.mother_phone, '09184529590', 'ط´ظ…ط§ط±ظ‡ظ” ط§طµظ„ط§ط­â€Œط´ط¯ظ‡ ط°ط®غŒط±ظ‡ ط´ط¯');
+    assert.strictEqual(after[0].blocks.length, 0, 'ط¨ط§ ط§طµظ„ط§ط­طŒ ط§غŒط±ط§ط¯ظ‡ط§ طµظپط± ط´ط¯');
+    assert.strictEqual(after[0].ok, true, 'ط³ط·ط± ط¨ط¹ط¯ ط§ط² ط§طµظ„ط§ط­ آ«ط¢ظ…ط§ط¯ظ‡ظ” ط«ط¨طھآ» ط´ط¯');
 
-    /* ۵) آمار مرحله: بعد از اصلاح، سطر در بخش «آمادهٔ ثبت» دیده می‌شود */
+    /* غµ) ط¢ظ…ط§ط± ظ…ط±ط­ظ„ظ‡: ط¨ط¹ط¯ ط§ط² ط§طµظ„ط§ط­طŒ ط³ط·ط± ط¯ط± ط¨ط®ط´ آ«ط¢ظ…ط§ط¯ظ‡ظ” ط«ط¨طھآ» ط¯غŒط¯ظ‡ ظ…غŒâ€Œط´ظˆط¯ */
     T.S.imp.checks = after;
     const page = T.impStepHtml();
-    assert.ok(/آمادهٔ ثبت/.test(page), 'بخش آمادهٔ ثبت هست');
-    assert.strictEqual((page.match(/data-form="imp-fix"/g) || []).length, 2, 'فقط دو سطرِ اصلاح‌نشده فرم اصلاح دارند');
+    assert.ok(/ط¢ظ…ط§ط¯ظ‡ظ” ط«ط¨طھ/.test(page), 'ط¨ط®ط´ ط¢ظ…ط§ط¯ظ‡ظ” ط«ط¨طھ ظ‡ط³طھ');
+    assert.strictEqual((page.match(/data-form="imp-fix"/g) || []).length, 2, 'ظپظ‚ط· ط¯ظˆ ط³ط·ط±ظگ ط§طµظ„ط§ط­â€Œظ†ط´ط¯ظ‡ ظپط±ظ… ط§طµظ„ط§ط­ ط¯ط§ط±ظ†ط¯');
     dom.window.close();
   });
 
-  /* ══ برنامهٔ مستقل: هیچ مرورگری باز نمی‌شود و صفحهٔ خطای مرورگر نمی‌آید ══ */
-  await test('ویندوز و اندروید مستقل‌اند: بدون پنجرهٔ مرورگر، بدون صفحهٔ خطای «can\'t reach this page»', () => {
+  /* â•گâ•گ ط¨ط±ظ†ط§ظ…ظ‡ظ” ظ…ط³طھظ‚ظ„: ظ‡غŒع† ظ…ط±ظˆط±ع¯ط±غŒ ط¨ط§ط² ظ†ظ…غŒâ€Œط´ظˆط¯ ظˆ طµظپط­ظ‡ظ” ط®ط·ط§غŒ ظ…ط±ظˆط±ع¯ط± ظ†ظ…غŒâ€Œط¢غŒط¯ â•گâ•گ */
+  await test('ظˆغŒظ†ط¯ظˆط² ظˆ ط§ظ†ط¯ط±ظˆغŒط¯ ظ…ط³طھظ‚ظ„â€Œط§ظ†ط¯: ط¨ط¯ظˆظ† ظ¾ظ†ط¬ط±ظ‡ظ” ظ…ط±ظˆط±ع¯ط±طŒ ط¨ط¯ظˆظ† طµظپط­ظ‡ظ” ط®ط·ط§غŒ آ«can\'t reach this pageآ»', () => {
     const read = rel => fs.readFileSync(path.join(ROOT, rel), 'utf8');
     const cs = read('desktop/PayeshApp.cs');
 
-    /* ۱) هیچ مسیر خودکاری مرورگر باز نمی‌کند */
-    assert.ok(!/OpenInBrowser/.test(cs), 'برنامه هیچ‌جا مرورگر باز نمی‌کند');
-    assert.ok(!/--app=/.test(cs), 'حالت «برنامه»ی Edge (--app) حذف شد');
-    assert.ok(/private bool TryCreateWebView/.test(cs), 'پنجرهٔ واقعی WebView2 هست');
+    /* غ±) ظ‡غŒع† ظ…ط³غŒط± ط®ظˆط¯ع©ط§ط±غŒ ظ…ط±ظˆط±ع¯ط± ط¨ط§ط² ظ†ظ…غŒâ€Œع©ظ†ط¯ */
+    assert.ok(!/OpenInBrowser/.test(cs), 'ط¨ط±ظ†ط§ظ…ظ‡ ظ‡غŒع†â€Œط¬ط§ ظ…ط±ظˆط±ع¯ط± ط¨ط§ط² ظ†ظ…غŒâ€Œع©ظ†ط¯');
+    assert.ok(!/--app=/.test(cs), 'ط­ط§ظ„طھ آ«ط¨ط±ظ†ط§ظ…ظ‡آ»غŒ Edge (--app) ط­ط°ظپ ط´ط¯');
+    assert.ok(/private bool TryCreateWebView/.test(cs), 'ظ¾ظ†ط¬ط±ظ‡ظ” ظˆط§ظ‚ط¹غŒ WebView2 ظ‡ط³طھ');
 
-    /* ۲) صفحهٔ خطای موتور نمایش هرگز دیده نمی‌شود */
-    assert.ok(/NavigationCompleted/.test(cs), 'نتیجهٔ بارگذاری گرفته می‌شود');
-    assert.ok(/OnNavigated\(/.test(cs) && /_view\.Visible = false/.test(cs), 'صفحهٔ خطای خام پنهان می‌شود و با صفحهٔ خود برنامه جایگزین می‌شود');
-    assert.ok(/ShowLoadFail|ShowEngineMissing/.test(cs), 'پیام فارسی خودمان هست');
+    /* غ²) طµظپط­ظ‡ظ” ط®ط·ط§غŒ ظ…ظˆطھظˆط± ظ†ظ…ط§غŒط´ ظ‡ط±ع¯ط² ط¯غŒط¯ظ‡ ظ†ظ…غŒâ€Œط´ظˆط¯ */
+    assert.ok(/NavigationCompleted/.test(cs), 'ظ†طھغŒط¬ظ‡ظ” ط¨ط§ط±ع¯ط°ط§ط±غŒ ع¯ط±ظپطھظ‡ ظ…غŒâ€Œط´ظˆط¯');
+    assert.ok(/OnNavigated\(/.test(cs) && /_view\.Visible = false/.test(cs), 'طµظپط­ظ‡ظ” ط®ط·ط§غŒ ط®ط§ظ… ظ¾ظ†ظ‡ط§ظ† ظ…غŒâ€Œط´ظˆط¯ ظˆ ط¨ط§ طµظپط­ظ‡ظ” ط®ظˆط¯ ط¨ط±ظ†ط§ظ…ظ‡ ط¬ط§غŒع¯ط²غŒظ† ظ…غŒâ€Œط´ظˆط¯');
+    assert.ok(/ShowLoadFail|ShowEngineMissing/.test(cs), 'ظ¾غŒط§ظ… ظپط§ط±ط³غŒ ط®ظˆط¯ظ…ط§ظ† ظ‡ط³طھ');
     assert.ok(/void ShowEngineMissing/.test(cs) && /MicrosoftEdgeWebView2Setup\.exe/.test(cs),
-      'اگر موتور نمایش نباشد، نصبش می‌کند (نه باز کردن مرورگر)');
+      'ط§ع¯ط± ظ…ظˆطھظˆط± ظ†ظ…ط§غŒط´ ظ†ط¨ط§ط´ط¯طŒ ظ†طµط¨ط´ ظ…غŒâ€Œع©ظ†ط¯ (ظ†ظ‡ ط¨ط§ط² ع©ط±ط¯ظ† ظ…ط±ظˆط±ع¯ط±)');
 
-    /* ۳) ناظر یکتا، بازیابی و پورت آزاد */
-    assert.ok(/void StartWatchdog/.test(cs) && /WatchTick/.test(cs), 'نگهبان سرور هست');
-    assert.ok(/CheckConnectionOnRestore/.test(cs) && /bool needsCheck = wasHidden/.test(cs), 'پس از بازشدن دوبارهٔ پنجره، سلامت اتصال دوباره سنجیده می‌شود');
-    assert.ok(/BringToFrontFromSecond\(\) \{ RevealWindow\(\); \}/.test(cs) && /DoubleClick \+= .*RevealWindow/.test(cs), 'لانچ دوباره و آیکون سینی از مسیر بازیابی استفاده می‌کنند');
-    assert.ok(/ActiveSupervisorPort\(\)/.test(cs) && /Process\.GetProcessById/.test(cs) && /payesh-supervisor\.lock/.test(cs), 'در شروع کند همان پورت supervisor زنده حفظ می‌شود');
-    assert.ok(/e2\.NavigationId != _activeNavigationId/.test(cs), 'اتمام navigation قدیمی وضعیت صفحهٔ تازه را خراب نمی‌کند');
-    const showApp = cs.slice(cs.indexOf('private void ShowApp'), cs.indexOf('/* ══ پایداری'));
-    assert.ok(showApp.indexOf('_view.Visible = false') >= 0 && showApp.indexOf('_view.Visible = false') < showApp.indexOf('_view.Source = new Uri(url)'), 'WebView تا نتیجهٔ بارگذاری پنهان می‌ماند');
-    assert.ok(/SupervisorRunning\(\)/.test(cs) && /Interlocked\.CompareExchange/.test(cs), 'watchdog قبل از راه‌اندازی، ناظر موجود را بررسی می‌کند');
-    assert.ok(/server\\\\start\.js/.test(cs), 'برنامه از ناظر پایدار start.js استفاده می‌کند');
-    assert.ok(/void PickLocalPort/.test(cs) && /PORT_CANDIDATES/.test(cs), 'پورت آزاد انتخاب می‌شود');
-    assert.ok(/EnvironmentVariables\["PORT"\]/.test(cs), 'پورت به ناظر داده می‌شود');
-    assert.ok(/TcpListener/.test(cs), 'آزادبودن پورت بررسی می‌شود');
-    assert.ok(/target\.IsLoopback/.test(cs) && /CoreWebView2\.Navigate\(target\.AbsoluteUri\)/.test(cs), 'پنجرهٔ محلی داخل برنامه می‌ماند، به Edge فرستاده نمی‌شود');
-    assert.ok(!/Process\.Start\(e2\.Uri\)/.test(cs), 'URI محلی خام به مرورگر سیستم واگذار نمی‌شود');
+    /* غ³) ظ†ط§ط¸ط± غŒع©طھط§طŒ ط¨ط§ط²غŒط§ط¨غŒ ظˆ ظ¾ظˆط±طھ ط¢ط²ط§ط¯ */
+    assert.ok(/void StartWatchdog/.test(cs) && /WatchTick/.test(cs), 'ظ†ع¯ظ‡ط¨ط§ظ† ط³ط±ظˆط± ظ‡ط³طھ');
+    assert.ok(/CheckConnectionOnRestore/.test(cs) && /bool needsCheck = wasHidden/.test(cs), 'ظ¾ط³ ط§ط² ط¨ط§ط²ط´ط¯ظ† ط¯ظˆط¨ط§ط±ظ‡ظ” ظ¾ظ†ط¬ط±ظ‡طŒ ط³ظ„ط§ظ…طھ ط§طھطµط§ظ„ ط¯ظˆط¨ط§ط±ظ‡ ط³ظ†ط¬غŒط¯ظ‡ ظ…غŒâ€Œط´ظˆط¯');
+    assert.ok(/BringToFrontFromSecond\(\) \{ RevealWindow\(\); \}/.test(cs) && /DoubleClick \+= .*RevealWindow/.test(cs), 'ظ„ط§ظ†ع† ط¯ظˆط¨ط§ط±ظ‡ ظˆ ط¢غŒع©ظˆظ† ط³غŒظ†غŒ ط§ط² ظ…ط³غŒط± ط¨ط§ط²غŒط§ط¨غŒ ط§ط³طھظپط§ط¯ظ‡ ظ…غŒâ€Œع©ظ†ظ†ط¯');
+    assert.ok(/ActiveSupervisorPort\(\)/.test(cs) && /Process\.GetProcessById/.test(cs) && /payesh-supervisor\.lock/.test(cs), 'ط¯ط± ط´ط±ظˆط¹ ع©ظ†ط¯ ظ‡ظ…ط§ظ† ظ¾ظˆط±طھ supervisor ط²ظ†ط¯ظ‡ ط­ظپط¸ ظ…غŒâ€Œط´ظˆط¯');
+    assert.ok(/e2\.NavigationId != _activeNavigationId/.test(cs), 'ط§طھظ…ط§ظ… navigation ظ‚ط¯غŒظ…غŒ ظˆط¶ط¹غŒطھ طµظپط­ظ‡ظ” طھط§ط²ظ‡ ط±ط§ ط®ط±ط§ط¨ ظ†ظ…غŒâ€Œع©ظ†ط¯');
+    const showApp = cs.slice(cs.indexOf('private void ShowApp'), cs.indexOf('/* â•گâ•گ ظ¾ط§غŒط¯ط§ط±غŒ'));
+    assert.ok(showApp.indexOf('_view.Visible = false') >= 0 && showApp.indexOf('_view.Visible = false') < showApp.indexOf('_view.Source = new Uri(url)'), 'WebView طھط§ ظ†طھغŒط¬ظ‡ظ” ط¨ط§ط±ع¯ط°ط§ط±غŒ ظ¾ظ†ظ‡ط§ظ† ظ…غŒâ€Œظ…ط§ظ†ط¯');
+    assert.ok(/SupervisorRunning\(\)/.test(cs) && /Interlocked\.CompareExchange/.test(cs), 'watchdog ظ‚ط¨ظ„ ط§ط² ط±ط§ظ‡â€Œط§ظ†ط¯ط§ط²غŒطŒ ظ†ط§ط¸ط± ظ…ظˆط¬ظˆط¯ ط±ط§ ط¨ط±ط±ط³غŒ ظ…غŒâ€Œع©ظ†ط¯');
+    assert.ok(/server\\\\start\.js/.test(cs), 'ط¨ط±ظ†ط§ظ…ظ‡ ط§ط² ظ†ط§ط¸ط± ظ¾ط§غŒط¯ط§ط± start.js ط§ط³طھظپط§ط¯ظ‡ ظ…غŒâ€Œع©ظ†ط¯');
+    assert.ok(/void PickLocalPort/.test(cs) && /PORT_CANDIDATES/.test(cs), 'ظ¾ظˆط±طھ ط¢ط²ط§ط¯ ط§ظ†طھط®ط§ط¨ ظ…غŒâ€Œط´ظˆط¯');
+    assert.ok(/EnvironmentVariables\["PORT"\]/.test(cs), 'ظ¾ظˆط±طھ ط¨ظ‡ ظ†ط§ط¸ط± ط¯ط§ط¯ظ‡ ظ…غŒâ€Œط´ظˆط¯');
+    assert.ok(/TcpListener/.test(cs), 'ط¢ط²ط§ط¯ط¨ظˆط¯ظ† ظ¾ظˆط±طھ ط¨ط±ط±ط³غŒ ظ…غŒâ€Œط´ظˆط¯');
+    assert.ok(/target\.IsLoopback/.test(cs) && /CoreWebView2\.Navigate\(target\.AbsoluteUri\)/.test(cs), 'ظ¾ظ†ط¬ط±ظ‡ظ” ظ…ط­ظ„غŒ ط¯ط§ط®ظ„ ط¨ط±ظ†ط§ظ…ظ‡ ظ…غŒâ€Œظ…ط§ظ†ط¯طŒ ط¨ظ‡ Edge ظپط±ط³طھط§ط¯ظ‡ ظ†ظ…غŒâ€Œط´ظˆط¯');
+    assert.ok(!/Process\.Start\(e2\.Uri\)/.test(cs), 'URI ظ…ط­ظ„غŒ ط®ط§ظ… ط¨ظ‡ ظ…ط±ظˆط±ع¯ط± ط³غŒط³طھظ… ظˆط§ع¯ط°ط§ط± ظ†ظ…غŒâ€Œط´ظˆط¯');
     const supervisor = read('server/start.js');
-    assert.ok(/\.payesh-supervisor\.lock/.test(supervisor) && /acquireSupervisorLock/.test(supervisor), 'ناظر Node با قفل بین‌پردازه‌ای یکتا است');
-    assert.ok(/PAYESH_DATA/.test(supervisor) && /pidIsAlive/.test(supervisor), 'قفل ناظر در دادهٔ پایدار است و قفل stale پاک می‌شود');
-    assert.ok(/port:\s*supervisorPort/.test(supervisor), 'قفل ناظر پورت bind شده را برای پوستهٔ ویندوز نگه می‌دارد');
-    assert.ok(/windowsHide:\s*true/.test(supervisor), 'فرایند Node در ویندوز پنجرهٔ کنسول اضافه باز نمی‌کند');
+    assert.ok(/\.payesh-supervisor\.lock/.test(supervisor) && /acquireSupervisorLock/.test(supervisor), 'ظ†ط§ط¸ط± Node ط¨ط§ ظ‚ظپظ„ ط¨غŒظ†â€Œظ¾ط±ط¯ط§ط²ظ‡â€Œط§غŒ غŒع©طھط§ ط§ط³طھ');
+    assert.ok(/PAYESH_DATA/.test(supervisor) && /pidIsAlive/.test(supervisor), 'ظ‚ظپظ„ ظ†ط§ط¸ط± ط¯ط± ط¯ط§ط¯ظ‡ظ” ظ¾ط§غŒط¯ط§ط± ط§ط³طھ ظˆ ظ‚ظپظ„ stale ظ¾ط§ع© ظ…غŒâ€Œط´ظˆط¯');
+    assert.ok(/port:\s*supervisorPort/.test(supervisor), 'ظ‚ظپظ„ ظ†ط§ط¸ط± ظ¾ظˆط±طھ bind ط´ط¯ظ‡ ط±ط§ ط¨ط±ط§غŒ ظ¾ظˆط³طھظ‡ظ” ظˆغŒظ†ط¯ظˆط² ظ†ع¯ظ‡ ظ…غŒâ€Œط¯ط§ط±ط¯');
+    assert.ok(/windowsHide:\s*true/.test(supervisor), 'ظپط±ط§غŒظ†ط¯ Node ط¯ط± ظˆغŒظ†ط¯ظˆط² ظ¾ظ†ط¬ط±ظ‡ظ” ع©ظ†ط³ظˆظ„ ط§ط¶ط§ظپظ‡ ط¨ط§ط² ظ†ظ…غŒâ€Œع©ظ†ط¯');
     const startBat = read('install/windows/start.bat');
     const startVbs = read('install/windows/start-hidden.vbs');
-    assert.ok(/server\\start\.js/.test(startBat) && /server\\start\.js/.test(startVbs), 'launcherهای ویندوز ناظر را اجرا می‌کنند');
-    assert.ok(!/server\\index\.js/.test(startBat) && !/server\\index\.js/.test(startVbs), 'launcherها دیگر سرور را مستقیم اجرا نمی‌کنند');
-    assert.ok(/server\\start\.js/.test(read('install/windows/install.ps1')), 'نصب‌کنندهٔ zip ناظر را اجرا می‌کند');
+    assert.ok(/server\\start\.js/.test(startBat) && /server\\start\.js/.test(startVbs), 'launcherظ‡ط§غŒ ظˆغŒظ†ط¯ظˆط² ظ†ط§ط¸ط± ط±ط§ ط§ط¬ط±ط§ ظ…غŒâ€Œع©ظ†ظ†ط¯');
+    assert.ok(!/server\\index\.js/.test(startBat) && !/server\\index\.js/.test(startVbs), 'launcherظ‡ط§ ط¯غŒع¯ط± ط³ط±ظˆط± ط±ط§ ظ…ط³طھظ‚غŒظ… ط§ط¬ط±ط§ ظ†ظ…غŒâ€Œع©ظ†ظ†ط¯');
+    assert.ok(/server\\start\.js/.test(read('install/windows/install.ps1')), 'ظ†طµط¨â€Œع©ظ†ظ†ط¯ظ‡ظ” zip ظ†ط§ط¸ط± ط±ط§ ط§ط¬ط±ط§ ظ…غŒâ€Œع©ظ†ط¯');
 
-    /* ۴) میان‌بر ویندوز: برنامهٔ پنجره‌ای، نه Edge */
+    /* غ´) ظ…غŒط§ظ†â€Œط¨ط± ظˆغŒظ†ط¯ظˆط²: ط¨ط±ظ†ط§ظ…ظ‡ظ” ظ¾ظ†ط¬ط±ظ‡â€Œط§غŒطŒ ظ†ظ‡ Edge */
     const vbs = read('install/windows/payesh-app.vbs');
-    assert.ok(/desktop\\Payesh\.exe/.test(vbs), 'میان‌بر به پنجرهٔ برنامه اشاره می‌کند');
-    assert.ok(!/msedge/i.test(vbs), 'از Edge استفاده نمی‌شود');
-    assert.ok(!/--app=/.test(vbs), 'حالت مرورگر حذف شد');
-    assert.ok(/MsgBox/.test(vbs), 'اگر برنامه نبود، پیام فارسی می‌دهد');
+    assert.ok(/desktop\\Payesh\.exe/.test(vbs), 'ظ…غŒط§ظ†â€Œط¨ط± ط¨ظ‡ ظ¾ظ†ط¬ط±ظ‡ظ” ط¨ط±ظ†ط§ظ…ظ‡ ط§ط´ط§ط±ظ‡ ظ…غŒâ€Œع©ظ†ط¯');
+    assert.ok(!/msedge/i.test(vbs), 'ط§ط² Edge ط§ط³طھظپط§ط¯ظ‡ ظ†ظ…غŒâ€Œط´ظˆط¯');
+    assert.ok(!/--app=/.test(vbs), 'ط­ط§ظ„طھ ظ…ط±ظˆط±ع¯ط± ط­ط°ظپ ط´ط¯');
+    assert.ok(/MsgBox/.test(vbs), 'ط§ع¯ط± ط¨ط±ظ†ط§ظ…ظ‡ ظ†ط¨ظˆط¯طŒ ظ¾غŒط§ظ… ظپط§ط±ط³غŒ ظ…غŒâ€Œط¯ظ‡ط¯');
     const ips = read('install/windows/install.ps1');
-    assert.ok(/desktop\\Payesh\.exe/.test(ips), 'نصب‌کنندهٔ zip میان‌بر برنامه را می‌سازد');
-    assert.ok(!/Start-Process \$url/.test(ips), 'نصب‌کننده دیگر آدرس را در مرورگر باز نمی‌کند');
+    assert.ok(/desktop\\Payesh\.exe/.test(ips), 'ظ†طµط¨â€Œع©ظ†ظ†ط¯ظ‡ظ” zip ظ…غŒط§ظ†â€Œط¨ط± ط¨ط±ظ†ط§ظ…ظ‡ ط±ط§ ظ…غŒâ€Œط³ط§ط²ط¯');
+    assert.ok(!/Start-Process \$url/.test(ips), 'ظ†طµط¨â€Œع©ظ†ظ†ط¯ظ‡ ط¯غŒع¯ط± ط¢ط¯ط±ط³ ط±ط§ ط¯ط± ظ…ط±ظˆط±ع¯ط± ط¨ط§ط² ظ†ظ…غŒâ€Œع©ظ†ط¯');
 
-    /* ۵) نصب‌کنندهٔ استاندارد: موتور نمایش و پورت‌ها */
+    /* غµ) ظ†طµط¨â€Œع©ظ†ظ†ط¯ظ‡ظ” ط§ط³طھط§ظ†ط¯ط§ط±ط¯: ظ…ظˆطھظˆط± ظ†ظ…ط§غŒط´ ظˆ ظ¾ظˆط±طھâ€Œظ‡ط§ */
     const iss = read('installer/payesh.iss');
-    assert.ok(/MicrosoftEdgeWebView2Setup\.exe/.test(iss), 'نصب‌کننده موتور نمایش را همراه دارد');
-    assert.ok(/WebView2Installed/.test(iss), 'نصب‌بودنش را بررسی می‌کند');
-    assert.ok(/localport=8080,8090-8093/.test(iss), 'پورت‌های جایگزین در فایروال باز می‌شوند');
-    assert.ok(/server.{0,3}start\.js/.test(iss), 'حذف نصب ناظر را هم متوقف می‌کند');
-    assert.ok(!/Filename:.*start-hidden\.vbs/.test(iss), 'نصب‌کننده دو مالک جدا برای سرور راه نمی‌اندازد');
-    /* ردیف ۱۲۹: بستهٔ WebView ویندوز فقط در کنترل منفی ساخته می‌شود و دروازهٔ بومی باید ردش کند */
+    assert.ok(/MicrosoftEdgeWebView2Setup\.exe/.test(iss), 'ظ†طµط¨â€Œع©ظ†ظ†ط¯ظ‡ ظ…ظˆطھظˆط± ظ†ظ…ط§غŒط´ ط±ط§ ظ‡ظ…ط±ط§ظ‡ ط¯ط§ط±ط¯');
+    assert.ok(/WebView2Installed/.test(iss), 'ظ†طµط¨â€Œط¨ظˆط¯ظ†ط´ ط±ط§ ط¨ط±ط±ط³غŒ ظ…غŒâ€Œع©ظ†ط¯');
+    assert.ok(/localport=8080,8090-8093/.test(iss), 'ظ¾ظˆط±طھâ€Œظ‡ط§غŒ ط¬ط§غŒع¯ط²غŒظ† ط¯ط± ظپط§غŒط±ظˆط§ظ„ ط¨ط§ط² ظ…غŒâ€Œط´ظˆظ†ط¯');
+    assert.ok(/server.{0,3}start\.js/.test(iss), 'ط­ط°ظپ ظ†طµط¨ ظ†ط§ط¸ط± ط±ط§ ظ‡ظ… ظ…طھظˆظ‚ظپ ظ…غŒâ€Œع©ظ†ط¯');
+    assert.ok(!/Filename:.*start-hidden\.vbs/.test(iss), 'ظ†طµط¨â€Œع©ظ†ظ†ط¯ظ‡ ط¯ظˆ ظ…ط§ظ„ع© ط¬ط¯ط§ ط¨ط±ط§غŒ ط³ط±ظˆط± ط±ط§ظ‡ ظ†ظ…غŒâ€Œط§ظ†ط¯ط§ط²ط¯');
+    /* ط±ط¯غŒظپ غ±غ²غ¹: ط¨ط³طھظ‡ظ” WebView ظˆغŒظ†ط¯ظˆط² ظپظ‚ط· ط¯ط± ع©ظ†طھط±ظ„ ظ…ظ†ظپغŒ ط³ط§ط®طھظ‡ ظ…غŒâ€Œط´ظˆط¯ ظˆ ط¯ط±ظˆط§ط²ظ‡ظ” ط¨ظˆظ…غŒ ط¨ط§غŒط¯ ط±ط¯ط´ ع©ظ†ط¯ */
     const wf = read('.github/agent-workflow-reference/school-webview-control.yml');
     assert.ok(/desktop\/Payesh\.exe/.test(wf) && /payesh-local-windows\.zip/.test(wf),
-      'بستهٔ ویندوز همراه برنامهٔ پنجره‌ای ساخته می‌شود (کنترل منفی)');
+      'ط¨ط³طھظ‡ظ” ظˆغŒظ†ط¯ظˆط² ظ‡ظ…ط±ط§ظ‡ ط¨ط±ظ†ط§ظ…ظ‡ظ” ظ¾ظ†ط¬ط±ظ‡â€Œط§غŒ ط³ط§ط®طھظ‡ ظ…غŒâ€Œط´ظˆط¯ (ع©ظ†طھط±ظ„ ظ…ظ†ظپغŒ)');
     assert.ok(/native-independence-gate\.mjs --expect-fail --windows releases\/payesh-local-windows\.zip/.test(wf),
-      'دروازهٔ بومی بستهٔ WebView را رد می‌کند');
+      'ط¯ط±ظˆط§ط²ظ‡ظ” ط¨ظˆظ…غŒ ط¨ط³طھظ‡ظ” WebView ط±ط§ ط±ط¯ ظ…غŒâ€Œع©ظ†ط¯');
     assert.ok(!/payesh-local-windows\.zip|payesh-setup\.exe/.test(read('.github/agent-workflow-reference/build.yml').split('\n').filter((l) => !/^\s*#/.test(l)).join('\n')),
-      'build.yml دیگر نسخهٔ WebView ویندوز را منتشر نمی‌کند');
+      'build.yml ط¯غŒع¯ط± ظ†ط³ط®ظ‡ظ” WebView ظˆغŒظ†ط¯ظˆط² ط±ط§ ظ…ظ†طھط´ط± ظ†ظ…غŒâ€Œع©ظ†ط¯');
 
-    /* ۶) اندروید: صفحهٔ اینترنتی داخل قاب برنامه باز نمی‌شود */
+    /* غ¶) ط§ظ†ط¯ط±ظˆغŒط¯: طµظپط­ظ‡ظ” ط§غŒظ†طھط±ظ†طھغŒ ط¯ط§ط®ظ„ ظ‚ط§ط¨ ط¨ط±ظ†ط§ظ…ظ‡ ط¨ط§ط² ظ†ظ…غŒâ€Œط´ظˆط¯ */
     const java = read('install/android/app/src/main/java/ir/payesh/local/MainActivity.java');
     assert.ok(/public boolean shouldOverrideUrlLoading\(WebView view, WebResourceRequest request\)/.test(java),
-      'نسخهٔ جدید shouldOverrideUrlLoading هم هست');
+      'ظ†ط³ط®ظ‡ظ” ط¬ط¯غŒط¯ shouldOverrideUrlLoading ظ‡ظ… ظ‡ط³طھ');
     const ovr = java.slice(java.indexOf('public boolean shouldOverrideUrlLoading(WebView view, String url)'));
-    assert.ok(/startActivity\(new Intent\(Intent\.ACTION_VIEW/.test(ovr.slice(0, 1200)), 'آدرس بیرونی در برنامهٔ سیستم باز می‌شود');
-    assert.ok(/return true;/.test(ovr.slice(0, 1200)), 'خودِ قاب برنامه به آدرس بیرونی نمی‌رود');
-    assert.ok(/retryLoad/.test(java), 'اگر بارگذاری نشد، خودکار دوباره تلاش می‌کند');
-    assert.ok(/asset missing in APK/.test(java), 'دارایی ناموجود به‌جای «null» پاسخ ۴۰۴ می‌دهد');
-    /* هیچ‌جای مسیر بارگذاری «null» برنمی‌گردد (که باعث خطای موتور شود) */
+    assert.ok(/startActivity\(new Intent\(Intent\.ACTION_VIEW/.test(ovr.slice(0, 1200)), 'ط¢ط¯ط±ط³ ط¨غŒط±ظˆظ†غŒ ط¯ط± ط¨ط±ظ†ط§ظ…ظ‡ظ” ط³غŒط³طھظ… ط¨ط§ط² ظ…غŒâ€Œط´ظˆط¯');
+    assert.ok(/return true;/.test(ovr.slice(0, 1200)), 'ط®ظˆط¯ظگ ظ‚ط§ط¨ ط¨ط±ظ†ط§ظ…ظ‡ ط¨ظ‡ ط¢ط¯ط±ط³ ط¨غŒط±ظˆظ†غŒ ظ†ظ…غŒâ€Œط±ظˆط¯');
+    assert.ok(/retryLoad/.test(java), 'ط§ع¯ط± ط¨ط§ط±ع¯ط°ط§ط±غŒ ظ†ط´ط¯طŒ ط®ظˆط¯ع©ط§ط± ط¯ظˆط¨ط§ط±ظ‡ طھظ„ط§ط´ ظ…غŒâ€Œع©ظ†ط¯');
+    assert.ok(/asset missing in APK/.test(java), 'ط¯ط§ط±ط§غŒغŒ ظ†ط§ظ…ظˆط¬ظˆط¯ ط¨ظ‡â€Œط¬ط§غŒ آ«nullآ» ظ¾ط§ط³ط® غ´غ°غ´ ظ…غŒâ€Œط¯ظ‡ط¯');
+    /* ظ‡غŒع†â€Œط¬ط§غŒ ظ…ط³غŒط± ط¨ط§ط±ع¯ط°ط§ط±غŒ آ«nullآ» ط¨ط±ظ†ظ…غŒâ€Œع¯ط±ط¯ط¯ (ع©ظ‡ ط¨ط§ط¹ط« ط®ط·ط§غŒ ظ…ظˆطھظˆط± ط´ظˆط¯) */
     const seg = java.slice(java.indexOf('private WebResourceResponse serveAsset'),
       java.indexOf('private WebResourceResponse serveAsset') + 3000);
-    assert.ok(!/return null;/.test(seg), 'serveAsset هیچ‌وقت null برنمی‌گرداند');
+    assert.ok(!/return null;/.test(seg), 'serveAsset ظ‡غŒع†â€Œظˆظ‚طھ null ط¨ط±ظ†ظ…غŒâ€Œع¯ط±ط¯ط§ظ†ط¯');
   });
 
-  /* ══ اسکن QR کارت پیوند (دوربین + گالری) ═════════════════════════ */
-  await test('اسکن QR: کد از پیوند/QR خوانده می‌شود و اندروید دوربین و گالری دارد', async () => {
+  /* â•گâ•گ ط§ط³ع©ظ† QR ع©ط§ط±طھ ظ¾غŒظˆظ†ط¯ (ط¯ظˆط±ط¨غŒظ† + ع¯ط§ظ„ط±غŒ) â•گâ•گâ•گâ•گâ•گâ•گâ•گâ•گâ•گâ•گâ•گâ•گâ•گâ•گâ•گâ•گâ•گâ•گâ•گâ•گâ•گâ•گâ•گâ•گâ•گ */
+  await test('ط§ط³ع©ظ† QR: ع©ط¯ ط§ط² ظ¾غŒظˆظ†ط¯/QR ط®ظˆط§ظ†ط¯ظ‡ ظ…غŒâ€Œط´ظˆط¯ ظˆ ط§ظ†ط¯ط±ظˆغŒط¯ ط¯ظˆط±ط¨غŒظ† ظˆ ع¯ط§ظ„ط±غŒ ط¯ط§ط±ط¯', async () => {
     const { JSDOM } = require('jsdom');
     const dom = new JSDOM('<!doctype html><html lang="fa" dir="rtl"><body><div id="app"></div><div id="toasts"></div><div id="modal-root"></div></body></html>',
       { url: BASE + '/', runScripts: 'outside-only', pretendToBeVisual: true });
@@ -5211,64 +5211,64 @@ async function waitFor(fn, ms = 15000) {
     assert.strictEqual(T.scanExtractCode('payesh://pair?c=ABCD2345&h=x'), 'ABCD2345');
     assert.strictEqual(T.scanExtractCode('#/pair?c=ABCD-2345'), 'ABCD2345');
     assert.strictEqual(T.scanExtractCode('ABCD-2345'), 'ABCD2345');
-    assert.strictEqual(T.scanExtractCode('سلام'), '', 'متن بی‌ربط کد نمی‌شود');
+    assert.strictEqual(T.scanExtractCode('ط³ظ„ط§ظ…'), '', 'ظ…طھظ† ط¨غŒâ€Œط±ط¨ط· ع©ط¯ ظ†ظ…غŒâ€Œط´ظˆط¯');
 
-    /* صفحهٔ اسکن: هم دوربین، هم گالری، هم کد دستی */
+    /* طµظپط­ظ‡ظ” ط§ط³ع©ظ†: ظ‡ظ… ط¯ظˆط±ط¨غŒظ†طŒ ظ‡ظ… ع¯ط§ظ„ط±غŒطŒ ظ‡ظ… ع©ط¯ ط¯ط³طھغŒ */
     const page = T.PAGES.scan();
-    assert.ok(/data-act="scan-camera"/.test(page), 'دکمهٔ اسکن با دوربین');
-    assert.ok(/data-act="scan-gallery"/.test(page), 'دکمهٔ عکس از گالری');
-    assert.ok(/data-form="scan-code"/.test(page), 'کد دستی هم هست');
-    assert.ok(/camera-box|scan-status/.test(page), 'جایگاه نمایش وضعیت هست');
+    assert.ok(/data-act="scan-camera"/.test(page), 'ط¯ع©ظ…ظ‡ظ” ط§ط³ع©ظ† ط¨ط§ ط¯ظˆط±ط¨غŒظ†');
+    assert.ok(/data-act="scan-gallery"/.test(page), 'ط¯ع©ظ…ظ‡ظ” ط¹ع©ط³ ط§ط² ع¯ط§ظ„ط±غŒ');
+    assert.ok(/data-form="scan-code"/.test(page), 'ع©ط¯ ط¯ط³طھغŒ ظ‡ظ… ظ‡ط³طھ');
+    assert.ok(/camera-box|scan-status/.test(page), 'ط¬ط§غŒع¯ط§ظ‡ ظ†ظ…ط§غŒط´ ظˆط¶ط¹غŒطھ ظ‡ط³طھ');
     dom.window.close();
 
-    /* اندروید: دوربین زنده + گالری + کتابخانهٔ QR */
+    /* ط§ظ†ط¯ط±ظˆغŒط¯: ط¯ظˆط±ط¨غŒظ† ط²ظ†ط¯ظ‡ + ع¯ط§ظ„ط±غŒ + ع©طھط§ط¨ط®ط§ظ†ظ‡ظ” QR */
     const java = fs.readFileSync(path.join(ROOT, 'install/android/app/src/main/java/ir/payesh/local/MainActivity.java'), 'utf8');
-    assert.ok(/public void scanQr\(/.test(java), 'پل بومی دوربین (scanQr) هست');
-    assert.ok(/public void pickQr\(/.test(java), 'پل بومی گالری (pickQr) هست');
-    assert.ok(/IntentIntegrator/.test(java), 'دوربینِ زنده با ZXing باز می‌شود');
-    assert.ok(/decodeQrImage/.test(java), 'عکس گالری هم رمزگشایی می‌شود');
-    assert.ok(/payeshOnQr/.test(java), 'نتیجه به صفحهٔ اسکن برمی‌گردد');
+    assert.ok(/public void scanQr\(/.test(java), 'ظ¾ظ„ ط¨ظˆظ…غŒ ط¯ظˆط±ط¨غŒظ† (scanQr) ظ‡ط³طھ');
+    assert.ok(/public void pickQr\(/.test(java), 'ظ¾ظ„ ط¨ظˆظ…غŒ ع¯ط§ظ„ط±غŒ (pickQr) ظ‡ط³طھ');
+    assert.ok(/IntentIntegrator/.test(java), 'ط¯ظˆط±ط¨غŒظ†ظگ ط²ظ†ط¯ظ‡ ط¨ط§ ZXing ط¨ط§ط² ظ…غŒâ€Œط´ظˆط¯');
+    assert.ok(/decodeQrImage/.test(java), 'ط¹ع©ط³ ع¯ط§ظ„ط±غŒ ظ‡ظ… ط±ظ…ط²ع¯ط´ط§غŒغŒ ظ…غŒâ€Œط´ظˆط¯');
+    assert.ok(/payeshOnQr/.test(java), 'ظ†طھغŒط¬ظ‡ ط¨ظ‡ طµظپط­ظ‡ظ” ط§ط³ع©ظ† ط¨ط±ظ…غŒâ€Œع¯ط±ط¯ط¯');
     const gradle = fs.readFileSync(path.join(ROOT, 'install/android/app/build.gradle'), 'utf8');
-    assert.ok(/zxing-android-embedded/.test(gradle) && /com\.google\.zxing:core/.test(gradle), 'وابستگی QR در Gradle هست');
+    assert.ok(/zxing-android-embedded/.test(gradle) && /com\.google\.zxing:core/.test(gradle), 'ظˆط§ط¨ط³طھع¯غŒ QR ط¯ط± Gradle ظ‡ط³طھ');
     const web = fs.readFileSync(path.join(ROOT, 'client/scan.js'), 'utf8');
-    assert.ok(/BarcodeDetector/.test(web), 'مرورگر هم با BarcodeDetector اسکن می‌کند');
+    assert.ok(/BarcodeDetector/.test(web), 'ظ…ط±ظˆط±ع¯ط± ظ‡ظ… ط¨ط§ BarcodeDetector ط§ط³ع©ظ† ظ…غŒâ€Œع©ظ†ط¯');
   });
 
-  /* ══ «زنده» بودن دکمه‌ها + لوگو + متن ورود ═══════════════════════ */
-  await test('همهٔ دکمه‌ها واکنش زنده دارند، لوگوی پایش نشسته و توضیح اضافهٔ ورود حذف شده', () => {
+  /* â•گâ•گ آ«ط²ظ†ط¯ظ‡آ» ط¨ظˆط¯ظ† ط¯ع©ظ…ظ‡â€Œظ‡ط§ + ظ„ظˆع¯ظˆ + ظ…طھظ† ظˆط±ظˆط¯ â•گâ•گâ•گâ•گâ•گâ•گâ•گâ•گâ•گâ•گâ•گâ•گâ•گâ•گâ•گâ•گâ•گâ•گâ•گâ•گâ•گâ•گâ•گ */
+  await test('ظ‡ظ…ظ‡ظ” ط¯ع©ظ…ظ‡â€Œظ‡ط§ ظˆط§ع©ظ†ط´ ط²ظ†ط¯ظ‡ ط¯ط§ط±ظ†ط¯طŒ ظ„ظˆع¯ظˆغŒ ظ¾ط§غŒط´ ظ†ط´ط³طھظ‡ ظˆ طھظˆط¶غŒط­ ط§ط¶ط§ظپظ‡ظ” ظˆط±ظˆط¯ ط­ط°ظپ ط´ط¯ظ‡', () => {
     const css = fs.readFileSync(path.join(ROOT, 'client/styles.css'), 'utf8');
-    assert.ok(/\.btn\.is-busy::before/.test(css), 'نشانگر چرخان روی خودِ دکمه');
-    assert.ok(/@keyframes payesh-spin/.test(css), 'چرخش تعریف شده');
-    assert.ok(/#live-bar/.test(css), 'نوار باریک بالای صفحه');
-    assert.ok(/\.btn:active/.test(css), 'فشرده‌شدن دکمه هنگام کلیک');
+    assert.ok(/\.btn\.is-busy::before/.test(css), 'ظ†ط´ط§ظ†ع¯ط± ع†ط±ط®ط§ظ† ط±ظˆغŒ ط®ظˆط¯ظگ ط¯ع©ظ…ظ‡');
+    assert.ok(/@keyframes payesh-spin/.test(css), 'ع†ط±ط®ط´ طھط¹ط±غŒظپ ط´ط¯ظ‡');
+    assert.ok(/#live-bar/.test(css), 'ظ†ظˆط§ط± ط¨ط§ط±غŒع© ط¨ط§ظ„ط§غŒ طµظپط­ظ‡');
+    assert.ok(/\.btn:active/.test(css), 'ظپط´ط±ط¯ظ‡â€Œط´ط¯ظ† ط¯ع©ظ…ظ‡ ظ‡ظ†ع¯ط§ظ… ع©ظ„غŒع©');
     const activeRules = [...css.matchAll(/([^{}]+):active\s*\{([^{}]*)\}/g)];
     assert.ok(!activeRules.some(([, selectors, body]) =>
       /(?:^|,)\s*\[data-act\]\s*:active/.test(selectors) && /\btransform\s*:/.test(body)),
-    'کادر مودال با data-act نباید هنگام کلیک کوچک شود');
+    'ع©ط§ط¯ط± ظ…ظˆط¯ط§ظ„ ط¨ط§ data-act ظ†ط¨ط§غŒط¯ ظ‡ظ†ع¯ط§ظ… ع©ظ„غŒع© ع©ظˆع†ع© ط´ظˆط¯');
     assert.ok(/<div class="modal-bg[^>]*data-act="modal-bg"/.test(fs.readFileSync(path.join(ROOT, 'client/pages.js'), 'utf8')),
-      'پس‌زمینهٔ مودال نباید هدف قانون transform عمومی باشد');
+      'ظ¾ط³â€Œط²ظ…غŒظ†ظ‡ظ” ظ…ظˆط¯ط§ظ„ ظ†ط¨ط§غŒط¯ ظ‡ط¯ظپ ظ‚ط§ظ†ظˆظ† transform ط¹ظ…ظˆظ…غŒ ط¨ط§ط´ط¯');
 
     const app = fs.readFileSync(path.join(ROOT, 'client/app.js'), 'utf8');
-    assert.ok(/function liveBegin/.test(app), 'همهٔ کنش‌ها از مسیر زنده عبور می‌کنند');
-    assert.ok(/Promise\.resolve\(running\)/.test(app), 'خطای هر کنش هم گرفته می‌شود');
-    assert.ok(/زنده/.test(app) || /liveBegin/.test(app));
+    assert.ok(/function liveBegin/.test(app), 'ظ‡ظ…ظ‡ظ” ع©ظ†ط´â€Œظ‡ط§ ط§ط² ظ…ط³غŒط± ط²ظ†ط¯ظ‡ ط¹ط¨ظˆط± ظ…غŒâ€Œع©ظ†ظ†ط¯');
+    assert.ok(/Promise\.resolve\(running\)/.test(app), 'ط®ط·ط§غŒ ظ‡ط± ع©ظ†ط´ ظ‡ظ… ع¯ط±ظپطھظ‡ ظ…غŒâ€Œط´ظˆط¯');
+    assert.ok(/ط²ظ†ط¯ظ‡/.test(app) || /liveBegin/.test(app));
 
-    /* لوگو: فایل هست و در صفحه‌های ورود و نوار کنار استفاده می‌شود */
+    /* ظ„ظˆع¯ظˆ: ظپط§غŒظ„ ظ‡ط³طھ ظˆ ط¯ط± طµظپط­ظ‡â€Œظ‡ط§غŒ ظˆط±ظˆط¯ ظˆ ظ†ظˆط§ط± ع©ظ†ط§ط± ط§ط³طھظپط§ط¯ظ‡ ظ…غŒâ€Œط´ظˆط¯ */
     for (const f of ['logo.png', 'logo-mark.png', 'icon-192.png', 'icon-512.png', 'apple-touch-icon.png', 'favicon-32.png']) {
-      assert.ok(fs.existsSync(path.join(ROOT, 'client/icons', f)), 'آیکون ' + f + ' هست');
+      assert.ok(fs.existsSync(path.join(ROOT, 'client/icons', f)), 'ط¢غŒع©ظˆظ† ' + f + ' ظ‡ط³طھ');
     }
     const pages = fs.readFileSync(path.join(ROOT, 'client/pages.js'), 'utf8');
-    assert.ok(/\/icons\/logo\.png/.test(pages), 'لوگو در صفحهٔ ورود');
-    assert.ok(/\/icons\/logo-mark\.png/.test(pages), 'نشان در نوار کنار');
-    assert.ok(!pages.includes('نام کاربری شما شمارهٔ همراهتان است و رمز، کد ملی'),
-      'توضیح زیر دکمهٔ ورود حذف شد');
+    assert.ok(/\/icons\/logo\.png/.test(pages), 'ظ„ظˆع¯ظˆ ط¯ط± طµظپط­ظ‡ظ” ظˆط±ظˆط¯');
+    assert.ok(/\/icons\/logo-mark\.png/.test(pages), 'ظ†ط´ط§ظ† ط¯ط± ظ†ظˆط§ط± ع©ظ†ط§ط±');
+    assert.ok(!pages.includes('ظ†ط§ظ… ع©ط§ط±ط¨ط±غŒ ط´ظ…ط§ ط´ظ…ط§ط±ظ‡ظ” ظ‡ظ…ط±ط§ظ‡طھط§ظ† ط§ط³طھ ظˆ ط±ظ…ط²طŒ ع©ط¯ ظ…ظ„غŒ'),
+      'طھظˆط¶غŒط­ ط²غŒط± ط¯ع©ظ…ظ‡ظ” ظˆط±ظˆط¯ ط­ط°ظپ ط´ط¯');
     const html = fs.readFileSync(path.join(ROOT, 'client/index.html'), 'utf8');
-    assert.ok(/icons\/favicon-32\.png/.test(html), 'فاوآیکون لوگو شد');
-    assert.ok(/<script src="\/scan\.js">/.test(html), 'اسکنر در صفحه بارگذاری می‌شود');
+    assert.ok(/icons\/favicon-32\.png/.test(html), 'ظپط§ظˆط¢غŒع©ظˆظ† ظ„ظˆع¯ظˆ ط´ط¯');
+    assert.ok(/<script src="\/scan\.js">/.test(html), 'ط§ط³ع©ظ†ط± ط¯ط± طµظپط­ظ‡ ط¨ط§ط±ع¯ط°ط§ط±غŒ ظ…غŒâ€Œط´ظˆط¯');
   });
 
-  /* ══ آیکون خودِ دکمه هنگام کلیک می‌چرخد ═══════════════════════════ */
-  await test('«بررسی دوباره» و هر دکمهٔ آیکون‌دار: آیکونش هنگام کار می‌چرخد و بعد برمی‌گردد', async () => {
+  /* â•گâ•گ ط¢غŒع©ظˆظ† ط®ظˆط¯ظگ ط¯ع©ظ…ظ‡ ظ‡ظ†ع¯ط§ظ… ع©ظ„غŒع© ظ…غŒâ€Œع†ط±ط®ط¯ â•گâ•گâ•گâ•گâ•گâ•گâ•گâ•گâ•گâ•گâ•گâ•گâ•گâ•گâ•گâ•گâ•گâ•گâ•گâ•گâ•گâ•گâ•گâ•گâ•گâ•گâ•گ */
+  await test('آ«ط¨ط±ط±ط³غŒ ط¯ظˆط¨ط§ط±ظ‡آ» ظˆ ظ‡ط± ط¯ع©ظ…ظ‡ظ” ط¢غŒع©ظˆظ†â€Œط¯ط§ط±: ط¢غŒع©ظˆظ†ط´ ظ‡ظ†ع¯ط§ظ… ع©ط§ط± ظ…غŒâ€Œع†ط±ط®ط¯ ظˆ ط¨ط¹ط¯ ط¨ط±ظ…غŒâ€Œع¯ط±ط¯ط¯', async () => {
     const { JSDOM } = require('jsdom');
     const dom = new JSDOM('<!doctype html><html lang="fa" dir="rtl"><body><div id="app"></div><div id="toasts"></div><div id="modal-root"></div><div id="live-bar"></div></body></html>',
       { url: BASE + '/', runScripts: 'outside-only', pretendToBeVisual: true });
@@ -5280,50 +5280,50 @@ async function waitFor(fn, ms = 15000) {
     const btn = win.document.createElement('button');
     btn.className = 'btn sm';
     btn.setAttribute('data-act', 'diag-rerun');
-    btn.textContent = '🔄 بررسی دوباره';
+    btn.textContent = 'ًں”„ ط¨ط±ط±ط³غŒ ط¯ظˆط¨ط§ط±ظ‡';
     win.document.body.appendChild(btn);
 
     const done = T.liveBegin(btn);
     const span = btn.querySelector('span.spin');
-    assert.ok(span, 'ایموجی دکمه داخل نشانگر چرخان رفت');
-    assert.strictEqual(span.textContent, '🔄', 'همان آیکون «بررسی دوباره» می‌چرخد');
-    assert.ok(btn.classList.contains('is-busy'), 'دکمه در حالت کار است');
+    assert.ok(span, 'ط§غŒظ…ظˆط¬غŒ ط¯ع©ظ…ظ‡ ط¯ط§ط®ظ„ ظ†ط´ط§ظ†ع¯ط± ع†ط±ط®ط§ظ† ط±ظپطھ');
+    assert.strictEqual(span.textContent, 'ًں”„', 'ظ‡ظ…ط§ظ† ط¢غŒع©ظˆظ† آ«ط¨ط±ط±ط³غŒ ط¯ظˆط¨ط§ط±ظ‡آ» ظ…غŒâ€Œع†ط±ط®ط¯');
+    assert.ok(btn.classList.contains('is-busy'), 'ط¯ع©ظ…ظ‡ ط¯ط± ط­ط§ظ„طھ ع©ط§ط± ط§ط³طھ');
 
     const plain = win.document.createElement('button');
-    plain.textContent = 'ذخیره';
-    assert.strictEqual(T.liveSpinIcon(plain), null, 'دکمهٔ بی‌آیکون دست‌نخورده می‌ماند');
-    assert.strictEqual(plain.textContent, 'ذخیره');
+    plain.textContent = 'ط°ط®غŒط±ظ‡';
+    assert.strictEqual(T.liveSpinIcon(plain), null, 'ط¯ع©ظ…ظ‡ظ” ط¨غŒâ€Œط¢غŒع©ظˆظ† ط¯ط³طھâ€Œظ†ط®ظˆط±ط¯ظ‡ ظ…غŒâ€Œظ…ط§ظ†ط¯');
+    assert.strictEqual(plain.textContent, 'ط°ط®غŒط±ظ‡');
 
     done();
     await new Promise(r => setTimeout(r, 700));
-    assert.ok(!btn.querySelector('span.spin'), 'پس از پایان کار نشانگر برمی‌گردد');
-    assert.strictEqual(btn.textContent.replace(/\s+/g, ' ').trim(), '🔄 بررسی دوباره', 'متن دکمه سالم است');
-    assert.ok(!btn.classList.contains('is-busy'), 'حالت کار تمام شد');
+    assert.ok(!btn.querySelector('span.spin'), 'ظ¾ط³ ط§ط² ظ¾ط§غŒط§ظ† ع©ط§ط± ظ†ط´ط§ظ†ع¯ط± ط¨ط±ظ…غŒâ€Œع¯ط±ط¯ط¯');
+    assert.strictEqual(btn.textContent.replace(/\s+/g, ' ').trim(), 'ًں”„ ط¨ط±ط±ط³غŒ ط¯ظˆط¨ط§ط±ظ‡', 'ظ…طھظ† ط¯ع©ظ…ظ‡ ط³ط§ظ„ظ… ط§ط³طھ');
+    assert.ok(!btn.classList.contains('is-busy'), 'ط­ط§ظ„طھ ع©ط§ط± طھظ…ط§ظ… ط´ط¯');
     dom.window.close();
   });
 
-  await test('ردیف ۲۹: /api/readyz آماده است، مسیر مطلق لو نمی‌دهد و ۲۰۰ می‌دهد', async () => {
+  await test('ط±ط¯غŒظپ غ²غ¹: /api/readyz ط¢ظ…ط§ط¯ظ‡ ط§ط³طھطŒ ظ…ط³غŒط± ظ…ط·ظ„ظ‚ ظ„ظˆ ظ†ظ…غŒâ€Œط¯ظ‡ط¯ ظˆ غ²غ°غ° ظ…غŒâ€Œط¯ظ‡ط¯', async () => {
     const r = await req('/api/readyz');
     assert.strictEqual(r.status, 200);
     assert.strictEqual(r.data.ready, true);
     assert.strictEqual(r.data.checks.db, true);
     const blob = JSON.stringify(r.data);
-    assert.ok(!blob.includes(TMP), 'پاسخ نباید مسیر پوشهٔ داده را لو بدهد');
-    assert.ok(!/(secret|password|accessKey|token)/i.test(blob), 'پاسخ نباید راز داشته باشد');
+    assert.ok(!blob.includes(TMP), 'ظ¾ط§ط³ط® ظ†ط¨ط§غŒط¯ ظ…ط³غŒط± ظ¾ظˆط´ظ‡ظ” ط¯ط§ط¯ظ‡ ط±ط§ ظ„ظˆ ط¨ط¯ظ‡ط¯');
+    assert.ok(!/(secret|password|accessKey|token)/i.test(blob), 'ظ¾ط§ط³ط® ظ†ط¨ط§غŒط¯ ط±ط§ط² ط¯ط§ط´طھظ‡ ط¨ط§ط´ط¯');
   });
 
-  await test('ردیف ۲۹: کلید امضای پشتیبان بیرون از پایگاه‌داده نگه داشته می‌شود (بازیابی پس از از دست رفتن DB)', async () => {
+  await test('ط±ط¯غŒظپ غ²غ¹: ع©ظ„غŒط¯ ط§ظ…ط¶ط§غŒ ظ¾ط´طھغŒط¨ط§ظ† ط¨غŒط±ظˆظ† ط§ط² ظ¾ط§غŒع¯ط§ظ‡â€Œط¯ط§ط¯ظ‡ ظ†ع¯ظ‡ ط¯ط§ط´طھظ‡ ظ…غŒâ€Œط´ظˆط¯ (ط¨ط§ط²غŒط§ط¨غŒ ظ¾ط³ ط§ط² ط§ط² ط¯ط³طھ ط±ظپطھظ† DB)', async () => {
     const bk = await req('/api/admin/backup', { method: 'POST', token: managerToken });
     assert.strictEqual(bk.data.ok, true);
     const keyFile = path.join(TMP, 'backup-key.json');
-    assert.ok(fs.existsSync(keyFile), 'فایل کلید امضا باید در پوشهٔ داده باشد');
+    assert.ok(fs.existsSync(keyFile), 'ظپط§غŒظ„ ع©ظ„غŒط¯ ط§ظ…ط¶ط§ ط¨ط§غŒط¯ ط¯ط± ظ¾ظˆط´ظ‡ظ” ط¯ط§ط¯ظ‡ ط¨ط§ط´ط¯');
     const j = JSON.parse(fs.readFileSync(keyFile, 'utf8'));
-    assert.ok(j.key && j.key.length > 20, 'کلید ذخیره شده است');
+    assert.ok(j.key && j.key.length > 20, 'ع©ظ„غŒط¯ ط°ط®غŒط±ظ‡ ط´ط¯ظ‡ ط§ط³طھ');
     const mode = fs.statSync(keyFile).mode & 0o777;
-    assert.ok(mode === 0o600 || process.platform === 'win32', 'دسترسی فایل کلید محدود است');
+    assert.ok(mode === 0o600 || process.platform === 'win32', 'ط¯ط³طھط±ط³غŒ ظپط§غŒظ„ ع©ظ„غŒط¯ ظ…ط­ط¯ظˆط¯ ط§ط³طھ');
   });
 
-  await test('PR‑1 مدل پنل مالک: همهٔ CHECKها، RLS، grant، audit و rollback', async () => {
+  await test('PRâ€‘1 ظ…ط¯ظ„ ظ¾ظ†ظ„ ظ…ط§ظ„ع©: ظ‡ظ…ظ‡ظ” CHECKظ‡ط§طŒ RLSطŒ grantطŒ audit ظˆ rollback', async () => {
     const { PGlite } = require('@electric-sql/pglite');
     const crypto = require('node:crypto');
     const hadWindow = Object.prototype.hasOwnProperty.call(global, 'window');
@@ -5507,7 +5507,7 @@ async function waitFor(fn, ms = 15000) {
       await mustReject('runtime cannot renew subscription', `UPDATE owner_platform.subscriptions SET ends_at=ends_at+interval '1 day' WHERE tenant_id=$1`, [A], '42501');
       await db.query('COMMIT');
 
-      // E1–E16 at the data boundary: grant presence, four-eyes, notice, tenant binding,
+      // E1â€“E16 at the data boundary: grant presence, four-eyes, notice, tenant binding,
       // future/expired/revoked grants, no content_write, action cap, operator context, and per-read log.
       const active = grantInput({ scope:'content_read', max_actions:2 });
       await insertGrant(active);
@@ -5575,136 +5575,136 @@ async function waitFor(fn, ms = 15000) {
     }
   });
 
-  /* ── ردیف ۹۷ / PR-2: API مستقل پلتفرم ─────────────────────────────── */
+  /* â”€â”€ ط±ط¯غŒظپ غ¹غ· / PR-2: API ظ…ط³طھظ‚ظ„ ظ¾ظ„طھظپط±ظ… â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€ */
   const ownerPanelApi = require('../apps/owner-panel/tests/platform-api.test.js');
-  await test('PR‑2: توکن و نقش پلتفرم از مدرسه جداست و توکن مدرسه دوطرفه رد میشود',
+  await test('PRâ€‘2: طھظˆع©ظ† ظˆ ظ†ظ‚ط´ ظ¾ظ„طھظپط±ظ… ط§ط² ظ…ط¯ط±ط³ظ‡ ط¬ط¯ط§ط³طھ ظˆ طھظˆع©ظ† ظ…ط¯ط±ط³ظ‡ ط¯ظˆط·ط±ظپظ‡ ط±ط¯ ظ…غŒط´ظˆط¯',
     () => ownerPanelApi.auth());
-  await test('PR‑2: قرارداد OpenAPI با router همتراز است و allowlist خروجی رازها را حذف میکند',
+  await test('PRâ€‘2: ظ‚ط±ط§ط±ط¯ط§ط¯ OpenAPI ط¨ط§ router ظ‡ظ…طھط±ط§ط² ط§ط³طھ ظˆ allowlist ط®ط±ظˆط¬غŒ ط±ط§ط²ظ‡ط§ ط±ط§ ط­ط°ظپ ظ…غŒع©ظ†ط¯',
     () => ownerPanelApi.contract());
-  await test('PR‑2: API پشت Gateway، deny محتوا، grant، request-id، rate-limit و آزمون منفی هر کنترل',
+  await test('PRâ€‘2: API ظ¾ط´طھ GatewayطŒ deny ظ…ط­طھظˆط§طŒ grantطŒ request-idطŒ rate-limit ظˆ ط¢ط²ظ…ظˆظ† ظ…ظ†ظپغŒ ظ‡ط± ع©ظ†طھط±ظ„',
     () => ownerPanelApi.integration());
 
-  /* ── ردیف ۹۸ / PR-3: SPA فارسی/RTL پنل مالک با پوستهٔ نبض ─────────── */
+  /* â”€â”€ ط±ط¯غŒظپ غ¹غ¸ / PR-3: SPA ظپط§ط±ط³غŒ/RTL ظ¾ظ†ظ„ ظ…ط§ظ„ع© ط¨ط§ ظ¾ظˆط³طھظ‡ظ” ظ†ط¨ط¶ â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€ */
   const tenantDeletion = require('../apps/owner-panel/tests/tenant-deletion.test.js');
-  await test('PR‑3: حذف دومرحله‌ای مدرسه (migration 003) — owner دوم، مهلت ۲۴ساعت، نگهداری ۱۸۰روز، بدون نابودی داده',
+  await test('PRâ€‘3: ط­ط°ظپ ط¯ظˆظ…ط±ط­ظ„ظ‡â€Œط§غŒ ظ…ط¯ط±ط³ظ‡ (migration 003) â€” owner ط¯ظˆظ…طŒ ظ…ظ‡ظ„طھ غ²غ´ط³ط§ط¹طھطŒ ظ†ع¯ظ‡ط¯ط§ط±غŒ غ±غ¸غ°ط±ظˆط²طŒ ط¨ط¯ظˆظ† ظ†ط§ط¨ظˆط¯غŒ ط¯ط§ط¯ظ‡',
     async () => { const r = await tenantDeletion.flow(); console.log('    TENANT-DELETION negative_controls=' + r.negative_controls + ' failures=0'); });
   const ownerSpa = require('../apps/owner-panel/tests/owner-spa.test.js');
-  await test('PR‑3: پوستهٔ نبض از client/pulse.css تولید و drift/اختلاف توکن آزموده میشود؛ بدون CDN و مستقل از pages.js',
+  await test('PRâ€‘3: ظ¾ظˆط³طھظ‡ظ” ظ†ط¨ط¶ ط§ط² client/pulse.css طھظˆظ„غŒط¯ ظˆ drift/ط§ط®طھظ„ط§ظپ طھظˆع©ظ† ط¢ط²ظ…ظˆط¯ظ‡ ظ…غŒط´ظˆط¯ط› ط¨ط¯ظˆظ† CDN ظˆ ظ…ط³طھظ‚ظ„ ط§ط² pages.js',
     () => ownerSpa.assets());
-  await test('PR‑3: پروکسی same-origin با CSP، allowlist هدر و رد cookie/redirect/بدنهٔ نامعتبر',
+  await test('PRâ€‘3: ظ¾ط±ظˆع©ط³غŒ same-origin ط¨ط§ CSPطŒ allowlist ظ‡ط¯ط± ظˆ ط±ط¯ cookie/redirect/ط¨ط¯ظ†ظ‡ظ” ظ†ط§ظ…ط¹طھط¨ط±',
     () => ownerSpa.proxy());
-  await test('PR‑3: UI سرتاسری روی API واقعی — ورود fail-closed، نُه صفحه، loading/empty/error، نقش operator، حذف دومرحله‌ای، تم',
+  await test('PRâ€‘3: UI ط³ط±طھط§ط³ط±غŒ ط±ظˆغŒ API ظˆط§ظ‚ط¹غŒ â€” ظˆط±ظˆط¯ fail-closedطŒ ظ†ظڈظ‡ طµظپط­ظ‡طŒ loading/empty/errorطŒ ظ†ظ‚ط´ operatorطŒ ط­ط°ظپ ط¯ظˆظ…ط±ط­ظ„ظ‡â€Œط§غŒطŒ طھظ…',
     async () => { await ownerSpa.ui(); console.log('    OWNER-SPA checks=' + ownerSpa.checks() + ' failures=0'); });
 
-  /* ── ردیف ۱۱۸: تطبیق Done در Notion با حقیقت مخزن (جدول PASS/PARTIAL/BLOCKED/…) ── */
-  await test('ردیف ۱۱۸: جدول تطبیق — مسیرها موجود، برچسب/آزمون برای PASS، امنیت UNKNOWN، وضعیت ساخت مدرسه/صفحه‌های بومی/لایهٔ زیرساخت مطابق کد، کنترل منفی جهش',
+  /* â”€â”€ ط±ط¯غŒظپ غ±غ±غ¸: طھط·ط¨غŒظ‚ Done ط¯ط± Notion ط¨ط§ ط­ظ‚غŒظ‚طھ ظ…ط®ط²ظ† (ط¬ط¯ظˆظ„ PASS/PARTIAL/BLOCKED/â€¦) â”€â”€ */
+  await test('ط±ط¯غŒظپ غ±غ±غ¸: ط¬ط¯ظˆظ„ طھط·ط¨غŒظ‚ â€” ظ…ط³غŒط±ظ‡ط§ ظ…ظˆط¬ظˆط¯طŒ ط¨ط±ع†ط³ط¨/ط¢ط²ظ…ظˆظ† ط¨ط±ط§غŒ PASSطŒ ط§ظ…ظ†غŒطھ UNKNOWNطŒ ظˆط¶ط¹غŒطھ ط³ط§ط®طھ ظ…ط¯ط±ط³ظ‡/طµظپط­ظ‡â€Œظ‡ط§غŒ ط¨ظˆظ…غŒ/ظ„ط§غŒظ‡ظ” ط²غŒط±ط³ط§ط®طھ ظ…ط·ط§ط¨ظ‚ ع©ط¯طŒ ع©ظ†طھط±ظ„ ظ…ظ†ظپغŒ ط¬ظ‡ط´',
     async () => {
       const r = await require('./reconcile-118.js').main({ quiet: true });
       if (r.failed) throw new Error('RECONCILE-118 failures: ' + r.failures.join(','));
       console.log('    RECONCILE-118-OK passed=' + r.passed + ' negative_controls=' + r.negatives);
     });
 
-  /* ── ردیف ۹۸ / D‑45: صادرکنندهٔ ورود انسانی (رمز + TOTP، حداکثر ۳ حساب) ── */
+  /* â”€â”€ ط±ط¯غŒظپ غ¹غ¸ / Dâ€‘45: طµط§ط¯ط±ع©ظ†ظ†ط¯ظ‡ظ” ظˆط±ظˆط¯ ط§ظ†ط³ط§ظ†غŒ (ط±ظ…ط² + TOTPطŒ ط­ط¯ط§ع©ط«ط± غ³ ط­ط³ط§ط¨) â”€â”€ */
   const ownerLogin = require('../apps/owner-panel/tests/owner-login.test.js');
-  await test('D‑45: ورود رمز + TOTP — بردارهای RFC 6238/4226/4648، scrypt، تکرار کد، قفل، سهمیه، سقف ۳ حساب، مرز دیتابیس، rollback',
+  await test('Dâ€‘45: ظˆط±ظˆط¯ ط±ظ…ط² + TOTP â€” ط¨ط±ط¯ط§ط±ظ‡ط§غŒ RFC 6238/4226/4648طŒ scryptطŒ طھع©ط±ط§ط± ع©ط¯طŒ ظ‚ظپظ„طŒ ط³ظ‡ظ…غŒظ‡طŒ ط³ظ‚ظپ غ³ ط­ط³ط§ط¨طŒ ظ…ط±ط² ط¯غŒطھط§ط¨غŒط³طŒ rollback',
     async () => { const u = await ownerLogin.unitAsync(); const r = await ownerLogin.flow(); console.log('    OWNER-LOGIN unit_checks=' + u + ' negative_controls=' + r.negative_controls + ' failures=0'); });
 
-  /* ── ردیف ۹۹ / PR-4: بسته‌بندی پنل مالک (ADR‑62) ───────────────────── */
+  /* â”€â”€ ط±ط¯غŒظپ غ¹غ¹ / PR-4: ط¨ط³طھظ‡â€Œط¨ظ†ط¯غŒ ظ¾ظ†ظ„ ظ…ط§ظ„ع© (ADRâ€‘62) â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€ */
   const ownerPackaging = require('../apps/owner-panel/tests/packaging.test.js');
-  await test('PR‑4: شناسه‌ها/پوسته/workflow پنل مالک جدا از اپ مدرسه، بدون آدرس/کلید سخت‌کد، با کنترل منفی جهش',
+  await test('PRâ€‘4: ط´ظ†ط§ط³ظ‡â€Œظ‡ط§/ظ¾ظˆط³طھظ‡/workflow ظ¾ظ†ظ„ ظ…ط§ظ„ع© ط¬ط¯ط§ ط§ط² ط§ظ¾ ظ…ط¯ط±ط³ظ‡طŒ ط¨ط¯ظˆظ† ط¢ط¯ط±ط³/ع©ظ„غŒط¯ ط³ط®طھâ€Œع©ط¯طŒ ط¨ط§ ع©ظ†طھط±ظ„ ظ…ظ†ظپغŒ ط¬ظ‡ط´',
     () => { const r = ownerPackaging.staticChecks(); console.log('    OWNER-PACKAGING rules=' + r.rules + ' mutations_caught=' + r.mutations + ' failures=0'); });
-  await test('PR‑4: بستهٔ وب قطعی و گیت خروجی‌ها (نبود/خالی/checksum/ادعای امضای بی‌شاهد ⇒ قرمز)',
+  await test('PRâ€‘4: ط¨ط³طھظ‡ظ” ظˆط¨ ظ‚ط·ط¹غŒ ظˆ ع¯غŒطھ ط®ط±ظˆط¬غŒâ€Œظ‡ط§ (ظ†ط¨ظˆط¯/ط®ط§ظ„غŒ/checksum/ط§ط¯ط¹ط§غŒ ط§ظ…ط¶ط§غŒ ط¨غŒâ€Œط´ط§ظ‡ط¯ â‡’ ظ‚ط±ظ…ط²)',
     () => { const r = ownerPackaging.scriptChecks(); console.log('    OWNER-ARTIFACTS gate_negative_controls=' + r.negative_controls + ' failures=0'); });
 
-  /* ── ردیف ۱۱۷: ADR مرحله‌ای کم‌هزینه + همگام‌سازی قانون اساسی + ADR‑105 (Parked) ── */
-  await test('ردیف ۱۱۷: ADR‑117 مراحل A→D با دروازه/برچسب، D‑48، بند ۲۵ بی‌تغییر، ADR‑105 Parked از a532393، ترابری پیش‌فرض Gateway، کنترل منفی جهش',
+  /* â”€â”€ ط±ط¯غŒظپ غ±غ±غ·: ADR ظ…ط±ط­ظ„ظ‡â€Œط§غŒ ع©ظ…â€Œظ‡ط²غŒظ†ظ‡ + ظ‡ظ…ع¯ط§ظ…â€Œط³ط§ط²غŒ ظ‚ط§ظ†ظˆظ† ط§ط³ط§ط³غŒ + ADRâ€‘105 (Parked) â”€â”€ */
+  await test('ط±ط¯غŒظپ غ±غ±غ·: ADRâ€‘117 ظ…ط±ط§ط­ظ„ Aâ†’D ط¨ط§ ط¯ط±ظˆط§ط²ظ‡/ط¨ط±ع†ط³ط¨طŒ Dâ€‘48طŒ ط¨ظ†ط¯ غ²غµ ط¨غŒâ€Œطھط؛غŒغŒط±طŒ ADRâ€‘105 Parked ط§ط² a532393طŒ طھط±ط§ط¨ط±غŒ ظ¾غŒط´â€Œظپط±ط¶ GatewayطŒ ع©ظ†طھط±ظ„ ظ…ظ†ظپغŒ ط¬ظ‡ط´',
     async () => {
       const r = await require('./adr-117.js').main({ quiet: true });
       if (r.failed) throw new Error('ADR-117 failures: ' + r.failures.join(','));
       console.log('    ADR-117-OK passed=' + r.passed + ' negative_controls=' + r.negatives);
     });
 
-  /* ── ردیف ۱۲۱: ساخت مدرسه از پنل مالک (migration 005 + POST /tenants) ─── */
+  /* â”€â”€ ط±ط¯غŒظپ غ±غ²غ±: ط³ط§ط®طھ ظ…ط¯ط±ط³ظ‡ ط§ط² ظ¾ظ†ظ„ ظ…ط§ظ„ع© (migration 005 + POST /tenants) â”€â”€â”€ */
   const tenantProvisioning = require('../apps/owner-panel/tests/tenant-provisioning.test.js');
-  await test('ردیف ۱۲۱: ساخت مدرسه از پنل مالک — فقط owner، reason، provision_op_id idempotent، saga (provisioning→active)، کد یک‌بارمصرف بیرون از audit، کنترل منفی',
+  await test('ط±ط¯غŒظپ غ±غ²غ±: ط³ط§ط®طھ ظ…ط¯ط±ط³ظ‡ ط§ط² ظ¾ظ†ظ„ ظ…ط§ظ„ع© â€” ظپظ‚ط· ownerطŒ reasonطŒ provision_op_id idempotentطŒ saga (provisioningâ†’active)طŒ ع©ط¯ غŒع©â€Œط¨ط§ط±ظ…طµط±ظپ ط¨غŒط±ظˆظ† ط§ط² auditطŒ ع©ظ†طھط±ظ„ ظ…ظ†ظپغŒ',
     async () => { const r = await tenantProvisioning.flow(); console.log('    TENANT-PROVISIONING-121 negative_controls=' + r.negative_controls + ' failures=0'); });
-  await test('ردیف ۱۲۱: school-access بدون PostgreSQL — بدون راز ⇒ 503، معلم ⇒ 403، کد ۱۶۰بیتی و هش وابسته به tenant',
+  await test('ط±ط¯غŒظپ غ±غ²غ±: school-access ط¨ط¯ظˆظ† PostgreSQL â€” ط¨ط¯ظˆظ† ط±ط§ط² â‡’ 503طŒ ظ…ط¹ظ„ظ… â‡’ 403طŒ ع©ط¯ غ±غ¶غ°ط¨غŒطھغŒ ظˆ ظ‡ط´ ظˆط§ط¨ط³طھظ‡ ط¨ظ‡ tenant',
     async () => {
       const sa = require('../server/school-access.js');
       const c1 = sa.randomCode(), c2 = sa.randomCode();
       assert.ok(/^[A-Z2-7]{32}$/.test(c1) && c1 !== c2, 'code shape/entropy');
       assert.notStrictEqual(sa.hashSecret('t1', c1), sa.hashSecret('t2', c1), 'hash bound to tenant');
       let e1 = null; try { await sa.activate(null, { school: 'x-school', code: c1, deviceId: 'dev-1', secret: '' }); } catch (e) { e1 = e; }
-      assert.ok(e1 && e1.status === 503, 'no secret ⇒ 503');
+      assert.ok(e1 && e1.status === 503, 'no secret â‡’ 503');
       let e2 = null; try { await sa.issueActivation(null, { role: 'teacher', tid: 'x' }, { uid: 2 }); } catch (e) { e2 = e; }
-      assert.ok(e2 && e2.status === 403 && e2.code === 'manager_only', 'teacher ⇒ 403');
+      assert.ok(e2 && e2.status === 403 && e2.code === 'manager_only', 'teacher â‡’ 403');
       console.log('    SCHOOL-ACCESS-121 unit=4 (PG e2e: tests/tenant-121.js in api-contract)');
     });
 
-  /* ── ردیف ۱۲۲: لایهٔ زیرساخت مستقل از provider (migration 006 + /infra) ─── */
+  /* â”€â”€ ط±ط¯غŒظپ غ±غ²غ²: ظ„ط§غŒظ‡ظ” ط²غŒط±ط³ط§ط®طھ ظ…ط³طھظ‚ظ„ ط§ط² provider (migration 006 + /infra) â”€â”€â”€ */
   const infraRegistry = require('../apps/owner-panel/tests/infra-registry.test.js');
-  await test('ردیف ۱۲۲: لایهٔ زیرساخت — ProviderAdapter دستی (بدون provisioning خودکار)، credential فقط secret:NAME، Health Check محدود (SSRF/timeout/cooldown)، «نامعلوم» بهجای عدد ساختگی، تغییر پرخطر = درخواست + تأیید owner + audit، کنترل منفی',
+  await test('ط±ط¯غŒظپ غ±غ²غ²: ظ„ط§غŒظ‡ظ” ط²غŒط±ط³ط§ط®طھ â€” ProviderAdapter ط¯ط³طھغŒ (ط¨ط¯ظˆظ† provisioning ط®ظˆط¯ع©ط§ط±)طŒ credential ظپظ‚ط· secret:NAMEطŒ Health Check ظ…ط­ط¯ظˆط¯ (SSRF/timeout/cooldown)طŒ آ«ظ†ط§ظ…ط¹ظ„ظˆظ…آ» ط¨ظ‡ط¬ط§غŒ ط¹ط¯ط¯ ط³ط§ط®طھع¯غŒطŒ طھط؛غŒغŒط± ظ¾ط±ط®ط·ط± = ط¯ط±ط®ظˆط§ط³طھ + طھط£غŒغŒط¯ owner + auditطŒ ع©ظ†طھط±ظ„ ظ…ظ†ظپغŒ',
     async () => { const r = await infraRegistry.all(); console.log('    INFRA-122 negative_controls=' + r.negative_controls + ' unit_controls=' + r.unit_controls + ' failures=0'); });
 
-  /* ── ردیف ۱۲۳: صفحهٔ «زیرساخت» و فرم «ساخت مدرسه» در SPA پنل مالک ───── */
-  await test('ردیف ۱۲۳: UI زیرساخت روی API واقعی — «نامعلوم» بهجای عدد ساختگی، credential فقط secret:NAME (بدون فیلد رمز)، Health Check دستی با cooldown، تغییر پرخطر دومرحله‌ای (درخواست ⇒ تأیید فقط owner)، ساخت مدرسه با کد فعال‌سازی یک‌باره، کنترل منفی',
+  /* â”€â”€ ط±ط¯غŒظپ غ±غ²غ³: طµظپط­ظ‡ظ” آ«ط²غŒط±ط³ط§ط®طھآ» ظˆ ظپط±ظ… آ«ط³ط§ط®طھ ظ…ط¯ط±ط³ظ‡آ» ط¯ط± SPA ظ¾ظ†ظ„ ظ…ط§ظ„ع© â”€â”€â”€â”€â”€ */
+  await test('ط±ط¯غŒظپ غ±غ²غ³: UI ط²غŒط±ط³ط§ط®طھ ط±ظˆغŒ API ظˆط§ظ‚ط¹غŒ â€” آ«ظ†ط§ظ…ط¹ظ„ظˆظ…آ» ط¨ظ‡ط¬ط§غŒ ط¹ط¯ط¯ ط³ط§ط®طھع¯غŒطŒ credential ظپظ‚ط· secret:NAME (ط¨ط¯ظˆظ† ظپغŒظ„ط¯ ط±ظ…ط²)طŒ Health Check ط¯ط³طھغŒ ط¨ط§ cooldownطŒ طھط؛غŒغŒط± ظ¾ط±ط®ط·ط± ط¯ظˆظ…ط±ط­ظ„ظ‡â€Œط§غŒ (ط¯ط±ط®ظˆط§ط³طھ â‡’ طھط£غŒغŒط¯ ظپظ‚ط· owner)طŒ ط³ط§ط®طھ ظ…ط¯ط±ط³ظ‡ ط¨ط§ ع©ط¯ ظپط¹ط§ظ„â€Œط³ط§ط²غŒ غŒع©â€Œط¨ط§ط±ظ‡طŒ ع©ظ†طھط±ظ„ ظ…ظ†ظپغŒ',
     async () => { const r = await require('../apps/owner-panel/tests/owner-spa-infra.test.js').run(); console.log('    OWNER-SPA-INFRA-123 checks=' + r.checks + ' negative_controls=' + r.negative + ' failures=0'); });
 
-  /* ── ردیف ۱۲۴: پژوهش API واقعی Providerها (سند + اعتبارسنج) ───────── */
-  await test('ردیف ۱۲۴: پژوهش Providerها — هر قابلیت یکی از سه سطح (ثبت دستی/پایش سلامت/Provisioning)، ادعا فقط با منبع https، بی‌منبع ⇒ L1 [?]، L3 ممنوع، هزینه فقط با منبع، هم‌خوان با آداپتور manual، کنترل منفی جهش',
+  /* â”€â”€ ط±ط¯غŒظپ غ±غ²غ´: ظ¾عکظˆظ‡ط´ API ظˆط§ظ‚ط¹غŒ Providerظ‡ط§ (ط³ظ†ط¯ + ط§ط¹طھط¨ط§ط±ط³ظ†ط¬) â”€â”€â”€â”€â”€â”€â”€â”€â”€ */
+  await test('ط±ط¯غŒظپ غ±غ²غ´: ظ¾عکظˆظ‡ط´ Providerظ‡ط§ â€” ظ‡ط± ظ‚ط§ط¨ظ„غŒطھ غŒع©غŒ ط§ط² ط³ظ‡ ط³ط·ط­ (ط«ط¨طھ ط¯ط³طھغŒ/ظ¾ط§غŒط´ ط³ظ„ط§ظ…طھ/Provisioning)طŒ ط§ط¯ط¹ط§ ظپظ‚ط· ط¨ط§ ظ…ظ†ط¨ط¹ httpsطŒ ط¨غŒâ€Œظ…ظ†ط¨ط¹ â‡’ L1 [?]طŒ L3 ظ…ظ…ظ†ظˆط¹طŒ ظ‡ط²غŒظ†ظ‡ ظپظ‚ط· ط¨ط§ ظ…ظ†ط¨ط¹طŒ ظ‡ظ…â€Œط®ظˆط§ظ† ط¨ط§ ط¢ط¯ط§ظ¾طھظˆط± manualطŒ ع©ظ†طھط±ظ„ ظ…ظ†ظپغŒ ط¬ظ‡ط´',
     async () => { const r = await require('./provider-research-124.js').main({ quiet: true }); if (r.failed) throw new Error('PROVIDER-RESEARCH-124 failures: ' + r.failures.join(',')); console.log('    PROVIDER-RESEARCH-124-OK passed=' + r.passed + ' negative_controls=' + r.negatives); });
 
-  /* ── ردیف ۷۴ موج ۱: ورود و انتخاب مدرسه در کلاینت بومی (برابری قرارداد) ── */
-  await test('ردیف ۷۴ موج ۱: ورود بومی — الگوها و مسیرها و فیلدها برابر سرور و openapi، هر خطا پیام فارسی، توکن فقط در حافظه، بدون Authorization، cell فقط https و کلاینت pinned، پرچم قدیم/جدید fail-safe بدون WebView، IT واقعی در CI، نشان Sync، کنترل منفی جهش',
+  /* â”€â”€ ط±ط¯غŒظپ غ·غ´ ظ…ظˆط¬ غ±: ظˆط±ظˆط¯ ظˆ ط§ظ†طھط®ط§ط¨ ظ…ط¯ط±ط³ظ‡ ط¯ط± ع©ظ„ط§غŒظ†طھ ط¨ظˆظ…غŒ (ط¨ط±ط§ط¨ط±غŒ ظ‚ط±ط§ط±ط¯ط§ط¯) â”€â”€ */
+  await test('ط±ط¯غŒظپ غ·غ´ ظ…ظˆط¬ غ±: ظˆط±ظˆط¯ ط¨ظˆظ…غŒ â€” ط§ظ„ع¯ظˆظ‡ط§ ظˆ ظ…ط³غŒط±ظ‡ط§ ظˆ ظپغŒظ„ط¯ظ‡ط§ ط¨ط±ط§ط¨ط± ط³ط±ظˆط± ظˆ openapiطŒ ظ‡ط± ط®ط·ط§ ظ¾غŒط§ظ… ظپط§ط±ط³غŒطŒ طھظˆع©ظ† ظپظ‚ط· ط¯ط± ط­ط§ظپط¸ظ‡طŒ ط¨ط¯ظˆظ† AuthorizationطŒ cell ظپظ‚ط· https ظˆ ع©ظ„ط§غŒظ†طھ pinnedطŒ ظ¾ط±ع†ظ… ظ‚ط¯غŒظ…/ط¬ط¯غŒط¯ fail-safe ط¨ط¯ظˆظ† WebViewطŒ IT ظˆط§ظ‚ط¹غŒ ط¯ط± CIطŒ ظ†ط´ط§ظ† SyncطŒ ع©ظ†طھط±ظ„ ظ…ظ†ظپغŒ ط¬ظ‡ط´',
     async () => { const r = await require('./native-wave1-74.js').main({ quiet: true }); if (r.failed) throw new Error('NATIVE-WAVE1-74 failures: ' + r.failures.join(',')); console.log('    NATIVE-WAVE1-74-OK passed=' + r.passed + ' negative_controls=' + r.negatives); });
 
-  /* ── ردیف ۷۴ موج ۲: حضور و غیاب در کلاینت بومی (برابری با actAttendanceSave) ── */
-  await test('ردیف ۷۴ موج ۲: حضور بومی — وضعیت‌ها و برچسب‌ها برابر سرور و وب، معنای ذخیره برابر actAttendanceSave، شناسهٔ رکورد زیر 2^53، فقط Gateway با کلاینت pinned، مالک داده پیش از همگام‌سازی، نشان Sync از صندوقچه، پرچم موج، IT واقعی در CI، کنترل منفی جهش',
+  /* â”€â”€ ط±ط¯غŒظپ غ·غ´ ظ…ظˆط¬ غ²: ط­ط¶ظˆط± ظˆ ط؛غŒط§ط¨ ط¯ط± ع©ظ„ط§غŒظ†طھ ط¨ظˆظ…غŒ (ط¨ط±ط§ط¨ط±غŒ ط¨ط§ actAttendanceSave) â”€â”€ */
+  await test('ط±ط¯غŒظپ غ·غ´ ظ…ظˆط¬ غ²: ط­ط¶ظˆط± ط¨ظˆظ…غŒ â€” ظˆط¶ط¹غŒطھâ€Œظ‡ط§ ظˆ ط¨ط±ع†ط³ط¨â€Œظ‡ط§ ط¨ط±ط§ط¨ط± ط³ط±ظˆط± ظˆ ظˆط¨طŒ ظ…ط¹ظ†ط§غŒ ط°ط®غŒط±ظ‡ ط¨ط±ط§ط¨ط± actAttendanceSaveطŒ ط´ظ†ط§ط³ظ‡ظ” ط±ع©ظˆط±ط¯ ط²غŒط± 2^53طŒ ظپظ‚ط· Gateway ط¨ط§ ع©ظ„ط§غŒظ†طھ pinnedطŒ ظ…ط§ظ„ع© ط¯ط§ط¯ظ‡ ظ¾غŒط´ ط§ط² ظ‡ظ…ع¯ط§ظ…â€Œط³ط§ط²غŒطŒ ظ†ط´ط§ظ† Sync ط§ط² طµظ†ط¯ظˆظ‚ع†ظ‡طŒ ظ¾ط±ع†ظ… ظ…ظˆط¬طŒ IT ظˆط§ظ‚ط¹غŒ ط¯ط± CIطŒ ع©ظ†طھط±ظ„ ظ…ظ†ظپغŒ ط¬ظ‡ط´',
     async () => { const r = await require('./native-wave2-74.js').main({ quiet: true }); if (r.failed) throw new Error('NATIVE-WAVE2-74 failures: ' + r.failures.join(',')); console.log('    NATIVE-WAVE2-74-OK passed=' + r.passed + ' negative_controls=' + r.negatives); });
 
-  /* ── ردیف ۷۴ موج ۳: ثبت نمره در کلاینت بومی (برابری با actGradeSave، تأیید فقط با مدیر) ── */
-  await test('ردیف ۷۴ موج ۳: نمرهٔ بومی — نوبت‌ها و نشان‌ها برابر وب، معنای ذخیره برابر actGradeSave (۰ تا ۲۰، kind، وضعیت مدیر/دبیر)، Gateway دبیرِ غیر pending را با approval_denied رد می‌کند و بردار scope-v1 همین را می‌گوید، شناسه زیر 2^53 و بیرون از بازهٔ حضور، همان مسیر Gateway، پرچم موج، IT واقعی در CI، کنترل منفی جهش',
+  /* â”€â”€ ط±ط¯غŒظپ غ·غ´ ظ…ظˆط¬ غ³: ط«ط¨طھ ظ†ظ…ط±ظ‡ ط¯ط± ع©ظ„ط§غŒظ†طھ ط¨ظˆظ…غŒ (ط¨ط±ط§ط¨ط±غŒ ط¨ط§ actGradeSaveطŒ طھط£غŒغŒط¯ ظپظ‚ط· ط¨ط§ ظ…ط¯غŒط±) â”€â”€ */
+  await test('ط±ط¯غŒظپ غ·غ´ ظ…ظˆط¬ غ³: ظ†ظ…ط±ظ‡ظ” ط¨ظˆظ…غŒ â€” ظ†ظˆط¨طھâ€Œظ‡ط§ ظˆ ظ†ط´ط§ظ†â€Œظ‡ط§ ط¨ط±ط§ط¨ط± ظˆط¨طŒ ظ…ط¹ظ†ط§غŒ ط°ط®غŒط±ظ‡ ط¨ط±ط§ط¨ط± actGradeSave (غ° طھط§ غ²غ°طŒ kindطŒ ظˆط¶ط¹غŒطھ ظ…ط¯غŒط±/ط¯ط¨غŒط±)طŒ Gateway ط¯ط¨غŒط±ظگ ط؛غŒط± pending ط±ط§ ط¨ط§ approval_denied ط±ط¯ ظ…غŒâ€Œع©ظ†ط¯ ظˆ ط¨ط±ط¯ط§ط± scope-v1 ظ‡ظ…غŒظ† ط±ط§ ظ…غŒâ€Œع¯ظˆغŒط¯طŒ ط´ظ†ط§ط³ظ‡ ط²غŒط± 2^53 ظˆ ط¨غŒط±ظˆظ† ط§ط² ط¨ط§ط²ظ‡ظ” ط­ط¶ظˆط±طŒ ظ‡ظ…ط§ظ† ظ…ط³غŒط± GatewayطŒ ظ¾ط±ع†ظ… ظ…ظˆط¬طŒ IT ظˆط§ظ‚ط¹غŒ ط¯ط± CIطŒ ع©ظ†طھط±ظ„ ظ…ظ†ظپغŒ ط¬ظ‡ط´',
     async () => { const r = await require('./native-wave3-74.js').main({ quiet: true }); if (r.failed) throw new Error('NATIVE-WAVE3-74 failures: ' + r.failures.join(',')); console.log('    NATIVE-WAVE3-74-OK passed=' + r.passed + ' negative_controls=' + r.negatives); });
 
-  /* ── ردیف ۷۴ موج ۴: اطلاعیه در کلاینت بومی (برابری با actAnnAdd، نوشتن فقط با مدیر) ── */
-  await test('ردیف ۷۴ موج ۴: اطلاعیهٔ بومی — اهمیت‌ها و برچسب‌ها برابر فرم وب، عنوان و متن الزامی، تاریخ روز UTC و ثابت در ویرایش، جدیدترین اول، خواننده = همهٔ نقش‌ها و نویسنده = مدیر، Gateway نوشتن و حذف دبیر/والد را با role_denied رد می‌کند و بردار scope-v1 همین را می‌گوید، شناسه زیر 2^53 و بالای بازهٔ نمره با base 0، صف پیش از نوشتن محلی، پرچم موج، IT واقعی در CI، کنترل منفی جهش',
+  /* â”€â”€ ط±ط¯غŒظپ غ·غ´ ظ…ظˆط¬ غ´: ط§ط·ظ„ط§ط¹غŒظ‡ ط¯ط± ع©ظ„ط§غŒظ†طھ ط¨ظˆظ…غŒ (ط¨ط±ط§ط¨ط±غŒ ط¨ط§ actAnnAddطŒ ظ†ظˆط´طھظ† ظپظ‚ط· ط¨ط§ ظ…ط¯غŒط±) â”€â”€ */
+  await test('ط±ط¯غŒظپ غ·غ´ ظ…ظˆط¬ غ´: ط§ط·ظ„ط§ط¹غŒظ‡ظ” ط¨ظˆظ…غŒ â€” ط§ظ‡ظ…غŒطھâ€Œظ‡ط§ ظˆ ط¨ط±ع†ط³ط¨â€Œظ‡ط§ ط¨ط±ط§ط¨ط± ظپط±ظ… ظˆط¨طŒ ط¹ظ†ظˆط§ظ† ظˆ ظ…طھظ† ط§ظ„ط²ط§ظ…غŒطŒ طھط§ط±غŒط® ط±ظˆط² UTC ظˆ ط«ط§ط¨طھ ط¯ط± ظˆغŒط±ط§غŒط´طŒ ط¬ط¯غŒط¯طھط±غŒظ† ط§ظˆظ„طŒ ط®ظˆط§ظ†ظ†ط¯ظ‡ = ظ‡ظ…ظ‡ظ” ظ†ظ‚ط´â€Œظ‡ط§ ظˆ ظ†ظˆغŒط³ظ†ط¯ظ‡ = ظ…ط¯غŒط±طŒ Gateway ظ†ظˆط´طھظ† ظˆ ط­ط°ظپ ط¯ط¨غŒط±/ظˆط§ظ„ط¯ ط±ط§ ط¨ط§ role_denied ط±ط¯ ظ…غŒâ€Œع©ظ†ط¯ ظˆ ط¨ط±ط¯ط§ط± scope-v1 ظ‡ظ…غŒظ† ط±ط§ ظ…غŒâ€Œع¯ظˆغŒط¯طŒ ط´ظ†ط§ط³ظ‡ ط²غŒط± 2^53 ظˆ ط¨ط§ظ„ط§غŒ ط¨ط§ط²ظ‡ظ” ظ†ظ…ط±ظ‡ ط¨ط§ base 0طŒ طµظپ ظ¾غŒط´ ط§ط² ظ†ظˆط´طھظ† ظ…ط­ظ„غŒطŒ ظ¾ط±ع†ظ… ظ…ظˆط¬طŒ IT ظˆط§ظ‚ط¹غŒ ط¯ط± CIطŒ ع©ظ†طھط±ظ„ ظ…ظ†ظپغŒ ط¬ظ‡ط´',
     async () => { const r = await require('./native-wave4-74.js').main({ quiet: true }); if (r.failed) throw new Error('NATIVE-WAVE4-74 failures: ' + r.failures.join(',')); console.log('    NATIVE-WAVE4-74-OK passed=' + r.passed + ' negative_controls=' + r.negatives); });
 
-  /* ── ردیف ۷۴ موج ۵: صفحه‌های والدین در کلاینت بومی (برابری با parentHome / PAGES.child / actLeaveAdd) ── */
-  await test('ردیف ۷۴ موج ۵: والدین بومی — نشان‌های معدل، حضور و مرخصی برابر وب، فرزندان فقط از پیوند خود ولی، معدل فقط نمرهٔ تأییدشده و درصد گرد، ۱۲ حضور آخر، درخواست مرخصی با شکل ردیف وب و وضعیت pending فقط برای فرزند متصل، Gateway وضعیت جعلی ولی را با approval_denied رد می‌کند و بردار scope-v1 همین را می‌گوید، شناسه جدا و زیر 2^53 با base 0، صف پیش از نوشتن محلی، پرچم موج، تاریخ شمسی رفت‌وبرگشتی، IT واقعی در CI، کنترل منفی جهش',
+  /* â”€â”€ ط±ط¯غŒظپ غ·غ´ ظ…ظˆط¬ غµ: طµظپط­ظ‡â€Œظ‡ط§غŒ ظˆط§ظ„ط¯غŒظ† ط¯ط± ع©ظ„ط§غŒظ†طھ ط¨ظˆظ…غŒ (ط¨ط±ط§ط¨ط±غŒ ط¨ط§ parentHome / PAGES.child / actLeaveAdd) â”€â”€ */
+  await test('ط±ط¯غŒظپ غ·غ´ ظ…ظˆط¬ غµ: ظˆط§ظ„ط¯غŒظ† ط¨ظˆظ…غŒ â€” ظ†ط´ط§ظ†â€Œظ‡ط§غŒ ظ…ط¹ط¯ظ„طŒ ط­ط¶ظˆط± ظˆ ظ…ط±ط®طµغŒ ط¨ط±ط§ط¨ط± ظˆط¨طŒ ظپط±ط²ظ†ط¯ط§ظ† ظپظ‚ط· ط§ط² ظ¾غŒظˆظ†ط¯ ط®ظˆط¯ ظˆظ„غŒطŒ ظ…ط¹ط¯ظ„ ظپظ‚ط· ظ†ظ…ط±ظ‡ظ” طھط£غŒغŒط¯ط´ط¯ظ‡ ظˆ ط¯ط±طµط¯ ع¯ط±ط¯طŒ غ±غ² ط­ط¶ظˆط± ط¢ط®ط±طŒ ط¯ط±ط®ظˆط§ط³طھ ظ…ط±ط®طµغŒ ط¨ط§ ط´ع©ظ„ ط±ط¯غŒظپ ظˆط¨ ظˆ ظˆط¶ط¹غŒطھ pending ظپظ‚ط· ط¨ط±ط§غŒ ظپط±ط²ظ†ط¯ ظ…طھطµظ„طŒ Gateway ظˆط¶ط¹غŒطھ ط¬ط¹ظ„غŒ ظˆظ„غŒ ط±ط§ ط¨ط§ approval_denied ط±ط¯ ظ…غŒâ€Œع©ظ†ط¯ ظˆ ط¨ط±ط¯ط§ط± scope-v1 ظ‡ظ…غŒظ† ط±ط§ ظ…غŒâ€Œع¯ظˆغŒط¯طŒ ط´ظ†ط§ط³ظ‡ ط¬ط¯ط§ ظˆ ط²غŒط± 2^53 ط¨ط§ base 0طŒ طµظپ ظ¾غŒط´ ط§ط² ظ†ظˆط´طھظ† ظ…ط­ظ„غŒطŒ ظ¾ط±ع†ظ… ظ…ظˆط¬طŒ طھط§ط±غŒط® ط´ظ…ط³غŒ ط±ظپطھâ€Œظˆط¨ط±ع¯ط´طھغŒطŒ IT ظˆط§ظ‚ط¹غŒ ط¯ط± CIطŒ ع©ظ†طھط±ظ„ ظ…ظ†ظپغŒ ط¬ظ‡ط´',
     async () => { const r = await require('./native-wave5-74.js').main({ quiet: true }); if (r.failed) throw new Error('NATIVE-WAVE5-74 failures: ' + r.failures.join(',')); console.log('    NATIVE-WAVE5-74-OK passed=' + r.passed + ' negative_controls=' + r.negatives); });
 
-  /* ── ردیف ۹۴: سند طراحی نصب و آنبوردینگ (نمودار جریان + سه مورد خطا، هم‌خوان با کد) ── */
-  await test('ردیف ۹۴: سند آنبوردینگ — نمودار جریان mermaid و متنی، کد اشتباه / قطع اینترنت / مدرسهٔ مهاجرت‌شده، پیام‌ها عیناً همان messageFa کلاینت، مسیرها و وضعیت‌ها و TTLهای Directory برابر سرور، فاصله‌های G1/G2/G4/G5 هنوز در کد، نقش از ردیف users و صدور کد فقط با مدیر، کنترل منفی جهش',
+  /* â”€â”€ ط±ط¯غŒظپ غ¹غ´: ط³ظ†ط¯ ط·ط±ط§ط­غŒ ظ†طµط¨ ظˆ ط¢ظ†ط¨ظˆط±ط¯غŒظ†ع¯ (ظ†ظ…ظˆط¯ط§ط± ط¬ط±غŒط§ظ† + ط³ظ‡ ظ…ظˆط±ط¯ ط®ط·ط§طŒ ظ‡ظ…â€Œط®ظˆط§ظ† ط¨ط§ ع©ط¯) â”€â”€ */
+  await test('ط±ط¯غŒظپ غ¹غ´: ط³ظ†ط¯ ط¢ظ†ط¨ظˆط±ط¯غŒظ†ع¯ â€” ظ†ظ…ظˆط¯ط§ط± ط¬ط±غŒط§ظ† mermaid ظˆ ظ…طھظ†غŒطŒ ع©ط¯ ط§ط´طھط¨ط§ظ‡ / ظ‚ط·ط¹ ط§غŒظ†طھط±ظ†طھ / ظ…ط¯ط±ط³ظ‡ظ” ظ…ظ‡ط§ط¬ط±طھâ€Œط´ط¯ظ‡طŒ ظ¾غŒط§ظ…â€Œظ‡ط§ ط¹غŒظ†ط§ظ‹ ظ‡ظ…ط§ظ† messageFa ع©ظ„ط§غŒظ†طھطŒ ظ…ط³غŒط±ظ‡ط§ ظˆ ظˆط¶ط¹غŒطھâ€Œظ‡ط§ ظˆ TTLظ‡ط§غŒ Directory ط¨ط±ط§ط¨ط± ط³ط±ظˆط±طŒ ظپط§طµظ„ظ‡â€Œظ‡ط§غŒ G1/G2/G4/G5 ظ‡ظ†ظˆط² ط¯ط± ع©ط¯طŒ ظ†ظ‚ط´ ط§ط² ط±ط¯غŒظپ users ظˆ طµط¯ظˆط± ع©ط¯ ظپظ‚ط· ط¨ط§ ظ…ط¯غŒط±طŒ ع©ظ†طھط±ظ„ ظ…ظ†ظپغŒ ط¬ظ‡ط´',
     async () => { const r = await require('./onboarding-94.js').main({ quiet: true }); if (r.failed) throw new Error('ONBOARDING-94 failures: ' + r.failures.join(',')); console.log('    ONBOARDING-94-OK passed=' + r.passed + ' negative_controls=' + r.negatives); });
 
-  /* ── ردیف ۱۰۲: پنل مالک · اجرای محلی با یک فرمان (local-up) ─────────── */
+  /* â”€â”€ ط±ط¯غŒظپ غ±غ°غ²: ظ¾ظ†ظ„ ظ…ط§ظ„ع© آ· ط§ط¬ط±ط§غŒ ظ…ط­ظ„غŒ ط¨ط§ غŒع© ظپط±ظ…ط§ظ† (local-up) â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€ */
   const ownerLocalUp = require('../apps/owner-panel/tests/local-up.test.js');
-  await test('ردیف ۱۰۲: local-up — فقط loopback، DATABASE_URL محلی، migration idempotent، رازها خارج از Git، ورود TOTP، خاموشی تمیز، بدون 004 ⇒ 501',
+  await test('ط±ط¯غŒظپ غ±غ°غ²: local-up â€” ظپظ‚ط· loopbackطŒ DATABASE_URL ظ…ط­ظ„غŒطŒ migration idempotentطŒ ط±ط§ط²ظ‡ط§ ط®ط§ط±ط¬ ط§ط² GitطŒ ظˆط±ظˆط¯ TOTPطŒ ط®ط§ظ…ظˆط´غŒ طھظ…غŒط²طŒ ط¨ط¯ظˆظ† 004 â‡’ 501',
     async () => { const r = await ownerLocalUp.main(); console.log('    LOCAL-UP-102 passed=' + r.passed + ' negative_controls=' + r.negative_controls + ' failures=0'); });
-  await test('ردیف ۱۰۷: e2e1 — رمزنگاری سمت دستگاه (X25519/HKDF/AES-GCM)، بردارهای مشترک JS↔Dart، AAD ردیف، چرخش کلید، کنترل منفی',
+  await test('ط±ط¯غŒظپ غ±غ°غ·: e2e1 â€” ط±ظ…ط²ظ†ع¯ط§ط±غŒ ط³ظ…طھ ط¯ط³طھع¯ط§ظ‡ (X25519/HKDF/AES-GCM)طŒ ط¨ط±ط¯ط§ط±ظ‡ط§غŒ ظ…ط´طھط±ع© JSâ†”DartطŒ AAD ط±ط¯غŒظپطŒ ع†ط±ط®ط´ ع©ظ„غŒط¯طŒ ع©ظ†طھط±ظ„ ظ…ظ†ظپغŒ',
     async () => {
       const r = await require('./e2e1-107.js').main({ quiet: true });
       if (r.failed) throw new Error('E2E1-107 failures: ' + r.failures.join(','));
       console.log('    E2E1-107-OK passed=' + r.passed + ' negative_controls=' + r.negatives);
     });
-  await test('ردیف ۱۱۵: پروب هاست — Node≥22.5/sqlite، ماندگاری دیسک، همیشه‌روشن، TLS خروجی PG بدون اعتبارنامه، redaction، فرم مالک، کنترل منفی جهش',
+  await test('ط±ط¯غŒظپ غ±غ±غµ: ظ¾ط±ظˆط¨ ظ‡ط§ط³طھ â€” Nodeâ‰¥22.5/sqliteطŒ ظ…ط§ظ†ط¯ع¯ط§ط±غŒ ط¯غŒط³ع©طŒ ظ‡ظ…غŒط´ظ‡â€Œط±ظˆط´ظ†طŒ TLS ط®ط±ظˆط¬غŒ PG ط¨ط¯ظˆظ† ط§ط¹طھط¨ط§ط±ظ†ط§ظ…ظ‡طŒ redactionطŒ ظپط±ظ… ظ…ط§ظ„ع©طŒ ع©ظ†طھط±ظ„ ظ…ظ†ظپغŒ ط¬ظ‡ط´',
     async () => {
       const r = await require('./host-probe-115.js').main({ quiet: true });
       if (r.failed) throw new Error('HOST-PROBE-115 failures: ' + r.failures.join(','));
       console.log('    HOST-PROBE-115-OK passed=' + r.passed + ' negative_controls=' + r.negatives);
     });
 
-  /* ── ردیف ۱۲۰: بستهٔ استقرار Gateway چندمستأجری (بخش ایستا؛ بخش PostgreSQL در CI api-contract) ── */
-  await test('ردیف ۱۲۰: بستهٔ Gateway — closure فقط فایل‌های Gateway (بدون سرور تک‌مدرسه‌ای)، pg بدون pg-cloudflare (با D‑53 لغوشده)، متغیرهای محیطی از خود کد = env-catalog، پویش راز، پیش‌بررسی و رد محیط خالی، هش SCRAM، selfcheck در برابر سرور معیوب، سند مالک، ۱۱ جهش؛ بخش PG اینجا BLOCKED نه PASS',
+  /* â”€â”€ ط±ط¯غŒظپ غ±غ²غ°: ط¨ط³طھظ‡ظ” ط§ط³طھظ‚ط±ط§ط± Gateway ع†ظ†ط¯ظ…ط³طھط£ط¬ط±غŒ (ط¨ط®ط´ ط§غŒط³طھط§ط› ط¨ط®ط´ PostgreSQL ط¯ط± CI api-contract) â”€â”€ */
+  await test('ط±ط¯غŒظپ غ±غ²غ°: ط¨ط³طھظ‡ظ” Gateway â€” closure ظپظ‚ط· ظپط§غŒظ„â€Œظ‡ط§غŒ Gateway (ط¨ط¯ظˆظ† ط³ط±ظˆط± طھع©â€Œظ…ط¯ط±ط³ظ‡â€Œط§غŒ)طŒ pg ط¨ط¯ظˆظ† pg-cloudflare (ط¨ط§ Dâ€‘53 ظ„ط؛ظˆط´ط¯ظ‡)طŒ ظ…طھط؛غŒط±ظ‡ط§غŒ ظ…ط­غŒط·غŒ ط§ط² ط®ظˆط¯ ع©ط¯ = env-catalogطŒ ظ¾ظˆغŒط´ ط±ط§ط²طŒ ظ¾غŒط´â€Œط¨ط±ط±ط³غŒ ظˆ ط±ط¯ ظ…ط­غŒط· ط®ط§ظ„غŒطŒ ظ‡ط´ SCRAMطŒ selfcheck ط¯ط± ط¨ط±ط§ط¨ط± ط³ط±ظˆط± ظ…ط¹غŒظˆط¨طŒ ط³ظ†ط¯ ظ…ط§ظ„ع©طŒ غ±غ± ط¬ظ‡ط´ط› ط¨ط®ط´ PG ط§غŒظ†ط¬ط§ BLOCKED ظ†ظ‡ PASS',
     async () => {
       const r = await require('./gateway-bundle-120.js').main({ quiet: true, pg: false });
       if (r.failed) throw new Error('GATEWAY-BUNDLE-120 failures: ' + r.failures.join(','));
       console.log('    GATEWAY-BUNDLE-120-OK passed=' + r.passed + ' negative_controls=' + r.negatives + ' pg_suite=' + (r.blocked ? 'BLOCKED-here (CI api-contract runs it)' : 'ran'));
     });
 
-  /* ── ردیف ۱۱۹: آفلاین — Gateway با قطع اتصال PostgreSQL نمی‌میرد ───────── */
-  await test('ردیف ۱۱۹: pool مستأجر شنوندهٔ error دارد (قطع اتصال DB، Gateway را نمی‌کشد) + کنترل منفی؛ آزمون PG بدون PG ⇒ BLOCKED نه PASS',
+  /* â”€â”€ ط±ط¯غŒظپ غ±غ±غ¹: ط¢ظپظ„ط§غŒظ† â€” Gateway ط¨ط§ ظ‚ط·ط¹ ط§طھطµط§ظ„ PostgreSQL ظ†ظ…غŒâ€Œظ…غŒط±ط¯ â”€â”€â”€â”€â”€â”€â”€â”€â”€ */
+  await test('ط±ط¯غŒظپ غ±غ±غ¹: pool ظ…ط³طھط£ط¬ط± ط´ظ†ظˆظ†ط¯ظ‡ظ” error ط¯ط§ط±ط¯ (ظ‚ط·ط¹ ط§طھطµط§ظ„ DBطŒ Gateway ط±ط§ ظ†ظ…غŒâ€Œع©ط´ط¯) + ع©ظ†طھط±ظ„ ظ…ظ†ظپغŒط› ط¢ط²ظ…ظˆظ† PG ط¨ط¯ظˆظ† PG â‡’ BLOCKED ظ†ظ‡ PASS',
     async () => {
       const ten = require(path.join(ROOT, 'server/tenancy.js'));
       const pool = ten.createPool({ connectionString: 'postgres://nobody@127.0.0.1:1/none' });
@@ -5727,22 +5727,22 @@ async function waitFor(fn, ms = 15000) {
       console.log('    OFFLINE-119 pool_error_listener=1 negative_controls=1 pg_suite=BLOCKED-here (CI api-contract runs it)');
     });
 
-  /* ── ردیف ۱۲۶ (یافتهٔ CI): مهاجرت tenancy اتمی است — بدون پنجرهٔ «جدول RLS بی‌سیاست» ── */
-  await test('ردیف ۱۲۶: tenancy.migrate یک تراکنش + قفل مشورتی + تکرار بن‌بست (ایستا)؛ آزمون بار هم‌زمان PG بدون PG ⇒ BLOCKED نه PASS',
+  /* â”€â”€ ط±ط¯غŒظپ غ±غ²غ¶ (غŒط§ظپطھظ‡ظ” CI): ظ…ظ‡ط§ط¬ط±طھ tenancy ط§طھظ…غŒ ط§ط³طھ â€” ط¨ط¯ظˆظ† ظ¾ظ†ط¬ط±ظ‡ظ” آ«ط¬ط¯ظˆظ„ RLS ط¨غŒâ€Œط³غŒط§ط³طھآ» â”€â”€ */
+  await test('ط±ط¯غŒظپ غ±غ²غ¶: tenancy.migrate غŒع© طھط±ط§ع©ظ†ط´ + ظ‚ظپظ„ ظ…ط´ظˆط±طھغŒ + طھع©ط±ط§ط± ط¨ظ†â€Œط¨ط³طھ (ط§غŒط³طھط§)ط› ط¢ط²ظ…ظˆظ† ط¨ط§ط± ظ‡ظ…â€Œط²ظ…ط§ظ† PG ط¨ط¯ظˆظ† PG â‡’ BLOCKED ظ†ظ‡ PASS',
     async () => {
       const src = fs.readFileSync(path.join(ROOT, 'server/tenancy.js'), 'utf8');
-      const body = src.slice(src.indexOf('async function migrate('), src.indexOf('/* ── اتصال runtime'));
+      const body = src.slice(src.indexOf('async function migrate('), src.indexOf('/* â”€â”€ ط§طھطµط§ظ„ runtime'));
       const at = k => body.indexOf(k);
       assert.ok(at("client.query('BEGIN')") > 0 && at("client.query('BEGIN')") < at('pg_advisory_xact_lock')
         && at('pg_advisory_xact_lock') < at('for (const sql of SCHEMA_SQL)') && at('for (const sql of SCHEMA_SQL)') < at("client.query('COMMIT')"),
-        'migrate must be BEGIN → advisory lock → schema → COMMIT (row 126)');
+        'migrate must be BEGIN â†’ advisory lock â†’ schema â†’ COMMIT (row 126)');
       assert.ok(/ROLLBACK/.test(body) && /40P01/.test(body), 'migrate must roll back and retry deadlocks');
       /* row 129 (CI finding: gateway-real W2-IT-03 / W3-IT-03 "applied 0"): steady-state migrate is DDL-free,
-         a real migration locks every tenancy table up front (no lock upgrade ⇒ no deadlock with a live push),
+         a real migration locks every tenancy table up front (no lock upgrade â‡’ no deadlock with a live push),
          and withTenant re-runs a live transaction that was picked as the deadlock victim */
       assert.ok(at('schemaCurrent(client)') > at('pg_advisory_xact_lock') && at('if (!skipped)') > at('schemaCurrent(client)')
         && at('MIGRATE_LOCK_SQL') > at('if (!skipped)') && at('MIGRATE_LOCK_SQL') < at('for (const sql of SCHEMA_SQL)'),
-        'row 129: advisory lock → fingerprint check → (only if needed) lock all tables → schema');
+        'row 129: advisory lock â†’ fingerprint check â†’ (only if needed) lock all tables â†’ schema');
       const wt = src.slice(src.indexOf('async function withTenant('), src.indexOf('let txRetries'));
       assert.ok(/RETRYABLE_TX\.has\(e\.code\)/.test(wt) && /attempt >= attempts/.test(wt) && /ROLLBACK/.test(wt),
         'row 129: withTenant must roll back and re-run 40P01/40001 a bounded number of times');
@@ -5759,19 +5759,19 @@ async function waitFor(fn, ms = 15000) {
       console.log('    MIGRATE-ATOMIC-126 static=1 row129_tx_rerun=1 row129_ddl_free_steady_state=1 pg_suite=BLOCKED-here (CI api-contract runs it)');
     });
 
-  /* ── ردیف ۱۲۵: رجیستری برنامه‌های نصبی — «فقط بومی» (D‑49) ── */
-  await test('ردیف ۱۲۵: هر برنامهٔ نصبی ثبت شده، هیچ WebView «بومی» نامیده نشده، WebView منتشر نمی‌شود (۱۲۹)، و ۳۴ جهش همه قرمز می‌شوند',
+  /* â”€â”€ ط±ط¯غŒظپ غ±غ²غµ: ط±ط¬غŒط³طھط±غŒ ط¨ط±ظ†ط§ظ…ظ‡â€Œظ‡ط§غŒ ظ†طµط¨غŒ â€” آ«ظپظ‚ط· ط¨ظˆظ…غŒآ» (Dâ€‘49) â”€â”€ */
+  await test('ط±ط¯غŒظپ غ±غ²غµ: ظ‡ط± ط¨ط±ظ†ط§ظ…ظ‡ظ” ظ†طµط¨غŒ ط«ط¨طھ ط´ط¯ظ‡طŒ ظ‡غŒع† WebView آ«ط¨ظˆظ…غŒآ» ظ†ط§ظ…غŒط¯ظ‡ ظ†ط´ط¯ظ‡طŒ WebView ظ…ظ†طھط´ط± ظ†ظ…غŒâ€Œط´ظˆط¯ (غ±غ²غ¹)طŒ ظˆ غ³غ´ ط¬ظ‡ط´ ظ‡ظ…ظ‡ ظ‚ط±ظ…ط² ظ…غŒâ€Œط´ظˆظ†ط¯',
     async () => {
       const { spawnSync } = require('child_process');
       const a = spawnSync(process.execPath, [path.join(ROOT, 'tools/installables-125.mjs')], { encoding: 'utf8', cwd: ROOT });
       assert.strictEqual(a.status, 0, 'installables registry: ' + a.stdout.split('\n').filter(l => /^FAIL|INSTALLABLES/.test(l)).join('\n'));
       const b = spawnSync(process.execPath, [path.join(ROOT, 'tests/installables-125.js')], { encoding: 'utf8', cwd: ROOT });
       assert.strictEqual(b.status, 0, 'installables mutations: ' + b.stdout.split('\n').filter(l => /^FAIL/.test(l)).join('\n'));
-      console.log('    ' + a.stdout.trim().split('\n').pop() + ' · ' + b.stdout.trim().split('\n').pop());
+      console.log('    ' + a.stdout.trim().split('\n').pop() + ' آ· ' + b.stdout.trim().split('\n').pop());
     });
 
-  /* ── ردیف ۲۱۵: تک‌نمونهٔ ویندوز — هر برنامه حداکثر یک پنجره برای هر کاربر ── */
-  await test('ردیف ۲۱۵: هر دو رانر ۶۴بیتی فلاتر (مالک و مدرسه) قفل تک‌نمونه دارند و اجرای دوم پنجرهٔ باز را جلو می‌آورد؛ موتکس‌ها جدا و عنوان جستجو = عنوان ساخت پنجره است',
+  /* â”€â”€ ط±ط¯غŒظپ غ²غ±غµ: طھع©â€Œظ†ظ…ظˆظ†ظ‡ظ” ظˆغŒظ†ط¯ظˆط² â€” ظ‡ط± ط¨ط±ظ†ط§ظ…ظ‡ ط­ط¯ط§ع©ط«ط± غŒع© ظ¾ظ†ط¬ط±ظ‡ ط¨ط±ط§غŒ ظ‡ط± ع©ط§ط±ط¨ط± â”€â”€ */
+  await test('ط±ط¯غŒظپ غ²غ±غµ: ظ‡ط± ط¯ظˆ ط±ط§ظ†ط± غ¶غ´ط¨غŒطھغŒ ظپظ„ط§طھط± (ظ…ط§ظ„ع© ظˆ ظ…ط¯ط±ط³ظ‡) ظ‚ظپظ„ طھع©â€Œظ†ظ…ظˆظ†ظ‡ ط¯ط§ط±ظ†ط¯ ظˆ ط§ط¬ط±ط§غŒ ط¯ظˆظ… ظ¾ظ†ط¬ط±ظ‡ظ” ط¨ط§ط² ط±ط§ ط¬ظ„ظˆ ظ…غŒâ€Œط¢ظˆط±ط¯ط› ظ…ظˆطھع©ط³â€Œظ‡ط§ ط¬ط¯ط§ ظˆ ط¹ظ†ظˆط§ظ† ط¬ط³طھط¬ظˆ = ط¹ظ†ظˆط§ظ† ط³ط§ط®طھ ظ¾ظ†ط¬ط±ظ‡ ط§ط³طھ',
     async () => {
       const { spawnSync } = require('child_process');
       const r = spawnSync(process.execPath, [path.join(ROOT, 'tests/single-instance-215.js')], { encoding: 'utf8', cwd: ROOT });
@@ -5779,8 +5779,8 @@ async function waitFor(fn, ms = 15000) {
       console.log('    ' + r.stdout.trim().split('\n').pop());
     });
 
-  /* ── ردیف ۲۱۶: حضور مدرسه در همهٔ پنل‌ها یکی و سریع است ── */
-  await test('ردیف ۲۱۶: رسید مدرسه حداکثر هر ۲ دقیقه تازه می‌شود، نظرسنجی ۳۰ ثانیه است و داشبورد و صفحهٔ مدارس هر دو از یک پنجرهٔ حضور ۵ دقیقه‌ای می‌خوانند (نه ۲۵ دقیقهٔ یکی و ۵ دقیقهٔ دیگری)؛ صفحه‌های رجیستری هر ۲۰ ثانیه خودکار تازه می‌شوند',
+  /* â”€â”€ ط±ط¯غŒظپ غ²غ±غ¶: ط­ط¶ظˆط± ظ…ط¯ط±ط³ظ‡ ط¯ط± ظ‡ظ…ظ‡ظ” ظ¾ظ†ظ„â€Œظ‡ط§ غŒع©غŒ ظˆ ط³ط±غŒط¹ ط§ط³طھ â”€â”€ */
+  await test('ط±ط¯غŒظپ غ²غ±غ¶: ط±ط³غŒط¯ ظ…ط¯ط±ط³ظ‡ ط­ط¯ط§ع©ط«ط± ظ‡ط± غ² ط¯ظ‚غŒظ‚ظ‡ طھط§ط²ظ‡ ظ…غŒâ€Œط´ظˆط¯طŒ ظ†ط¸ط±ط³ظ†ط¬غŒ غ³غ° ط«ط§ظ†غŒظ‡ ط§ط³طھ ظˆ ط¯ط§ط´ط¨ظˆط±ط¯ ظˆ طµظپط­ظ‡ظ” ظ…ط¯ط§ط±ط³ ظ‡ط± ط¯ظˆ ط§ط² غŒع© ظ¾ظ†ط¬ط±ظ‡ظ” ط­ط¶ظˆط± غµ ط¯ظ‚غŒظ‚ظ‡â€Œط§غŒ ظ…غŒâ€Œط®ظˆط§ظ†ظ†ط¯ (ظ†ظ‡ غ²غµ ط¯ظ‚غŒظ‚ظ‡ظ” غŒع©غŒ ظˆ غµ ط¯ظ‚غŒظ‚ظ‡ظ” ط¯غŒع¯ط±غŒ)ط› طµظپط­ظ‡â€Œظ‡ط§غŒ ط±ط¬غŒط³طھط±غŒ ظ‡ط± غ²غ° ط«ط§ظ†غŒظ‡ ط®ظˆط¯ع©ط§ط± طھط§ط²ظ‡ ظ…غŒâ€Œط´ظˆظ†ط¯',
     async () => {
       const { spawnSync } = require('child_process');
       const r = spawnSync(process.execPath, [path.join(ROOT, 'tests/presence-216.js')], { encoding: 'utf8', cwd: ROOT });
@@ -5788,8 +5788,8 @@ async function waitFor(fn, ms = 15000) {
       console.log('    ' + r.stdout.trim().split('\n').pop());
     });
 
-  /* ── ردیف ۲۱۸: اعتبار مدیر دوسویه همگام است ── */
-  await test('ردیف ۲۱۸: مدیر اگر داخل مدرسه رمز/نام‌کاربری‌اش را عوض کند، رسید مدرسه آن را با rev تازه به پنل مالک گزارش می‌کند و مالک همان را می‌گیرد؛ تغییر بعدی مالک هم روی سرور اعمال می‌شود؛ گره یتیم مدرسه خودکار ترمیم می‌شود (۵ بررسی)',
+  /* â”€â”€ ط±ط¯غŒظپ غ²غ±غ¸: ط§ط¹طھط¨ط§ط± ظ…ط¯غŒط± ط¯ظˆط³ظˆغŒظ‡ ظ‡ظ…ع¯ط§ظ… ط§ط³طھ â”€â”€ */
+  await test('ط±ط¯غŒظپ غ²غ±غ¸: ظ…ط¯غŒط± ط§ع¯ط± ط¯ط§ط®ظ„ ظ…ط¯ط±ط³ظ‡ ط±ظ…ط²/ظ†ط§ظ…â€Œع©ط§ط±ط¨ط±غŒâ€Œط§ط´ ط±ط§ ط¹ظˆط¶ ع©ظ†ط¯طŒ ط±ط³غŒط¯ ظ…ط¯ط±ط³ظ‡ ط¢ظ† ط±ط§ ط¨ط§ rev طھط§ط²ظ‡ ط¨ظ‡ ظ¾ظ†ظ„ ظ…ط§ظ„ع© ع¯ط²ط§ط±ط´ ظ…غŒâ€Œع©ظ†ط¯ ظˆ ظ…ط§ظ„ع© ظ‡ظ…ط§ظ† ط±ط§ ظ…غŒâ€Œع¯غŒط±ط¯ط› طھط؛غŒغŒط± ط¨ط¹ط¯غŒ ظ…ط§ظ„ع© ظ‡ظ… ط±ظˆغŒ ط³ط±ظˆط± ط§ط¹ظ…ط§ظ„ ظ…غŒâ€Œط´ظˆط¯ط› ع¯ط±ظ‡ غŒطھغŒظ… ظ…ط¯ط±ط³ظ‡ ط®ظˆط¯ع©ط§ط± طھط±ظ…غŒظ… ظ…غŒâ€Œط´ظˆط¯ (غµ ط¨ط±ط±ط³غŒ)',
     async () => {
       const { spawnSync } = require('child_process');
       const r = spawnSync(process.execPath, [path.join(ROOT, 'tests/cred-sync-218.js')], { encoding: 'utf8', cwd: ROOT });
@@ -5797,8 +5797,8 @@ async function waitFor(fn, ms = 15000) {
       console.log('    ' + r.stdout.trim().split('\n').pop());
     });
 
-  /* ── ردیف ۲۲۰: تغییر رمز اجباری اولین ورود پشت دیوار اشتراک گیر نمی‌کند ── */
-  await test('ردیف ۲۲۰: ولیِ بی‌اشتراک (اشتراک لغوشده) در اولین ورود می‌تواند رمز تازه بگذارد و با همان وارد شود؛ امکانات اشتراکی همچنان 402 می‌گیرند (۶ بررسی)',
+  /* â”€â”€ ط±ط¯غŒظپ غ²غ²غ°: طھط؛غŒغŒط± ط±ظ…ط² ط§ط¬ط¨ط§ط±غŒ ط§ظˆظ„غŒظ† ظˆط±ظˆط¯ ظ¾ط´طھ ط¯غŒظˆط§ط± ط§ط´طھط±ط§ع© ع¯غŒط± ظ†ظ…غŒâ€Œع©ظ†ط¯ â”€â”€ */
+  await test('ط±ط¯غŒظپ غ²غ²غ°: ظˆظ„غŒظگ ط¨غŒâ€Œط§ط´طھط±ط§ع© (ط§ط´طھط±ط§ع© ظ„ط؛ظˆط´ط¯ظ‡) ط¯ط± ط§ظˆظ„غŒظ† ظˆط±ظˆط¯ ظ…غŒâ€Œطھظˆط§ظ†ط¯ ط±ظ…ط² طھط§ط²ظ‡ ط¨ع¯ط°ط§ط±ط¯ ظˆ ط¨ط§ ظ‡ظ…ط§ظ† ظˆط§ط±ط¯ ط´ظˆط¯ط› ط§ظ…ع©ط§ظ†ط§طھ ط§ط´طھط±ط§ع©غŒ ظ‡ظ…ع†ظ†ط§ظ† 402 ظ…غŒâ€Œع¯غŒط±ظ†ط¯ (غ¶ ط¨ط±ط±ط³غŒ)',
     async () => {
       const { spawnSync } = require('child_process');
       const r = spawnSync(process.execPath, ['--experimental-sqlite', '--disable-warning=ExperimentalWarning', path.join(ROOT, 'tests/pw-gate-220.js')], { encoding: 'utf8', cwd: ROOT, timeout: 120000 });
@@ -5806,8 +5806,8 @@ async function waitFor(fn, ms = 15000) {
       console.log('    ' + (r.stdout || '').trim().split('\n').pop());
     });
 
-  /* ── ردیف ۲۱۷: توزیع هوشمند و خودتنظیم بار پردازش بین سیستم‌های روشن (تصمیم مالک ۲۰۲۶-۱۱-۲۹) ── */
-  await test('ردیف ۲۱۷: server/federation.js مدار مدرسه را اولویت می‌دهد، Cloudflare/GitHub را فقط کمکی و آروان را فقط آخرین مرحله در نبودِ کامل هر پردازش‌کننده می‌کند؛ بوست موقت با سقف و هیسترزیس و تقسیم متناسب با ظرفیت آزاد؛ tenantها هرگز قاطی نمی‌شوند؛ کارِ مازاد صریحاً overflow/waiver می‌شود',
+  /* â”€â”€ ط±ط¯غŒظپ غ²غ±غ·: طھظˆط²غŒط¹ ظ‡ظˆط´ظ…ظ†ط¯ ظˆ ط®ظˆط¯طھظ†ط¸غŒظ… ط¨ط§ط± ظ¾ط±ط¯ط§ط²ط´ ط¨غŒظ† ط³غŒط³طھظ…â€Œظ‡ط§غŒ ط±ظˆط´ظ† (طھطµظ…غŒظ… ظ…ط§ظ„ع© غ²غ°غ²غ¶-غ±غ±-غ²غ¹) â”€â”€ */
+  await test('ط±ط¯غŒظپ غ²غ±غ·: server/federation.js ظ…ط¯ط§ط± ظ…ط¯ط±ط³ظ‡ ط±ط§ ط§ظˆظ„ظˆغŒطھ ظ…غŒâ€Œط¯ظ‡ط¯طŒ Cloudflare/GitHub ط±ط§ ظپظ‚ط· ع©ظ…ع©غŒ ظˆ ط¢ط±ظˆط§ظ† ط±ط§ ظپظ‚ط· ط¢ط®ط±غŒظ† ظ…ط±ط­ظ„ظ‡ ط¯ط± ظ†ط¨ظˆط¯ظگ ع©ط§ظ…ظ„ ظ‡ط± ظ¾ط±ط¯ط§ط²ط´â€Œع©ظ†ظ†ط¯ظ‡ ظ…غŒâ€Œع©ظ†ط¯ط› ط¨ظˆط³طھ ظ…ظˆظ‚طھ ط¨ط§ ط³ظ‚ظپ ظˆ ظ‡غŒط³طھط±ط²غŒط³ ظˆ طھظ‚ط³غŒظ… ظ…طھظ†ط§ط³ط¨ ط¨ط§ ط¸ط±ظپغŒطھ ط¢ط²ط§ط¯ط› tenantظ‡ط§ ظ‡ط±ع¯ط² ظ‚ط§ط·غŒ ظ†ظ…غŒâ€Œط´ظˆظ†ط¯ط› ع©ط§ط±ظگ ظ…ط§ط²ط§ط¯ طµط±غŒط­ط§ظ‹ overflow/waiver ظ…غŒâ€Œط´ظˆط¯',
     async () => {
       const { spawnSync } = require('child_process');
       const r = spawnSync(process.execPath, [path.join(ROOT, 'tests/federation-217.js')], { encoding: 'utf8', cwd: ROOT });
@@ -5815,8 +5815,8 @@ async function waitFor(fn, ms = 15000) {
       console.log('    ' + r.stdout.trim().split('\n').filter(Boolean).pop());
     });
 
-  /* ── ردیف ۱۶۱: همهٔ پیوندهای دانلود مستقیم به خودِ فایل‌اند ── */
-  await test('ردیف ۱۶۱: هر پیوند دانلود (README، سایت، کلاینت، سرور، اپ) مستقیم به فایل منتشرشده می‌رود — نه صفحهٔ انتشار — و ۹ جهش قرمز',
+  /* â”€â”€ ط±ط¯غŒظپ غ±غ¶غ±: ظ‡ظ…ظ‡ظ” ظ¾غŒظˆظ†ط¯ظ‡ط§غŒ ط¯ط§ظ†ظ„ظˆط¯ ظ…ط³طھظ‚غŒظ… ط¨ظ‡ ط®ظˆط¯ظگ ظپط§غŒظ„â€Œط§ظ†ط¯ â”€â”€ */
+  await test('ط±ط¯غŒظپ غ±غ¶غ±: ظ‡ط± ظ¾غŒظˆظ†ط¯ ط¯ط§ظ†ظ„ظˆط¯ (READMEطŒ ط³ط§غŒطھطŒ ع©ظ„ط§غŒظ†طھطŒ ط³ط±ظˆط±طŒ ط§ظ¾) ظ…ط³طھظ‚غŒظ… ط¨ظ‡ ظپط§غŒظ„ ظ…ظ†طھط´ط±ط´ط¯ظ‡ ظ…غŒâ€Œط±ظˆط¯ â€” ظ†ظ‡ طµظپط­ظ‡ظ” ط§ظ†طھط´ط§ط± â€” ظˆ غ¹ ط¬ظ‡ط´ ظ‚ط±ظ…ط²',
     async () => {
       const { spawnSync } = require('child_process');
       const env = Object.assign({}, process.env); delete env.PAYESH_LIVE_LINKS;
@@ -5825,36 +5825,36 @@ async function waitFor(fn, ms = 15000) {
       console.log('    ' + r.stdout.trim().split('\n').pop());
     });
 
-  /* ── ردیف ۱۲۸: ماتریس برابری قابلیت‌های اپ بومی با کلاینت وب ── */
-  await test('ردیف ۱۲۸: هر صفحه/عمل/فرم کلاینت وب در ماتریس برابری است (بومی، موج برنامه‌ریزی‌شده، یا حذف با جایگزین) و ۱۵ جهش قرمز',
+  /* â”€â”€ ط±ط¯غŒظپ غ±غ²غ¸: ظ…ط§طھط±غŒط³ ط¨ط±ط§ط¨ط±غŒ ظ‚ط§ط¨ظ„غŒطھâ€Œظ‡ط§غŒ ط§ظ¾ ط¨ظˆظ…غŒ ط¨ط§ ع©ظ„ط§غŒظ†طھ ظˆط¨ â”€â”€ */
+  await test('ط±ط¯غŒظپ غ±غ²غ¸: ظ‡ط± طµظپط­ظ‡/ط¹ظ…ظ„/ظپط±ظ… ع©ظ„ط§غŒظ†طھ ظˆط¨ ط¯ط± ظ…ط§طھط±غŒط³ ط¨ط±ط§ط¨ط±غŒ ط§ط³طھ (ط¨ظˆظ…غŒطŒ ظ…ظˆط¬ ط¨ط±ظ†ط§ظ…ظ‡â€Œط±غŒط²غŒâ€Œط´ط¯ظ‡طŒ غŒط§ ط­ط°ظپ ط¨ط§ ط¬ط§غŒع¯ط²غŒظ†) ظˆ غ±غµ ط¬ظ‡ط´ ظ‚ط±ظ…ط²',
     async () => {
       const { spawnSync } = require('child_process');
       const a = spawnSync(process.execPath, [path.join(ROOT, 'tools/parity-128.mjs')], { encoding: 'utf8', cwd: ROOT });
       assert.strictEqual(a.status, 0, 'parity matrix: ' + a.stdout.split('\n').filter(l => /^FAIL|PARITY/.test(l)).join('\n'));
       const b = spawnSync(process.execPath, [path.join(ROOT, 'tests/parity-128.js')], { encoding: 'utf8', cwd: ROOT });
       assert.strictEqual(b.status, 0, 'parity mutations: ' + b.stdout.split('\n').filter(l => /^FAIL/.test(l)).join('\n'));
-      console.log('    ' + a.stdout.trim().split('\n').pop() + ' · ' + b.stdout.trim().split('\n').pop());
+      console.log('    ' + a.stdout.trim().split('\n').pop() + ' آ· ' + b.stdout.trim().split('\n').pop());
     });
 
-  /* ── سرور کمکی (ADR 126 §۱۱): صف کار در صندوقچه، رزرو، جایگزینی محلی ── */
-  await test('سرور کمکی: قرارداد مشترک با پنل مالک، یک برداشت از چند سرور، پردازش هرگز متوقف نمی‌شود، فقط هنگام نیاز + سیاست مالک (۱۲ بررسی)',
+  /* â”€â”€ ط³ط±ظˆط± ع©ظ…ع©غŒ (ADR 126 آ§غ±غ±): طµظپ ع©ط§ط± ط¯ط± طµظ†ط¯ظˆظ‚ع†ظ‡طŒ ط±ط²ط±ظˆطŒ ط¬ط§غŒع¯ط²غŒظ†غŒ ظ…ط­ظ„غŒ â”€â”€ */
+  await test('ط³ط±ظˆط± ع©ظ…ع©غŒ: ظ‚ط±ط§ط±ط¯ط§ط¯ ظ…ط´طھط±ع© ط¨ط§ ظ¾ظ†ظ„ ظ…ط§ظ„ع©طŒ غŒع© ط¨ط±ط¯ط§ط´طھ ط§ط² ع†ظ†ط¯ ط³ط±ظˆط±طŒ ظ¾ط±ط¯ط§ط²ط´ ظ‡ط±ع¯ط² ظ…طھظˆظ‚ظپ ظ†ظ…غŒâ€Œط´ظˆط¯طŒ ظپظ‚ط· ظ‡ظ†ع¯ط§ظ… ظ†غŒط§ط² + ط³غŒط§ط³طھ ظ…ط§ظ„ع© (غ±غ² ط¨ط±ط±ط³غŒ)',
     async () => {
       const { spawnSync } = require('child_process');
       const r = spawnSync(process.execPath, ['--experimental-sqlite', '--disable-warning=ExperimentalWarning', path.join(ROOT, 'tests/helper-jobs-130.js')], { encoding: 'utf8', cwd: ROOT, timeout: 120000 });
       assert.strictEqual(r.status, 0, 'helper-jobs-130: ' + (r.stdout || '').split('\n').filter(l => /^FAIL|HELPER-JOBS/.test(l)).join('\n') + (r.stderr || ''));
       const rdp = spawnSync(process.execPath, ['--experimental-sqlite', '--disable-warning=ExperimentalWarning', path.join(ROOT, 'tests/helper-dp-211.js')], { encoding: 'utf8', cwd: ROOT, timeout: 120000 });
       assert.strictEqual(rdp.status, 0, 'helper-dp-211: ' + (rdp.stdout || '').split('\n').filter(l => /^FAIL|HELPER-DP/.test(l)).join('\n') + (rdp.stderr || ''));
-      /* ردیف ۲۱۳: کار فقط به سیستم کمکی‌ای می‌رود که پیش از پایان پنجره صف را می‌خواند */
+      /* ط±ط¯غŒظپ غ²غ±غ³: ع©ط§ط± ظپظ‚ط· ط¨ظ‡ ط³غŒط³طھظ… ع©ظ…ع©غŒâ€Œط§غŒ ظ…غŒâ€Œط±ظˆط¯ ع©ظ‡ ظ¾غŒط´ ط§ط² ظ¾ط§غŒط§ظ† ظ¾ظ†ط¬ط±ظ‡ طµظپ ط±ط§ ظ…غŒâ€Œط®ظˆط§ظ†ط¯ */
       const ridle = spawnSync(process.execPath, ['--experimental-sqlite', '--disable-warning=ExperimentalWarning', path.join(ROOT, 'tests/helper-idle-213.js')], { encoding: 'utf8', cwd: ROOT, timeout: 120000 });
       assert.strictEqual(ridle.status, 0, 'helper-idle-213: ' + (ridle.stdout || '').split('\n').filter(l => /^FAIL|HELPER-IDLE/.test(l)).join('\n') + (ridle.stderr || ''));
-      /* ردیف ۲۱۲: آینهٔ صندوقچه = یک پاکت امضاشده به ازای هر همگام‌سازی */
+      /* ط±ط¯غŒظپ غ²غ±غ²: ط¢غŒظ†ظ‡ظ” طµظ†ط¯ظˆظ‚ع†ظ‡ = غŒع© ظ¾ط§ع©طھ ط§ظ…ط¶ط§ط´ط¯ظ‡ ط¨ظ‡ ط§ط²ط§غŒ ظ‡ط± ظ‡ظ…ع¯ط§ظ…â€Œط³ط§ط²غŒ */
       const rob = spawnSync(process.execPath, ['--experimental-sqlite', '--disable-warning=ExperimentalWarning', path.join(ROOT, 'tests/outbox-batch-212.js')], { encoding: 'utf8', cwd: ROOT, timeout: 120000 });
       assert.strictEqual(rob.status, 0, 'outbox-batch-212: ' + (rob.stdout || '').split('\n').filter(l => /^FAIL|OUTBOX-BATCH/.test(l)).join('\n') + (rob.stderr || ''));
       console.log('    ' + r.stdout.trim().split('\n').pop());
     });
 
-  /* ── ردیف ۱۴۵: مدارس، درخواست ثبت‌نام و اشتراک (برگردان p2) ── */
-  await test('ردیف ۱۴۵: مدیر ساختهٔ مالک، درخواست ثبت‌نام، سیاست نقش، آزمایشی یک‌بار برای هر دستگاه، درگاه/رسید/تصمیم مالک (۹ بررسی)',
+  /* â”€â”€ ط±ط¯غŒظپ غ±غ´غµ: ظ…ط¯ط§ط±ط³طŒ ط¯ط±ط®ظˆط§ط³طھ ط«ط¨طھâ€Œظ†ط§ظ… ظˆ ط§ط´طھط±ط§ع© (ط¨ط±ع¯ط±ط¯ط§ظ† p2) â”€â”€ */
+  await test('ط±ط¯غŒظپ غ±غ´غµ: ظ…ط¯غŒط± ط³ط§ط®طھظ‡ظ” ظ…ط§ظ„ع©طŒ ط¯ط±ط®ظˆط§ط³طھ ط«ط¨طھâ€Œظ†ط§ظ…طŒ ط³غŒط§ط³طھ ظ†ظ‚ط´طŒ ط¢ط²ظ…ط§غŒط´غŒ غŒع©â€Œط¨ط§ط± ط¨ط±ط§غŒ ظ‡ط± ط¯ط³طھع¯ط§ظ‡طŒ ط¯ط±ع¯ط§ظ‡/ط±ط³غŒط¯/طھطµظ…غŒظ… ظ…ط§ظ„ع© (غ¹ ط¨ط±ط±ط³غŒ)',
     async () => {
       const { spawnSync } = require('child_process');
       const r = spawnSync(process.execPath, ['--experimental-sqlite', '--disable-warning=ExperimentalWarning', path.join(ROOT, 'tests/schools-145.js')], { encoding: 'utf8', cwd: ROOT, timeout: 180000 });
@@ -5872,8 +5872,8 @@ async function waitFor(fn, ms = 15000) {
       console.log('    ' + r.stdout.trim().split('\n').pop());
     });
 
-  /* ── ردیف/FE-01: ارتقای مهندسی فرانت‌اند — قفل ارسال، debounce، کش پایدار، تایپ‌بندی، idempotency ── */
-  await test('FE-01: FormKit + برابری تایپ‌شدهٔ کلاینت/سرور + idempotency + سریع‌کلیک + آفلاین/جداسازی مدرسه + سنجهٔ خام کارایی',
+  /* â”€â”€ ط±ط¯غŒظپ/FE-01: ط§ط±طھظ‚ط§غŒ ظ…ظ‡ظ†ط¯ط³غŒ ظپط±ط§ظ†طھâ€Œط§ظ†ط¯ â€” ظ‚ظپظ„ ط§ط±ط³ط§ظ„طŒ debounceطŒ ع©ط´ ظ¾ط§غŒط¯ط§ط±طŒ طھط§غŒظ¾â€Œط¨ظ†ط¯غŒطŒ idempotency â”€â”€ */
+  await test('FE-01: FormKit + ط¨ط±ط§ط¨ط±غŒ طھط§غŒظ¾â€Œط´ط¯ظ‡ظ” ع©ظ„ط§غŒظ†طھ/ط³ط±ظˆط± + idempotency + ط³ط±غŒط¹â€Œع©ظ„غŒع© + ط¢ظپظ„ط§غŒظ†/ط¬ط¯ط§ط³ط§ط²غŒ ظ…ط¯ط±ط³ظ‡ + ط³ظ†ط¬ظ‡ظ” ط®ط§ظ… ع©ط§ط±ط§غŒغŒ',
     async () => {
       const { spawnSync } = require('child_process');
       const r1 = spawnSync(process.execPath, [path.join(ROOT, 'tests/fe01-formkit.js')], { encoding: 'utf8', cwd: ROOT, timeout: 60000 });
@@ -5888,11 +5888,11 @@ async function waitFor(fn, ms = 15000) {
       assert.strictEqual(r5.status, 0, 'fe01-offline: ' + (r5.stdout || '').split('\n').filter(l => /^FAIL|OFFLINE/.test(l)).join(' | ') + (r5.stderr || ''));
       const r6 = spawnSync(process.execPath, ['--experimental-sqlite', '--disable-warning=ExperimentalWarning', path.join(ROOT, 'tests/fe01-metrics.js')], { encoding: 'utf8', cwd: ROOT, timeout: 180000 });
       assert.strictEqual(r6.status, 0, 'fe01-metrics: ' + (r6.stdout || '').split('\n').filter(l => /^FAIL|METRICS/.test(l)).join(' | ') + (r6.stderr || ''));
-      console.log('    ' + [r1, r2, r3, r4, r5, r6].map(r => r.stdout.trim().split('\n').pop()).join(' · '));
+      console.log('    ' + [r1, r2, r3, r4, r5, r6].map(r => r.stdout.trim().split('\n').pop()).join(' آ· '));
     });
 
-  /* ── ردیف ۲۲۶: مالکِ وضعیت پایدار وب — قاطی‌شدن اطلاعات چند‌مدرسه‌ای روی یک مبدأ ── */
-  await test('ردیف ۲۲۶: مالکِ وضعیت وب (قرینهٔ DeviceOwner بومی) — صف مدرسهٔ قبلی هرگز به سرور مدرسهٔ تازه نمی‌رود؛ بلاک/تعویض/همان‌مالک؛ مکان‌نماها پاک؛ صندوقچهٔ ماندگار شمرده می‌شود؛ گارد syncNow و flushQueue (۳۰ بررسی)',
+  /* â”€â”€ ط±ط¯غŒظپ غ²غ²غ¶: ظ…ط§ظ„ع©ظگ ظˆط¶ط¹غŒطھ ظ¾ط§غŒط¯ط§ط± ظˆط¨ â€” ظ‚ط§ط·غŒâ€Œط´ط¯ظ† ط§ط·ظ„ط§ط¹ط§طھ ع†ظ†ط¯â€Œظ…ط¯ط±ط³ظ‡â€Œط§غŒ ط±ظˆغŒ غŒع© ظ…ط¨ط¯ط£ â”€â”€ */
+  await test('ط±ط¯غŒظپ غ²غ²غ¶: ظ…ط§ظ„ع©ظگ ظˆط¶ط¹غŒطھ ظˆط¨ (ظ‚ط±غŒظ†ظ‡ظ” DeviceOwner ط¨ظˆظ…غŒ) â€” طµظپ ظ…ط¯ط±ط³ظ‡ظ” ظ‚ط¨ظ„غŒ ظ‡ط±ع¯ط² ط¨ظ‡ ط³ط±ظˆط± ظ…ط¯ط±ط³ظ‡ظ” طھط§ط²ظ‡ ظ†ظ…غŒâ€Œط±ظˆط¯ط› ط¨ظ„ط§ع©/طھط¹ظˆغŒط¶/ظ‡ظ…ط§ظ†â€Œظ…ط§ظ„ع©ط› ظ…ع©ط§ظ†â€Œظ†ظ…ط§ظ‡ط§ ظ¾ط§ع©ط› طµظ†ط¯ظˆظ‚ع†ظ‡ظ” ظ…ط§ظ†ط¯ع¯ط§ط± ط´ظ…ط±ط¯ظ‡ ظ…غŒâ€Œط´ظˆط¯ط› ع¯ط§ط±ط¯ syncNow ظˆ flushQueue (غ³غ° ط¨ط±ط±ط³غŒ)',
     async () => {
       const { spawnSync } = require('child_process');
       const r = spawnSync(process.execPath, [path.join(ROOT, 'tests/web-multi-tenant-226.js')], { encoding: 'utf8', cwd: ROOT, timeout: 120000 });
@@ -5900,8 +5900,8 @@ async function waitFor(fn, ms = 15000) {
       console.log('    ' + r.stdout.trim().split('\n').pop());
     });
 
-  /* ── ردیف ۲۲۷/۲۲۸/۲۲۹: دروازه‌های پذیرش عملکرد — تراکنش کران‌دار push، تجمیع last_seen، پیوند ولی با ایندکس، scope_version کلاینت، میان‌بُر ۳۰۴، تجمیع خبر SSE، کش گزاره ── */
-  await test('ردیف ۲۲۷–۲۲۹: عملکرد — تراکنش کران‌دار push (اتمیِ رکورد/audit/UID، اعلان فقط پس از commit، rollback کامل)، تجمیع ۶۰ثانیه‌ای last_seen، پیوند ولی با ایندکس ref1، scope_version کلاینت با مالکیت وضعیت، میان‌بُر ایمن ۳۰۴ با ETag برابر (مدیر و نقش محدود)، تجمیع ۲۵۰ms خبرهای SSE، کش گزاره و ایندکس MAX (۲۸ بررسی)',
+  /* â”€â”€ ط±ط¯غŒظپ غ²غ²غ·/غ²غ²غ¸/غ²غ²غ¹: ط¯ط±ظˆط§ط²ظ‡â€Œظ‡ط§غŒ ظ¾ط°غŒط±ط´ ط¹ظ…ظ„ع©ط±ط¯ â€” طھط±ط§ع©ظ†ط´ ع©ط±ط§ظ†â€Œط¯ط§ط± pushطŒ طھط¬ظ…غŒط¹ last_seenطŒ ظ¾غŒظˆظ†ط¯ ظˆظ„غŒ ط¨ط§ ط§غŒظ†ط¯ع©ط³طŒ scope_version ع©ظ„ط§غŒظ†طھطŒ ظ…غŒط§ظ†â€Œط¨ظڈط± غ³غ°غ´طŒ طھط¬ظ…غŒط¹ ط®ط¨ط± SSEطŒ ع©ط´ ع¯ط²ط§ط±ظ‡ â”€â”€ */
+  await test('ط±ط¯غŒظپ غ²غ²غ·â€“غ²غ²غ¹: ط¹ظ…ظ„ع©ط±ط¯ â€” طھط±ط§ع©ظ†ط´ ع©ط±ط§ظ†â€Œط¯ط§ط± push (ط§طھظ…غŒظگ ط±ع©ظˆط±ط¯/audit/UIDطŒ ط§ط¹ظ„ط§ظ† ظپظ‚ط· ظ¾ط³ ط§ط² commitطŒ rollback ع©ط§ظ…ظ„)طŒ طھط¬ظ…غŒط¹ غ¶غ°ط«ط§ظ†غŒظ‡â€Œط§غŒ last_seenطŒ ظ¾غŒظˆظ†ط¯ ظˆظ„غŒ ط¨ط§ ط§غŒظ†ط¯ع©ط³ ref1طŒ scope_version ع©ظ„ط§غŒظ†طھ ط¨ط§ ظ…ط§ظ„ع©غŒطھ ظˆط¶ط¹غŒطھطŒ ظ…غŒط§ظ†â€Œط¨ظڈط± ط§غŒظ…ظ† غ³غ°غ´ ط¨ط§ ETag ط¨ط±ط§ط¨ط± (ظ…ط¯غŒط± ظˆ ظ†ظ‚ط´ ظ…ط­ط¯ظˆط¯)طŒ طھط¬ظ…غŒط¹ غ²غµغ°ms ط®ط¨ط±ظ‡ط§غŒ SSEطŒ ع©ط´ ع¯ط²ط§ط±ظ‡ ظˆ ط§غŒظ†ط¯ع©ط³ MAX (غ²غ¸ ط¨ط±ط±ط³غŒ)',
     async () => {
       const { spawnSync } = require('child_process');
       const r = spawnSync(process.execPath, ['--experimental-sqlite', '--disable-warning=ExperimentalWarning', path.join(ROOT, 'tests/push-tx-227.js')], { encoding: 'utf8', cwd: ROOT, timeout: 180000 });
@@ -5909,16 +5909,16 @@ async function waitFor(fn, ms = 15000) {
       console.log('    ' + r.stdout.trim().split('\n').pop());
     });
 
-  await test('ردیف ۲۳۰: ممیزی مستقل عملکرد، دوام retry، جداسازی کلید و صف انتشار', () => require('./performance-audit-230.cjs').main());
-  await test('ردیف ۲۳۹-الف: کوتی و ماندگاری بررسی مدیر در مرورگر (سقف حافظه، پرچم خطا، dedupe، تسویه)', () => require('./review-quota-239.js').main());
-  await test('ردیف ۲۳۳: بازبینی امنیت نوشتن کور و آینهٔ عملیات تأییدشده', () => {
+  await test('ط±ط¯غŒظپ غ²غ³غ°: ظ…ظ…غŒط²غŒ ظ…ط³طھظ‚ظ„ ط¹ظ…ظ„ع©ط±ط¯طŒ ط¯ظˆط§ظ… retryطŒ ط¬ط¯ط§ط³ط§ط²غŒ ع©ظ„غŒط¯ ظˆ طµظپ ط§ظ†طھط´ط§ط±', () => require('./performance-audit-230.cjs').main());
+  await test('ط±ط¯غŒظپ غ²غ³غ¹-ط§ظ„ظپ: ع©ظˆطھغŒ ظˆ ظ…ط§ظ†ط¯ع¯ط§ط±غŒ ط¨ط±ط±ط³غŒ ظ…ط¯غŒط± ط¯ط± ظ…ط±ظˆط±ع¯ط± (ط³ظ‚ظپ ط­ط§ظپط¸ظ‡طŒ ظ¾ط±ع†ظ… ط®ط·ط§طŒ dedupeطŒ طھط³ظˆغŒظ‡)', () => require('./review-quota-239.js').main());
+  await test('ط±ط¯غŒظپ غ²غ³غ³: ط¨ط§ط²ط¨غŒظ†غŒ ط§ظ…ظ†غŒطھ ظ†ظˆط´طھظ† ع©ظˆط± ظˆ ط¢غŒظ†ظ‡ظ” ط¹ظ…ظ„غŒط§طھ طھط£غŒغŒط¯ط´ط¯ظ‡', () => {
     const { spawnSync } = require('child_process');
     const r = spawnSync(process.execPath, ['--experimental-sqlite', '--disable-warning=ExperimentalWarning', '--test', path.join(ROOT, 'tests/blind-write-security-233.cjs'), path.join(ROOT, 'tests/mirror-accepted-233.cjs')], { encoding: 'utf8', cwd: ROOT, timeout: 120000 });
     assert.strictEqual(r.status, 0, (r.stdout || '') + (r.stderr || ''));
   });
 
-  /* ── ردیف ۱۵۲: پشتیبانی — پیام و گزارش مشکل کاربران به مالک (سرور مدرسه ← صندوقچه ← پنل مالک) ── */
-  await test('ردیف ۱۵۲: پشتیبانی — تیکت مهرشده در صندوقچه، صف ارسال بی‌گم‌شدن، ادغام پاسخ مالک، پیش از دروازهٔ اشتراک (۶ بررسی)',
+  /* â”€â”€ ط±ط¯غŒظپ غ±غµغ²: ظ¾ط´طھغŒط¨ط§ظ†غŒ â€” ظ¾غŒط§ظ… ظˆ ع¯ط²ط§ط±ط´ ظ…ط´ع©ظ„ ع©ط§ط±ط¨ط±ط§ظ† ط¨ظ‡ ظ…ط§ظ„ع© (ط³ط±ظˆط± ظ…ط¯ط±ط³ظ‡ â†گ طµظ†ط¯ظˆظ‚ع†ظ‡ â†گ ظ¾ظ†ظ„ ظ…ط§ظ„ع©) â”€â”€ */
+  await test('ط±ط¯غŒظپ غ±غµغ²: ظ¾ط´طھغŒط¨ط§ظ†غŒ â€” طھغŒع©طھ ظ…ظ‡ط±ط´ط¯ظ‡ ط¯ط± طµظ†ط¯ظˆظ‚ع†ظ‡طŒ طµظپ ط§ط±ط³ط§ظ„ ط¨غŒâ€Œع¯ظ…â€Œط´ط¯ظ†طŒ ط§ط¯ط؛ط§ظ… ظ¾ط§ط³ط® ظ…ط§ظ„ع©طŒ ظ¾غŒط´ ط§ط² ط¯ط±ظˆط§ط²ظ‡ظ” ط§ط´طھط±ط§ع© (غ¶ ط¨ط±ط±ط³غŒ)',
     async () => {
       const { spawnSync } = require('child_process');
       const r = spawnSync(process.execPath, ['--experimental-sqlite', '--disable-warning=ExperimentalWarning', path.join(ROOT, 'tests/support-152.js')], { encoding: 'utf8', cwd: ROOT, timeout: 180000 });
@@ -5926,8 +5926,8 @@ async function waitFor(fn, ms = 15000) {
       console.log('    ' + r.stdout.trim().split('\n').pop());
     });
 
-  /* ── ردیف ۱۵۳: سه حالت معماری و مسیر بار با زمان پاسخ ── */
-  await test('ردیف ۱۵۳: مسیر بار — فقط دیتابیس / دیتابیس + سیستم‌های کمکی / سرور بیرونی؛ بالا و پایین رفتن با زمان پاسخ؛ سنجه‌های /metrics (۷ بررسی)',
+  /* â”€â”€ ط±ط¯غŒظپ غ±غµغ³: ط³ظ‡ ط­ط§ظ„طھ ظ…ط¹ظ…ط§ط±غŒ ظˆ ظ…ط³غŒط± ط¨ط§ط± ط¨ط§ ط²ظ…ط§ظ† ظ¾ط§ط³ط® â”€â”€ */
+  await test('ط±ط¯غŒظپ غ±غµغ³: ظ…ط³غŒط± ط¨ط§ط± â€” ظپظ‚ط· ط¯غŒطھط§ط¨غŒط³ / ط¯غŒطھط§ط¨غŒط³ + ط³غŒط³طھظ…â€Œظ‡ط§غŒ ع©ظ…ع©غŒ / ط³ط±ظˆط± ط¨غŒط±ظˆظ†غŒط› ط¨ط§ظ„ط§ ظˆ ظ¾ط§غŒغŒظ† ط±ظپطھظ† ط¨ط§ ط²ظ…ط§ظ† ظ¾ط§ط³ط®ط› ط³ظ†ط¬ظ‡â€Œظ‡ط§غŒ /metrics (غ· ط¨ط±ط±ط³غŒ)',
     async () => {
       const { spawnSync } = require('child_process');
       const r = spawnSync(process.execPath, ['--experimental-sqlite', '--disable-warning=ExperimentalWarning', path.join(ROOT, 'tests/load-route-153.js')], { encoding: 'utf8', cwd: ROOT, timeout: 180000 });
@@ -5935,8 +5935,8 @@ async function waitFor(fn, ms = 15000) {
       console.log('    ' + r.stdout.trim().split('\n').pop());
     });
 
-  /* ── ردیف ۱۵۴: موتور هوشمند — سمت سرور مدرسه ── */
-  await test('ردیف ۱۵۴: پرداخت گزارش‌نشده خودکار دوباره فرستاده می‌شود؛ رسید و کد تراکنش درگاه تکراری پذیرفته نمی‌شود (۴ بررسی)',
+  /* â”€â”€ ط±ط¯غŒظپ غ±غµغ´: ظ…ظˆطھظˆط± ظ‡ظˆط´ظ…ظ†ط¯ â€” ط³ظ…طھ ط³ط±ظˆط± ظ…ط¯ط±ط³ظ‡ â”€â”€ */
+  await test('ط±ط¯غŒظپ غ±غµغ´: ظ¾ط±ط¯ط§ط®طھ ع¯ط²ط§ط±ط´â€Œظ†ط´ط¯ظ‡ ط®ظˆط¯ع©ط§ط± ط¯ظˆط¨ط§ط±ظ‡ ظپط±ط³طھط§ط¯ظ‡ ظ…غŒâ€Œط´ظˆط¯ط› ط±ط³غŒط¯ ظˆ ع©ط¯ طھط±ط§ع©ظ†ط´ ط¯ط±ع¯ط§ظ‡ طھع©ط±ط§ط±غŒ ظ¾ط°غŒط±ظپطھظ‡ ظ†ظ…غŒâ€Œط´ظˆط¯ (غ´ ط¨ط±ط±ط³غŒ)',
     async () => {
       const { spawnSync } = require('child_process');
       const r = spawnSync(process.execPath, ['--experimental-sqlite', '--disable-warning=ExperimentalWarning', path.join(ROOT, 'tests/guard-154.js')], { encoding: 'utf8', cwd: ROOT, timeout: 180000 });
@@ -5944,8 +5944,8 @@ async function waitFor(fn, ms = 15000) {
       console.log('    ' + r.stdout.trim().split('\n').pop());
     });
 
-  /* ── ردیف ۱۶۰: دو روش ورود — نام کاربری/رمزِ مدیر و شمارهٔ همراه + کد پیامکی (زیرساخت پیامک) ── */
-  await test('ردیف ۱۶۰: نام کاربری دلخواه مدیر، کد پیامکی یک‌بارمصرف (درهم‌سازی، سقف‌ها، ناشناس)، پنل غیرفعال ⇒ ۵۰۳، بازیابی رمز (۶ بررسی)',
+  /* â”€â”€ ط±ط¯غŒظپ غ±غ¶غ°: ط¯ظˆ ط±ظˆط´ ظˆط±ظˆط¯ â€” ظ†ط§ظ… ع©ط§ط±ط¨ط±غŒ/ط±ظ…ط²ظگ ظ…ط¯غŒط± ظˆ ط´ظ…ط§ط±ظ‡ظ” ظ‡ظ…ط±ط§ظ‡ + ع©ط¯ ظ¾غŒط§ظ…ع©غŒ (ط²غŒط±ط³ط§ط®طھ ظ¾غŒط§ظ…ع©) â”€â”€ */
+  await test('ط±ط¯غŒظپ غ±غ¶غ°: ظ†ط§ظ… ع©ط§ط±ط¨ط±غŒ ط¯ظ„ط®ظˆط§ظ‡ ظ…ط¯غŒط±طŒ ع©ط¯ ظ¾غŒط§ظ…ع©غŒ غŒع©â€Œط¨ط§ط±ظ…طµط±ظپ (ط¯ط±ظ‡ظ…â€Œط³ط§ط²غŒطŒ ط³ظ‚ظپâ€Œظ‡ط§طŒ ظ†ط§ط´ظ†ط§ط³)طŒ ظ¾ظ†ظ„ ط؛غŒط±ظپط¹ط§ظ„ â‡’ غµغ°غ³طŒ ط¨ط§ط²غŒط§ط¨غŒ ط±ظ…ط² (غ¶ ط¨ط±ط±ط³غŒ)',
     async () => {
       const { spawnSync } = require('child_process');
       const r = spawnSync(process.execPath, ['--experimental-sqlite', '--disable-warning=ExperimentalWarning', path.join(ROOT, 'tests/login-160.js')], { encoding: 'utf8', cwd: ROOT, timeout: 180000 });
@@ -5953,8 +5953,8 @@ async function waitFor(fn, ms = 15000) {
       console.log('    ' + r.stdout.trim().split('\n').pop());
     });
 
-  /* ── ردیف ۱۶۳: سرور مدرسه بدون «نشانی سرور» پیدا می‌شود (فهرست فقط‌نشانی public-read در دیتابیس) ── */
-  await test('ردیف ۱۶۳: فهرست نشانی سرورهای مدرسه در دیتابیس — public-read، فقط نشانی، بدون کلید/کاربر، کهنه‌ها کنار (۷ بررسی)',
+  /* â”€â”€ ط±ط¯غŒظپ غ±غ¶غ³: ط³ط±ظˆط± ظ…ط¯ط±ط³ظ‡ ط¨ط¯ظˆظ† آ«ظ†ط´ط§ظ†غŒ ط³ط±ظˆط±آ» ظ¾غŒط¯ط§ ظ…غŒâ€Œط´ظˆط¯ (ظپظ‡ط±ط³طھ ظپظ‚ط·â€Œظ†ط´ط§ظ†غŒ public-read ط¯ط± ط¯غŒطھط§ط¨غŒط³) â”€â”€ */
+  await test('ط±ط¯غŒظپ غ±غ¶غ³: ظپظ‡ط±ط³طھ ظ†ط´ط§ظ†غŒ ط³ط±ظˆط±ظ‡ط§غŒ ظ…ط¯ط±ط³ظ‡ ط¯ط± ط¯غŒطھط§ط¨غŒط³ â€” public-readطŒ ظپظ‚ط· ظ†ط´ط§ظ†غŒطŒ ط¨ط¯ظˆظ† ع©ظ„غŒط¯/ع©ط§ط±ط¨ط±طŒ ع©ظ‡ظ†ظ‡â€Œظ‡ط§ ع©ظ†ط§ط± (غ· ط¨ط±ط±ط³غŒ)',
     async () => {
       const { spawnSync } = require('child_process');
       const r = spawnSync(process.execPath, ['--experimental-sqlite', '--disable-warning=ExperimentalWarning', path.join(ROOT, 'tests/discovery-163.js')], { encoding: 'utf8', cwd: ROOT, timeout: 120000 });
@@ -5962,8 +5962,8 @@ async function waitFor(fn, ms = 15000) {
       console.log('    ' + r.stdout.trim().split('\n').pop());
     });
 
-  /* ── ردیف ۱۸۷: هر نقش دقیقاً دسترسیِ خودش (تعریف p2) — معاون = مدیر ── */
-  await test('ردیف ۱۸۷: نقش‌ها و دسترسی‌ها — معاون دقیقاً مثل مدیر، مشاور فقط صف ارجاع، کارمند/اجرایی/نگهبان صفحه‌های عمومی (۱۳ بررسی)',
+  /* â”€â”€ ط±ط¯غŒظپ غ±غ¸غ·: ظ‡ط± ظ†ظ‚ط´ ط¯ظ‚غŒظ‚ط§ظ‹ ط¯ط³طھط±ط³غŒظگ ط®ظˆط¯ط´ (طھط¹ط±غŒظپ p2) â€” ظ…ط¹ط§ظˆظ† = ظ…ط¯غŒط± â”€â”€ */
+  await test('ط±ط¯غŒظپ غ±غ¸غ·: ظ†ظ‚ط´â€Œظ‡ط§ ظˆ ط¯ط³طھط±ط³غŒâ€Œظ‡ط§ â€” ظ…ط¹ط§ظˆظ† ط¯ظ‚غŒظ‚ط§ظ‹ ظ…ط«ظ„ ظ…ط¯غŒط±طŒ ظ…ط´ط§ظˆط± ظپظ‚ط· طµظپ ط§ط±ط¬ط§ط¹طŒ ع©ط§ط±ظ…ظ†ط¯/ط§ط¬ط±ط§غŒغŒ/ظ†ع¯ظ‡ط¨ط§ظ† طµظپط­ظ‡â€Œظ‡ط§غŒ ط¹ظ…ظˆظ…غŒ (غ±غ³ ط¨ط±ط±ط³غŒ)',
     async () => {
       const { spawnSync } = require('child_process');
       const r = spawnSync(process.execPath, ['--experimental-sqlite', '--disable-warning=ExperimentalWarning', path.join(ROOT, 'tests/roles-187.js')], { encoding: 'utf8', cwd: ROOT, timeout: 120000 });
@@ -5971,8 +5971,8 @@ async function waitFor(fn, ms = 15000) {
       console.log('    ' + r.stdout.trim().split('\n').pop());
     });
 
-  /* ── ردیف ۱۶۴: یک دیتابیس برای همه، از هر اینترنتی (گره خوردن سرور قدیمی، سرور مرکزی، تونل) ── */
-  await test('ردیف ۱۶۴: سرور قدیمی با ورود مدیر به مدرسهٔ پنل مالک گره می‌خورد (بدون پاک شدن داده)؛ سرور مرکزی https در فهرست نشانی‌ها؛ پیوند تأیید تونل؛ آدرس دستی پایدار (۱۰ بررسی)',
+  /* â”€â”€ ط±ط¯غŒظپ غ±غ¶غ´: غŒع© ط¯غŒطھط§ط¨غŒط³ ط¨ط±ط§غŒ ظ‡ظ…ظ‡طŒ ط§ط² ظ‡ط± ط§غŒظ†طھط±ظ†طھغŒ (ع¯ط±ظ‡ ط®ظˆط±ط¯ظ† ط³ط±ظˆط± ظ‚ط¯غŒظ…غŒطŒ ط³ط±ظˆط± ظ…ط±ع©ط²غŒطŒ طھظˆظ†ظ„) â”€â”€ */
+  await test('ط±ط¯غŒظپ غ±غ¶غ´: ط³ط±ظˆط± ظ‚ط¯غŒظ…غŒ ط¨ط§ ظˆط±ظˆط¯ ظ…ط¯غŒط± ط¨ظ‡ ظ…ط¯ط±ط³ظ‡ظ” ظ¾ظ†ظ„ ظ…ط§ظ„ع© ع¯ط±ظ‡ ظ…غŒâ€Œط®ظˆط±ط¯ (ط¨ط¯ظˆظ† ظ¾ط§ع© ط´ط¯ظ† ط¯ط§ط¯ظ‡)ط› ط³ط±ظˆط± ظ…ط±ع©ط²غŒ https ط¯ط± ظپظ‡ط±ط³طھ ظ†ط´ط§ظ†غŒâ€Œظ‡ط§ط› ظ¾غŒظˆظ†ط¯ طھط£غŒغŒط¯ طھظˆظ†ظ„ط› ط¢ط¯ط±ط³ ط¯ط³طھغŒ ظ¾ط§غŒط¯ط§ط± (غ±غ° ط¨ط±ط±ط³غŒ)',
     async () => {
       const { spawnSync } = require('child_process');
       const r = spawnSync(process.execPath, ['--experimental-sqlite', '--disable-warning=ExperimentalWarning', path.join(ROOT, 'tests/link-164.js')], { encoding: 'utf8', cwd: ROOT, timeout: 120000 });
@@ -5980,8 +5980,8 @@ async function waitFor(fn, ms = 15000) {
       console.log('    ' + r.stdout.trim().split('\n').pop());
     });
 
-  /* ── ردیف ۱۶۵: حالت‌های اتصال + تونل رایگان Cloudflare (گوشی بیرون از شبکه) ── */
-  await test('ردیف ۱۶۵: حالت اتصال پنل مالک؛ cloudflared سنجاق‌شده (SHA-256، http2)؛ روشن شدن دوباره؛ درخواست تونل «محلی» نیست (۹ بررسی)',
+  /* â”€â”€ ط±ط¯غŒظپ غ±غ¶غµ: ط­ط§ظ„طھâ€Œظ‡ط§غŒ ط§طھطµط§ظ„ + طھظˆظ†ظ„ ط±ط§غŒع¯ط§ظ† Cloudflare (ع¯ظˆط´غŒ ط¨غŒط±ظˆظ† ط§ط² ط´ط¨ع©ظ‡) â”€â”€ */
+  await test('ط±ط¯غŒظپ غ±غ¶غµ: ط­ط§ظ„طھ ط§طھطµط§ظ„ ظ¾ظ†ظ„ ظ…ط§ظ„ع©ط› cloudflared ط³ظ†ط¬ط§ظ‚â€Œط´ط¯ظ‡ (SHA-256طŒ http2)ط› ط±ظˆط´ظ† ط´ط¯ظ† ط¯ظˆط¨ط§ط±ظ‡ط› ط¯ط±ط®ظˆط§ط³طھ طھظˆظ†ظ„ آ«ظ…ط­ظ„غŒآ» ظ†غŒط³طھ (غ¹ ط¨ط±ط±ط³غŒ)',
     async () => {
       const { spawnSync } = require('child_process');
       const r = spawnSync(process.execPath, ['--experimental-sqlite', '--disable-warning=ExperimentalWarning', path.join(ROOT, 'tests/connect-165.js')], { encoding: 'utf8', cwd: ROOT, timeout: 120000 });
@@ -5989,8 +5989,8 @@ async function waitFor(fn, ms = 15000) {
       console.log('    ' + r.stdout.trim().split('\n').pop());
     });
 
-  /* ── ردیف ۱۶۷: یک سرور پایش، همهٔ مدارس پنل مالک + نقش رایگان + آزمایشی ── */
-  await test('ردیف ۱۶۷: مدرسهٔ دوم پنل مالک خودکار سرور می‌گیرد (دادهٔ جدا، همان نشانی)؛ نقش بی‌گزینهٔ پولی رایگان؛ آزمایشی دسترسی می‌دهد (۶ بررسی)',
+  /* â”€â”€ ط±ط¯غŒظپ غ±غ¶غ·: غŒع© ط³ط±ظˆط± ظ¾ط§غŒط´طŒ ظ‡ظ…ظ‡ظ” ظ…ط¯ط§ط±ط³ ظ¾ظ†ظ„ ظ…ط§ظ„ع© + ظ†ظ‚ط´ ط±ط§غŒع¯ط§ظ† + ط¢ط²ظ…ط§غŒط´غŒ â”€â”€ */
+  await test('ط±ط¯غŒظپ غ±غ¶غ·: ظ…ط¯ط±ط³ظ‡ظ” ط¯ظˆظ… ظ¾ظ†ظ„ ظ…ط§ظ„ع© ط®ظˆط¯ع©ط§ط± ط³ط±ظˆط± ظ…غŒâ€Œع¯غŒط±ط¯ (ط¯ط§ط¯ظ‡ظ” ط¬ط¯ط§طŒ ظ‡ظ…ط§ظ† ظ†ط´ط§ظ†غŒ)ط› ظ†ظ‚ط´ ط¨غŒâ€Œع¯ط²غŒظ†ظ‡ظ” ظ¾ظˆظ„غŒ ط±ط§غŒع¯ط§ظ†ط› ط¢ط²ظ…ط§غŒط´غŒ ط¯ط³طھط±ط³غŒ ظ…غŒâ€Œط¯ظ‡ط¯ (غ¶ ط¨ط±ط±ط³غŒ)',
     async () => {
       const { spawnSync } = require('child_process');
       const r = spawnSync(process.execPath, ['--experimental-sqlite', '--disable-warning=ExperimentalWarning', path.join(ROOT, 'tests/hosted-167.js')], { encoding: 'utf8', cwd: ROOT, timeout: 120000 });
@@ -5998,8 +5998,8 @@ async function waitFor(fn, ms = 15000) {
       console.log('    ' + r.stdout.trim().split('\n').pop());
     });
 
-  /* ── ردیف ۱۶۹: همهٔ دانلودها دسته‌بندی‌شده از یک منبع (README + انتشار «دانلودها») ── */
-  await test('ردیف ۱۶۹: بلوک دانلود README = tools/release/downloads.mjs؛ دسته‌های ویندوز ۶۴/۳۲ بیتی، اندروید؛ هر پیوند فایل منتشرشده؛ انتشار «دانلودها» Latest و بالای همه (۱۱ جهش قرمز)',
+  /* â”€â”€ ط±ط¯غŒظپ غ±غ¶غ¹: ظ‡ظ…ظ‡ظ” ط¯ط§ظ†ظ„ظˆط¯ظ‡ط§ ط¯ط³طھظ‡â€Œط¨ظ†ط¯غŒâ€Œط´ط¯ظ‡ ط§ط² غŒع© ظ…ظ†ط¨ط¹ (README + ط§ظ†طھط´ط§ط± آ«ط¯ط§ظ†ظ„ظˆط¯ظ‡ط§آ») â”€â”€ */
+  await test('ط±ط¯غŒظپ غ±غ¶غ¹: ط¨ظ„ظˆع© ط¯ط§ظ†ظ„ظˆط¯ README = tools/release/downloads.mjsط› ط¯ط³طھظ‡â€Œظ‡ط§غŒ ظˆغŒظ†ط¯ظˆط² غ¶غ´/غ³غ² ط¨غŒطھغŒطŒ ط§ظ†ط¯ط±ظˆغŒط¯ط› ظ‡ط± ظ¾غŒظˆظ†ط¯ ظپط§غŒظ„ ظ…ظ†طھط´ط±ط´ط¯ظ‡ط› ط§ظ†طھط´ط§ط± آ«ط¯ط§ظ†ظ„ظˆط¯ظ‡ط§آ» Latest ظˆ ط¨ط§ظ„ط§غŒ ظ‡ظ…ظ‡ (غ±غ± ط¬ظ‡ط´ ظ‚ط±ظ…ط²)',
     async () => {
       const { spawnSync } = require('child_process');
       const r = spawnSync(process.execPath, [path.join(ROOT, 'tests/downloads-169.js')], { encoding: 'utf8', cwd: ROOT });
@@ -6007,8 +6007,8 @@ async function waitFor(fn, ms = 15000) {
       console.log('    ' + r.stdout.trim().split('\n').pop());
     });
 
-  /* ── ردیف ۱۷۰: اتصال خودکار سرور مدرسه به دیتابیس با ورود مدیر (بستهٔ مهرشده، بی‌کلید در کد) ── */
-  await test('ردیف ۱۷۰: بستهٔ اتصال — بردار مشترک با Dart، دامنه اول، دنبال کردن base، ورود مدیر ⇒ وصل؛ رمز غلط/بی‌شبکه ⇒ هیچ (۶ بررسی)',
+  /* â”€â”€ ط±ط¯غŒظپ غ±غ·غ°: ط§طھطµط§ظ„ ط®ظˆط¯ع©ط§ط± ط³ط±ظˆط± ظ…ط¯ط±ط³ظ‡ ط¨ظ‡ ط¯غŒطھط§ط¨غŒط³ ط¨ط§ ظˆط±ظˆط¯ ظ…ط¯غŒط± (ط¨ط³طھظ‡ظ” ظ…ظ‡ط±ط´ط¯ظ‡طŒ ط¨غŒâ€Œع©ظ„غŒط¯ ط¯ط± ع©ط¯) â”€â”€ */
+  await test('ط±ط¯غŒظپ غ±غ·غ°: ط¨ط³طھظ‡ظ” ط§طھطµط§ظ„ â€” ط¨ط±ط¯ط§ط± ظ…ط´طھط±ع© ط¨ط§ DartطŒ ط¯ط§ظ…ظ†ظ‡ ط§ظˆظ„طŒ ط¯ظ†ط¨ط§ظ„ ع©ط±ط¯ظ† baseطŒ ظˆط±ظˆط¯ ظ…ط¯غŒط± â‡’ ظˆطµظ„ط› ط±ظ…ط² ط؛ظ„ط·/ط¨غŒâ€Œط´ط¨ع©ظ‡ â‡’ ظ‡غŒع† (غ¶ ط¨ط±ط±ط³غŒ)',
     async () => {
       const { spawnSync } = require('child_process');
       const r = spawnSync(process.execPath, ['--experimental-sqlite', '--disable-warning=ExperimentalWarning', path.join(ROOT, 'tests/connect-170.js')], { encoding: 'utf8', cwd: ROOT, timeout: 120000 });
@@ -6016,8 +6016,8 @@ async function waitFor(fn, ms = 15000) {
       console.log('    ' + r.stdout.trim().split('\n').pop());
     });
 
-  /* ── ردیف ۱۷۳: عیب‌های شبیه‌سازی کامل داکر — مرکزی میزبان، پیام مدرسهٔ غیرفعال، پروکسی، صندوقچهٔ محیطی ── */
-  await test('ردیف ۱۷۳: شبیه‌سازی داکر — پروکسی مورد اعتماد و XFF راست، NODE_EXTRA_CA_CERTS، صندوقچه از محیط، سرور مرکزی میزبان، school_inactive، انتشار فوری و نسخهٔ تصویر (۶ بررسی)',
+  /* â”€â”€ ط±ط¯غŒظپ غ±غ·غ³: ط¹غŒط¨â€Œظ‡ط§غŒ ط´ط¨غŒظ‡â€Œط³ط§ط²غŒ ع©ط§ظ…ظ„ ط¯ط§ع©ط± â€” ظ…ط±ع©ط²غŒ ظ…غŒط²ط¨ط§ظ†طŒ ظ¾غŒط§ظ… ظ…ط¯ط±ط³ظ‡ظ” ط؛غŒط±ظپط¹ط§ظ„طŒ ظ¾ط±ظˆع©ط³غŒطŒ طµظ†ط¯ظˆظ‚ع†ظ‡ظ” ظ…ط­غŒط·غŒ â”€â”€ */
+  await test('ط±ط¯غŒظپ غ±غ·غ³: ط´ط¨غŒظ‡â€Œط³ط§ط²غŒ ط¯ط§ع©ط± â€” ظ¾ط±ظˆع©ط³غŒ ظ…ظˆط±ط¯ ط§ط¹طھظ…ط§ط¯ ظˆ XFF ط±ط§ط³طھطŒ NODE_EXTRA_CA_CERTSطŒ طµظ†ط¯ظˆظ‚ع†ظ‡ ط§ط² ظ…ط­غŒط·طŒ ط³ط±ظˆط± ظ…ط±ع©ط²غŒ ظ…غŒط²ط¨ط§ظ†طŒ school_inactiveطŒ ط§ظ†طھط´ط§ط± ظپظˆط±غŒ ظˆ ظ†ط³ط®ظ‡ظ” طھطµظˆغŒط± (غ¶ ط¨ط±ط±ط³غŒ)',
     async () => {
       const { spawnSync } = require('child_process');
       const r = spawnSync(process.execPath, ['--experimental-sqlite', '--disable-warning=ExperimentalWarning', path.join(ROOT, 'tests/sim-173.js')], { encoding: 'utf8', cwd: ROOT, timeout: 300000 });
@@ -6025,8 +6025,8 @@ async function waitFor(fn, ms = 15000) {
       console.log('    ' + r.stdout.trim().split('\n').pop());
     });
 
-  /* ── ردیف ۱۷۷: همگام‌سازی رویدادمحور — فقط وقتی چیزی عوض شد، فقط همان بخش (SSE + نگاه تطبیقی به ابر) ── */
-  await test('ردیف ۱۷۷: هر نوشتن یک رویداد «کدام بخش» می‌سازد، SSE فقط هنگام تغییر چیزی می‌فرستد، در بیکاری نگاه به ابر کم می‌شود و تغییر گوشی باز هم می‌رسد؛ کنترل پردازش (توقف / سقف CPU) از سیاست مالک پیروی می‌شود و در توقف، کار پس‌زمینهٔ سرور کمکی هم نمی‌ماند (۱۹ بررسی)',
+  /* â”€â”€ ط±ط¯غŒظپ غ±غ·غ·: ظ‡ظ…ع¯ط§ظ…â€Œط³ط§ط²غŒ ط±ظˆغŒط¯ط§ط¯ظ…ط­ظˆط± â€” ظپظ‚ط· ظˆظ‚طھغŒ ع†غŒط²غŒ ط¹ظˆط¶ ط´ط¯طŒ ظپظ‚ط· ظ‡ظ…ط§ظ† ط¨ط®ط´ (SSE + ظ†ع¯ط§ظ‡ طھط·ط¨غŒظ‚غŒ ط¨ظ‡ ط§ط¨ط±) â”€â”€ */
+  await test('ط±ط¯غŒظپ غ±غ·غ·: ظ‡ط± ظ†ظˆط´طھظ† غŒع© ط±ظˆغŒط¯ط§ط¯ آ«ع©ط¯ط§ظ… ط¨ط®ط´آ» ظ…غŒâ€Œط³ط§ط²ط¯طŒ SSE ظپظ‚ط· ظ‡ظ†ع¯ط§ظ… طھط؛غŒغŒط± ع†غŒط²غŒ ظ…غŒâ€Œظپط±ط³طھط¯طŒ ط¯ط± ط¨غŒع©ط§ط±غŒ ظ†ع¯ط§ظ‡ ط¨ظ‡ ط§ط¨ط± ع©ظ… ظ…غŒâ€Œط´ظˆط¯ ظˆ طھط؛غŒغŒط± ع¯ظˆط´غŒ ط¨ط§ط² ظ‡ظ… ظ…غŒâ€Œط±ط³ط¯ط› ع©ظ†طھط±ظ„ ظ¾ط±ط¯ط§ط²ط´ (طھظˆظ‚ظپ / ط³ظ‚ظپ CPU) ط§ط² ط³غŒط§ط³طھ ظ…ط§ظ„ع© ظ¾غŒط±ظˆغŒ ظ…غŒâ€Œط´ظˆط¯ ظˆ ط¯ط± طھظˆظ‚ظپطŒ ع©ط§ط± ظ¾ط³â€Œط²ظ…غŒظ†ظ‡ظ” ط³ط±ظˆط± ع©ظ…ع©غŒ ظ‡ظ… ظ†ظ…غŒâ€Œظ…ط§ظ†ط¯ (غ±غ¹ ط¨ط±ط±ط³غŒ)',
     async () => {
       const { spawnSync } = require('child_process');
       const r = spawnSync(process.execPath, ['--experimental-sqlite', '--disable-warning=ExperimentalWarning', path.join(ROOT, 'tests/events-177.js')], { encoding: 'utf8', cwd: ROOT, timeout: 180000 });
@@ -6034,8 +6034,8 @@ async function waitFor(fn, ms = 15000) {
       console.log('    ' + r.stdout.trim().split('\n').pop());
     });
 
-  /* ── ردیف ۱۹۴: «سطح دسترسی» عوامل اجرایی — سرور نگهبان است ── */
-  await test('ردیف ۱۹۴: تیک‌های سطح دسترسی عوامل اجرایی را سرور اعمال می‌کند — بی‌تیک هیچ نوشتنی، تیک حضور ⇒ حضور همهٔ کلاس‌ها و نه چیز دیگر، خواندن کل مدرسه فقط برای ناحیهٔ تیک‌خورده، هیچ تیکی کاربر/نقش را نمی‌نویسد، آینهٔ ابری و رونوشت Dart برابر (۸ بررسی)',
+  /* â”€â”€ ط±ط¯غŒظپ غ±غ¹غ´: آ«ط³ط·ط­ ط¯ط³طھط±ط³غŒآ» ط¹ظˆط§ظ…ظ„ ط§ط¬ط±ط§غŒغŒ â€” ط³ط±ظˆط± ظ†ع¯ظ‡ط¨ط§ظ† ط§ط³طھ â”€â”€ */
+  await test('ط±ط¯غŒظپ غ±غ¹غ´: طھغŒع©â€Œظ‡ط§غŒ ط³ط·ط­ ط¯ط³طھط±ط³غŒ ط¹ظˆط§ظ…ظ„ ط§ط¬ط±ط§غŒغŒ ط±ط§ ط³ط±ظˆط± ط§ط¹ظ…ط§ظ„ ظ…غŒâ€Œع©ظ†ط¯ â€” ط¨غŒâ€ŒطھغŒع© ظ‡غŒع† ظ†ظˆط´طھظ†غŒطŒ طھغŒع© ط­ط¶ظˆط± â‡’ ط­ط¶ظˆط± ظ‡ظ…ظ‡ظ” ع©ظ„ط§ط³â€Œظ‡ط§ ظˆ ظ†ظ‡ ع†غŒط² ط¯غŒع¯ط±طŒ ط®ظˆط§ظ†ط¯ظ† ع©ظ„ ظ…ط¯ط±ط³ظ‡ ظپظ‚ط· ط¨ط±ط§غŒ ظ†ط§ط­غŒظ‡ظ” طھغŒع©â€Œط®ظˆط±ط¯ظ‡طŒ ظ‡غŒع† طھغŒع©غŒ ع©ط§ط±ط¨ط±/ظ†ظ‚ط´ ط±ط§ ظ†ظ…غŒâ€Œظ†ظˆغŒط³ط¯طŒ ط¢غŒظ†ظ‡ظ” ط§ط¨ط±غŒ ظˆ ط±ظˆظ†ظˆط´طھ Dart ط¨ط±ط§ط¨ط± (غ¸ ط¨ط±ط±ط³غŒ)',
     async () => {
       const { spawnSync } = require('child_process');
       const r = spawnSync(process.execPath, ['--experimental-sqlite', '--disable-warning=ExperimentalWarning', path.join(ROOT, 'tests/access-194.js')], { encoding: 'utf8', cwd: ROOT, timeout: 60000 });
@@ -6043,8 +6043,8 @@ async function waitFor(fn, ms = 15000) {
       console.log('    ' + r.stdout.trim().split('\n').pop());
     });
 
-  /* ── ردیف ۱۹۷ (Q06): پیش‌فرض واقعی هر سمت، «هیچ» آگاهانه، نگهبان و «درِ مدرسه» ── */
-  await test('ردیف ۱۹۷ (Q06): بی‌تیک = پیش‌فرض واقعی سمت (کارمند حضور/مرخصی/اطلاعیه، اجرایی + نمره/کلاس/گزارش، نگهبان درِ مدرسه)، [none] = هیچ، نگهبان ورود/خروج مراجع را ثبت می‌کند و مرخصی امروز را بی‌علت و بی‌گواهی می‌بیند، آینهٔ ابری و فرم وب برابر (۸ بررسی)',
+  /* â”€â”€ ط±ط¯غŒظپ غ±غ¹غ· (Q06): ظ¾غŒط´â€Œظپط±ط¶ ظˆط§ظ‚ط¹غŒ ظ‡ط± ط³ظ…طھطŒ آ«ظ‡غŒع†آ» ط¢ع¯ط§ظ‡ط§ظ†ظ‡طŒ ظ†ع¯ظ‡ط¨ط§ظ† ظˆ آ«ط¯ط±ظگ ظ…ط¯ط±ط³ظ‡آ» â”€â”€ */
+  await test('ط±ط¯غŒظپ غ±غ¹غ· (Q06): ط¨غŒâ€ŒطھغŒع© = ظ¾غŒط´â€Œظپط±ط¶ ظˆط§ظ‚ط¹غŒ ط³ظ…طھ (ع©ط§ط±ظ…ظ†ط¯ ط­ط¶ظˆط±/ظ…ط±ط®طµغŒ/ط§ط·ظ„ط§ط¹غŒظ‡طŒ ط§ط¬ط±ط§غŒغŒ + ظ†ظ…ط±ظ‡/ع©ظ„ط§ط³/ع¯ط²ط§ط±ط´طŒ ظ†ع¯ظ‡ط¨ط§ظ† ط¯ط±ظگ ظ…ط¯ط±ط³ظ‡)طŒ [none] = ظ‡غŒع†طŒ ظ†ع¯ظ‡ط¨ط§ظ† ظˆط±ظˆط¯/ط®ط±ظˆط¬ ظ…ط±ط§ط¬ط¹ ط±ط§ ط«ط¨طھ ظ…غŒâ€Œع©ظ†ط¯ ظˆ ظ…ط±ط®طµغŒ ط§ظ…ط±ظˆط² ط±ط§ ط¨غŒâ€Œط¹ظ„طھ ظˆ ط¨غŒâ€Œع¯ظˆط§ظ‡غŒ ظ…غŒâ€Œط¨غŒظ†ط¯طŒ ط¢غŒظ†ظ‡ظ” ط§ط¨ط±غŒ ظˆ ظپط±ظ… ظˆط¨ ط¨ط±ط§ط¨ط± (غ¸ ط¨ط±ط±ط³غŒ)',
     async () => {
       const { spawnSync } = require('child_process');
       const r = spawnSync(process.execPath, ['--experimental-sqlite', '--disable-warning=ExperimentalWarning', path.join(ROOT, 'tests/staff-roles-197.js')], { encoding: 'utf8', cwd: ROOT, timeout: 60000 });
@@ -6052,8 +6052,8 @@ async function waitFor(fn, ms = 15000) {
       console.log('    ' + r.stdout.trim().split('\n').pop());
     });
 
-  /* ── ردیف ۱۹۷ (Q07): نوع مدرسه با اثر واقعی، هیئت امنا و کمک داوطلبانه ── */
-  await test('ردیف ۱۹۷ (Q07): شهریه فقط در غیرانتفاعی (نمونه دولتی/شاهد/… بی‌شهریه، دادهٔ قدیمی خاموش)، منوها با قابلیت‌ها، کمک داوطلبانه و هیئت امنا (اعضا + جلسه/مصوبه) فقط مدیر، آینهٔ ابری و رجیستری مالک (۹ بررسی)',
+  /* â”€â”€ ط±ط¯غŒظپ غ±غ¹غ· (Q07): ظ†ظˆط¹ ظ…ط¯ط±ط³ظ‡ ط¨ط§ ط§ط«ط± ظˆط§ظ‚ط¹غŒطŒ ظ‡غŒط¦طھ ط§ظ…ظ†ط§ ظˆ ع©ظ…ع© ط¯ط§ظˆط·ظ„ط¨ط§ظ†ظ‡ â”€â”€ */
+  await test('ط±ط¯غŒظپ غ±غ¹غ· (Q07): ط´ظ‡ط±غŒظ‡ ظپظ‚ط· ط¯ط± ط؛غŒط±ط§ظ†طھظپط§ط¹غŒ (ظ†ظ…ظˆظ†ظ‡ ط¯ظˆظ„طھغŒ/ط´ط§ظ‡ط¯/â€¦ ط¨غŒâ€Œط´ظ‡ط±غŒظ‡طŒ ط¯ط§ط¯ظ‡ظ” ظ‚ط¯غŒظ…غŒ ط®ط§ظ…ظˆط´)طŒ ظ…ظ†ظˆظ‡ط§ ط¨ط§ ظ‚ط§ط¨ظ„غŒطھâ€Œظ‡ط§طŒ ع©ظ…ع© ط¯ط§ظˆط·ظ„ط¨ط§ظ†ظ‡ ظˆ ظ‡غŒط¦طھ ط§ظ…ظ†ط§ (ط§ط¹ط¶ط§ + ط¬ظ„ط³ظ‡/ظ…طµظˆط¨ظ‡) ظپظ‚ط· ظ…ط¯غŒط±طŒ ط¢غŒظ†ظ‡ظ” ط§ط¨ط±غŒ ظˆ ط±ط¬غŒط³طھط±غŒ ظ…ط§ظ„ع© (غ¹ ط¨ط±ط±ط³غŒ)',
     async () => {
       const { spawnSync } = require('child_process');
       const r = spawnSync(process.execPath, ['--experimental-sqlite', '--disable-warning=ExperimentalWarning', path.join(ROOT, 'tests/school-type-197.js')], { encoding: 'utf8', cwd: ROOT, timeout: 60000 });
@@ -6061,8 +6061,8 @@ async function waitFor(fn, ms = 15000) {
       console.log('    ' + r.stdout.trim().split('\n').pop());
     });
 
-  /* ── ردیف ۱۹۷ (Q08/Q09/Q11/Q12): ارزشیابی پودمانی و توصیفی، «—» به‌جای ۰، اعشار اکسل ── */
-  await test('ردیف ۱۹۷ (Q08/Q09): ارزشیابی پودمانی هنرستان (۵ پودمان، شایستگی × ۵ + مستمر، قبولی ۱۲، ناتمام) و توصیفی ابتدایی، سرور/ابر/وب یکسان؛ F20/F24 «—» به‌جای ۰؛ F3 اعشار اکسل (۹ بررسی)',
+  /* â”€â”€ ط±ط¯غŒظپ غ±غ¹غ· (Q08/Q09/Q11/Q12): ط§ط±ط²ط´غŒط§ط¨غŒ ظ¾ظˆط¯ظ…ط§ظ†غŒ ظˆ طھظˆطµغŒظپغŒطŒ آ«â€”آ» ط¨ظ‡â€Œط¬ط§غŒ غ°طŒ ط§ط¹ط´ط§ط± ط§ع©ط³ظ„ â”€â”€ */
+  await test('ط±ط¯غŒظپ غ±غ¹غ· (Q08/Q09): ط§ط±ط²ط´غŒط§ط¨غŒ ظ¾ظˆط¯ظ…ط§ظ†غŒ ظ‡ظ†ط±ط³طھط§ظ† (غµ ظ¾ظˆط¯ظ…ط§ظ†طŒ ط´ط§غŒط³طھع¯غŒ أ— غµ + ظ…ط³طھظ…ط±طŒ ظ‚ط¨ظˆظ„غŒ غ±غ²طŒ ظ†ط§طھظ…ط§ظ…) ظˆ طھظˆطµغŒظپغŒ ط§ط¨طھط¯ط§غŒغŒطŒ ط³ط±ظˆط±/ط§ط¨ط±/ظˆط¨ غŒع©ط³ط§ظ†ط› F20/F24 آ«â€”آ» ط¨ظ‡â€Œط¬ط§غŒ غ°ط› F3 ط§ط¹ط´ط§ط± ط§ع©ط³ظ„ (غ¹ ط¨ط±ط±ط³غŒ)',
     async () => {
       const { spawnSync } = require('child_process');
       const r = spawnSync(process.execPath, ['--experimental-sqlite', '--disable-warning=ExperimentalWarning', path.join(ROOT, 'tests/grades-scheme-197.js')], { encoding: 'utf8', cwd: ROOT, timeout: 60000 });
@@ -6070,8 +6070,8 @@ async function waitFor(fn, ms = 15000) {
       console.log('    ' + r.stdout.trim().split('\n').pop());
     });
 
-  /* ── ردیف ۱۹۷ (Q10): روز تعطیل/غیرحضوری ── */
-  await test('ردیف ۱۹۷ (Q10): روز تعطیل/غیرحضوری — فقط مدیر، غیبت/تأخیر آن روز رد (day_off)، اطلاعیهٔ مهم برای اولیا، جابه‌جایی امتحان داخلی (نهایی نه)، بنر در خانه/حضور (۷ بررسی)',
+  /* â”€â”€ ط±ط¯غŒظپ غ±غ¹غ· (Q10): ط±ظˆط² طھط¹ط·غŒظ„/ط؛غŒط±ط­ط¶ظˆط±غŒ â”€â”€ */
+  await test('ط±ط¯غŒظپ غ±غ¹غ· (Q10): ط±ظˆط² طھط¹ط·غŒظ„/ط؛غŒط±ط­ط¶ظˆط±غŒ â€” ظپظ‚ط· ظ…ط¯غŒط±طŒ ط؛غŒط¨طھ/طھط£ط®غŒط± ط¢ظ† ط±ظˆط² ط±ط¯ (day_off)طŒ ط§ط·ظ„ط§ط¹غŒظ‡ظ” ظ…ظ‡ظ… ط¨ط±ط§غŒ ط§ظˆظ„غŒط§طŒ ط¬ط§ط¨ظ‡â€Œط¬ط§غŒغŒ ط§ظ…طھط­ط§ظ† ط¯ط§ط®ظ„غŒ (ظ†ظ‡ط§غŒغŒ ظ†ظ‡)طŒ ط¨ظ†ط± ط¯ط± ط®ط§ظ†ظ‡/ط­ط¶ظˆط± (غ· ط¨ط±ط±ط³غŒ)',
     async () => {
       const { spawnSync } = require('child_process');
       const r = spawnSync(process.execPath, ['--experimental-sqlite', '--disable-warning=ExperimentalWarning', path.join(ROOT, 'tests/day-off-197.js')], { encoding: 'utf8', cwd: ROOT, timeout: 60000 });
@@ -6079,8 +6079,8 @@ async function waitFor(fn, ms = 15000) {
       console.log('    ' + r.stdout.trim().split('\n').pop());
     });
 
-  /* ── ردیف ۱۹۷ (Q12 / F21): پروندهٔ دانش‌آموز و تقویم امتحان ── */
-  await test('ردیف ۱۹۷ (F21): امتحان فقط مدیر و خواندن همه، دانش‌آموز فقط انضباط خودش (مشاور همه — F29)، فرم/حذف امتحان وب، خانهٔ دانش‌آموز (تکلیف باز، امتحان کلاس/پایه، آخرین انضباط)، معدل و کارنامه، همتای Dart (۶ بررسی)',
+  /* â”€â”€ ط±ط¯غŒظپ غ±غ¹غ· (Q12 / F21): ظ¾ط±ظˆظ†ط¯ظ‡ظ” ط¯ط§ظ†ط´â€Œط¢ظ…ظˆط² ظˆ طھظ‚ظˆغŒظ… ط§ظ…طھط­ط§ظ† â”€â”€ */
+  await test('ط±ط¯غŒظپ غ±غ¹غ· (F21): ط§ظ…طھط­ط§ظ† ظپظ‚ط· ظ…ط¯غŒط± ظˆ ط®ظˆط§ظ†ط¯ظ† ظ‡ظ…ظ‡طŒ ط¯ط§ظ†ط´â€Œط¢ظ…ظˆط² ظپظ‚ط· ط§ظ†ط¶ط¨ط§ط· ط®ظˆط¯ط´ (ظ…ط´ط§ظˆط± ظ‡ظ…ظ‡ â€” F29)طŒ ظپط±ظ…/ط­ط°ظپ ط§ظ…طھط­ط§ظ† ظˆط¨طŒ ط®ط§ظ†ظ‡ظ” ط¯ط§ظ†ط´â€Œط¢ظ…ظˆط² (طھع©ظ„غŒظپ ط¨ط§ط²طŒ ط§ظ…طھط­ط§ظ† ع©ظ„ط§ط³/ظ¾ط§غŒظ‡طŒ ط¢ط®ط±غŒظ† ط§ظ†ط¶ط¨ط§ط·)طŒ ظ…ط¹ط¯ظ„ ظˆ ع©ط§ط±ظ†ط§ظ…ظ‡طŒ ظ‡ظ…طھط§غŒ Dart (غ¶ ط¨ط±ط±ط³غŒ)',
     async () => {
       const { spawnSync } = require('child_process');
       const r = spawnSync(process.execPath, ['--experimental-sqlite', '--disable-warning=ExperimentalWarning', path.join(ROOT, 'tests/student-record-197.js')], { encoding: 'utf8', cwd: ROOT, timeout: 60000 });
@@ -6088,8 +6088,8 @@ async function waitFor(fn, ms = 15000) {
       console.log('    ' + r.stdout.trim().split('\n').pop());
     });
 
-  /* ── ردیف ۱۹۷ (Q12 / F27، F29): صفحهٔ فرزند برای ولی، پیام/وقت ملاقات، میز مشاور ── */
-  await test('ردیف ۱۹۷ (F27/F29): پیام و درخواست ملاقات ولی به مدرسه/دبیر/مشاور، پاسخ فقط گیرنده (نوبت با مشاور/مدیر)، دریافت هر دو ولی، مشاور همهٔ پرونده‌ها + یادداشت جلسه/هدایت تحصیلی، کمک‌های فرزند فقط‌خواندنی، صفحهٔ فرزند وب، میز مشاور وب، همتای وب = سرور (۱۰ بررسی)',
+  /* â”€â”€ ط±ط¯غŒظپ غ±غ¹غ· (Q12 / F27طŒ F29): طµظپط­ظ‡ظ” ظپط±ط²ظ†ط¯ ط¨ط±ط§غŒ ظˆظ„غŒطŒ ظ¾غŒط§ظ…/ظˆظ‚طھ ظ…ظ„ط§ظ‚ط§طھطŒ ظ…غŒط² ظ…ط´ط§ظˆط± â”€â”€ */
+  await test('ط±ط¯غŒظپ غ±غ¹غ· (F27/F29): ظ¾غŒط§ظ… ظˆ ط¯ط±ط®ظˆط§ط³طھ ظ…ظ„ط§ظ‚ط§طھ ظˆظ„غŒ ط¨ظ‡ ظ…ط¯ط±ط³ظ‡/ط¯ط¨غŒط±/ظ…ط´ط§ظˆط±طŒ ظ¾ط§ط³ط® ظپظ‚ط· ع¯غŒط±ظ†ط¯ظ‡ (ظ†ظˆط¨طھ ط¨ط§ ظ…ط´ط§ظˆط±/ظ…ط¯غŒط±)طŒ ط¯ط±غŒط§ظپطھ ظ‡ط± ط¯ظˆ ظˆظ„غŒطŒ ظ…ط´ط§ظˆط± ظ‡ظ…ظ‡ظ” ظ¾ط±ظˆظ†ط¯ظ‡â€Œظ‡ط§ + غŒط§ط¯ط¯ط§ط´طھ ط¬ظ„ط³ظ‡/ظ‡ط¯ط§غŒطھ طھط­طµغŒظ„غŒطŒ ع©ظ…ع©â€Œظ‡ط§غŒ ظپط±ط²ظ†ط¯ ظپظ‚ط·â€Œط®ظˆط§ظ†ط¯ظ†غŒطŒ طµظپط­ظ‡ظ” ظپط±ط²ظ†ط¯ ظˆط¨طŒ ظ…غŒط² ظ…ط´ط§ظˆط± ظˆط¨طŒ ظ‡ظ…طھط§غŒ ظˆط¨ = ط³ط±ظˆط± (غ±غ° ط¨ط±ط±ط³غŒ)',
     async () => {
       const { spawnSync } = require('child_process');
       const r = spawnSync(process.execPath, ['--experimental-sqlite', '--disable-warning=ExperimentalWarning', path.join(ROOT, 'tests/family-counsel-197.js')], { encoding: 'utf8', cwd: ROOT, timeout: 60000 });
@@ -6097,8 +6097,8 @@ async function waitFor(fn, ms = 15000) {
       console.log('    ' + r.stdout.trim().split('\n').pop());
     });
 
-  /* ── ردیف ۱۹۵ موج ۲: سال تحصیلی — ارتقا، فارغ‌التحصیلی، بستن سال، پیش‌ثبت‌نام سال بعد ── */
-  await test('ردیف ۱۹۵ (موج ۲): پایهٔ بعد بر اساس مقطع، عنوان سال بعد، شکل پیش‌ثبت‌نام (همهٔ کدها، سرور و ابر)، پیش‌ثبت‌نام وارد نمی‌شود، بستن سال در یک دسته',
+  /* â”€â”€ ط±ط¯غŒظپ غ±غ¹غµ ظ…ظˆط¬ غ²: ط³ط§ظ„ طھط­طµغŒظ„غŒ â€” ط§ط±طھظ‚ط§طŒ ظپط§ط±ط؛â€Œط§ظ„طھط­طµغŒظ„غŒطŒ ط¨ط³طھظ† ط³ط§ظ„طŒ ظ¾غŒط´â€Œط«ط¨طھâ€Œظ†ط§ظ… ط³ط§ظ„ ط¨ط¹ط¯ â”€â”€ */
+  await test('ط±ط¯غŒظپ غ±غ¹غµ (ظ…ظˆط¬ غ²): ظ¾ط§غŒظ‡ظ” ط¨ط¹ط¯ ط¨ط± ط§ط³ط§ط³ ظ…ظ‚ط·ط¹طŒ ط¹ظ†ظˆط§ظ† ط³ط§ظ„ ط¨ط¹ط¯طŒ ط´ع©ظ„ ظ¾غŒط´â€Œط«ط¨طھâ€Œظ†ط§ظ… (ظ‡ظ…ظ‡ظ” ع©ط¯ظ‡ط§طŒ ط³ط±ظˆط± ظˆ ط§ط¨ط±)طŒ ظ¾غŒط´â€Œط«ط¨طھâ€Œظ†ط§ظ… ظˆط§ط±ط¯ ظ†ظ…غŒâ€Œط´ظˆط¯طŒ ط¨ط³طھظ† ط³ط§ظ„ ط¯ط± غŒع© ط¯ط³طھظ‡',
     async () => {
       const { spawnSync } = require('child_process');
       const r = spawnSync(process.execPath, ['--experimental-sqlite', '--disable-warning=ExperimentalWarning', path.join(ROOT, 'tests/year-rollover-195.js')], { encoding: 'utf8', cwd: ROOT, timeout: 60000 });
@@ -6106,8 +6106,8 @@ async function waitFor(fn, ms = 15000) {
       console.log('    ' + r.stdout.trim().split('\n').pop());
     });
 
-  /* ── ردیف ۱۹۵ موج ۳: امتحانات — نوبت، نهایی، جبرانی، ساعت، محل، مراقب ── */
-  await test('ردیف ۱۹۵ (موج ۳): شکل امتحان (همهٔ کدها، سرور و ابر)، نهایی فقط نهم/یازدهم/دوازدهم، جبرانی فقط برای غایبان، مراقب از کارکنان و بی‌تداخل',
+  /* â”€â”€ ط±ط¯غŒظپ غ±غ¹غµ ظ…ظˆط¬ غ³: ط§ظ…طھط­ط§ظ†ط§طھ â€” ظ†ظˆط¨طھطŒ ظ†ظ‡ط§غŒغŒطŒ ط¬ط¨ط±ط§ظ†غŒطŒ ط³ط§ط¹طھطŒ ظ…ط­ظ„طŒ ظ…ط±ط§ظ‚ط¨ â”€â”€ */
+  await test('ط±ط¯غŒظپ غ±غ¹غµ (ظ…ظˆط¬ غ³): ط´ع©ظ„ ط§ظ…طھط­ط§ظ† (ظ‡ظ…ظ‡ظ” ع©ط¯ظ‡ط§طŒ ط³ط±ظˆط± ظˆ ط§ط¨ط±)طŒ ظ†ظ‡ط§غŒغŒ ظپظ‚ط· ظ†ظ‡ظ…/غŒط§ط²ط¯ظ‡ظ…/ط¯ظˆط§ط²ط¯ظ‡ظ…طŒ ط¬ط¨ط±ط§ظ†غŒ ظپظ‚ط· ط¨ط±ط§غŒ ط؛ط§غŒط¨ط§ظ†طŒ ظ…ط±ط§ظ‚ط¨ ط§ط² ع©ط§ط±ع©ظ†ط§ظ† ظˆ ط¨غŒâ€Œطھط¯ط§ط®ظ„',
     async () => {
       const { spawnSync } = require('child_process');
       const r = spawnSync(process.execPath, ['--experimental-sqlite', '--disable-warning=ExperimentalWarning', path.join(ROOT, 'tests/exams-195.js')], { encoding: 'utf8', cwd: ROOT, timeout: 60000 });
@@ -6115,8 +6115,8 @@ async function waitFor(fn, ms = 15000) {
       console.log('    ' + r.stdout.trim().split('\n').pop());
     });
 
-  /* ── ردیف ۱۹۷ (Q12 / F16): تغییر اجباری رمز اولیه ── */
-  await test('ردیف ۱۹۷ (F16): ورود با رمز اولیه (کد ملی) ⇒ must_change در ورود/تازه‌سازی/بازگشایی، رمز تازه نه کد ملی نه همان رمز، وب فقط فرم رمز تازه، همتای Dart (۵ بررسی)',
+  /* â”€â”€ ط±ط¯غŒظپ غ±غ¹غ· (Q12 / F16): طھط؛غŒغŒط± ط§ط¬ط¨ط§ط±غŒ ط±ظ…ط² ط§ظˆظ„غŒظ‡ â”€â”€ */
+  await test('ط±ط¯غŒظپ غ±غ¹غ· (F16): ظˆط±ظˆط¯ ط¨ط§ ط±ظ…ط² ط§ظˆظ„غŒظ‡ (ع©ط¯ ظ…ظ„غŒ) â‡’ must_change ط¯ط± ظˆط±ظˆط¯/طھط§ط²ظ‡â€Œط³ط§ط²غŒ/ط¨ط§ط²ع¯ط´ط§غŒغŒطŒ ط±ظ…ط² طھط§ط²ظ‡ ظ†ظ‡ ع©ط¯ ظ…ظ„غŒ ظ†ظ‡ ظ‡ظ…ط§ظ† ط±ظ…ط²طŒ ظˆط¨ ظپظ‚ط· ظپط±ظ… ط±ظ…ط² طھط§ط²ظ‡طŒ ظ‡ظ…طھط§غŒ Dart (غµ ط¨ط±ط±ط³غŒ)',
     async () => {
       const { spawnSync } = require('child_process');
       const r = spawnSync(process.execPath, ['--experimental-sqlite', '--disable-warning=ExperimentalWarning', path.join(ROOT, 'tests/first-login-197.js')], { encoding: 'utf8', cwd: ROOT, timeout: 60000 });
@@ -6124,8 +6124,8 @@ async function waitFor(fn, ms = 15000) {
       console.log('    ' + r.stdout.trim().split('\n').pop());
     });
 
-  /* ── ردیف ۱۹۷ (Q12 / F19): ابزارهای کلاسِ دبیر ── */
-  await test('ردیف ۱۹۷ (F19): دبیر — اطلاعیهٔ کلاس فقط برای کلاس خودش و فقط همان کلاس می‌بیند، تکلیف (حذف فقط ردیف خودش)، یادداشت انضباطی، ارجاع به مشاور فقط دانش‌آموز خودش، ابر = سرور مدرسه، فرم‌های وب، همتای Dart (۷ بررسی)',
+  /* â”€â”€ ط±ط¯غŒظپ غ±غ¹غ· (Q12 / F19): ط§ط¨ط²ط§ط±ظ‡ط§غŒ ع©ظ„ط§ط³ظگ ط¯ط¨غŒط± â”€â”€ */
+  await test('ط±ط¯غŒظپ غ±غ¹غ· (F19): ط¯ط¨غŒط± â€” ط§ط·ظ„ط§ط¹غŒظ‡ظ” ع©ظ„ط§ط³ ظپظ‚ط· ط¨ط±ط§غŒ ع©ظ„ط§ط³ ط®ظˆط¯ط´ ظˆ ظپظ‚ط· ظ‡ظ…ط§ظ† ع©ظ„ط§ط³ ظ…غŒâ€Œط¨غŒظ†ط¯طŒ طھع©ظ„غŒظپ (ط­ط°ظپ ظپظ‚ط· ط±ط¯غŒظپ ط®ظˆط¯ط´)طŒ غŒط§ط¯ط¯ط§ط´طھ ط§ظ†ط¶ط¨ط§ط·غŒطŒ ط§ط±ط¬ط§ط¹ ط¨ظ‡ ظ…ط´ط§ظˆط± ظپظ‚ط· ط¯ط§ظ†ط´â€Œط¢ظ…ظˆط² ط®ظˆط¯ط´طŒ ط§ط¨ط± = ط³ط±ظˆط± ظ…ط¯ط±ط³ظ‡طŒ ظپط±ظ…â€Œظ‡ط§غŒ ظˆط¨طŒ ظ‡ظ…طھط§غŒ Dart (غ· ط¨ط±ط±ط³غŒ)',
     async () => {
       const { spawnSync } = require('child_process');
       const r = spawnSync(process.execPath, ['--experimental-sqlite', '--disable-warning=ExperimentalWarning', path.join(ROOT, 'tests/teacher-tools-197.js')], { encoding: 'utf8', cwd: ROOT, timeout: 90000 });
@@ -6133,8 +6133,8 @@ async function waitFor(fn, ms = 15000) {
       console.log('    ' + r.stdout.trim().split('\n').pop());
     });
 
-  /* ── ردیف ۱۹۸: مصرف بی‌دلیل صندوقچهٔ آروان (نوشتن‌های بی‌تغییر در صندوقچهٔ نسخه‌بندی‌شده) ── */
-  await test('ردیف ۱۹۸: خلاصهٔ دانش‌آموز و auth/data فقط با تغییر واقعی (ماندگار پس از راه‌اندازی دوباره)، رسید مدرسه بی‌تغییر هر ۲ دقیقه (ردیف ۲۱۶)، پشتیبان مالک بی‌updates و روزی یک بار روی دیتابیس (۵ بررسی)',
+  /* â”€â”€ ط±ط¯غŒظپ غ±غ¹غ¸: ظ…طµط±ظپ ط¨غŒâ€Œط¯ظ„غŒظ„ طµظ†ط¯ظˆظ‚ع†ظ‡ظ” ط¢ط±ظˆط§ظ† (ظ†ظˆط´طھظ†â€Œظ‡ط§غŒ ط¨غŒâ€Œطھط؛غŒغŒط± ط¯ط± طµظ†ط¯ظˆظ‚ع†ظ‡ظ” ظ†ط³ط®ظ‡â€Œط¨ظ†ط¯غŒâ€Œط´ط¯ظ‡) â”€â”€ */
+  await test('ط±ط¯غŒظپ غ±غ¹غ¸: ط®ظ„ط§طµظ‡ظ” ط¯ط§ظ†ط´â€Œط¢ظ…ظˆط² ظˆ auth/data ظپظ‚ط· ط¨ط§ طھط؛غŒغŒط± ظˆط§ظ‚ط¹غŒ (ظ…ط§ظ†ط¯ع¯ط§ط± ظ¾ط³ ط§ط² ط±ط§ظ‡â€Œط§ظ†ط¯ط§ط²غŒ ط¯ظˆط¨ط§ط±ظ‡)طŒ ط±ط³غŒط¯ ظ…ط¯ط±ط³ظ‡ ط¨غŒâ€Œطھط؛غŒغŒط± ظ‡ط± غ² ط¯ظ‚غŒظ‚ظ‡ (ط±ط¯غŒظپ غ²غ±غ¶)طŒ ظ¾ط´طھغŒط¨ط§ظ† ظ…ط§ظ„ع© ط¨غŒâ€Œupdates ظˆ ط±ظˆط²غŒ غŒع© ط¨ط§ط± ط±ظˆغŒ ط¯غŒطھط§ط¨غŒط³ (غµ ط¨ط±ط±ط³غŒ)',
     async () => {
       const { spawnSync } = require('child_process');
       const r = spawnSync(process.execPath, ['--experimental-sqlite', '--disable-warning=ExperimentalWarning', path.join(ROOT, 'tests/storage-198.js')], { encoding: 'utf8', cwd: ROOT, timeout: 60000 });
@@ -6142,8 +6142,8 @@ async function waitFor(fn, ms = 15000) {
       console.log('    ' + r.stdout.trim().split('\n').pop());
     });
 
-  /* ── ردیف ۱۹۸-F49: ورود گوشی روی سرور اصلیِ دارای مدرسه‌های میزبانی‌شده ۱۴–۱۹ ثانیه (صندوقچهٔ کند) ── */
-  await test('ردیف ۱۹۸-F49: ورود منتظر صندوقچهٔ کند/قطع نمی‌ماند (حداکثر loginPullMs، دریافت در پس‌زمینه، ۶۰ ثانیه درنگ پس از شکست؛ مدیر مدرسهٔ تازه همچنان پیدا می‌شود)',
+  /* â”€â”€ ط±ط¯غŒظپ غ±غ¹غ¸-F49: ظˆط±ظˆط¯ ع¯ظˆط´غŒ ط±ظˆغŒ ط³ط±ظˆط± ط§طµظ„غŒظگ ط¯ط§ط±ط§غŒ ظ…ط¯ط±ط³ظ‡â€Œظ‡ط§غŒ ظ…غŒط²ط¨ط§ظ†غŒâ€Œط´ط¯ظ‡ غ±غ´â€“غ±غ¹ ط«ط§ظ†غŒظ‡ (طµظ†ط¯ظˆظ‚ع†ظ‡ظ” ع©ظ†ط¯) â”€â”€ */
+  await test('ط±ط¯غŒظپ غ±غ¹غ¸-F49: ظˆط±ظˆط¯ ظ…ظ†طھط¸ط± طµظ†ط¯ظˆظ‚ع†ظ‡ظ” ع©ظ†ط¯/ظ‚ط·ط¹ ظ†ظ…غŒâ€Œظ…ط§ظ†ط¯ (ط­ط¯ط§ع©ط«ط± loginPullMsطŒ ط¯ط±غŒط§ظپطھ ط¯ط± ظ¾ط³â€Œط²ظ…غŒظ†ظ‡طŒ غ¶غ° ط«ط§ظ†غŒظ‡ ط¯ط±ظ†ع¯ ظ¾ط³ ط§ط² ط´ع©ط³طھط› ظ…ط¯غŒط± ظ…ط¯ط±ط³ظ‡ظ” طھط§ط²ظ‡ ظ‡ظ…ع†ظ†ط§ظ† ظ¾غŒط¯ط§ ظ…غŒâ€Œط´ظˆط¯)',
     async () => {
       const { spawnSync } = require('child_process');
       const r = spawnSync(process.execPath, ['--experimental-sqlite', '--disable-warning=ExperimentalWarning', path.join(ROOT, 'tests/login-latency-198.js')], { encoding: 'utf8', cwd: ROOT, timeout: 60000 });
@@ -6151,8 +6151,8 @@ async function waitFor(fn, ms = 15000) {
       console.log('    ' + r.stdout.trim().split('\n').pop());
     });
 
-  /* ── ردیف ۱۹۷-Q05: به‌روزرسانی گوشی/ویندوز از راه سرور مدرسه (GitHub فیلتر) ── */
-  await test('ردیف ۱۹۷-Q05: رلهٔ به‌روزرسانی — مانیفست/APK/فایل از راه سرور مدرسه با بررسی هش؛ نام دلخواه و هش فهرست‌نشده رد؛ GitHub قطع ⇒ نسخهٔ ذخیره‌شده',
+  /* â”€â”€ ط±ط¯غŒظپ غ±غ¹غ·-Q05: ط¨ظ‡â€Œط±ظˆط²ط±ط³ط§ظ†غŒ ع¯ظˆط´غŒ/ظˆغŒظ†ط¯ظˆط² ط§ط² ط±ط§ظ‡ ط³ط±ظˆط± ظ…ط¯ط±ط³ظ‡ (GitHub ظپغŒظ„طھط±) â”€â”€ */
+  await test('ط±ط¯غŒظپ غ±غ¹غ·-Q05: ط±ظ„ظ‡ظ” ط¨ظ‡â€Œط±ظˆط²ط±ط³ط§ظ†غŒ â€” ظ…ط§ظ†غŒظپط³طھ/APK/ظپط§غŒظ„ ط§ط² ط±ط§ظ‡ ط³ط±ظˆط± ظ…ط¯ط±ط³ظ‡ ط¨ط§ ط¨ط±ط±ط³غŒ ظ‡ط´ط› ظ†ط§ظ… ط¯ظ„ط®ظˆط§ظ‡ ظˆ ظ‡ط´ ظپظ‡ط±ط³طھâ€Œظ†ط´ط¯ظ‡ ط±ط¯ط› GitHub ظ‚ط·ط¹ â‡’ ظ†ط³ط®ظ‡ظ” ط°ط®غŒط±ظ‡â€Œط´ط¯ظ‡',
     async () => {
       const { spawnSync } = require('child_process');
       const r = spawnSync(process.execPath, ['--experimental-sqlite', '--disable-warning=ExperimentalWarning', path.join(ROOT, 'tests/update-relay-197.js')], { encoding: 'utf8', cwd: ROOT, timeout: 60000 });
@@ -6160,8 +6160,8 @@ async function waitFor(fn, ms = 15000) {
       console.log('    ' + r.stdout.trim().split('\n').pop());
     });
 
-  /* ── ردیف ۱۹۷-Q04: کلاس دانش‌آموزی (پایه + رشته) جدا از اتاق ── */
-  await test('ردیف ۱۹۷-Q04: در مدرسهٔ رشته‌محور دانش‌آموز بی‌کلاس به کلاس «پایه + رشته» وصل می‌شود (ساخته اگر نبود)، اتاق هرگز کلاس نمی‌شود، کلاس دستی مقدم است، تعریف تکراری حذف، کلاس‌محور دست‌نخورده (۹ بررسی)',
+  /* â”€â”€ ط±ط¯غŒظپ غ±غ¹غ·-Q04: ع©ظ„ط§ط³ ط¯ط§ظ†ط´â€Œط¢ظ…ظˆط²غŒ (ظ¾ط§غŒظ‡ + ط±ط´طھظ‡) ط¬ط¯ط§ ط§ط² ط§طھط§ظ‚ â”€â”€ */
+  await test('ط±ط¯غŒظپ غ±غ¹غ·-Q04: ط¯ط± ظ…ط¯ط±ط³ظ‡ظ” ط±ط´طھظ‡â€Œظ…ط­ظˆط± ط¯ط§ظ†ط´â€Œط¢ظ…ظˆط² ط¨غŒâ€Œع©ظ„ط§ط³ ط¨ظ‡ ع©ظ„ط§ط³ آ«ظ¾ط§غŒظ‡ + ط±ط´طھظ‡آ» ظˆطµظ„ ظ…غŒâ€Œط´ظˆط¯ (ط³ط§ط®طھظ‡ ط§ع¯ط± ظ†ط¨ظˆط¯)طŒ ط§طھط§ظ‚ ظ‡ط±ع¯ط² ع©ظ„ط§ط³ ظ†ظ…غŒâ€Œط´ظˆط¯طŒ ع©ظ„ط§ط³ ط¯ط³طھغŒ ظ…ظ‚ط¯ظ… ط§ط³طھطŒ طھط¹ط±غŒظپ طھع©ط±ط§ط±غŒ ط­ط°ظپطŒ ع©ظ„ط§ط³â€Œظ…ط­ظˆط± ط¯ط³طھâ€Œظ†ط®ظˆط±ط¯ظ‡ (غ¹ ط¨ط±ط±ط³غŒ)',
     async () => {
       const { spawnSync } = require('child_process');
       const r = spawnSync(process.execPath, ['--experimental-sqlite', '--disable-warning=ExperimentalWarning', path.join(ROOT, 'tests/structure-197.js')], { encoding: 'utf8', cwd: ROOT, timeout: 60000 });
@@ -6169,8 +6169,8 @@ async function waitFor(fn, ms = 15000) {
       console.log('    ' + r.stdout.trim().split('\n').pop());
     });
 
-  /* ── ردیف ۱۹۲: صفحهٔ «اشتراک» — همهٔ پرداخت‌ها و همهٔ اشتراک‌های کاربر ── */
-  await test('ردیف ۱۹۲: /api/sub/history همهٔ پرداخت‌ها (در انتظار/تأیید/رد با دلیل/لغو) و همهٔ اشتراک‌ها (آزمایشی، خرید، تمدید از پایان قبلی، هدیه) را فقط برای خود کاربر می‌دهد؛ بازنشانی تاریخچه را پاک نمی‌کند؛ مالک دفتر را در ack می‌گیرد (۱۱ بررسی)',
+  /* â”€â”€ ط±ط¯غŒظپ غ±غ¹غ²: طµظپط­ظ‡ظ” آ«ط§ط´طھط±ط§ع©آ» â€” ظ‡ظ…ظ‡ظ” ظ¾ط±ط¯ط§ط®طھâ€Œظ‡ط§ ظˆ ظ‡ظ…ظ‡ظ” ط§ط´طھط±ط§ع©â€Œظ‡ط§غŒ ع©ط§ط±ط¨ط± â”€â”€ */
+  await test('ط±ط¯غŒظپ غ±غ¹غ²: /api/sub/history ظ‡ظ…ظ‡ظ” ظ¾ط±ط¯ط§ط®طھâ€Œظ‡ط§ (ط¯ط± ط§ظ†طھط¸ط§ط±/طھط£غŒغŒط¯/ط±ط¯ ط¨ط§ ط¯ظ„غŒظ„/ظ„ط؛ظˆ) ظˆ ظ‡ظ…ظ‡ظ” ط§ط´طھط±ط§ع©â€Œظ‡ط§ (ط¢ط²ظ…ط§غŒط´غŒطŒ ط®ط±غŒط¯طŒ طھظ…ط¯غŒط¯ ط§ط² ظ¾ط§غŒط§ظ† ظ‚ط¨ظ„غŒطŒ ظ‡ط¯غŒظ‡) ط±ط§ ظپظ‚ط· ط¨ط±ط§غŒ ط®ظˆط¯ ع©ط§ط±ط¨ط± ظ…غŒâ€Œط¯ظ‡ط¯ط› ط¨ط§ط²ظ†ط´ط§ظ†غŒ طھط§ط±غŒط®ع†ظ‡ ط±ط§ ظ¾ط§ع© ظ†ظ…غŒâ€Œع©ظ†ط¯ط› ظ…ط§ظ„ع© ط¯ظپطھط± ط±ط§ ط¯ط± ack ظ…غŒâ€Œع¯غŒط±ط¯ (غ±غ± ط¨ط±ط±ط³غŒ)',
     async () => {
       const { spawnSync } = require('child_process');
       const r = spawnSync(process.execPath, ['--experimental-sqlite', '--disable-warning=ExperimentalWarning', path.join(ROOT, 'tests/sub-192.js')], { encoding: 'utf8', cwd: ROOT, timeout: 60000 });
@@ -6178,8 +6178,8 @@ async function waitFor(fn, ms = 15000) {
       console.log('    ' + r.stdout.trim().split('\n').pop());
     });
 
-  /* ── ردیف ۱۹۱: سقف درصد پردازنده با Job Object ویندوز قطعی (نه فقط استراحت بین کارها) ── */
-  await test('ردیف ۱۹۱: سقف CPU سرور داده روی ویندوز با Job Object (HARD_CAP) قطعی است، همان Job با هر تغییر تنظیم می‌شود، برداشتن سقف = نرخ ۱۰۰٪، شکست ⇒ error و تلاش دوباره (۶ بررسی)',
+  /* â”€â”€ ط±ط¯غŒظپ غ±غ¹غ±: ط³ظ‚ظپ ط¯ط±طµط¯ ظ¾ط±ط¯ط§ط²ظ†ط¯ظ‡ ط¨ط§ Job Object ظˆغŒظ†ط¯ظˆط² ظ‚ط·ط¹غŒ (ظ†ظ‡ ظپظ‚ط· ط§ط³طھط±ط§ط­طھ ط¨غŒظ† ع©ط§ط±ظ‡ط§) â”€â”€ */
+  await test('ط±ط¯غŒظپ غ±غ¹غ±: ط³ظ‚ظپ CPU ط³ط±ظˆط± ط¯ط§ط¯ظ‡ ط±ظˆغŒ ظˆغŒظ†ط¯ظˆط² ط¨ط§ Job Object (HARD_CAP) ظ‚ط·ط¹غŒ ط§ط³طھطŒ ظ‡ظ…ط§ظ† Job ط¨ط§ ظ‡ط± طھط؛غŒغŒط± طھظ†ط¸غŒظ… ظ…غŒâ€Œط´ظˆط¯طŒ ط¨ط±ط¯ط§ط´طھظ† ط³ظ‚ظپ = ظ†ط±ط® غ±غ°غ°ظھطŒ ط´ع©ط³طھ â‡’ error ظˆ طھظ„ط§ط´ ط¯ظˆط¨ط§ط±ظ‡ (غ¶ ط¨ط±ط±ط³غŒ)',
     async () => {
       const { spawnSync } = require('child_process');
       const r = spawnSync(process.execPath, [path.join(ROOT, 'tests/real-cpu-191.js')], { encoding: 'utf8', cwd: ROOT, timeout: 60000 });
@@ -6187,8 +6187,8 @@ async function waitFor(fn, ms = 15000) {
       console.log('    ' + r.stdout.trim().split('\n').pop());
     });
 
-  /* ── ردیف ۱۷۸: اعلان تغییر از راه Gateway (SSE) — بدون اتصال باز صفر کار دیتابیس؛ بخش PostgreSQL در CI ── */
-  await test('ردیف ۱۷۸: اعلان فوری از راه Gateway — hello/missed، یکجاسازی، فیلتر بخش و مستأجر، پشتیبان هنگام قطع LISTEN، سقف اتصال و بستن هنگام خاموشی (۷ بررسی بی‌دیتابیس)',
+  /* â”€â”€ ط±ط¯غŒظپ غ±غ·غ¸: ط§ط¹ظ„ط§ظ† طھط؛غŒغŒط± ط§ط² ط±ط§ظ‡ Gateway (SSE) â€” ط¨ط¯ظˆظ† ط§طھطµط§ظ„ ط¨ط§ط² طµظپط± ع©ط§ط± ط¯غŒطھط§ط¨غŒط³ط› ط¨ط®ط´ PostgreSQL ط¯ط± CI â”€â”€ */
+  await test('ط±ط¯غŒظپ غ±غ·غ¸: ط§ط¹ظ„ط§ظ† ظپظˆط±غŒ ط§ط² ط±ط§ظ‡ Gateway â€” hello/missedطŒ غŒع©ط¬ط§ط³ط§ط²غŒطŒ ظپغŒظ„طھط± ط¨ط®ط´ ظˆ ظ…ط³طھط£ط¬ط±طŒ ظ¾ط´طھغŒط¨ط§ظ† ظ‡ظ†ع¯ط§ظ… ظ‚ط·ط¹ LISTENطŒ ط³ظ‚ظپ ط§طھطµط§ظ„ ظˆ ط¨ط³طھظ† ظ‡ظ†ع¯ط§ظ… ط®ط§ظ…ظˆط´غŒ (غ· ط¨ط±ط±ط³غŒ ط¨غŒâ€Œط¯غŒطھط§ط¨غŒط³)',
     async () => {
       const { spawnSync } = require('child_process');
       const env = Object.assign({}, process.env, { PAYESH_PG_ADMIN: '', PAYESH_PG_RUNTIME: '' });
@@ -6197,8 +6197,8 @@ async function waitFor(fn, ms = 15000) {
       console.log('    ' + r.stdout.trim().split('\n').pop());
     });
 
-  /* ── ردیف ۱۷۹: «چه چیزهایی تازه است؟» در همهٔ پنل‌ها از یک منبع ── */
-  await test('ردیف ۱۷۹: پس از هر به‌روزرسانی «چه چیزهایی تازه است؟» — یادداشت نسخهٔ جاری موجود، خروجی Dart و وب هم‌تراز با RELEASE_NOTES.json، خط‌های فقط-مالک به مانیفست مدرسه نمی‌روند، یک‌بار برای هر نسخه و تاریخچه (۷ بررسی + جهش)',
+  /* â”€â”€ ط±ط¯غŒظپ غ±غ·غ¹: آ«ع†ظ‡ ع†غŒط²ظ‡ط§غŒغŒ طھط§ط²ظ‡ ط§ط³طھطںآ» ط¯ط± ظ‡ظ…ظ‡ظ” ظ¾ظ†ظ„â€Œظ‡ط§ ط§ط² غŒع© ظ…ظ†ط¨ط¹ â”€â”€ */
+  await test('ط±ط¯غŒظپ غ±غ·غ¹: ظ¾ط³ ط§ط² ظ‡ط± ط¨ظ‡â€Œط±ظˆط²ط±ط³ط§ظ†غŒ آ«ع†ظ‡ ع†غŒط²ظ‡ط§غŒغŒ طھط§ط²ظ‡ ط§ط³طھطںآ» â€” غŒط§ط¯ط¯ط§ط´طھ ظ†ط³ط®ظ‡ظ” ط¬ط§ط±غŒ ظ…ظˆط¬ظˆط¯طŒ ط®ط±ظˆط¬غŒ Dart ظˆ ظˆط¨ ظ‡ظ…â€Œطھط±ط§ط² ط¨ط§ RELEASE_NOTES.jsonطŒ ط®ط·â€Œظ‡ط§غŒ ظپظ‚ط·-ظ…ط§ظ„ع© ط¨ظ‡ ظ…ط§ظ†غŒظپط³طھ ظ…ط¯ط±ط³ظ‡ ظ†ظ…غŒâ€Œط±ظˆظ†ط¯طŒ غŒع©â€Œط¨ط§ط± ط¨ط±ط§غŒ ظ‡ط± ظ†ط³ط®ظ‡ ظˆ طھط§ط±غŒط®ع†ظ‡ (غ· ط¨ط±ط±ط³غŒ + ط¬ظ‡ط´)',
     async () => {
       const { spawnSync } = require('child_process');
       const r = spawnSync(process.execPath, [path.join(ROOT, 'tests/whats-new-179.js')], { encoding: 'utf8', cwd: ROOT, timeout: 60000 });
@@ -6206,8 +6206,8 @@ async function waitFor(fn, ms = 15000) {
       console.log('    ' + r.stdout.trim().split('\n').pop());
     });
 
-  /* ── ردیف ۱۷۹ (بخش ۲): طرح «مینیمال حرفه‌ای» + پوستهٔ روشن/تاریک/سیستم در همهٔ پنل‌ها ── */
-  await test('ردیف ۱۷۹: طرح «مینیمال حرفه‌ای» در همهٔ پنل‌ها — توکن‌های وب = فلاتر، کنتراست AA روشن و تاریک، بی‌گرادیان، کلید روشن/تاریک/سیستم در وب، پنل وب مالک و اپ‌های بومی (۹ بررسی + ۷ جهش)',
+  /* â”€â”€ ط±ط¯غŒظپ غ±غ·غ¹ (ط¨ط®ط´ غ²): ط·ط±ط­ آ«ظ…غŒظ†غŒظ…ط§ظ„ ط­ط±ظپظ‡â€Œط§غŒآ» + ظ¾ظˆط³طھظ‡ظ” ط±ظˆط´ظ†/طھط§ط±غŒع©/ط³غŒط³طھظ… ط¯ط± ظ‡ظ…ظ‡ظ” ظ¾ظ†ظ„â€Œظ‡ط§ â”€â”€ */
+  await test('ط±ط¯غŒظپ غ±غ·غ¹: ط·ط±ط­ آ«ظ…غŒظ†غŒظ…ط§ظ„ ط­ط±ظپظ‡â€Œط§غŒآ» ط¯ط± ظ‡ظ…ظ‡ظ” ظ¾ظ†ظ„â€Œظ‡ط§ â€” طھظˆع©ظ†â€Œظ‡ط§غŒ ظˆط¨ = ظپظ„ط§طھط±طŒ ع©ظ†طھط±ط§ط³طھ AA ط±ظˆط´ظ† ظˆ طھط§ط±غŒع©طŒ ط¨غŒâ€Œع¯ط±ط§ط¯غŒط§ظ†طŒ ع©ظ„غŒط¯ ط±ظˆط´ظ†/طھط§ط±غŒع©/ط³غŒط³طھظ… ط¯ط± ظˆط¨طŒ ظ¾ظ†ظ„ ظˆط¨ ظ…ط§ظ„ع© ظˆ ط§ظ¾â€Œظ‡ط§غŒ ط¨ظˆظ…غŒ (غ¹ ط¨ط±ط±ط³غŒ + غ· ط¬ظ‡ط´)',
     async () => {
       const { spawnSync } = require('child_process');
       const r = spawnSync(process.execPath, [path.join(ROOT, 'tests/minimal-design-179.js')], { encoding: 'utf8', cwd: ROOT, timeout: 60000 });
@@ -6215,9 +6215,9 @@ async function waitFor(fn, ms = 15000) {
       console.log('    ' + r.stdout.trim().split('\n').pop());
     });
 
-  /* ── ردیف ۱۷۶ (آزمایشگاه): D-04 خروج دستگاه را باطل می‌کند (ورود/خروج پیاپی هرگز به سقف نمی‌خورد)؛
-     D-05 فهرست دستگاه‌های مدیر نام و نقش واقعی کاربر را از records.data نشان می‌دهد ── */
-  await test('ردیف ۱۷۶: خروج دستگاه را باطل می‌کند و ورود/خروج پیاپی به سقف نمی‌خورد؛ فهرست دستگاه‌ها نام و نقش واقعی کاربر را نشان می‌دهد (۸ بررسی + ۳ جهش)',
+  /* â”€â”€ ط±ط¯غŒظپ غ±غ·غ¶ (ط¢ط²ظ…ط§غŒط´ع¯ط§ظ‡): D-04 ط®ط±ظˆط¬ ط¯ط³طھع¯ط§ظ‡ ط±ط§ ط¨ط§ط·ظ„ ظ…غŒâ€Œع©ظ†ط¯ (ظˆط±ظˆط¯/ط®ط±ظˆط¬ ظ¾غŒط§ظ¾غŒ ظ‡ط±ع¯ط² ط¨ظ‡ ط³ظ‚ظپ ظ†ظ…غŒâ€Œط®ظˆط±ط¯)ط›
+     D-05 ظپظ‡ط±ط³طھ ط¯ط³طھع¯ط§ظ‡â€Œظ‡ط§غŒ ظ…ط¯غŒط± ظ†ط§ظ… ظˆ ظ†ظ‚ط´ ظˆط§ظ‚ط¹غŒ ع©ط§ط±ط¨ط± ط±ط§ ط§ط² records.data ظ†ط´ط§ظ† ظ…غŒâ€Œط¯ظ‡ط¯ â”€â”€ */
+  await test('ط±ط¯غŒظپ غ±غ·غ¶: ط®ط±ظˆط¬ ط¯ط³طھع¯ط§ظ‡ ط±ط§ ط¨ط§ط·ظ„ ظ…غŒâ€Œع©ظ†ط¯ ظˆ ظˆط±ظˆط¯/ط®ط±ظˆط¬ ظ¾غŒط§ظ¾غŒ ط¨ظ‡ ط³ظ‚ظپ ظ†ظ…غŒâ€Œط®ظˆط±ط¯ط› ظپظ‡ط±ط³طھ ط¯ط³طھع¯ط§ظ‡â€Œظ‡ط§ ظ†ط§ظ… ظˆ ظ†ظ‚ط´ ظˆط§ظ‚ط¹غŒ ع©ط§ط±ط¨ط± ط±ط§ ظ†ط´ط§ظ† ظ…غŒâ€Œط¯ظ‡ط¯ (غ¸ ط¨ط±ط±ط³غŒ + غ³ ط¬ظ‡ط´)',
     async () => {
       const { spawnSync } = require('child_process');
       const r = spawnSync(process.execPath, ['--experimental-sqlite', '--disable-warning=ExperimentalWarning', path.join(ROOT, 'tests/device-logout-176.js')], { encoding: 'utf8', cwd: ROOT, timeout: 240000 });
@@ -6225,8 +6225,8 @@ async function waitFor(fn, ms = 15000) {
       console.log('    ' + r.stdout.trim().split('\n').pop());
     });
 
-  /* ── ردیف ۱۷۵: هشدار امنیتی هنگام نصب — به‌روزرسانی بی‌صفحهٔ اندروید ۱۲+، نصب اول ویندوز بدون نشان مرورگر ── */
-  await test('ردیف ۱۷۵: اندروید ۱۲+ به‌روزرسانی خودِ برنامه بدون صفحهٔ نصب (با بازگشت امن)، نصب اول ویندوز با PowerShell و SHA256SUMS بسته در خطا (۶ بررسی)',
+  /* â”€â”€ ط±ط¯غŒظپ غ±غ·غµ: ظ‡ط´ط¯ط§ط± ط§ظ…ظ†غŒطھغŒ ظ‡ظ†ع¯ط§ظ… ظ†طµط¨ â€” ط¨ظ‡â€Œط±ظˆط²ط±ط³ط§ظ†غŒ ط¨غŒâ€Œطµظپط­ظ‡ظ” ط§ظ†ط¯ط±ظˆغŒط¯ غ±غ²+طŒ ظ†طµط¨ ط§ظˆظ„ ظˆغŒظ†ط¯ظˆط² ط¨ط¯ظˆظ† ظ†ط´ط§ظ† ظ…ط±ظˆط±ع¯ط± â”€â”€ */
+  await test('ط±ط¯غŒظپ غ±غ·غµ: ط§ظ†ط¯ط±ظˆغŒط¯ غ±غ²+ ط¨ظ‡â€Œط±ظˆط²ط±ط³ط§ظ†غŒ ط®ظˆط¯ظگ ط¨ط±ظ†ط§ظ…ظ‡ ط¨ط¯ظˆظ† طµظپط­ظ‡ظ” ظ†طµط¨ (ط¨ط§ ط¨ط§ط²ع¯ط´طھ ط§ظ…ظ†)طŒ ظ†طµط¨ ط§ظˆظ„ ظˆغŒظ†ط¯ظˆط² ط¨ط§ PowerShell ظˆ SHA256SUMS ط¨ط³طھظ‡ ط¯ط± ط®ط·ط§ (غ¶ ط¨ط±ط±ط³غŒ)',
     async () => {
       const { spawnSync } = require('child_process');
       const r = spawnSync(process.execPath, [path.join(ROOT, 'tests/install-175.js')], { encoding: 'utf8', cwd: ROOT, timeout: 120000 });
@@ -6234,8 +6234,8 @@ async function waitFor(fn, ms = 15000) {
       console.log('    ' + r.stdout.trim().split('\n').pop());
     });
 
-  /* ── ردیف ۱۷۴: کارهای باز مالک — ابطال کلید افشاشده، تصمیم ADR-105، خوانایی RTL ── */
-  await test('ردیف ۱۷۴: کلید امضای افشاشده ابطال و در هر چهار مرحلهٔ امضا رد می‌شود، تصمیم ADR-105، «نسخهٔ X» و «روز، تاریخ» (۶ بررسی)',
+  /* â”€â”€ ط±ط¯غŒظپ غ±غ·غ´: ع©ط§ط±ظ‡ط§غŒ ط¨ط§ط² ظ…ط§ظ„ع© â€” ط§ط¨ط·ط§ظ„ ع©ظ„غŒط¯ ط§ظپط´ط§ط´ط¯ظ‡طŒ طھطµظ…غŒظ… ADR-105طŒ ط®ظˆط§ظ†ط§غŒغŒ RTL â”€â”€ */
+  await test('ط±ط¯غŒظپ غ±غ·غ´: ع©ظ„غŒط¯ ط§ظ…ط¶ط§غŒ ط§ظپط´ط§ط´ط¯ظ‡ ط§ط¨ط·ط§ظ„ ظˆ ط¯ط± ظ‡ط± ع†ظ‡ط§ط± ظ…ط±ط­ظ„ظ‡ظ” ط§ظ…ط¶ط§ ط±ط¯ ظ…غŒâ€Œط´ظˆط¯طŒ طھطµظ…غŒظ… ADR-105طŒ آ«ظ†ط³ط®ظ‡ظ” Xآ» ظˆ آ«ط±ظˆط²طŒ طھط§ط±غŒط®آ» (غ¶ ط¨ط±ط±ط³غŒ)',
     async () => {
       const { spawnSync } = require('child_process');
       const r = spawnSync(process.execPath, [path.join(ROOT, 'tests/owner-rows-174.js')], { encoding: 'utf8', cwd: ROOT, timeout: 120000 });
@@ -6243,8 +6243,8 @@ async function waitFor(fn, ms = 15000) {
       console.log('    ' + r.stdout.trim().split('\n').pop());
     });
 
-  /* ── ردیف ۱۷۱: نقطهٔ قرار سرورهای مدرسه — فهرست روی دامنه، اعلام امضاشده، ۴۰۹ با نشانی میزبان ── */
-  await test('ردیف ۱۷۱: نقطهٔ قرار — فقط نشانی، امضای HMAC، فهرست ادغامی، سرور واقعی روی مسیر دامنه، ۴۰۹ با نشانی (۷ بررسی)',
+  /* â”€â”€ ط±ط¯غŒظپ غ±غ·غ±: ظ†ظ‚ط·ظ‡ظ” ظ‚ط±ط§ط± ط³ط±ظˆط±ظ‡ط§غŒ ظ…ط¯ط±ط³ظ‡ â€” ظپظ‡ط±ط³طھ ط±ظˆغŒ ط¯ط§ظ…ظ†ظ‡طŒ ط§ط¹ظ„ط§ظ… ط§ظ…ط¶ط§ط´ط¯ظ‡طŒ غ´غ°غ¹ ط¨ط§ ظ†ط´ط§ظ†غŒ ظ…غŒط²ط¨ط§ظ† â”€â”€ */
+  await test('ط±ط¯غŒظپ غ±غ·غ±: ظ†ظ‚ط·ظ‡ظ” ظ‚ط±ط§ط± â€” ظپظ‚ط· ظ†ط´ط§ظ†غŒطŒ ط§ظ…ط¶ط§غŒ HMACطŒ ظپظ‡ط±ط³طھ ط§ط¯ط؛ط§ظ…غŒطŒ ط³ط±ظˆط± ظˆط§ظ‚ط¹غŒ ط±ظˆغŒ ظ…ط³غŒط± ط¯ط§ظ…ظ†ظ‡طŒ غ´غ°غ¹ ط¨ط§ ظ†ط´ط§ظ†غŒ (غ· ط¨ط±ط±ط³غŒ)',
     async () => {
       const { spawnSync } = require('child_process');
       const r = spawnSync(process.execPath, ['--experimental-sqlite', '--disable-warning=ExperimentalWarning', path.join(ROOT, 'tests/rendezvous-171.js')], { encoding: 'utf8', cwd: ROOT, timeout: 120000 });
@@ -6252,8 +6252,8 @@ async function waitFor(fn, ms = 15000) {
       console.log('    ' + r.stdout.trim().split('\n').pop());
     });
 
-  /* ── ردیف ۲۲۱: کلاینت WebSocket داخلی رله — بدون وابستگی (رفع «Cannot find module 'ws'») ── */
-  await test('ردیف ۲۲۱: کلاینت WebSocket داخلی — handshake، فریم‌های ماسک‌دار، قطعه‌قطعه، close 4001/1009، جریان کامل رله (۱۳ بررسی)',
+  /* â”€â”€ ط±ط¯غŒظپ غ²غ²غ±: ع©ظ„ط§غŒظ†طھ WebSocket ط¯ط§ط®ظ„غŒ ط±ظ„ظ‡ â€” ط¨ط¯ظˆظ† ظˆط§ط¨ط³طھع¯غŒ (ط±ظپط¹ آ«Cannot find module 'ws'آ») â”€â”€ */
+  await test('ط±ط¯غŒظپ غ²غ²غ±: ع©ظ„ط§غŒظ†طھ WebSocket ط¯ط§ط®ظ„غŒ â€” handshakeطŒ ظپط±غŒظ…â€Œظ‡ط§غŒ ظ…ط§ط³ع©â€Œط¯ط§ط±طŒ ظ‚ط·ط¹ظ‡â€Œظ‚ط·ط¹ظ‡طŒ close 4001/1009طŒ ط¬ط±غŒط§ظ† ع©ط§ظ…ظ„ ط±ظ„ظ‡ (غ±غ³ ط¨ط±ط±ط³غŒ)',
     async () => {
       const { spawnSync } = require('child_process');
       const r = spawnSync(process.execPath, [path.join(ROOT, 'tests/relay-ws-mini.js')], { encoding: 'utf8', cwd: ROOT, timeout: 120000 });
@@ -6273,8 +6273,8 @@ async function waitFor(fn, ms = 15000) {
     assert.strictEqual(r.status, 0, 'data-service-upgrade-safety: ' + (r.stderr || '') + (r.stdout || ''));
     assert.match(r.stdout, /DATA-SERVICE-UPGRADE-SAFETY-OK/);
   });
-  /* ── ردیف ۱۷۱: آینهٔ گیت‌هاب — فهرست خالیِ منبع اول، فهرست پرِ منبع بعدی را پنهان نمی‌کند ── */
-  await test('ردیف ۱۷۱: آینهٔ فهرست — خالیِ دامنه برنده نیست؛ نخستین فهرست غیرخالی (۵ بررسی)',
+  /* â”€â”€ ط±ط¯غŒظپ غ±غ·غ±: ط¢غŒظ†ظ‡ظ” ع¯غŒطھâ€Œظ‡ط§ط¨ â€” ظپظ‡ط±ط³طھ ط®ط§ظ„غŒظگ ظ…ظ†ط¨ط¹ ط§ظˆظ„طŒ ظپظ‡ط±ط³طھ ظ¾ط±ظگ ظ…ظ†ط¨ط¹ ط¨ط¹ط¯غŒ ط±ط§ ظ¾ظ†ظ‡ط§ظ† ظ†ظ…غŒâ€Œع©ظ†ط¯ â”€â”€ */
+  await test('ط±ط¯غŒظپ غ±غ·غ±: ط¢غŒظ†ظ‡ظ” ظپظ‡ط±ط³طھ â€” ط®ط§ظ„غŒظگ ط¯ط§ظ…ظ†ظ‡ ط¨ط±ظ†ط¯ظ‡ ظ†غŒط³طھط› ظ†ط®ط³طھغŒظ† ظپظ‡ط±ط³طھ ط؛غŒط±ط®ط§ظ„غŒ (غµ ط¨ط±ط±ط³غŒ)',
     async () => {
       const { spawnSync } = require('child_process');
       const r = spawnSync(process.execPath, [path.join(ROOT, 'tests/directory-mirror-171.js')], { encoding: 'utf8', cwd: ROOT, timeout: 120000 });
@@ -6282,8 +6282,8 @@ async function waitFor(fn, ms = 15000) {
       console.log('    ' + r.stdout.trim().split('\n').pop());
     });
 
-  /* ── ردیف ۱۷۱: سرور مرکزی روی serv00 — app.js، setup.sh واقعی با devil ساختگی، گردش‌کارها ── */
-  await test('ردیف ۱۷۱: بستهٔ serv00 — نصب واقعی نسخه، کلید در ‎.payesh.env (600)، سرور مرکزی پاسخ می‌دهد، بیدارنگه‌دار و آینهٔ فهرست (۴ بررسی)',
+  /* â”€â”€ ط±ط¯غŒظپ غ±غ·غ±: ط³ط±ظˆط± ظ…ط±ع©ط²غŒ ط±ظˆغŒ serv00 â€” app.jsطŒ setup.sh ظˆط§ظ‚ط¹غŒ ط¨ط§ devil ط³ط§ط®طھع¯غŒطŒ ع¯ط±ط¯ط´â€Œع©ط§ط±ظ‡ط§ â”€â”€ */
+  await test('ط±ط¯غŒظپ غ±غ·غ±: ط¨ط³طھظ‡ظ” serv00 â€” ظ†طµط¨ ظˆط§ظ‚ط¹غŒ ظ†ط³ط®ظ‡طŒ ع©ظ„غŒط¯ ط¯ط± â€ژ.payesh.env (600)طŒ ط³ط±ظˆط± ظ…ط±ع©ط²غŒ ظ¾ط§ط³ط® ظ…غŒâ€Œط¯ظ‡ط¯طŒ ط¨غŒط¯ط§ط±ظ†ع¯ظ‡â€Œط¯ط§ط± ظˆ ط¢غŒظ†ظ‡ظ” ظپظ‡ط±ط³طھ (غ´ ط¨ط±ط±ط³غŒ)',
     async () => {
       const { spawnSync } = require('child_process');
       const r = spawnSync(process.execPath, ['--experimental-sqlite', '--disable-warning=ExperimentalWarning', path.join(ROOT, 'tests/serv00-171.js')], { encoding: 'utf8', cwd: ROOT, timeout: 240000 });
@@ -6291,8 +6291,8 @@ async function waitFor(fn, ms = 15000) {
       console.log('    ' + r.stdout.trim().split('\n').pop());
     });
 
-  /* ── ردیف ۱۷۰: پنل وب «نبض» در مرورگر واقعی بالا می‌آید (بدون برخورد نام سراسری اسکریپت‌ها) ── */
-  await test('ردیف ۱۷۰: همهٔ اسکریپت‌های client/index.html در یک realm بدون «already been declared» بار می‌شوند',
+  /* â”€â”€ ط±ط¯غŒظپ غ±غ·غ°: ظ¾ظ†ظ„ ظˆط¨ آ«ظ†ط¨ط¶آ» ط¯ط± ظ…ط±ظˆط±ع¯ط± ظˆط§ظ‚ط¹غŒ ط¨ط§ظ„ط§ ظ…غŒâ€Œط¢غŒط¯ (ط¨ط¯ظˆظ† ط¨ط±ط®ظˆط±ط¯ ظ†ط§ظ… ط³ط±ط§ط³ط±غŒ ط§ط³ع©ط±غŒظ¾طھâ€Œظ‡ط§) â”€â”€ */
+  await test('ط±ط¯غŒظپ غ±غ·غ°: ظ‡ظ…ظ‡ظ” ط§ط³ع©ط±غŒظ¾طھâ€Œظ‡ط§غŒ client/index.html ط¯ط± غŒع© realm ط¨ط¯ظˆظ† آ«already been declaredآ» ط¨ط§ط± ظ…غŒâ€Œط´ظˆظ†ط¯',
     async () => {
       const { spawnSync } = require('child_process');
       const r = spawnSync(process.execPath, [path.join(ROOT, 'tests/web-client-scripts-170.js')], { encoding: 'utf8', cwd: ROOT });
@@ -6300,8 +6300,8 @@ async function waitFor(fn, ms = 15000) {
       console.log('    ' + r.stdout.trim().split('\n').pop());
     });
 
-  /* ── ردیف ۲۱۲: یک کاربر/یک دانش‌آموز در همهٔ بخش‌ها هم‌خوان می‌ماند (نقش، فهرست، پیوند ولی) ── */
-  await test('ردیف ۲۱۲: ویرایش/حذف یک دانش‌آموز یا ولی در یک بخش، در همهٔ بخش‌ها همان است (فهرست فعال‌ها، ادغام حساب تکراری، پیوند ولی)',
+  /* â”€â”€ ط±ط¯غŒظپ غ²غ±غ²: غŒع© ع©ط§ط±ط¨ط±/غŒع© ط¯ط§ظ†ط´â€Œط¢ظ…ظˆط² ط¯ط± ظ‡ظ…ظ‡ظ” ط¨ط®ط´â€Œظ‡ط§ ظ‡ظ…â€Œط®ظˆط§ظ† ظ…غŒâ€Œظ…ط§ظ†ط¯ (ظ†ظ‚ط´طŒ ظپظ‡ط±ط³طھطŒ ظ¾غŒظˆظ†ط¯ ظˆظ„غŒ) â”€â”€ */
+  await test('ط±ط¯غŒظپ غ²غ±غ²: ظˆغŒط±ط§غŒط´/ط­ط°ظپ غŒع© ط¯ط§ظ†ط´â€Œط¢ظ…ظˆط² غŒط§ ظˆظ„غŒ ط¯ط± غŒع© ط¨ط®ط´طŒ ط¯ط± ظ‡ظ…ظ‡ظ” ط¨ط®ط´â€Œظ‡ط§ ظ‡ظ…ط§ظ† ط§ط³طھ (ظپظ‡ط±ط³طھ ظپط¹ط§ظ„â€Œظ‡ط§طŒ ط§ط¯ط؛ط§ظ… ط­ط³ط§ط¨ طھع©ط±ط§ط±غŒطŒ ظ¾غŒظˆظ†ط¯ ظˆظ„غŒ)',
     async () => {
       const { spawnSync } = require('child_process');
       const r = spawnSync(process.execPath, [path.join(ROOT, 'tests/xfeature-user-student-consistency.js')], { encoding: 'utf8', cwd: ROOT });
@@ -6309,8 +6309,8 @@ async function waitFor(fn, ms = 15000) {
       console.log('    ' + r.stdout.trim().split('\n').pop());
     });
 
-  /* ── ردیف ۱۴۶: شکل نام کاربری در فرم‌های ورود/راه‌اندازی/نجات وب (هم‌قاعده با سرور و اپ بومی) ── */
-  await test('ردیف ۱۴۶: فرم ورود وب نام کاربری لاتین را می‌پذیرد؛ شکل نادرست در ورود/راه‌اندازی/نجات هیچ درخواستی نمی‌فرستد', async () => {
+  /* â”€â”€ ط±ط¯غŒظپ غ±غ´غ¶: ط´ع©ظ„ ظ†ط§ظ… ع©ط§ط±ط¨ط±غŒ ط¯ط± ظپط±ظ…â€Œظ‡ط§غŒ ظˆط±ظˆط¯/ط±ط§ظ‡â€Œط§ظ†ط¯ط§ط²غŒ/ظ†ط¬ط§طھ ظˆط¨ (ظ‡ظ…â€Œظ‚ط§ط¹ط¯ظ‡ ط¨ط§ ط³ط±ظˆط± ظˆ ط§ظ¾ ط¨ظˆظ…غŒ) â”€â”€ */
+  await test('ط±ط¯غŒظپ غ±غ´غ¶: ظپط±ظ… ظˆط±ظˆط¯ ظˆط¨ ظ†ط§ظ… ع©ط§ط±ط¨ط±غŒ ظ„ط§طھغŒظ† ط±ط§ ظ…غŒâ€Œظ¾ط°غŒط±ط¯ط› ط´ع©ظ„ ظ†ط§ط¯ط±ط³طھ ط¯ط± ظˆط±ظˆط¯/ط±ط§ظ‡â€Œط§ظ†ط¯ط§ط²غŒ/ظ†ط¬ط§طھ ظ‡غŒع† ط¯ط±ط®ظˆط§ط³طھغŒ ظ†ظ…غŒâ€Œظپط±ط³طھط¯', async () => {
     const { JSDOM } = require('jsdom');
     const dom = new JSDOM('<!doctype html><html lang="fa" dir="rtl"><body><div id="app"></div><div id="toasts"></div><div id="modal-root"></div></body></html>',
       { url: BASE + '/', runScripts: 'outside-only', pretendToBeVisual: true });
@@ -6324,40 +6324,40 @@ async function waitFor(fn, ms = 15000) {
       + 'toast = function (m, k) { window.__toasts.push([m, k]); };');
     win.__sent = sent; win.__toasts = toasts;
     const F = o => Object.fromEntries(Object.entries(o).map(([k, v]) => [k, { value: v }]));
-    /* ورود: شکل نادرست ⇒ هیچ درخواستی */
-    /* ردیف ۱۶۰: کد کاربری عددی ۴ تا ۹ رقم مجاز شد ⇒ «۰۹۱» (۳ رقم) جای «۰۹۱۲» را گرفت */
-    /* ردیف ۱۶۶: «2ali» و نام کاربری عددی ۳ تا ۳۲ رقم (مثل شمارهٔ همراه) درست است ⇒ «۰۹» و ۳۳ رقم */
+    /* ظˆط±ظˆط¯: ط´ع©ظ„ ظ†ط§ط¯ط±ط³طھ â‡’ ظ‡غŒع† ط¯ط±ط®ظˆط§ط³طھغŒ */
+    /* ط±ط¯غŒظپ غ±غ¶غ°: ع©ط¯ ع©ط§ط±ط¨ط±غŒ ط¹ط¯ط¯غŒ غ´ طھط§ غ¹ ط±ظ‚ظ… ظ…ط¬ط§ط² ط´ط¯ â‡’ آ«غ°غ¹غ±آ» (غ³ ط±ظ‚ظ…) ط¬ط§غŒ آ«غ°غ¹غ±غ²آ» ط±ط§ ع¯ط±ظپطھ */
+    /* ط±ط¯غŒظپ غ±غ¶غ¶: آ«2aliآ» ظˆ ظ†ط§ظ… ع©ط§ط±ط¨ط±غŒ ط¹ط¯ط¯غŒ غ³ طھط§ غ³غ² ط±ظ‚ظ… (ظ…ط«ظ„ ط´ظ…ط§ط±ظ‡ظ” ظ‡ظ…ط±ط§ظ‡) ط¯ط±ط³طھ ط§ط³طھ â‡’ آ«غ°غ¹آ» ظˆ غ³غ³ ط±ظ‚ظ… */
     for (const bad of ['', 'ab', 'ali rezaei!', '09', '1'.repeat(33)]) {
       await T.doLogin(F({ phone: bad, password: 'Madrese-1403' }));
     }
-    assert.strictEqual(sent.length, 0, 'شکل نادرست ورود چیزی نفرستاد: ' + JSON.stringify(sent));
+    assert.strictEqual(sent.length, 0, 'ط´ع©ظ„ ظ†ط§ط¯ط±ط³طھ ظˆط±ظˆط¯ ع†غŒط²غŒ ظ†ظپط±ط³طھط§ط¯: ' + JSON.stringify(sent));
     assert.ok(toasts.every(t => t[1] === 'err'));
-    /* ورود: نام کاربری لاتین (کوچک‌شده)، ۱۱ رقم فارسی، ۱۰ رقم */
+    /* ظˆط±ظˆط¯: ظ†ط§ظ… ع©ط§ط±ط¨ط±غŒ ظ„ط§طھغŒظ† (ع©ظˆع†ع©â€Œط´ط¯ظ‡)طŒ غ±غ± ط±ظ‚ظ… ظپط§ط±ط³غŒطŒ غ±غ° ط±ظ‚ظ… */
     await T.doLogin(F({ phone: ' ALI.Rezaei ', password: 'Madrese-1403' }));
-    await T.doLogin(F({ phone: '۰۹۱۲ ۰۰۰ ۰۰۰۱', password: 'Madrese-1403' }));
+    await T.doLogin(F({ phone: 'غ°غ¹غ±غ² غ°غ°غ° غ°غ°غ°غ±', password: 'Madrese-1403' }));
     await T.doLogin(F({ phone: '0012345678', password: 'Madrese-1403' }));
     assert.deepStrictEqual(sent.map(x => x[1].phone), ['ali.rezaei', '09120000001', '0012345678']);
-    /* فیلد ورود صفحهٔ وب دیگر نام کاربری را به رقم تبدیل نمی‌کند */
+    /* ظپغŒظ„ط¯ ظˆط±ظˆط¯ طµظپط­ظ‡ظ” ظˆط¨ ط¯غŒع¯ط± ظ†ط§ظ… ع©ط§ط±ط¨ط±غŒ ط±ط§ ط¨ظ‡ ط±ظ‚ظ… طھط¨ط¯غŒظ„ ظ†ظ…غŒâ€Œع©ظ†ط¯ */
     const pagesSrc = fs.readFileSync(path.join(ROOT, 'client/pages.js'), 'utf8');
     const pairFn = pagesSrc.slice(pagesSrc.indexOf('function renderPair('), pagesSrc.indexOf('function renderTransfer('));
     assert.ok(/name="phone" data-login/.test(pairFn) && !/name="phone"[^>]*data-digits/.test(pairFn) && /maxlength="32"/.test(pairFn),
-      'فیلد ورود با رمز (renderPair) نام کاربری را رقم نمی‌کند');
-    /* راه‌اندازی و نجات: فقط ۱۱ رقم */
+      'ظپغŒظ„ط¯ ظˆط±ظˆط¯ ط¨ط§ ط±ظ…ط² (renderPair) ظ†ط§ظ… ع©ط§ط±ط¨ط±غŒ ط±ط§ ط±ظ‚ظ… ظ†ظ…غŒâ€Œع©ظ†ط¯');
+    /* ط±ط§ظ‡â€Œط§ظ†ط¯ط§ط²غŒ ظˆ ظ†ط¬ط§طھ: ظپظ‚ط· غ±غ± ط±ظ‚ظ… */
     sent.length = 0;
-    const base = { school_name: 'هنرستان', manager_name: 'مدیر آزمون', school_type: 'کاردانش', school_year: '۱۴۰۵–۱۴۰۶' };
+    const base = { school_name: 'ظ‡ظ†ط±ط³طھط§ظ†', manager_name: 'ظ…ط¯غŒط± ط¢ط²ظ…ظˆظ†', school_type: 'ع©ط§ط±ط¯ط§ظ†ط´', school_year: 'غ±غ´غ°غµâ€“غ±غ´غ°غ¶' };
     for (const bad of ['0912000000', 'ali.rezaei', '091200000011']) {
       await T.doSetup(F(Object.assign({ phone: bad, password: 'modir-146', password2: 'modir-146' }, base)));
       await T.doClaim(F({ phone: bad, password: 'modir-146' }));
     }
     await T.doSetup(F(Object.assign({ phone: '09120000146', password: 'modir-146', password2: 'modir-147' }, base)));
-    assert.strictEqual(sent.length, 0, 'شکل نادرست راه‌اندازی/نجات چیزی نفرستاد');
-    await T.doSetup(F(Object.assign({ phone: '۰۹۱۲۰۰۰۰۱۴۶', password: 'modir-146', password2: 'modir-146' }, base)));
-    assert.deepStrictEqual(sent.map(x => [x[0], x[1].phone, x[1].school_type]), [['/api/setup', '09120000146', 'کاردانش']]);
+    assert.strictEqual(sent.length, 0, 'ط´ع©ظ„ ظ†ط§ط¯ط±ط³طھ ط±ط§ظ‡â€Œط§ظ†ط¯ط§ط²غŒ/ظ†ط¬ط§طھ ع†غŒط²غŒ ظ†ظپط±ط³طھط§ط¯');
+    await T.doSetup(F(Object.assign({ phone: 'غ°غ¹غ±غ²غ°غ°غ°غ°غ±غ´غ¶', password: 'modir-146', password2: 'modir-146' }, base)));
+    assert.deepStrictEqual(sent.map(x => [x[0], x[1].phone, x[1].school_type]), [['/api/setup', '09120000146', 'ع©ط§ط±ط¯ط§ظ†ط´']]);
     dom.window.close();
   });
 
-  /* ── ردیف ۱۲۷: حالت شبکهٔ محلی اپ بومی + سرویس دادهٔ بی‌رابط مدرسه ── */
-  await test('ردیف ۱۲۷: سرور بی‌رابط هیچ صفحهٔ وبی نمی‌دهد، راه‌اندازی فقط از خود سرور، نصب‌کننده‌ها بی‌رابط وب، ۲۰ جهش قرمز',
+  /* â”€â”€ ط±ط¯غŒظپ غ±غ²غ·: ط­ط§ظ„طھ ط´ط¨ع©ظ‡ظ” ظ…ط­ظ„غŒ ط§ظ¾ ط¨ظˆظ…غŒ + ط³ط±ظˆغŒط³ ط¯ط§ط¯ظ‡ظ” ط¨غŒâ€Œط±ط§ط¨ط· ظ…ط¯ط±ط³ظ‡ â”€â”€ */
+  await test('ط±ط¯غŒظپ غ±غ²غ·: ط³ط±ظˆط± ط¨غŒâ€Œط±ط§ط¨ط· ظ‡غŒع† طµظپط­ظ‡ظ” ظˆط¨غŒ ظ†ظ…غŒâ€Œط¯ظ‡ط¯طŒ ط±ط§ظ‡â€Œط§ظ†ط¯ط§ط²غŒ ظپظ‚ط· ط§ط² ط®ظˆط¯ ط³ط±ظˆط±طŒ ظ†طµط¨â€Œع©ظ†ظ†ط¯ظ‡â€Œظ‡ط§ ط¨غŒâ€Œط±ط§ط¨ط· ظˆط¨طŒ غ²غ° ط¬ظ‡ط´ ظ‚ط±ظ…ط²',
     async () => {
       const { spawnSync } = require('child_process');
       const r = spawnSync(process.execPath, [path.join(ROOT, 'tests/lan-mode-127.js')], { encoding: 'utf8', cwd: ROOT, timeout: 120000 });
@@ -6365,8 +6365,8 @@ async function waitFor(fn, ms = 15000) {
       console.log('    ' + r.stdout.trim().split('\n').pop());
     });
 
-  /* ── یافتهٔ Schemathesis: بدنهٔ JSON غیرآبجکت در مسیرهای auth ⇒ ۴۰۰ bad_json، نه ۵۰۰ ── */
-  await test('Schemathesis: null/عدد/رشته/آرایه در login/claim/transfer/unlock ⇒ ۴۰۰ bad_json؛ {} و JSON خراب بی‌تغییر', async () => {
+  /* â”€â”€ غŒط§ظپطھظ‡ظ” Schemathesis: ط¨ط¯ظ†ظ‡ظ” JSON ط؛غŒط±ط¢ط¨ط¬ع©طھ ط¯ط± ظ…ط³غŒط±ظ‡ط§غŒ auth â‡’ غ´غ°غ° bad_jsonطŒ ظ†ظ‡ غµغ°غ° â”€â”€ */
+  await test('Schemathesis: null/ط¹ط¯ط¯/ط±ط´طھظ‡/ط¢ط±ط§غŒظ‡ ط¯ط± login/claim/transfer/unlock â‡’ غ´غ°غ° bad_jsonط› {} ظˆ JSON ط®ط±ط§ط¨ ط¨غŒâ€Œطھط؛غŒغŒط±', async () => {
     const { spawnSync } = require('child_process');
     const r = spawnSync(process.execPath, ['--experimental-sqlite', '--disable-warning=ExperimentalWarning', path.join(ROOT, 'tests/auth-body-shape.js')],
       { encoding: 'utf8', cwd: ROOT, timeout: 120000 });
@@ -6374,21 +6374,21 @@ async function waitFor(fn, ms = 15000) {
     console.log('    ' + r.stdout.trim().split('\n').pop());
   });
 
-  /* ── گزارش لبه (c2152ba7 — کارنامهٔ رمزنگاری‌شده روی Cloudflare Pages؛ S9/S10) ── */
-  await test('گزارش لبه: ساخت و رمزنگاری بستهٔ هر دانش‌آموز — HKDF هر دانش‌آموز/دوره، AES‑GCM، roundtrip، اشاره‌گر در report_edge، آپلود صفحات با fetch ساختگی', async () => {
+  /* â”€â”€ ع¯ط²ط§ط±ط´ ظ„ط¨ظ‡ (c2152ba7 â€” ع©ط§ط±ظ†ط§ظ…ظ‡ظ” ط±ظ…ط²ظ†ع¯ط§ط±غŒâ€Œط´ط¯ظ‡ ط±ظˆغŒ Cloudflare Pagesط› S9/S10) â”€â”€ */
+  await test('ع¯ط²ط§ط±ط´ ظ„ط¨ظ‡: ط³ط§ط®طھ ظˆ ط±ظ…ط²ظ†ع¯ط§ط±غŒ ط¨ط³طھظ‡ظ” ظ‡ط± ط¯ط§ظ†ط´â€Œط¢ظ…ظˆط² â€” HKDF ظ‡ط± ط¯ط§ظ†ط´â€Œط¢ظ…ظˆط²/ط¯ظˆط±ظ‡طŒ AESâ€‘GCMطŒ roundtripطŒ ط§ط´ط§ط±ظ‡â€Œع¯ط± ط¯ط± report_edgeطŒ ط¢ظ¾ظ„ظˆط¯ طµظپط­ط§طھ ط¨ط§ fetch ط³ط§ط®طھع¯غŒ', async () => {
     const reportEdge = require(path.join(ROOT, 'server', 'report-edge.js'));
     const zlib = require('zlib');
     const dataDir = fs.mkdtempSync(path.join(TMP, 'report-edge-'));
     const store = require(path.join(ROOT, 'server', 'db.js')).openStore(path.join(dataDir, 'test.db'));
-    const mk = (role, over) => store.insert('users', Object.assign({ role, name: 'کاربر تست', phone: 'x' + Math.random(), active: true }, over || {}));
+    const mk = (role, over) => store.insert('users', Object.assign({ role, name: 'ع©ط§ط±ط¨ط± طھط³طھ', phone: 'x' + Math.random(), active: true }, over || {}));
     const s1 = mk('student'), sInactive = mk('student', { active: false }), s2 = mk('student');
     const parent = mk('parent');
-    store.insert('parent_links', { parent_id: parent.id, student_id: s1.id, relation: 'پدر' });
-    store.insert('grades', { student_id: s1.id, subject: 'ریاضی', value: 19 });
-    store.insert('grades', { student_id: s2.id, subject: 'فیزیک', value: 17 });
-    store.insert('grades', { student_id: sInactive.id, subject: 'شیمی', value: 20 });
+    store.insert('parent_links', { parent_id: parent.id, student_id: s1.id, relation: 'ظ¾ط¯ط±' });
+    store.insert('grades', { student_id: s1.id, subject: 'ط±غŒط§ط¶غŒ', value: 19 });
+    store.insert('grades', { student_id: s2.id, subject: 'ظپغŒط²غŒع©', value: 17 });
+    store.insert('grades', { student_id: sInactive.id, subject: 'ط´غŒظ…غŒ', value: 20 });
     store.insert('attendance', { student_id: s1.id, date: '1404-09-11', status: 'present' });
-    store.insert('exams', { title: 'آزمون مستمر', day: '1404-09-11' });
+    store.insert('exams', { title: 'ط¢ط²ظ…ظˆظ† ظ…ط³طھظ…ط±', day: '1404-09-11' });
     const envBak = { ...process.env };
     const fetchBak = global.fetch;
     const calls = [];
@@ -6403,28 +6403,28 @@ async function waitFor(fn, ms = 15000) {
       if (u.endsWith('/pages/assets/upsert-hashes') && m === 'POST') return jsonRes({});
       if (/\/accounts\/[^/]+\/pages\/projects\/[^/]+$/.test(u) && m === 'GET') return jsonRes({ production_branch: 'main' });
       if (u.endsWith('/deployments') && m === 'POST') return jsonRes({ id: 'dep-test-123' });
-      throw new Error('آدرس غیرمنتظره در fetch ساختگی: ' + m + ' ' + u);
+      throw new Error('ط¢ط¯ط±ط³ ط؛غŒط±ظ…ظ†طھط¸ط±ظ‡ ط¯ط± fetch ط³ط§ط®طھع¯غŒ: ' + m + ' ' + u);
     };
     try {
       process.env.PAYESH_REPORTS_CF_TOKEN = 'test-token';
       process.env.PAYESH_REPORTS_CF_ACCOUNT = 'acct-test';
       process.env.PAYESH_REPORTS_PROJECT = 'payesh-reports-test';
-      /* بدون پیکربندی ⇒ fail-closed، هیچ چیزی ساخته/ارسال نمی‌شود */
+      /* ط¨ط¯ظˆظ† ظ¾غŒع©ط±ط¨ظ†ط¯غŒ â‡’ fail-closedطŒ ظ‡غŒع† ع†غŒط²غŒ ط³ط§ط®طھظ‡/ط§ط±ط³ط§ظ„ ظ†ظ…غŒâ€Œط´ظˆط¯ */
       const bak = process.env.PAYESH_REPORTS_CF_TOKEN;
       delete process.env.PAYESH_REPORTS_CF_TOKEN;
       const noCfg = await reportEdge.publish(store, dataDir, { day: '1404-09-11', log: () => {} });
       assert.strictEqual(noCfg.ok, false); assert.strictEqual(noCfg.error, 'not_configured');
       assert.deepStrictEqual(store.all('report_edge'), []);
       process.env.PAYESH_REPORTS_CF_TOKEN = bak;
-      /* انتشار واقعی علیه fetch ساختگی */
+      /* ط§ظ†طھط´ط§ط± ظˆط§ظ‚ط¹غŒ ط¹ظ„غŒظ‡ fetch ط³ط§ط®طھع¯غŒ */
       const r = await reportEdge.publish(store, dataDir, { day: '1404-09-11', log: () => {} });
-      assert.strictEqual(r.ok, true, 'publish ناموفق: ' + JSON.stringify(r));
-      assert.strictEqual(r.count, 2, 'فقط دانش‌آموزان فعال (نه غیرفعال) بسته می‌گیرند');
-      /* کلید اصلی ساخته شد با دسترسی ۶۰۰ */
+      assert.strictEqual(r.ok, true, 'publish ظ†ط§ظ…ظˆظپظ‚: ' + JSON.stringify(r));
+      assert.strictEqual(r.count, 2, 'ظپظ‚ط· ط¯ط§ظ†ط´â€Œط¢ظ…ظˆط²ط§ظ† ظپط¹ط§ظ„ (ظ†ظ‡ ط؛غŒط±ظپط¹ط§ظ„) ط¨ط³طھظ‡ ظ…غŒâ€Œع¯غŒط±ظ†ط¯');
+      /* ع©ظ„غŒط¯ ط§طµظ„غŒ ط³ط§ط®طھظ‡ ط´ط¯ ط¨ط§ ط¯ط³طھط±ط³غŒ غ¶غ°غ° */
       const keyFile = path.join(dataDir, 'report-edge-key.json');
       assert.ok(fs.existsSync(keyFile));
       assert.strictEqual(fs.statSync(keyFile).mode & 0o777, 0o600);
-      /* ردیف‌های اشاره‌گر: هش/اندازه/آدرس مطابق فایل واقعی */
+      /* ط±ط¯غŒظپâ€Œظ‡ط§غŒ ط§ط´ط§ط±ظ‡â€Œع¯ط±: ظ‡ط´/ط§ظ†ط¯ط§ط²ظ‡/ط¢ط¯ط±ط³ ظ…ط·ط§ط¨ظ‚ ظپط§غŒظ„ ظˆط§ظ‚ط¹غŒ */
       const rows = store.all('report_edge');
       assert.strictEqual(rows.length, 2);
       const master = reportEdge.loadOrCreateMaster(dataDir);
@@ -6434,7 +6434,7 @@ async function waitFor(fn, ms = 15000) {
         const enc = fs.readFileSync(path.join(dataDir, 'report-edge-www', rel));
         assert.strictEqual(require('crypto').createHash('sha256').update(enc).digest('hex'), row.sha256);
         assert.strictEqual(enc.length, row.bytes);
-        /* کلید اشاره‌گر == کلید مشتق‌شدهٔ HKDF همین دانش‌آموز/دوره — ولی بسته را باز می‌کند و دانش‌آموز دیگر را نه */
+        /* ع©ظ„غŒط¯ ط§ط´ط§ط±ظ‡â€Œع¯ط± == ع©ظ„غŒط¯ ظ…ط´طھظ‚â€Œط´ط¯ظ‡ظ” HKDF ظ‡ظ…غŒظ† ط¯ط§ظ†ط´â€Œط¢ظ…ظˆط²/ط¯ظˆط±ظ‡ â€” ظˆظ„غŒ ط¨ط³طھظ‡ ط±ط§ ط¨ط§ط² ظ…غŒâ€Œع©ظ†ط¯ ظˆ ط¯ط§ظ†ط´â€Œط¢ظ…ظˆط² ط¯غŒع¯ط± ط±ط§ ظ†ظ‡ */
         const key = Buffer.from(row.key, 'base64');
         const expect = reportEdge.hkdfKey(master, 'student:' + row.student_id + ':1404-09-11');
         assert.ok(key.equals(expect));
@@ -6446,20 +6446,20 @@ async function waitFor(fn, ms = 15000) {
         assert.ok(doc.pack.grades.every(g => Number(g.student_id) === Number(row.student_id)));
         assert.ok(doc.pack.attendance.every(a => Number(a.student_id) === Number(row.student_id)));
       }
-      /* بستهٔ دانش‌آموز غیرفعال ساخته نشده */
+      /* ط¨ط³طھظ‡ظ” ط¯ط§ظ†ط´â€Œط¢ظ…ظˆط² ط؛غŒط±ظپط¹ط§ظ„ ط³ط§ط®طھظ‡ ظ†ط´ط¯ظ‡ */
       assert.ok(!rows.some(x => Number(x.student_id) === Number(sInactive.id)));
-      /* استقرار Pages: upload-token ← check-missing ← upload ← upsert-hashes ← deployments (به همین ترتیب) */
+      /* ط§ط³طھظ‚ط±ط§ط± Pages: upload-token â†گ check-missing â†گ upload â†گ upsert-hashes â†گ deployments (ط¨ظ‡ ظ‡ظ…غŒظ† طھط±طھغŒط¨) */
       const seq = calls.map(c => c.url.endsWith('/upload-token') ? 'upload-token' : c.url.endsWith('/check-missing') ? 'check-missing' : c.url.endsWith('/assets/upload') ? 'upload' : c.url.endsWith('/upsert-hashes') ? 'upsert-hashes' : /\/projects\/[^/]+$/.test(c.url) && c.method === 'GET' ? 'project' : c.url.endsWith('/deployments') ? 'deployments' : 'other');
       const iTok = seq.indexOf('upload-token'), iMiss = seq.indexOf('check-missing'), iUp = seq.indexOf('upload'), iHash = seq.indexOf('upsert-hashes'), iDep = seq.indexOf('deployments');
-      assert.ok(iTok >= 0 && iMiss > iTok && iUp > iMiss && iHash > iUp && iDep > iHash, 'ترتیب مراحل Pages: ' + seq.join(' → '));
+      assert.ok(iTok >= 0 && iMiss > iTok && iUp > iMiss && iHash > iUp && iDep > iHash, 'طھط±طھغŒط¨ ظ…ط±ط§ط­ظ„ Pages: ' + seq.join(' â†’ '));
       const depCall = calls[iDep];
       const manifest = JSON.parse(depCall.form.get('manifest'));
-      assert.strictEqual(Object.keys(manifest).length, 2, 'مانیفست استقرار دو بسته را دارد');
-      /* انتشار دوبارهٔ همان دوره: ردیف تکراری نمی‌سازد (update نه insert) */
+      assert.strictEqual(Object.keys(manifest).length, 2, 'ظ…ط§ظ†غŒظپط³طھ ط§ط³طھظ‚ط±ط§ط± ط¯ظˆ ط¨ط³طھظ‡ ط±ط§ ط¯ط§ط±ط¯');
+      /* ط§ظ†طھط´ط§ط± ط¯ظˆط¨ط§ط±ظ‡ظ” ظ‡ظ…ط§ظ† ط¯ظˆط±ظ‡: ط±ط¯غŒظپ طھع©ط±ط§ط±غŒ ظ†ظ…غŒâ€Œط³ط§ط²ط¯ (update ظ†ظ‡ insert) */
       const r2 = await reportEdge.publish(store, dataDir, { day: '1404-09-11', log: () => {} });
       assert.strictEqual(r2.ok, true);
       assert.strictEqual(store.all('report_edge').filter(x => x.day === '1404-09-11').length, 2);
-      /* خراب‌کردن یک بایت ⇒ تگ GCM رد می‌کند */
+      /* ط®ط±ط§ط¨â€Œع©ط±ط¯ظ† غŒع© ط¨ط§غŒطھ â‡’ طھع¯ GCM ط±ط¯ ظ…غŒâ€Œع©ظ†ط¯ */
       const row0 = store.all('report_edge')[0];
       const enc0 = fs.readFileSync(path.join(dataDir, 'report-edge-www', row0.url.split('.pages.dev/')[1]));
       const tampered = Buffer.from(enc0); tampered[Math.floor(tampered.length / 2)] ^= 1;
@@ -6471,7 +6471,7 @@ async function waitFor(fn, ms = 15000) {
     }
   });
 
-  await test('گزارش لبه: mine() — مدیر همهٔ اشاره‌گرها را می‌بیند، دانش‌آموز فقط خودش، ولی فقط فرزندانش، نقش‌های دیگر تهی', async () => {
+  await test('ع¯ط²ط§ط±ط´ ظ„ط¨ظ‡: mine() â€” ظ…ط¯غŒط± ظ‡ظ…ظ‡ظ” ط§ط´ط§ط±ظ‡â€Œع¯ط±ظ‡ط§ ط±ط§ ظ…غŒâ€Œط¨غŒظ†ط¯طŒ ط¯ط§ظ†ط´â€Œط¢ظ…ظˆط² ظپظ‚ط· ط®ظˆط¯ط´طŒ ظˆظ„غŒ ظپظ‚ط· ظپط±ط²ظ†ط¯ط§ظ†ط´طŒ ظ†ظ‚ط´â€Œظ‡ط§غŒ ط¯غŒع¯ط± طھظ‡غŒ', async () => {
     const reportEdge = require(path.join(ROOT, 'server', 'report-edge.js'));
     const rows = [
       { id: 1, student_id: 11, day: '1404-09-11', url: 'u/s11', key: 'k11' },
@@ -6486,7 +6486,7 @@ async function waitFor(fn, ms = 15000) {
     assert.deepStrictEqual(reportEdge.mine(fake, { role: 'teacher', user: { id: 11 } }), []);
   });
 
-  await test('گزارش لبه: سیم‌کشی HTTP — /api/reports/mine نشست می‌خواهد، مدیر لیست را می‌گیرد، publish-edge بدون راز Cloudflare fail‑closed (۴۰۰ not_configured) و برای نقش غیردیر ۴۰۳', async () => {
+  await test('ع¯ط²ط§ط±ط´ ظ„ط¨ظ‡: ط³غŒظ…â€Œع©ط´غŒ HTTP â€” /api/reports/mine ظ†ط´ط³طھ ظ…غŒâ€Œط®ظˆط§ظ‡ط¯طŒ ظ…ط¯غŒط± ظ„غŒط³طھ ط±ط§ ظ…غŒâ€Œع¯غŒط±ط¯طŒ publish-edge ط¨ط¯ظˆظ† ط±ط§ط² Cloudflare failâ€‘closed (غ´غ°غ° not_configured) ظˆ ط¨ط±ط§غŒ ظ†ظ‚ط´ ط؛غŒط±ط¯غŒط± غ´غ°غ³', async () => {
     const anon = await req('/api/reports/mine');
     assert.strictEqual(anon.status, 401);
     const mine = await req('/api/reports/mine', { token: managerToken });
@@ -6504,72 +6504,72 @@ async function waitFor(fn, ms = 15000) {
     assert.strictEqual(forbidden.status, 403);
   });
 
-  /* ── ردیف ۲۱۴: بکاپ برون‌مرزی (امنیت/در دسترس بودن وقتی مدرسه خاموش است) ── */
-  await test('ردیف ۲۱۴: بکاپ برون‌مرزی — کلید جدا، AES‑GCM، manifest بدون داده، بدون محیط هیچ چیزی نمی‌رود، بازیابی roundtrip', async () => {
+  /* â”€â”€ ط±ط¯غŒظپ غ²غ±غ´: ط¨ع©ط§ظ¾ ط¨ط±ظˆظ†â€Œظ…ط±ط²غŒ (ط§ظ…ظ†غŒطھ/ط¯ط± ط¯ط³طھط±ط³ ط¨ظˆط¯ظ† ظˆظ‚طھغŒ ظ…ط¯ط±ط³ظ‡ ط®ط§ظ…ظˆط´ ط§ط³طھ) â”€â”€ */
+  await test('ط±ط¯غŒظپ غ²غ±غ´: ط¨ع©ط§ظ¾ ط¨ط±ظˆظ†â€Œظ…ط±ط²غŒ â€” ع©ظ„غŒط¯ ط¬ط¯ط§طŒ AESâ€‘GCMطŒ manifest ط¨ط¯ظˆظ† ط¯ط§ط¯ظ‡طŒ ط¨ط¯ظˆظ† ظ…ط­غŒط· ظ‡غŒع† ع†غŒط²غŒ ظ†ظ…غŒâ€Œط±ظˆط¯طŒ ط¨ط§ط²غŒط§ط¨غŒ roundtrip', async () => {
     const { spawnSync } = require('child_process');
     const r = spawnSync(process.execPath, [path.join(ROOT, 'tests/replica-backup-214.js')], { encoding: 'utf8', cwd: ROOT, timeout: 60000 });
     assert.strictEqual(r.status, 0, 'replica-backup-214: ' + (r.stdout || '') + (r.stderr || ''));
     console.log('    ' + r.stdout.trim().split('\n').pop());
   });
 
-  await test('ایمنی کلید بکاپ: فایل خراب بازنویسی نمی‌شود، خطای ذخیره آپلود را متوقف می‌کند و ساخت هم‌زمان کلید واحد دارد', async () => {
+  await test('ط§غŒظ…ظ†غŒ ع©ظ„غŒط¯ ط¨ع©ط§ظ¾: ظپط§غŒظ„ ط®ط±ط§ط¨ ط¨ط§ط²ظ†ظˆغŒط³غŒ ظ†ظ…غŒâ€Œط´ظˆط¯طŒ ط®ط·ط§غŒ ط°ط®غŒط±ظ‡ ط¢ظ¾ظ„ظˆط¯ ط±ط§ ظ…طھظˆظ‚ظپ ظ…غŒâ€Œع©ظ†ط¯ ظˆ ط³ط§ط®طھ ظ‡ظ…â€Œط²ظ…ط§ظ† ع©ظ„غŒط¯ ظˆط§ط­ط¯ ط¯ط§ط±ط¯', async () => {
     const { spawnSync } = require('child_process');
     const r = spawnSync(process.execPath, [path.join(ROOT, 'tests/replica-key-safety.cjs')], { encoding: 'utf8', cwd: ROOT, timeout: 60000 });
     assert.strictEqual(r.status, 0, 'replica-key-safety: ' + (r.stdout || '') + (r.stderr || ''));
     assert.match(r.stdout, /REPLICA-KEY-SAFETY-OK/);
   });
 
-  /* ── «پایشِ پایش»: ضربان قلب ناوگان سمت مدرسه (fleet-report) ────────────── */
-  await test('پایشِ پایش: گزارش‌دهندهٔ ناوگان مدرسه — زمان‌بند، payload فقط شمارش (بدون PII)، نگاشت db_state، fail-soft بدون محیط، تحمل مانیتور خاموش/خراب (۶ بررسی)', async () => {
+  /* â”€â”€ آ«ظ¾ط§غŒط´ظگ ظ¾ط§غŒط´آ»: ط¶ط±ط¨ط§ظ† ظ‚ظ„ط¨ ظ†ط§ظˆع¯ط§ظ† ط³ظ…طھ ظ…ط¯ط±ط³ظ‡ (fleet-report) â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€ */
+  await test('ظ¾ط§غŒط´ظگ ظ¾ط§غŒط´: ع¯ط²ط§ط±ط´â€Œط¯ظ‡ظ†ط¯ظ‡ظ” ظ†ط§ظˆع¯ط§ظ† ظ…ط¯ط±ط³ظ‡ â€” ط²ظ…ط§ظ†â€Œط¨ظ†ط¯طŒ payload ظپظ‚ط· ط´ظ…ط§ط±ط´ (ط¨ط¯ظˆظ† PII)طŒ ظ†ع¯ط§ط´طھ db_stateطŒ fail-soft ط¨ط¯ظˆظ† ظ…ط­غŒط·طŒ طھط­ظ…ظ„ ظ…ط§ظ†غŒطھظˆط± ط®ط§ظ…ظˆط´/ط®ط±ط§ط¨ (غ¶ ط¨ط±ط±ط³غŒ)', async () => {
     const { spawnSync } = require('child_process');
     const r = spawnSync(process.execPath, [path.join(ROOT, 'tests/fleet-report.js')], { encoding: 'utf8', cwd: ROOT, timeout: 60000 });
     assert.strictEqual(r.status, 0, 'fleet-report: ' + (r.stdout || '') + (r.stderr || ''));
     console.log('    ' + r.stdout.trim().split('\n').pop());
   });
 
-  /* ── «پایشِ پایش»: بک‌اند مالک — GET /health/fleet از سرویس مانیتور کلادفلر ── */
-  await test('پایشِ پایش: بک‌اند مالک — /health/fleet (auth:true) snapshot مانیتور را می‌خواند، بدون پیکربندی configured:false، خطای شبکه fail-soft با summary خالی (۵ بررسی)', async () => {
+  /* â”€â”€ آ«ظ¾ط§غŒط´ظگ ظ¾ط§غŒط´آ»: ط¨ع©â€Œط§ظ†ط¯ ظ…ط§ظ„ع© â€” GET /health/fleet ط§ط² ط³ط±ظˆغŒط³ ظ…ط§ظ†غŒطھظˆط± ع©ظ„ط§ط¯ظپظ„ط± â”€â”€ */
+  await test('ظ¾ط§غŒط´ظگ ظ¾ط§غŒط´: ط¨ع©â€Œط§ظ†ط¯ ظ…ط§ظ„ع© â€” /health/fleet (auth:true) snapshot ظ…ط§ظ†غŒطھظˆط± ط±ط§ ظ…غŒâ€Œط®ظˆط§ظ†ط¯طŒ ط¨ط¯ظˆظ† ظ¾غŒع©ط±ط¨ظ†ط¯غŒ configured:falseطŒ ط®ط·ط§غŒ ط´ط¨ع©ظ‡ fail-soft ط¨ط§ summary ط®ط§ظ„غŒ (غµ ط¨ط±ط±ط³غŒ)', async () => {
     const { spawnSync } = require('child_process');
     const r = spawnSync(process.execPath, [path.join(ROOT, 'tests/fleet-backend.js')], { encoding: 'utf8', cwd: ROOT, timeout: 60000 });
     assert.strictEqual(r.status, 0, 'fleet-backend: ' + (r.stdout || '') + (r.stderr || ''));
     console.log('    ' + r.stdout.trim().split('\n').pop());
   });
 
-  /* پایش ناوگان: پوشش واقعی، بدون شمارش دوباره یا زمان آینده. */
-  await test('پایش ناوگان: بازه‌های پوشش، مرزها و جداسازی مدارس', async () => {
+  /* ظ¾ط§غŒط´ ظ†ط§ظˆع¯ط§ظ†: ظ¾ظˆط´ط´ ظˆط§ظ‚ط¹غŒطŒ ط¨ط¯ظˆظ† ط´ظ…ط§ط±ط´ ط¯ظˆط¨ط§ط±ظ‡ غŒط§ ط²ظ…ط§ظ† ط¢غŒظ†ط¯ظ‡. */
+  await test('ظ¾ط§غŒط´ ظ†ط§ظˆع¯ط§ظ†: ط¨ط§ط²ظ‡â€Œظ‡ط§غŒ ظ¾ظˆط´ط´طŒ ظ…ط±ط²ظ‡ط§ ظˆ ط¬ط¯ط§ط³ط§ط²غŒ ظ…ط¯ط§ط±ط³', async () => {
     const { spawnSync } = require('child_process');
     const r = spawnSync(process.execPath, ['--experimental-sqlite', '--disable-warning=ExperimentalWarning', path.join(ROOT, 'tests/monitor-coverage.cjs')], { encoding: 'utf8', cwd: ROOT, timeout: 60000 });
     assert.strictEqual(r.status, 0, 'monitor-coverage: ' + (r.stdout || '') + (r.stderr || ''));
     console.log('    ' + r.stdout.trim().split('\n').pop());
   });
-  await test('داشبورد مالک: نمایش و تازه‌سازی پایش در حالت خالی یا قطع', async () => {
+  await test('ط¯ط§ط´ط¨ظˆط±ط¯ ظ…ط§ظ„ع©: ظ†ظ…ط§غŒط´ ظˆ طھط§ط²ظ‡â€Œط³ط§ط²غŒ ظ¾ط§غŒط´ ط¯ط± ط­ط§ظ„طھ ط®ط§ظ„غŒ غŒط§ ظ‚ط·ط¹', async () => {
     const { spawnSync } = require('child_process');
     const r = spawnSync(process.execPath, [path.join(ROOT, 'tests/owner-fleet-dashboard.cjs')], { encoding: 'utf8', cwd: ROOT, timeout: 60000 });
     assert.strictEqual(r.status, 0, 'owner-fleet-dashboard: ' + (r.stdout || '') + (r.stderr || ''));
     console.log('    ' + r.stdout.trim().split('\n').pop());
   });
-  await test('سلامت ناوگان: دادهٔ قدیمی، پاسخ خارج از ترتیب و خروجی کهنه مردود است', async () => {
+  await test('ط³ظ„ط§ظ…طھ ظ†ط§ظˆع¯ط§ظ†: ط¯ط§ط¯ظ‡ظ” ظ‚ط¯غŒظ…غŒطŒ ظ¾ط§ط³ط® ط®ط§ط±ط¬ ط§ط² طھط±طھغŒط¨ ظˆ ط®ط±ظˆط¬غŒ ع©ظ‡ظ†ظ‡ ظ…ط±ط¯ظˆط¯ ط§ط³طھ', async () => {
     const { spawnSync } = require('child_process');
     const r = spawnSync(process.execPath, [path.join(ROOT, 'tests/owner-fleet-health-safety.cjs')], { encoding: 'utf8', cwd: ROOT, timeout: 60000 });
     assert.strictEqual(r.status, 0, 'owner-fleet-health-safety: ' + (r.stdout || '') + (r.stderr || ''));
     assert.match(r.stdout, /OWNER-FLEET-HEALTH-SAFETY-OK/);
   });
-  await test('مانیتور: هشدار رکوردهای دارای برچسب شبیه‌سازی', async () => {
+  await test('ظ…ط§ظ†غŒطھظˆط±: ظ‡ط´ط¯ط§ط± ط±ع©ظˆط±ط¯ظ‡ط§غŒ ط¯ط§ط±ط§غŒ ط¨ط±ع†ط³ط¨ ط´ط¨غŒظ‡â€Œط³ط§ط²غŒ', async () => {
     const { spawnSync } = require('child_process');
     const r = spawnSync(process.execPath, ['--experimental-sqlite', '--disable-warning=ExperimentalWarning', path.join(ROOT, 'tests/monitor-simulation.cjs')], { encoding: 'utf8', cwd: ROOT, timeout: 60000 });
     assert.strictEqual(r.status, 0, 'monitor-simulation: ' + (r.stdout || '') + (r.stderr || ''));
     console.log('    ' + r.stdout.trim().split('\n').pop());
   });
-  await test('انتشار: بازساخت بدون تغییر ثابت و تغییر یا حذف فایل با نسخهٔ تکراری مردود است', async () => {
+  await test('ط§ظ†طھط´ط§ط±: ط¨ط§ط²ط³ط§ط®طھ ط¨ط¯ظˆظ† طھط؛غŒغŒط± ط«ط§ط¨طھ ظˆ طھط؛غŒغŒط± غŒط§ ط­ط°ظپ ظپط§غŒظ„ ط¨ط§ ظ†ط³ط®ظ‡ظ” طھع©ط±ط§ط±غŒ ظ…ط±ط¯ظˆط¯ ط§ط³طھ', async () => {
     const { spawnSync } = require('child_process');
     const r = spawnSync(process.execPath, [path.join(ROOT, 'tests/release-build-stability.cjs')], { encoding: 'utf8', cwd: ROOT, timeout: 60000 });
     assert.strictEqual(r.status, 0, 'release-build-stability: ' + (r.stdout || '') + (r.stderr || ''));
     console.log('    ' + r.stdout.trim().split('\n').pop());
   });
-  /* ── ردیف ۲۱۳: یک هویت دانش‌آموز/کاربر در همهٔ امکانات — کلاس و «پایه + رشته» ──
-     اسکوپ دبیر/ولی، نوشتن نمره و حضور با هویت درست، فهرست تازه در pull پس از
-     تغییر عضویت، و همان قاعده در Gateway با RLS و جداسازی مستأجر. */
-  await test('ردیف ۲۱۳: دانش‌آموز/کاربر یک هویت در همهٔ امکانات — اسکوپ «پایه + رشته» در سرور محلی و Gateway، نمره/حضور با هویت درست، فهرست تازه و حذف عضویتی در pull (دبیر، ولی، دانش‌آموز حذف‌شده)، جداسازی مستأجر (۱۵ بررسی)',
+  /* â”€â”€ ط±ط¯غŒظپ غ²غ±غ³: غŒع© ظ‡ظˆغŒطھ ط¯ط§ظ†ط´â€Œط¢ظ…ظˆط²/ع©ط§ط±ط¨ط± ط¯ط± ظ‡ظ…ظ‡ظ” ط§ظ…ع©ط§ظ†ط§طھ â€” ع©ظ„ط§ط³ ظˆ آ«ظ¾ط§غŒظ‡ + ط±ط´طھظ‡آ» â”€â”€
+     ط§ط³ع©ظˆظ¾ ط¯ط¨غŒط±/ظˆظ„غŒطŒ ظ†ظˆط´طھظ† ظ†ظ…ط±ظ‡ ظˆ ط­ط¶ظˆط± ط¨ط§ ظ‡ظˆغŒطھ ط¯ط±ط³طھطŒ ظپظ‡ط±ط³طھ طھط§ط²ظ‡ ط¯ط± pull ظ¾ط³ ط§ط²
+     طھط؛غŒغŒط± ط¹ط¶ظˆغŒطھطŒ ظˆ ظ‡ظ…ط§ظ† ظ‚ط§ط¹ط¯ظ‡ ط¯ط± Gateway ط¨ط§ RLS ظˆ ط¬ط¯ط§ط³ط§ط²غŒ ظ…ط³طھط£ط¬ط±. */
+  await test('ط±ط¯غŒظپ غ²غ±غ³: ط¯ط§ظ†ط´â€Œط¢ظ…ظˆط²/ع©ط§ط±ط¨ط± غŒع© ظ‡ظˆغŒطھ ط¯ط± ظ‡ظ…ظ‡ظ” ط§ظ…ع©ط§ظ†ط§طھ â€” ط§ط³ع©ظˆظ¾ آ«ظ¾ط§غŒظ‡ + ط±ط´طھظ‡آ» ط¯ط± ط³ط±ظˆط± ظ…ط­ظ„غŒ ظˆ GatewayطŒ ظ†ظ…ط±ظ‡/ط­ط¶ظˆط± ط¨ط§ ظ‡ظˆغŒطھ ط¯ط±ط³طھطŒ ظپظ‡ط±ط³طھ طھط§ط²ظ‡ ظˆ ط­ط°ظپ ط¹ط¶ظˆغŒطھغŒ ط¯ط± pull (ط¯ط¨غŒط±طŒ ظˆظ„غŒطŒ ط¯ط§ظ†ط´â€Œط¢ظ…ظˆط² ط­ط°ظپâ€Œط´ط¯ظ‡)طŒ ط¬ط¯ط§ط³ط§ط²غŒ ظ…ط³طھط£ط¬ط± (غ±غµ ط¨ط±ط±ط³غŒ)',
     async () => {
       const { spawnSync } = require('child_process');
       const r = spawnSync(process.execPath, ['--experimental-sqlite', '--disable-warning=ExperimentalWarning', path.join(ROOT, 'tests/roster-213.js')], { encoding: 'utf8', cwd: ROOT, timeout: 180000 });
@@ -6581,10 +6581,11 @@ async function waitFor(fn, ms = 15000) {
   child.kill('SIGTERM');
   await new Promise(r => setTimeout(r, 300));
 
-  console.log(`\n${passed} موفق · ${failed} ناموفق\n`);
+  console.log(`\n${passed} ظ…ظˆظپظ‚ آ· ${failed} ظ†ط§ظ…ظˆظپظ‚\n`);
   fs.rmSync(TMP, { recursive: true, force: true });
   process.exit(failed ? 1 : 0);
 })().catch(e => { console.error('FATAL', e); try { child.kill(); } catch (x) { /* noop */ } process.exit(1); });
+
 
 
 
