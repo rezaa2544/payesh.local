@@ -86,34 +86,35 @@ final class RelayUpdateMirror implements UpdateMirror {
   }
 }
 
-  /// شدهٔ به‌روزرسانی پنل مالک که از آینهٔ آروان (S3) و آینهٔ سرور مدرسه (relays) پشتیبانی می‌کند.
-  final class OwnerUpdater extends AppUpdater {
-    OwnerUpdater({
-      required this.secure,
-      super.http,
-      S3Transport Function()? mirrorTransport,
-      super.installDir,
-      super.stagingRoot,
-      super.manifestUrl,
-      super.blobBase,
-      super.windows,
-      super.launcher,
-      super.apkInstaller,
-      super.openUrl,
-      super.retry,
-      super.exitApp,
-      super.currentBuild,
-      /// نشانی‌های سرور مدرسه برای آینهٔ به‌روزرسانی (رله).
-      /// اگر داده شود، payesh_update ابتدا از این آدرس‌ها تلاش می‌کند؛ در صورت شکست به GitHub برمی‌گردد.
-      /// باید یک تابع باشد که Future<List<Uri>> برگرداند (همان قرارداد AppUpdater.relays).
-      super.relays,
-    }) : mirrorTransport =
-              mirrorTransport ??
-              (() => IoS3Transport(
-                maxBytes: 256 * 1024 * 1024,
-                timeout: const Duration(minutes: 2),
-              )),
-          super(channel: ownerChannel, mirror: null);
+/// شدهٔ به‌روزرسانی پنل مالک که از آینهٔ آروان (S3) و آینهٔ سرور مدرسه (relays) پشتیبانی می‌کند.
+final class OwnerUpdater extends AppUpdater {
+  OwnerUpdater({
+    required this.secure,
+    super.http,
+    S3Transport Function()? mirrorTransport,
+    super.installDir,
+    super.stagingRoot,
+    super.manifestUrl,
+    super.blobBase,
+    super.windows,
+    super.launcher,
+    super.apkInstaller,
+    super.openUrl,
+    super.retry,
+    super.exitApp,
+    super.currentBuild,
+
+    /// نشانی‌های سرور مدرسه برای آینهٔ به‌روزرسانی (رله).
+    /// اگر داده شود، payesh_update ابتدا از این آدرس‌ها تلاش می‌کند؛ در صورت شکست به GitHub برمی‌گردد.
+    /// باید یک تابع باشد که Future<List<Uri>> برگرداند (همان قرارداد AppUpdater.relays).
+    super.relays,
+  }) : mirrorTransport =
+           mirrorTransport ??
+           (() => IoS3Transport(
+             maxBytes: 256 * 1024 * 1024,
+             timeout: const Duration(minutes: 2),
+           )),
+       super(channel: ownerChannel, mirror: null);
 
   final SecureStore secure;
   final S3Transport Function() mirrorTransport;
