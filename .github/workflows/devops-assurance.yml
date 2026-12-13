@@ -36,6 +36,11 @@ jobs:
           node-version: '22'
           package-manager-cache: false
       - run: npm ci --ignore-scripts --no-audit --no-fund
+      - name: Android compatibility map retry and fail-closed tests
+        if: matrix.group == 'guardrails'
+        env:
+          PYTHONDONTWRITEBYTECODE: '1'
+        run: python3 -m unittest -v tests/android21_map_download_test.py
       - name: Run isolated synthetic suite
         env:
           SUITE: ${{ matrix.group }}
