@@ -230,18 +230,12 @@ void main() {
   setUpAll(() async {
     if (!enabled) return;
     dir = await Directory.systemTemp.createTemp('payesh-it128-');
-    print('Test data dir: ${dir.path}');
     svc = DataService(dir.path);
     await svc.start();
     // Give the server a moment to fully initialize the database
     await Future<void>.delayed(const Duration(seconds: 3));
     lan = LanAccessClient(platform: 'it', refreshRetryDelays: const []);
     server = svc.base;
-    // Debug: check health endpoint
-    final health = await lan.probe(server);
-    print(
-      'Health: setupDone=${health.setupDone}, headless=${health.headless}, school=${health.schoolName}',
-    );
     // Try login first (server might already be set up from a previous run)
     // If login fails with bad credentials, try setup. If setup fails with
     // already_setup, login again.
@@ -253,10 +247,8 @@ void main() {
           password: 'modir-128',
           deviceName: 'test-manager',
         );
-        print('Login succeeded on attempt $attempt');
         break;
       } on LanAccessFailure catch (e) {
-        print('Login attempt $attempt failed: ${e.kind} wire=${e.wire}');
         if (e.kind == LanAccessError.badCredentials ||
             e.kind == LanAccessError.noPassword ||
             e.kind == LanAccessError.upgradeRequired) {
@@ -269,10 +261,8 @@ void main() {
               phone: '09120000128',
               password: 'modir-128',
             );
-            print('Setup succeeded on attempt $attempt');
             break;
           } on LanAccessFailure catch (e2) {
-            print('Setup attempt $attempt failed: ${e2.kind} wire=${e2.wire}');
             if (e2.kind == LanAccessError.alreadySetup) {
               // Race: server got set up between login and setup, try login again
               await Future<void>.delayed(const Duration(milliseconds: 500));
