@@ -157,6 +157,50 @@ function check(name, cond, detail) {
   await sleep(200);
   check('F5 سه render پیاپی روی خانه ⇒ صفر fetch', fetchCount === 0, 'fetchها = ' + fetchCount);
 
+  /* F6: visual timeout must not unlock an operation that is still pending. */
+  win.eval(`(() => {
+    window.__slowCount = 0;
+    window.__slowFinish = null;
+    window.__guardCallback = null;
+    window.__originalSetTimeout = window.setTimeout;
+    window.setTimeout = function (fn, ms, ...args) {
+      if (ms === 15000) window.__guardCallback = fn;
+      return window.__originalSetTimeout(fn, ms, ...args);
+    };
+    window.SCHED_ACTIONS['fe01-slow'] = function () {
+      window.__slowCount += 1;
+      return new Promise(resolve => { window.__slowFinish = resolve; });
+    };
+    const b = document.createElement('button');
+    b.id = 'fe01-slow-btn'; b.setAttribute('data-act', 'fe01-slow');
+    b.textContent = 'ثبت آهسته'; document.body.appendChild(b);
+  })()`);
+  const slow = win.document.getElementById('fe01-slow-btn');
+  slow.dispatchEvent(new win.MouseEvent('click', { bubbles: true }));
+  assert.ok(win.__guardCallback, 'visual guard was scheduled');
+  win.__guardCallback();
+  await sleep(650);  // let the existing minimum-visibility timer expire
+  slow.dispatchEvent(new win.MouseEvent('click', { bubbles: true }));
+  check('F6 pending after visual timeout remains locked', slow.disabled && win.__slowCount === 1,
+    'disabled=' + slow.disabled + ' executions=' + win.__slowCount);
+  win.__slowFinish();
+  await sleep(650);
+  check('F6 settled operation unlocks', !slow.disabled, 'disabled=' + slow.disabled);
+  // A rejected slow operation must release the lock too, allowing a retry.
+  win.eval(`window.__slowReject = null; window.__guardCallback = null;
+    window.SCHED_ACTIONS['fe01-slow'] = function () {
+      window.__slowCount += 1;
+      return new Promise((resolve, reject) => { window.__slowReject = reject; });
+    };`);
+  slow.dispatchEvent(new win.MouseEvent('click', { bubbles: true }));
+  assert.ok(win.__guardCallback, 'second visual guard was scheduled');
+  win.__guardCallback();
+  win.__slowReject(new Error('synthetic network failure'));
+  await sleep(650);
+  check('F7 slow failure releases lock for retry', !slow.disabled && win.__slowCount === 2,
+    'disabled=' + slow.disabled + ' executions=' + win.__slowCount);
+  win.setTimeout = win.__originalSetTimeout;
+
   console.log(failed ? `FE01-FRONTEND-FAIL failures=${failed}` : `FE01-FRONTEND-OK checks=${passed}`);
   childExited = true; child.kill('SIGTERM');
   fs.rmSync(TMP, { recursive: true, force: true });

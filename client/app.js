@@ -2943,17 +2943,21 @@ function liveBegin(el) {
   LIVE_COUNT += 1;
   liveBar(true);
   const startedAt = Date.now();
-  let done = false;
+  let done = false, visualDone = false;
+  const finishVisual = () => {
+    if (visualDone) return;
+    visualDone = true;
+    LIVE_COUNT = Math.max(0, LIVE_COUNT - 1);
+    if (!LIVE_COUNT) liveBar(false);
+    if (restoreIcon) { try { restoreIcon(); } catch (e) { /* noop */ } }
+  };
   const finish = () => {
     if (done) return;
     done = true;
-    /* هر کنشی حداقل نیم‌ثانیه نشانگر داشته باشد تا کاربر ببیند کلیکش
-       اثر کرده — نه اینکه صفرِ صفر ناپدید شود. */
+    /* نمایش حداقل نیم‌ثانیه؛ قفل فقط با پایان واقعی عملیات برداشته شود. */
     const wait = Math.max(0, 520 - (Date.now() - startedAt));
     const reveal = () => {
-      LIVE_COUNT = Math.max(0, LIVE_COUNT - 1);
-      if (!LIVE_COUNT) liveBar(false);
-      if (restoreIcon) { try { restoreIcon(); } catch (e) { /* noop */ } }
+      finishVisual();
       if (el && el.classList) {
         el.classList.remove('is-busy');
         if (disabledSet) el.disabled = false;
@@ -2964,8 +2968,9 @@ function liveBegin(el) {
     };
     if (wait) setTimeout(reveal, wait); else reveal();
   };
-  /* اگر کنشی پنجره باز کند و منتظر کاربر بماند، نشانگر نباید تا ابد بچرخد */
-  const guard = setTimeout(finish, 15000);
+  /* پس از ۱۵ ثانیه فقط نشانگر سراسری را متوقف کن؛ درخواست ممکن است هنوز
+     در جریان باشد. بازکردن قفل در اینجا اجازهٔ ارسال تکراری می‌دهد. */
+  const guard = setTimeout(finishVisual, 15000);
   return () => { clearTimeout(guard); finish(); };
 }
 
