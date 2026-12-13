@@ -280,9 +280,7 @@ void main() {
         }
       }
     }
-    if (managerLogin == null) {
-      throw StateError('Failed to login or setup after 3 attempts');
-    }
+
     final seeded = await push(managerLogin.token, [
       {
         'uid': 's-c5',
