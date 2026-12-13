@@ -37,16 +37,14 @@ jobs:
       - name: Run isolated synthetic suite
         env:
           SUITE: ${{ matrix.group }}
-        run: |
-          OUT_DIR=".devops-evidence-${{ matrix.group }}"
-          node tools/devops/run-suite.mjs "$SUITE" "$OUT_DIR"
-        shell: bash
+          OUT_DIR: ${{ github.workspace }}/.devops-evidence-${{ matrix.group }}
+        run: node tools/devops/run-suite.mjs "$SUITE" "$OUT_DIR"
       - name: Keep receipt and synthetic logs even on failure
         if: always()
         uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
         with:
           name: devops-${{ matrix.group }}-${{ github.run_id }}
-          path: .devops-evidence-${{ matrix.group }}/
+          path: ${{ github.workspace }}/.devops-evidence-${{ matrix.group }}/
           if-no-files-found: error
           retention-days: 14
 
@@ -81,7 +79,7 @@ jobs:
           PAYESH_PG_BIN: /usr/lib/postgresql/16/bin
           PAYESH_PG_CLIENT_BIN: /lib/postgresql/16/bin
         run: |
-          OUT_DIR=".devops-evidence-postgres"
+          OUT_DIR="${{ github.workspace }}/.devops-evidence-postgres"
           test -x "$PAYESH_PG_BIN/initdb"
           test -x "$PAYESH_PG_CLIENT_BIN/pg_dump"
           node tools/devops/run-suite.mjs postgres "$OUT_DIR"
@@ -90,7 +88,7 @@ jobs:
         uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
         with:
           name: devops-postgres-${{ github.run_id }}
-          path: .devops-evidence-postgres/
+          path: ${{ github.workspace }}/.devops-evidence-postgres/
           if-no-files-found: error
           retention-days: 14
 
