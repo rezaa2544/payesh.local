@@ -239,7 +239,9 @@ void main() {
     server = svc.base;
     // Debug: check health endpoint
     final health = await lan.probe(server);
-    print('Health: setupDone=${health.setupDone}, headless=${health.headless}, school=${health.schoolName}');
+    print(
+      'Health: setupDone=${health.setupDone}, headless=${health.headless}, school=${health.schoolName}',
+    );
     // Try login first (server might already be set up from a previous run)
     // If login fails with bad credentials, try setup. If setup fails with
     // already_setup, login again.
@@ -326,7 +328,8 @@ void main() {
       },
     ]);
     expect(seeded['rejected'], isEmpty, reason: '$seeded');
-    teacherId = (((seeded['applied']! as List).last as Map)['id']! as num).toInt();
+    teacherId = (((seeded['applied']! as List).last as Map)['id']! as num)
+        .toInt();
     final (st, j) = await raw(
       'POST',
       svc.base.resolve('/api/admin/users/$teacherId/password'),
