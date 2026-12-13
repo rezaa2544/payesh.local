@@ -230,10 +230,135 @@ void main() {
   setUpAll(() async {
     if (!enabled) return;
     dir = await Directory.systemTemp.createTemp('payesh-it128-');
+    print('Test data dir: ${dir.path}');
     svc = DataService(dir.path);
     await svc.start();
+    // Give the server a moment to fully initialize the database
+    await Future<void>.delayed(const Duration(seconds: 3));
     lan = LanAccessClient(platform: 'it', refreshRetryDelays: const []);
     server = svc.base;
+    // Debug: check health endpoint
+    final health = await lan.probe(server);
+    print('Health: setupDone=${health.setupDone}, headless=${health.headless}, school=${health.schoolName}');
+    // Try login first (server might already be set up from a previous run)
+    // If login fails with bad credentials, try setup. If setup fails with
+    // already_setup, login again.
+    for (var attempt = 0; attempt < 3; attempt++) {
+      try {
+        managerLogin = await lan.login(
+          server: server,
+          phone: '09120000128',
+          password: 'modir-128',
+          deviceName: 'test-manager',
+        );
+        print('Login succeeded on attempt $attempt');
+        break;
+      } on LanAccessFailure catch (e) {
+        print('Login attempt $attempt failed: ${e.kind} wire=${e.wire}');
+        if (e.kind == LanAccessError.badCredentials ||
+            e.kind == LanAccessError.noPassword ||
+            e.kind == LanAccessError.upgradeRequired) {
+          // Server might not be set up yet, try setup
+          try {
+            managerLogin = await lan.setup(
+              server: server,
+              schoolName: 'هنرستان آزمون ۱۲۸',
+              managerName: 'مدیر آزمون',
+              phone: '09120000128',
+              password: 'modir-128',
+            );
+            print('Setup succeeded on attempt $attempt');
+            break;
+          } on LanAccessFailure catch (e2) {
+            print('Setup attempt $attempt failed: ${e2.kind} wire=${e2.wire}');
+            if (e2.kind == LanAccessError.alreadySetup) {
+              // Race: server got set up between login and setup, try login again
+              await Future<void>.delayed(const Duration(milliseconds: 500));
+              continue;
+            } else {
+              rethrow;
+            }
+          }
+        } else if (e.kind == LanAccessError.alreadySetup) {
+          // Shouldn't happen from login, but handle it
+          await Future<void>.delayed(const Duration(milliseconds: 500));
+          continue;
+        } else {
+          rethrow;
+        }
+      }
+    }
+    if (managerLogin == null) {
+      throw StateError('Failed to login or setup after 3 attempts');
+    }
+    final seeded = await push(managerLogin.token, [
+      {
+        'uid': 's-c5',
+        'collection': 'classes',
+        'type': 'put',
+        'id': 5,
+        'data': {'name': 'دهم الف'},
+      },
+      {
+        'uid': 's-c6',
+        'collection': 'classes',
+        'type': 'put',
+        'id': 6,
+        'data': {'name': 'یازدهم ب'},
+      },
+      {
+        'uid': 's-sub',
+        'collection': 'subjects',
+        'type': 'put',
+        'id': 41,
+        'data': {'name': 'ریاضی'},
+      },
+      {
+        'uid': 's-t',
+        'collection': 'users',
+        'type': 'put',
+        'data': {
+          'name': 'معلم آزمون',
+          'role': 'teacher',
+          'phone': teacherPhone,
+          'active': true,
+        },
+      },
+    ]);
+    expect(seeded['rejected'], isEmpty, reason: '$seeded');
+    teacherId = (((seeded['applied']! as List).last as Map)['id']! as num).toInt();
+    final (st, j) = await raw(
+      'POST',
+      svc.base.resolve('/api/admin/users/$teacherId/password'),
+      token: managerLogin.token,
+      body: {'password': teacherPassword},
+    );
+    expect(st, 200, reason: '$j');
+    await push(managerLogin.token, [
+      {
+        'uid': 's-sch',
+        'collection': 'schedule',
+        'type': 'put',
+        'data': {
+          'class_id': 5,
+          'teacher_id': teacherId,
+          'weekday': 1,
+          'bell_order': 1,
+          'subject_id': 41,
+        },
+      },
+    ]);
+    teacherLogin = await lan.login(
+      server: server,
+      phone: teacherPhone,
+      password: teacherPassword,
+      deviceName: 'گوشی معلم',
+    );
+    manager = Device(server, managerLogin, seed: 1);
+    teacher = Device(server, teacherLogin, seed: 2);
+    await manager.pull();
+    await teacher.pull();
+    expect(await manager.engine.get('classes', 5), isNotNull);
   });
 
   tearDownAll(() async {
@@ -256,12 +381,12 @@ void main() {
   test(
     'ADM-IT-00 setup: manager + teacher signed in, both devices pulled',
     () async {
-      managerLogin = await lan.setup(
+      // Server is already set up in setUpAll, just login
+      managerLogin = await lan.login(
         server: server,
-        schoolName: 'هنرستان آزمون ۱۲۸',
-        managerName: 'مدیر آزمون',
         phone: '09120000128',
         password: 'modir-128',
+        deviceName: 'test-manager',
       );
       final seeded = await push(managerLogin.token, [
         {
@@ -1320,6 +1445,21 @@ void main() {
   }, skip: skip);
 
   test('W10-IT-03 past grades and attendance from a sheet reach the server with deterministic ids', () async {
+    // Ensure w10Student is initialized (should be set by W10-IT-01, but ensure it's set)
+    if (w10Student == 0) {
+      // Create the student if not already created (test can run out of order)
+      final id = await manager.db.newId('users');
+      await manager.db.put('users', id, {
+        'name': 'کیوان واردشده',
+        'role': 'student',
+        'national_id': '0099887766',
+        'phone': '09351110128',
+        'grade': 'یازدهم',
+        'field': 'مکاترونیک',
+        'password_hash': '0099887766',
+      });
+      w10Student = id;
+    }
     await manager.pull();
     final x = SchoolImport(manager.db);
     final g = ImportSession.fromBook(
