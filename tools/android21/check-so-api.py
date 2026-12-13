@@ -22,11 +22,18 @@ import os
 import re
 import struct
 import sys
+import tempfile
+import time
+import urllib.error
 import urllib.request
 import zipfile
 
 BIONIC = 'https://android.googlesource.com/platform/bionic/+/refs/heads/main/{}.map.txt?format=TEXT'
 MAPS = {'libc': 'libc/libc', 'libm': 'libm/libm', 'libdl': 'libdl/libdl'}
+MAP_SENTINELS = {'libc': ('malloc', 'printf'), 'libm': ('sin', 'cos'), 'libdl': ('dlopen', 'dlsym')}
+# Coarse truncation guards, not a cryptographic authenticity check.
+MIN_MAP_SYMBOLS = {'libc': 500, 'libm': 100, 'libdl': 8}
+MAX_DOWNLOAD_ATTEMPTS = 3
 VERSION_API = {'LIBC': 9, 'LIBC_N': 24, 'LIBC_O': 26, 'LIBC_P': 28, 'LIBC_Q': 29, 'LIBC_R': 30,
                'LIBC_S': 31, 'LIBC_T': 33, 'LIBC_U': 34, 'LIBC_V': 35, 'LIBC_W': 36}
 MACHINE = {40: 'arm', 183: 'arm64', 3: 'x86', 62: 'x86_64'}
@@ -35,16 +42,61 @@ LINKER = {'__cxa_finalize', '__cxa_atexit', 'dl_iterate_phdr', 'dladdr', 'dlclos
           'dlopen', 'dlsym', '__aeabi_unwind_cpp_pr0', '__aeabi_unwind_cpp_pr1', '__gnu_Unwind_Find_exidx'}
 
 
+def validate_map(lib, data):
+    """Reject incomplete upstream or cached maps; missing maps must not pass a gate."""
+    text = data.decode('utf-8')
+    if not re.search(r'^\w+\s*\{', text, re.MULTILINE):
+        raise ValueError('%s symbol map has no version block' % lib)
+    for symbol in MAP_SENTINELS[lib]:
+        if not re.search(r'^\s*' + re.escape(symbol) + r';', text, re.MULTILINE):
+            raise ValueError('%s symbol map missing %s' % (lib, symbol))
+    if not re.search(r'^}\s*(?:\w+)?;', text, re.MULTILINE):
+        raise ValueError('%s symbol map has no closing version block' % lib)
+    symbols = re.findall(r'^\s+[A-Za-z_]\w*;\s*(?:#.*)?$', text, re.MULTILINE)
+    if len(symbols) < MIN_MAP_SYMBOLS[lib]:
+        raise ValueError('%s symbol map unexpectedly short (%d symbols)' % (lib, len(symbols)))
+    return text
+
+
+def download_map(lib, path):
+    for attempt in range(MAX_DOWNLOAD_ATTEMPTS):
+        try:
+            with urllib.request.urlopen(BIONIC.format(path), timeout=60) as response:
+                encoded = b''.join(response.read().split())
+            data = base64.b64decode(encoded, validate=True)
+            validate_map(lib, data)
+            return data
+        except urllib.error.HTTPError as error:
+            if error.code not in (429, 500, 502, 503, 504) or attempt == MAX_DOWNLOAD_ATTEMPTS - 1:
+                raise
+        except (urllib.error.URLError, TimeoutError):
+            if attempt == MAX_DOWNLOAD_ATTEMPTS - 1:
+                raise
+        print('bionic %s temporarily unavailable; retry %d/%d' % (lib, attempt + 1, MAX_DOWNLOAD_ATTEMPTS - 1), file=sys.stderr)
+        time.sleep(2 ** (attempt + 1))
+    raise RuntimeError('unreachable download retry state')
+
+
 def load_maps(d):
     os.makedirs(d, exist_ok=True)
     table = {}
     for lib, path in MAPS.items():
         f = os.path.join(d, lib + '.map.txt')
         if not os.path.isfile(f):
-            with urllib.request.urlopen(BIONIC.format(path), timeout=60) as r:
-                open(f, 'wb').write(base64.b64decode(r.read()))
+            data = download_map(lib, path)
+            # Do not leave a partial file which a future invocation might trust.
+            fd, tmp = tempfile.mkstemp(prefix=lib + '.', suffix='.tmp', dir=d)
+            try:
+                with os.fdopen(fd, 'wb') as out:
+                    out.write(data)
+                os.replace(tmp, f)
+            finally:
+                if os.path.exists(tmp):
+                    os.unlink(tmp)
+        with open(f, 'rb') as infile:
+            content = validate_map(lib, infile.read())
         version_api = None
-        for line in open(f, encoding='utf-8'):
+        for line in content.splitlines():
             m = re.match(r'^(\w+)\s*\{(.*)', line)
             if m:
                 intro = re.search(r'introduced=(\d+)', m.group(2))
