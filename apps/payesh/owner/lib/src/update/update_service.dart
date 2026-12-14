@@ -43,6 +43,50 @@ final class S3UpdateMirror implements UpdateMirror {
   }
 }
 
+/// آینه ترکیبی: اول S3، سپس رله‌های سرور مدرسه، در نهایت GitHub (پیش‌فرض AppUpdater).
+final class RelayUpdateMirror implements UpdateMirror {
+  RelayUpdateMirror(this.relays, this.fallback);
+  final List<Uri> relays;
+  final UpdateMirror? fallback;
+
+  @override
+  Future<List<int>?> get(String blob) async {
+    final client = HttpClient();
+    try {
+      for (final base in relays) {
+        final uri = base.replace(path: '${base.path}$blob');
+        try {
+          final req = await client.getUrl(uri);
+          req.followRedirects = true;
+          req.maxRedirects = 5;
+          req.headers.set(HttpHeaders.userAgentHeader, 'payesh-updater/2');
+          req.headers.set(HttpHeaders.cacheControlHeader, 'no-cache');
+          final res = await req.close();
+          if (res.statusCode == 200) {
+            final b = BytesBuilder(copy: false);
+            await for (final c in res) {
+              b.add(c);
+            }
+            return b.takeBytes();
+          }
+        } on Object {
+          // ادامه به رله بعدی
+        }
+      }
+      final List<int>? result = await fallback?.get(blob);
+      return result;
+    } finally {
+      client.close();
+    }
+  }
+
+  @override
+  Future<void> put(String blob, List<int> gz) async {
+    await fallback?.put(blob, gz);
+  }
+}
+
+/// شدهٔ به‌روزرسانی پنل مالک که از آینهٔ آروان (S3) و آینهٔ سرور مدرسه (relays) پشتیبانی می‌کند.
 final class OwnerUpdater extends AppUpdater {
   OwnerUpdater({
     required this.secure,
@@ -59,6 +103,11 @@ final class OwnerUpdater extends AppUpdater {
     super.retry,
     super.exitApp,
     super.currentBuild,
+
+    /// نشانی‌های سرور مدرسه برای آینهٔ به‌روزرسانی (رله).
+    /// اگر داده شود، payesh_update ابتدا از این آدرس‌ها تلاش می‌کند؛ در صورت شکست به GitHub برمی‌گردد.
+    /// باید یک تابع باشد که Future<List<Uri>> برگرداند (همان قرارداد AppUpdater.relays).
+    super.relays,
   }) : mirrorTransport =
            mirrorTransport ??
            (() => IoS3Transport(
@@ -71,7 +120,20 @@ final class OwnerUpdater extends AppUpdater {
   final S3Transport Function() mirrorTransport;
 
   @override
-  Future<UpdateMirror?> Function()? get mirror => _s3Mirror;
+  Future<UpdateMirror?> Function()? get mirror => _combinedMirror;
+
+  Future<UpdateMirror?> _combinedMirror() async {
+    // اولویت: ۱) آینه S3 آروان  ۲) رله‌های سرور مدرسه  ۳) GitHub (پیش‌فرض AppUpdater)
+    final s3 = await _s3Mirror();
+    final relayFn = relays;
+    if (relayFn != null) {
+      final relaysList = await relayFn();
+      if (relaysList.isNotEmpty) {
+        return RelayUpdateMirror(relaysList, s3);
+      }
+    }
+    return s3;
+  }
 
   Future<UpdateMirror?> _s3Mirror() async {
     try {
