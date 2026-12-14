@@ -21,7 +21,9 @@ jobs:
     name: DevOps / ${{ matrix.group }}
     runs-on: ubuntu-24.04
     timeout-minutes: 25
-    working-directory: ${{ github.workspace }}/${{ github.event.repository.name }}
+    defaults:
+      run:
+        working-directory: ${{ github.workspace }}/${{ github.event.repository.name }}
     strategy:
       fail-fast: false
       matrix:
@@ -59,7 +61,9 @@ jobs:
     name: DevOps / postgres
     runs-on: ubuntu-24.04
     timeout-minutes: 25
-    working-directory: ${{ github.workspace }}/${{ github.event.repository.name }}
+    defaults:
+      run:
+        working-directory: ${{ github.workspace }}/${{ github.event.repository.name }}
     services:
       postgres:
         image: postgres:16.15@sha256:f9a7b9ebf6f56201f949db745e47bc423c0f0f8294bafe991cc10bf74b029657
@@ -107,7 +111,9 @@ jobs:
     needs: [suites, postgres]
     runs-on: ubuntu-24.04
     timeout-minutes: 5
-    working-directory: ${{ github.workspace }}/${{ github.event.repository.name }}
+    defaults:
+      run:
+        working-directory: ${{ github.workspace }}/${{ github.event.repository.name }}
     steps:
       - name: Reject failed, skipped or cancelled dependencies
         env:
