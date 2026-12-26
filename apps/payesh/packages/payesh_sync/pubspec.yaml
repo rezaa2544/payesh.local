@@ -12,6 +12,6 @@ dependencies:
   payesh_secure: any
   sqlite3: ^3.9.1
 dev_dependencies:
-  coverage: ^1.15.0
+  coverage: ^1.16.2
   lints: ^6.0.0
   test: ^1.26.0
